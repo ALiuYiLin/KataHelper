@@ -87,7 +87,17 @@ function startHealth(): void {
       configStore.appPort.value = null
       configStore.remotingAuthToken.value = null
       void startAutoConnect()
+      return
     }
+    // 顺带自愈：DDragon 那几个（版本 / 英雄 / 技能 / 符文）走的是外网，
+    // 启动时可能失败一次就再也不补，页面会一直显示 "?" 占位。缺了就再拉一次。
+    const gameStore = useGameStore()
+    const championStore = useChampionStore()
+    const missingGameData =
+      !gameStore.version ||
+      Object.keys(championStore.champions ?? {}).length === 0 ||
+      Object.keys(gameStore.summoner?.data ?? {}).length === 0
+    if (missingGameData && !loadingGameData.value) void loadGameData()
   }, HEALTH_MS)
 }
 

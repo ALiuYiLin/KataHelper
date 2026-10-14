@@ -1,0 +1,229 @@
+/**
+ * 对局详情页（设计稿帧 `i2bLtq` / `BHGgT`）的本地类型。
+ *
+ * 时间线的结构 LCU 没有 DTO 定义，这里按**实测返回**声明：
+ * `GET /lol-match-history/v1/game-timelines/{gameId}` → `{ frames: [...] }`，
+ * 每帧一分钟，帧内是 `participantFrames`（每人 totalGold / minionsKilled / level…）
+ * 和 `events`（实测 21 局里只出现过 CHAMPION_KILL / ELITE_MONSTER_KILL / BUILDING_KILL，
+ * **没有** SKILL_LEVEL_UP / ITEM_PURCHASED，所以技能加点与购买时间拿不到）。
+ *
+ * 这些类型只属于本页面，放在 views/match/ 里，不动 `types/`。
+ */
+
+/** 时间线帧里的一名玩家（实测字段） */
+export interface TimelineFrameParticipant {
+  participantId: number
+  totalGold: number
+  currentGold: number
+  level: number
+  /** 补刀（不含野怪） */
+  minionsKilled: number
+  /** 野怪击杀 */
+  jungleMinionsKilled: number
+  xp: number
+  position?: { x: number; y: number }
+}
+
+/** 时间线事件（实测字段；不同类型只填各自的字段） */
+export interface TimelineEvent {
+  type: string
+  timestamp: number
+  killerId?: number
+  victimId?: number
+  assistingParticipantIds?: number[]
+  /** CHAMPION_KILL 实测恒为 0；BUILDING_KILL 是**被推一方**的 teamId */
+  teamId?: number
+  monsterType?: string
+  monsterSubType?: string
+  buildingType?: string
+  towerType?: string
+  laneType?: string
+}
+
+export interface TimelineFrame {
+  timestamp: number
+  events: TimelineEvent[]
+  participantFrames: Record<string, TimelineFrameParticipant>
+}
+
+export interface GameTimeline {
+  frames: TimelineFrame[]
+}
+
+/** 回放（GET /lol-replays/v1/configuration，实测字段） */
+export interface ReplayConfiguration {
+  gameVersion?: string
+  isLoggedIn?: boolean
+  isPlayingGame?: boolean
+  isPlayingReplay?: boolean
+  isReplaysEnabled?: boolean
+  isReplaysForEndOfGameEnabled?: boolean
+  isReplaysForMatchHistoryEnabled?: boolean
+  minutesUntilReplayConsideredLost?: number
+}
+
+/** 回放元数据（GET /lol-replays/v1/metadata/{gameId}，实测 `{gameId,state,downloadProgress}`） */
+export interface ReplayMetadata {
+  gameId?: number
+  /** 实测见过 `download`；也可能是 available / lost / incompatible 等 */
+  state?: string
+  downloadProgress?: number
+}
+
+/* ------------------------------------------------------------------ 视图模型 */
+
+/** 一个符文/符文系的展示信息；tone 是 tokens.css 里的颜色变量 */
+export interface RuneVisual {
+  name: string
+  icon: string
+  tone: string
+}
+
+export interface PlayerBadge {
+  label: string
+  icon: string
+  background: string
+  color: string
+  iconColor?: string
+}
+
+export interface ScoreboardPlayer {
+  participantId: number
+  teamId: number
+  isMe: boolean
+  name: string
+  championId: number
+  championName: string
+  championIcon: string
+  initial: string
+  level: number
+  spellIcons: string[]
+  primaryRune: RuneVisual | null
+  keystoneRune: RuneVisual | null
+  subRune: RuneVisual | null
+  /** 段位文案（真实：GET /lol-ranked/v2/tiers；查不到是 '—'） */
+  rank: string
+  badges: PlayerBadge[]
+  kda: string
+  participation: number
+  damage: number
+  damageText: string
+  /** 相对全场最高伤害的百分比，用来画对比条 */
+  damagePercent: number
+  cs: number
+  csPerMin: string
+  vision: number
+  /** 6 件装备图标（空格子为 null） */
+  items: (string | null)[]
+  trinket: string | null
+}
+
+export interface TeamBlock {
+  teamId: number
+  name: string
+  win: boolean
+  kills: number
+  gold: number
+  goldText: string
+  towerKills: number
+  players: ScoreboardPlayer[]
+}
+
+export interface GoldCurvePoint {
+  minute: number
+  blue: number
+  red: number
+  /** 蓝色方 - 红色方 */
+  diff: number
+}
+
+export interface DamagePart {
+  label: string
+  percent: number
+  text: string
+  tone: string
+}
+
+export interface DamageSummary {
+  totalText: string
+  parts: DamagePart[]
+  mineText: string
+  theirsText: string
+  minePercent: number
+}
+
+export interface MyPerformance {
+  /** 评分（拿不到，见 mock.ts） */
+  rating: string
+  /** 伤害占比（真实：我对队伍伤害的占比） */
+  sharePercent: number
+  damageRank: number
+  kda: string
+  kdaRatio: string
+  participation: number
+  vision: number
+  cs: number
+  csPerMin: string
+  note: string
+}
+
+export interface CompareRow {
+  label: string
+  aText: string
+  bText: string
+  aPercent: number
+  bPercent: number
+}
+
+export interface EventRow {
+  time: string
+  text: string
+  /** 蓝 = 100 / 红 = 200 / 0 = 判不出来 */
+  teamId: number
+  tone: 'win' | 'loss' | 'muted'
+  /** 概览卡只列「一血 + 中立资源 + 推塔」这类目标事件 */
+  objective: boolean
+}
+
+export interface LaneSide {
+  participantId: number
+  name: string
+  championIcon: string
+  initial: string
+}
+
+export interface LaneRow {
+  position: string
+  mine: LaneSide | null
+  enemy: LaneSide | null
+  /** 15 分钟口径的经济差（我方 - 对方）；拿不到时间线是 null */
+  goldDiff: number | null
+  csDiff: number | null
+  goldText: string
+  csText: string
+  /** 这一行是不是我 */
+  isMe: boolean
+}
+
+export interface BuildRow {
+  key: string
+  /** 购买时间：**拿不到**，见 mock.ts 的 TODO */
+  time: string
+  icon: string
+  name: string
+  gold: number
+  isTrinket: boolean
+}
+
+export interface RuneRow {
+  participantId: number
+  isMe: boolean
+  name: string
+  championIcon: string
+  initial: string
+  primary: RuneVisual | null
+  keystone: RuneVisual | null
+  sub: RuneVisual | null
+  /** 主/副系里全部符文的名称，用作 tooltip */
+  detail: string
+}

@@ -247,6 +247,16 @@ function badgesOf(detail: Game | undefined, stats: Stat): string[] {
   if ((stats.tripleKills ?? 0) > 0) badges.push(`三杀x${stats.tripleKills}`)
   if ((stats.quadraKills ?? 0) > 0) badges.push(`四杀x${stats.quadraKills}`)
   if ((stats.pentaKills ?? 0) > 0) badges.push(`五杀x${stats.pentaKills}`)
+  // `单杀xN`：这一档是「单杀/双杀/三杀/四杀/五杀」的多杀递进，
+  // 所以单杀 = 没有进入多杀的击杀数 = kills - (2×双 + 3×三 + 4×四 + 5×五)。
+  // （LCU 实测没有 soloKills 字段，这里不是 1v1 单杀的意思）
+  const multiKills =
+    2 * (stats.doubleKills ?? 0) +
+    3 * (stats.tripleKills ?? 0) +
+    4 * (stats.quadraKills ?? 0) +
+    5 * (stats.pentaKills ?? 0)
+  const singleKills = (stats.kills ?? 0) - multiKills
+  if (singleKills > 0) badges.push(`单杀x${singleKills}`)
   if (
     detail &&
     (stats.totalDamageDealtToChampions ?? 0) > 0 &&

@@ -69,7 +69,6 @@ export const getNameWithTagLineByGame = (game: any, index: number): string => {
 // 获取当前游戏队伍数据
 export const getCurrentGameTeamDatas = async (gameId: number): Promise<TeamData[]> => {
   const game = await getGameDetails<Game>(gameId)
-  console.log('game: ', game)
   const teamDatas: TeamData[] = []
   // 是否存在 subteamPlacement不为0
   if (game.participants.find((p) => p.stats.subteamPlacement !== 0)) {

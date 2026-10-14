@@ -16,8 +16,6 @@ export const useRecordStore = defineStore('record', {
         begIndex: (this.page - 1) * this.pageRange,
         endIndex: this.page * this.pageRange - 1
       })
-      console.log('this.page: ', this.page)
-      console.log('this.recentMatches: ', this.recentMatches)
     },
     async pagePre() {
       this.page = this.page - 1 >= 1 ? this.page - 1 : 1

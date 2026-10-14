@@ -23,7 +23,6 @@ export const getGameVersion = async <T>(): Promise<T> => {
  */
 export const getChampionInfo = async <T>(): Promise<T> => {
   const gameStore = useGameStore()
-  console.log('gameStore.version: ', gameStore.version)
   return requestDdragon({
     url: `/cdn/${gameStore.version}/data/zh_CN/champion.json`,
     method: 'get'
