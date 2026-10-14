@@ -94,5 +94,29 @@ export interface ImportState {
   message: string
 }
 
+/**
+ * 阵容分析。设计稿这里是「己方五人伤害构成（物理 42% / 魔法 38% / 真实 20%）」与
+ * 「控制能力 / 团战能力 / 分推压力」—— 这些**没有任何接口**（LCU 与 DDragon 都没有）。
+ * 所以换成能从真实选人算出来的量：按 DDragon 的英雄定位统计物理/魔法倾向与职能人数，
+ * 百分比就是人数占比。字段名沿用设计稿结构，模板不用改。
+ */
+export interface CompositionView {
+  sub: string
+  damage: { pct: string; label: string; width: number; color: string }[]
+  metrics: { label: string; value: string; tone: string }[]
+}
+
+/**
+ * 段位对比（设计稿的「对局预测」位）。
+ * LCU 没有胜负预测接口，也没有胜率模型，所以**不编胜率**：只把双方真实平均段位做对比。
+ */
+export interface PredictionView {
+  sub: string
+  blue: number
+  red: number
+  left: string
+  right: string
+}
+
 /** 选人会话的三种页面状态 + 首次读取中 */
 export type PageStatus = 'loading' | 'active' | 'idle' | 'offline'

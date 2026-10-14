@@ -6,6 +6,7 @@ import {
   getChampSelectSession,
   getCurrentSummonerMatches,
   getLcuItems,
+  getLobby,
   getLocalChampionMastery,
   getReadyCheck,
   getRecommendedPerkPages,
@@ -13,8 +14,10 @@ import {
   importRunePage
 } from '@renderer/api'
 import { getChampionInfo, getGameVersion, getSummonerSpell } from '@renderer/api/ddragon'
+import { getQueue } from '@renderer/constant/queues'
 import { getItemIconUrl, getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
+import { useConfigStore } from '@renderer/store/config'
 import { useGameStore } from '@renderer/store/game'
 import { useSummonerStore } from '@renderer/store/summoner'
 import type { Game, Matches, Participant, Spell } from '@renderer/types'
@@ -32,14 +35,16 @@ import { getChampionIconUrl } from '@renderer/utils'
 import { groupNumber } from '@renderer/utils/format'
 import { usePolling } from '@renderer/utils/polling'
 import { rankLabel } from '@renderer/utils/rank'
-import { matchPartyGroup, slotPartyGroup } from './mock'
+import { partyAssignment } from './mock'
 import type {
   BuildView,
   ChampView,
+  CompositionView,
   ImportState,
   MyPickView,
   PageStatus,
   PlayerView,
+  PredictionView,
   RuneRowView,
   SpellView,
   TeamView
@@ -140,9 +145,17 @@ export interface ChampSelectState {
   phaseChip: Ref<string>
   timerText: Ref<string>
   activeStep: Ref<number>
+  /** 队列名（会话 queueId → 静态队列表） */
+  queueLabel: Ref<string>
+  /** 副标题：大区 + 开黑情况（都是真数据） */
+  queueSub: Ref<string>
   blueTeam: Ref<TeamView>
   redTeam: Ref<TeamView>
   banTotal: Ref<number>
+  /** 阵容分析（按 DDragon 定位统计，见 CompositionView 注释） */
+  composition: Ref<CompositionView>
+  /** 段位对比（不是胜率预测） */
+  prediction: Ref<PredictionView>
   myPick: Ref<MyPickView>
   myChampionId: Ref<number>
   runeRows: Ref<RuneRowView[]>
@@ -162,12 +175,15 @@ export function useChampSelect(): ChampSelectState {
   const summoner = useSummonerStore()
   const gameStore = useGameStore()
   const championStore = useChampionStore()
+  const configStore = useConfigStore()
 
   const status = ref<PageStatus>('loading')
   const session = ref<ChampSelectSession | null>(null)
 
   const profiles = ref<Record<string, SummonerProfile>>({})
   const tierText = ref<Record<number, string>>({})
+  /** summonerId → 大段 key（PLATINUM…）。段位对比要用，中文文案反查太脏，所以另存一份 */
+  const tierKeys = ref<Record<number, string>>({})
   const grid = ref<Record<number, LcuChampionSummary>>({})
   const masteries = ref<Record<number, LolChampionMastery>>({})
   const items = ref<Record<number, LcuItem>>({})
@@ -226,6 +242,35 @@ export function useChampSelect(): ChampSelectState {
       const map: Record<number, LcuItem> = {}
       for (const item of itemResult.value) map[item.id] = item
       items.value = map
+    }
+  }
+
+  /* ------------------------------------------------------------------ 开黑分组 */
+
+  /**
+   * 和我一起排队的人（真实开黑分组）。
+   *
+   * 选人会话里**没有任何 party 字段** —— 官方 schema
+   * `TeamBuilderDirect-ChampSelectPlayerSelection` 只有 cellId / championId / championPickIntent /
+   * assignedPosition / puuid / summonerId / spell*Id 这些，没有组队信息。唯一的真实线索是大厅
+   * `GET /lol-lobby/v2/lobby` 的 `members`：排队前大厅里那几位就是你的开黑队友。
+   *
+   * 进选人阶段后大厅会变成整队 5 人（也可能直接 404），所以只在 **2 ≤ 人数 < 5** 时记录：
+   * 人数等于 5 时无法区分「五排」和「五个路人」，这种时候宁可不打标，也不编一个分组出来。
+   */
+  const premadePuuids = ref<Set<string>>(new Set())
+
+  async function captureLobby(): Promise<void> {
+    try {
+      const response = await getLobby()
+      const members = response?.data?.members ?? []
+      if (members.length >= 2 && members.length < 5) {
+        premadePuuids.value = new Set(
+          members.map((member) => str(member.puuid)).filter((puuid) => puuid.length > 0)
+        )
+      }
+    } catch {
+      // 不在大厅（404）是正常状态：拿不到开黑信息就不打标
     }
   }
 
@@ -310,12 +355,8 @@ export function useChampSelect(): ChampSelectState {
     const order = orderForTeam(team)
 
     /**
-     * TODO(数据源): LCU 选人会话不提供开黑分组（`/lol-champ-select/v1/session` 里没有 party 字段，
-     * `/lol-lobby/v2/lobby/members` 只在进入对局前的大厅可用），所以分组只能用 ./mock.ts 的编组方案。
-     *
-     * 这里先按名字匹配真实玩家：只要有一位**已知名字**的玩家命中设计稿名单，就整队按名字认
-     * （认不出的就是设计稿里的「无标记」）；整队一个都对不上（国服名字与设计稿不同）才退回
-     * 槽位顺序（蓝 2+2+1 / 红 3+1+1）。名字还没补齐（「未知玩家」）时不打组队标记。
+     * 开黑标记：只标「和我一起排队的人」（来自大厅 members，见 captureLobby）。
+     * 会话里没有 party 字段，敌人那侧更拿不到，所以认不出来就不标 —— 不再用设计稿的假编组。
      */
     const rows = team.map((player) => {
       const puuid = str(player.puuid)
@@ -324,13 +365,16 @@ export function useChampSelect(): ChampSelectState {
       const cellId = num(player.cellId)
       // cellId 缺失的玩家不能当成自己（cellId=0 是合法格子号）
       const isMe = hasCellId && cellId === myCellId.value
-      const name = str(profile?.gameName) || (isMe ? summoner.gameName : '') || '未知玩家'
-      const matched = name === '未知玩家' ? null : matchPartyGroup(side, name)
-      return { player, profile, cellId, isMe, name, matched }
+      // 会话自带 gameName（schema 确认），优先用它，批量解析只作为兜底
+      const name =
+        str(player.gameName) ||
+        str(profile?.gameName) ||
+        (isMe ? summoner.gameName : '') ||
+        '未知玩家'
+      return { player, profile, cellId, isMe, name, puuid }
     })
-    const nameMatched = rows.some((row) => row.matched !== null)
 
-    return rows.map(({ player, profile, cellId, isMe, name, matched }, index) => {
+    return rows.map(({ player, profile, cellId, isMe, name, puuid }, index) => {
       const summonerId = num(profile?.summonerId) || num(player.summonerId)
       const pickId = num(player.championId) || num(player.championPickIntent)
       const position = str(player.assignedPosition).toUpperCase()
@@ -349,7 +393,7 @@ export function useChampSelect(): ChampSelectState {
         pick: champView(pickId),
         championLocked: num(player.championId) > 0,
         profileIcon: profileIconUrl(num(profile?.profileIconId)),
-        party: (nameMatched ? matched : slotPartyGroup(side, index)) ?? undefined
+        party: premadePuuids.value.has(puuid) ? partyAssignment(1) : undefined
       } satisfies PlayerView
     })
   }
@@ -376,6 +420,142 @@ export function useChampSelect(): ChampSelectState {
     const declared = num(bans?.numBans)
     if (declared > 0) return declared
     return (bans?.myTeamBans?.length ?? 0) + (bans?.theirTeamBans?.length ?? 0)
+  })
+
+  /* ------------------------------------------------------------------ 队列 / 双方对比 */
+
+  /** 队列名：会话自带 queueId（官方 schema 确认有这个字段），静态队列表查中文描述 */
+  const queueLabel = computed(() => {
+    const queue = getQueue(num(session.value?.queueId))
+    return queue?.description || queue?.tag || '未知模式'
+  })
+
+  /** 副标题：大区（/lol-chat/v1/me，已在 summoner store 统一解析）+ 开黑情况（大厅 members） */
+  const queueSub = computed(() => {
+    const platform = configStore.platformName.value || '未知大区'
+    const size = premadePuuids.value.size
+    return `${platform} · ${size >= 2 ? `与 ${size - 1} 位好友组队` : '单排'}`
+  })
+
+  const TIER_SCORE: Record<string, number> = {
+    IRON: 1,
+    BRONZE: 2,
+    SILVER: 3,
+    GOLD: 4,
+    PLATINUM: 5,
+    EMERALD: 6,
+    DIAMOND: 7,
+    MASTER: 8,
+    GRANDMASTER: 9,
+    CHALLENGER: 10
+  }
+
+  const TIER_NAME: Record<number, string> = {
+    1: '黑铁',
+    2: '青铜',
+    3: '白银',
+    4: '黄金',
+    5: '铂金',
+    6: '翡翠',
+    7: '钻石',
+    8: '大师',
+    9: '宗师',
+    10: '王者'
+  }
+
+  function scoreOf(player: ChampSelectPlayer): number {
+    const summonerId = num(player.summonerId) || num(profiles.value[str(player.puuid)]?.summonerId)
+    return TIER_SCORE[str(tierKeys.value[summonerId]).toUpperCase()] ?? 0
+  }
+
+  /** 一方已定级玩家的平均段位分；一个都没定级时 null */
+  function averageScore(team: ChampSelectPlayer[]): number | null {
+    const scores = team.map(scoreOf).filter((score) => score > 0)
+    if (!scores.length) return null
+    return scores.reduce((sum, value) => sum + value, 0) / scores.length
+  }
+
+  function scoreLabel(score: number | null): string {
+    if (score === null) return '未知'
+    return TIER_NAME[Math.min(10, Math.max(1, Math.round(score)))] ?? '未知'
+  }
+
+  /** DDragon 的英雄定位/属性 —— 阵容对比唯一的真实原料 */
+  function champMeta(championId: number): { tags: string[]; attack: number; magic: number } {
+    const entry = ddragonEntry(championId) as
+      (ChampionEntry & { tags?: string[]; info?: { attack?: number; magic?: number } }) | undefined
+    return {
+      tags: entry?.tags ?? [],
+      attack: num(entry?.info?.attack),
+      magic: num(entry?.info?.magic)
+    }
+  }
+
+  /**
+   * 阵容分析：LCU / DDragon 都没有「伤害构成」「团战能力」这类数据，
+   * 所以换成能从真实选人算出来的量：按 DDragon 的英雄定位统计我方的
+   * 物理/魔法倾向与职能人数。百分比 = 人数占比，不再编 42 / 38 / 20。
+   */
+  const composition = computed<CompositionView>(() => {
+    const ids = myTeam.value
+      .map((player) => num(player.championId) || num(player.championPickIntent))
+      .filter((id) => id > 0)
+    const metas = ids.map(champMeta)
+    const total = metas.length || 1
+    // 条宽按「占满 5 人」等比缩放，各行之间可以直接比长短
+    const bar = (count: number): number => Math.max(4, Math.round((count / 5) * 130))
+    const tagCount = (tag: string): number => metas.filter((meta) => meta.tags.includes(tag)).length
+    const physical = metas.filter((meta) => meta.attack >= meta.magic).length
+    const magic = metas.length - physical
+    return {
+      sub: ids.length ? `按英雄定位统计 · 已选 ${ids.length}/5` : '等待双方选人',
+      damage: [
+        {
+          pct: `${Math.round((physical / total) * 100)}%`,
+          label: '物理倾向',
+          width: bar(physical),
+          color: 'var(--loss)'
+        },
+        {
+          pct: `${Math.round((magic / total) * 100)}%`,
+          label: '魔法倾向',
+          width: bar(magic),
+          color: 'var(--blade-strong)'
+        },
+        {
+          pct: `${ids.length}/5`,
+          label: '已选英雄',
+          width: bar(ids.length),
+          color: 'var(--blade-gold)'
+        }
+      ],
+      metrics: [
+        { label: '坦克', value: `${tagCount('Tank')} 人`, tone: 'win' },
+        { label: '战士', value: `${tagCount('Fighter')} 人`, tone: 'blade' },
+        { label: '刺客', value: `${tagCount('Assassin')} 人`, tone: 'gold' },
+        { label: '辅助', value: `${tagCount('Support')} 人`, tone: 'win' }
+      ]
+    }
+  })
+
+  /**
+   * 段位对比（原设计稿的「对局预测」）。
+   * LCU 没有胜负预测接口，也没有胜率模型，所以这里**不编胜率**：
+   * 只把双方真实平均段位做对比，并在副标题里写清楚这是段位对比而不是胜率。
+   */
+  const prediction = computed<PredictionView>(() => {
+    const blueScore = averageScore(myTeam.value)
+    const redScore = averageScore(theirTeam.value)
+    const known = blueScore !== null || redScore !== null
+    const total = (blueScore ?? 0) + (redScore ?? 0) || 1
+    const blue = Math.round(((blueScore ?? 0) / total) * 100)
+    return {
+      sub: known ? '双方平均段位对比（不是胜率）' : '等待双方段位',
+      blue,
+      red: 100 - blue,
+      left: `蓝色方 平均 ${scoreLabel(blueScore)}`,
+      right: `红色方 平均 ${scoreLabel(redScore)}`
+    }
   })
 
   /**
@@ -697,6 +877,7 @@ export function useChampSelect(): ChampSelectState {
     const list: BulkTier[] = await getBulkTiers([...ids], ['RANKED_SOLO_5x5'])
     if (!Array.isArray(list)) return
     const next: Record<number, string> = {}
+    const keys: Record<number, string> = {}
     for (const entry of list) {
       const solo = (entry?.achievedTiers ?? []).find(
         (tier) => tier.queueType === 'RANKED_SOLO_5x5' && tier.tier
@@ -704,8 +885,10 @@ export function useChampSelect(): ChampSelectState {
       next[entry.summonerId] = solo
         ? rankLabel(solo.tier, ROMAN[num(solo.division)] ?? String(solo.division))
         : '未定级'
+      keys[entry.summonerId] = solo ? str(solo.tier) : ''
     }
     tierText.value = next
+    tierKeys.value = keys
   }
 
   /** 名单没变就不重复请求（1s 轮询里只有第一次会真的发批量名字/段位） */
@@ -753,6 +936,8 @@ export function useChampSelect(): ChampSelectState {
     }
     session.value = current
     status.value = 'active'
+    // 每轮都看一眼大厅：开黑信息只在「排队前那几个人」时才有效，进对局后大厅变整队就不采信了
+    void captureLobby()
     await ensureEnrichment(current)
   }
 
@@ -834,6 +1019,11 @@ export function useChampSelect(): ChampSelectState {
     phaseChip,
     timerText,
     activeStep,
+    // 队列 / 双方对比
+    queueLabel,
+    queueSub,
+    composition,
+    prediction,
     // 双方阵容
     blueTeam,
     redTeam,

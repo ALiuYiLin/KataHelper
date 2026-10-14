@@ -231,7 +231,7 @@ export interface LcuItem {
   iconPath: string
 }
 
-/** 选人阶段的一名玩家（**未在本机实测**，字段取自官方 schema，全部可选） */
+/** 选人阶段的一名玩家（字段取自官方 schema `TeamBuilderDirect-ChampSelectPlayerSelection`） */
 export interface ChampSelectPlayer {
   cellId?: number
   championId?: number
@@ -247,6 +247,17 @@ export interface ChampSelectPlayer {
   nameVisibilityType?: string
   obfuscatedPuuid?: string
   obfuscatedSummonerId?: number
+  /** schema 里就带名字（国服可能返回空串，所以仍保留批量解析兜底） */
+  gameName?: string
+  tagLine?: string
+  internalName?: string
+  playerAlias?: string
+  playerType?: string
+  pickTurn?: number
+  pickMode?: number
+  /** 补位（真实字段，可以显示「补位」标记） */
+  isAutofilled?: boolean
+  isHumanoid?: boolean
 }
 
 /** 选人动作（**未实测**） */
@@ -285,6 +296,59 @@ export interface ChampSelectSession {
   hasSimultaneousBans?: boolean
   hasSimultaneousPicks?: boolean
   chatDetails?: unknown
+  /** 队列 id（schema 确认有这个字段，队列名不用再猜） */
+  queueId?: number
+  gameId?: number
+  id?: string
+  isSpectating?: boolean
+  isLegacyChampSelect?: boolean
+  /** 大乱斗等模式的替补席 */
+  benchEnabled?: boolean
+  benchChampions?: { championId?: number; isPriority?: boolean }[]
+  allowRerolling?: boolean
+  rerollsRemaining?: number
+  /** 换位合约（只用来判断「有换位请求」，不解析细节） */
+  tradesState?: unknown
+  pickOrderSwaps?: unknown[]
+  positionSwaps?: unknown[]
+}
+
+/**
+ * 大厅（GET /lol-lobby/v2/lobby；不在大厅时 404）。
+ * 字段取自官方 schema `LolLobbyLobbyDto` / `LolLobbyLobbyParticipantDto`。
+ *
+ * 选人阶段唯一的「真实开黑线索」：`members` 是**一起排队的人**。
+ * 注意会话本身没有 party 字段，所以组队标记只能从这里来。
+ */
+export interface LolLobbyLobby {
+  partyId?: string
+  partyType?: string
+  members?: LolLobbyMember[]
+  localMember?: LolLobbyMember
+  gameConfig?: {
+    queueId?: number
+    gameMode?: string
+    isCustom?: boolean
+    maxLobbySize?: number
+    maxTeamSize?: number
+    premadeSizeAllowed?: boolean
+    allowablePremadeSizes?: number[]
+  }
+}
+
+/** 大厅成员（开黑分组就看它的 summonerId / puuid） */
+export interface LolLobbyMember {
+  puuid?: string
+  summonerId?: number
+  summonerName?: string
+  summonerLevel?: number
+  summonerIconId?: number
+  isLeader?: boolean
+  isBot?: boolean
+  ready?: boolean
+  teamId?: number
+  firstPositionPreference?: string
+  secondPositionPreference?: string
 }
 
 /** 对局阶段（GET /lol-gameflow/v1/gameflow-phase，返回字符串枚举，未在游戏里时为 "None"） */

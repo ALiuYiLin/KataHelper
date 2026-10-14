@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import ChampionPanel from './ChampionPanel.vue'
 import TeamColumn from './TeamColumn.vue'
-import { COMPOSITION_MOCK, PHASE_STEPS, PREDICTION_MOCK, QUEUE_MOCK } from './mock'
+import { PHASE_STEPS } from './mock'
 import { useChampSelect } from './useChampSelect'
 
 /**
@@ -15,6 +15,10 @@ const {
   phaseChip,
   timerText,
   activeStep,
+  queueLabel,
+  queueSub,
+  composition,
+  prediction,
   blueTeam,
   redTeam,
   banTotal,
@@ -104,8 +108,8 @@ const metricTone: Record<string, string> = {
       <!-- MatchStatus -->
       <section class="status">
         <div class="status__queue">
-          <span class="status__queue-name">{{ QUEUE_MOCK.queue }}</span>
-          <span class="status__queue-sub">{{ QUEUE_MOCK.sub }}</span>
+          <span class="status__queue-name">{{ queueLabel }}</span>
+          <span class="status__queue-sub">{{ queueSub }}</span>
         </div>
         <span class="status__vdiv" />
         <div class="status__steps">
@@ -156,10 +160,10 @@ const metricTone: Record<string, string> = {
           <header class="compose__head">
             <span class="compose__title">阵容分析</span>
             <span class="compose__flex" />
-            <span class="compose__sub">{{ COMPOSITION_MOCK.sub }}</span>
+            <span class="compose__sub">{{ composition.sub }}</span>
           </header>
           <div class="compose__damage">
-            <div v-for="row in COMPOSITION_MOCK.damage" :key="row.label" class="damage">
+            <div v-for="row in composition.damage" :key="row.label" class="damage">
               <div class="damage__top">
                 <span class="damage__pct" :style="{ color: row.color }">{{ row.pct }}</span>
                 <span class="damage__label">{{ row.label }}</span>
@@ -172,7 +176,7 @@ const metricTone: Record<string, string> = {
             </div>
           </div>
           <div class="compose__metrics">
-            <div v-for="metric in COMPOSITION_MOCK.metrics" :key="metric.label" class="metric">
+            <div v-for="metric in composition.metrics" :key="metric.label" class="metric">
               <span class="metric__label">{{ metric.label }}</span>
               <span class="metric__flex" />
               <span class="metric__value" :class="metricTone[metric.tone]">{{ metric.value }}</span>
@@ -182,24 +186,22 @@ const metricTone: Record<string, string> = {
 
         <section class="predict">
           <header class="predict__head">
-            <span class="predict__title">对局预测</span>
+            <span class="predict__title">段位对比</span>
             <span class="predict__flex" />
-            <span class="predict__sub">{{ PREDICTION_MOCK.sub }}</span>
+            <span class="predict__sub">{{ prediction.sub }}</span>
           </header>
           <div class="predict__bar">
-            <div
-              class="predict__share predict__share--blue"
-              :style="{ flex: PREDICTION_MOCK.blue }">
-              <span>{{ PREDICTION_MOCK.blue }}%</span>
+            <div class="predict__share predict__share--blue" :style="{ flex: prediction.blue }">
+              <span>{{ prediction.blue }}%</span>
             </div>
-            <div class="predict__share predict__share--red" :style="{ flex: PREDICTION_MOCK.red }">
-              <span>{{ PREDICTION_MOCK.red }}%</span>
+            <div class="predict__share predict__share--red" :style="{ flex: prediction.red }">
+              <span>{{ prediction.red }}%</span>
             </div>
           </div>
           <div class="predict__labels">
-            <span class="predict__left">{{ PREDICTION_MOCK.left }}</span>
+            <span class="predict__left">{{ prediction.left }}</span>
             <span class="predict__flex" />
-            <span class="predict__right">{{ PREDICTION_MOCK.right }}</span>
+            <span class="predict__right">{{ prediction.right }}</span>
           </div>
         </section>
       </section>

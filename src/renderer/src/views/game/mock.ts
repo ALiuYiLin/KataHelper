@@ -58,98 +58,24 @@ export function partyAssignment(partyId: number): PartyAssignment {
   }
 }
 
-/**
- * 编组方案：**优先按名字匹配**（真实会话里玩家名字对得上，就用真实的那几个人）；
- * 一队名字全部对不上时，改用 `PARTY_SLOT_MOCK` 的槽位顺序兜底（蓝 2+2+1 / 红 3+1+1）。
- */
-export const PARTY_NAME_MOCK: Record<string, { side: PartySide; group: number }> = {
-  // 蓝色方 · 组队1（靛蓝）
-  Nightfall: { side: 'blue', group: 1 },
-  小怪兽阿布: { side: 'blue', group: 1 },
-  // 蓝色方 · 组队2（青绿）
-  RiftWalker: { side: 'blue', group: 2 },
-  沉默的羔羊: { side: 'blue', group: 2 },
-  // Hide on bush = 你（单排，无标记）
-  // 红色方 · 组队3（紫罗兰）
-  一只小狐狸: { side: 'red', group: 3 },
-  K1lljoy: { side: 'red', group: 3 },
-  月下独狼: { side: 'red', group: 3 }
-  // DarkPhoenix / Seraphine = 无标记
-}
-
-/** 名字对不上时的槽位兜底（下标 = 队伍内第几个人，null = 该槽位无标记） */
-export const PARTY_SLOT_MOCK: Record<PartySide, (number | null)[]> = {
-  blue: [1, 1, 2, 2, null],
-  red: [null, 3, 3, 3, null]
-}
-
-/** 归一化后的组队名单 key → 组号（避免每次遍历） */
-const PARTY_LOOKUP: Record<PartySide, Map<string, number>> = {
-  blue: new Map(),
-  red: new Map()
-}
-for (const [mockName, entry] of Object.entries(PARTY_NAME_MOCK)) {
-  PARTY_LOOKUP[entry.side].set(mockName.trim().toLowerCase(), entry.group)
-}
-
-/** 名字只按名字匹配（**不做槽位兜底**）：命中 = 真实会话里这位玩家确实属于设计稿那一组 */
-export function matchPartyGroup(side: PartySide, name: string): PartyAssignment | null {
-  const group = PARTY_LOOKUP[side].get((name ?? '').trim().toLowerCase())
-  return group === undefined ? null : partyAssignment(group)
-}
-
-/**
- * 槽位兜底：真实会话里**一个名字都对不上**（例如国服名字与设计稿不同）时，
- * 按设计稿的编组方案给槽位顺序分组（蓝 2+2+1 / 红 3+1+1）。
+/*
+ * 原来的「按名字匹配设计稿名单 + 槽位兜底（蓝 2+2+1 / 红 3+1+1）」编组方案已经删掉：
+ * 真实对局里它会显示**根本不存在**的开黑分组，比不显示更糟。
  *
- * 只在「该队名字全部对不上」时使用 —— 否则设计稿里明确无标记的 DarkPhoenix / Seraphine
- * 会被槽位吞进组队3。
+ * 现在只保留一种真实标记：`partyAssignment(1)` = 「和我一起排队的人」，
+ * 数据来自大厅 `GET /lol-lobby/v2/lobby` 的 members（见 useChampSelect.ts 的 captureLobby）。
+ * 会话拿到的是哪个组、敌人有没有开黑，LCU 都不暴露，所以认不出来就不标。
  */
-export function slotPartyGroup(side: PartySide, slot: number): PartyAssignment | null {
-  const fallback = PARTY_SLOT_MOCK[side]?.[slot]
-  return typeof fallback === 'number' ? partyAssignment(fallback) : null
-}
 
 /** 我的选择面板 Background（设计稿 Showcase 的渐变） */
 // TODO(数据源): LCU / DDragon 都没有「英雄主题色」字段（champion-summary 只有 squarePortraitPath），
 // 皮肤原画在 LCU 端口上而 index.html 的 CSP 只放行 DDragon 图片，先保留设计稿渐变。
 export const SHOWCASE_GRADIENT = 'linear-gradient(160deg, #584179 0%, #1a2230 100%)'
 
-/** 队列名与副标题（设计稿 MatchStatus 的左侧） */
-// TODO(数据源): 队列 id 要 /lol-gameflow/v1/session 的 gameData.queue（不在选人时返回 404，
-// 本机没进过选人状态、字段无法实测），大区名要 /lol-platform-config 或 configStore.platformId，
-// 「队列中 N 位好友」要 /lol-chat/v1/friends。三样都拿到后再替换这段文案。
-export const QUEUE_MOCK = {
-  queue: '单双排位 · 征召模式',
-  sub: '艾欧尼亚 · 队列中 2 位好友'
-}
-
-/** 阵容分析（己方五人伤害构成 + 三项能力） */
-// TODO(数据源): LCU 与 DDragon 都没有阵容分析 / 伤害构成 / 控制与团战能力接口。
-// 只能自己长期统计对局：/lol-match-history/v1/game-timelines/{gameId} 有分均经济与伤害，
-// 但目前没有封装，也没有英雄定位评分表，先保留设计稿文案。
-export const COMPOSITION_MOCK = {
-  sub: '己方五人伤害构成',
-  damage: [
-    { pct: '42%', label: '物理伤害', width: 27, color: 'var(--loss)' },
-    { pct: '38%', label: '魔法伤害', width: 24, color: 'var(--blade-strong)' },
-    { pct: '20%', label: '真实伤害', width: 13, color: 'var(--blade-gold)' }
-  ],
-  metrics: [
-    { label: '控制能力', value: '强', tone: 'win' },
-    { label: '团战能力', value: '均衡', tone: 'blade' },
-    { label: '分推压力', value: '中等', tone: 'gold' }
-  ]
-}
-
-/** 对局预测（双方胜率条） */
-// TODO(数据源): LCU 没有胜负预测接口。可用的原料是双方段位（v2/tiers，已接）
-// 与双方近期战绩（products/lol/{puuid}/matches，敌人 puuid 常常是 obfuscated 拿不到），
-// 也没有现成的胜率模型，先保留设计稿数值。
-export const PREDICTION_MOCK = {
-  sub: '基于近 30 日数据',
-  blue: 54,
-  red: 46,
-  left: '蓝色方 略占优势',
-  right: '红色方 46%'
-}
+/*
+ * QUEUE_MOCK / COMPOSITION_MOCK / PREDICTION_MOCK 已经删掉，改成真实数据：
+ * - 队列名 / 副标题 → 会话的 `queueId`（官方 schema 确认）+ 静态队列表 + 大厅开黑人数
+ * - 阵容分析 → 按 DDragon 英雄定位统计我方物理/魔法倾向与职能人数（百分比 = 人数占比）
+ * - 对局预测 → 双方**平均段位**对比（LCU 没有胜负预测接口，所以不编胜率）
+ * 见 useChampSelect.ts 的 queueLabel / queueSub / composition / prediction。
+ */
