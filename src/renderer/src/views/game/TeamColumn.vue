@@ -1,66 +1,31 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
-import { useChampionStore } from '@renderer/store/champion'
-import { useSummonerStore } from '@renderer/store/summoner'
-import { getChampionIconUrl } from '@renderer/utils'
-import type { ChampRef, MockPlayer, MockTeam } from './mock'
-
-/**
- * 英雄引用 → 展示用数据。
- * 英雄列表与图标是**真实数据**（DDragon，connect 时已填进 useChampionStore），
- * 拿到就用真名 / 真图标，拿不到才回落到设计稿里的文案。
- * 查不到时返回 undefined，避免拼出 `undefined.png`。
- */
-function champOf(ref: ChampRef): { name: string; initial: string; icon?: string } | undefined {
-  const store = useChampionStore()
-  const all = Object.values(store.champions ?? {}) as { key: string; id: string; name: string }[]
-  const hit =
-    (ref.id !== undefined ? all.find((item) => String(item.key) === String(ref.id)) : undefined) ??
-    (ref.name ? all.find((item) => item.name === ref.name) : undefined)
-  if (hit) {
-    return {
-      name: hit.name,
-      initial: hit.name.slice(0, 1),
-      icon: getChampionIconUrl(Number(hit.key))
-    }
-  }
-  if (!ref.name) return undefined
-  return { name: ref.name, initial: ref.name.slice(0, 1) }
-}
-
-function champName(ref?: ChampRef): string {
-  return (ref ? champOf(ref)?.name : '') || '?'
-}
+import type { PlayerView, TeamView } from './types'
 
 const props = defineProps<{
-  team: MockTeam
-  /** 禁选总数（设计稿：已禁用 5 / 10） */
+  team: TeamView
+  /** 双方禁选上限（session.bans.numBans；拿不到时用双方实际禁选数） */
   banTotal: number
 }>()
 
-const summoner = useSummonerStore()
-
-/** 本机召唤师用真实数据（名字 / 段位），其余玩家没有数据源，用设计稿的 mock */
-function playerName(player: MockPlayer): string {
-  if (player.me && summoner.gameName) return summoner.gameName
-  return player.name
-}
-
-/** 本机召唤师：mock 里没有段位时用 store 里真实的排位信息 */
-function playerRank(player: MockPlayer): string {
-  if (player.me && !player.rank) return summoner.soloLabel
-  return player.rank ?? '未定级'
-}
-
-/** 设计稿里胜率低于 50% 用红色（「胜率 49%」那一行） */
+/** 设计稿里胜率低于 50% 用红色 */
 function lowWinRate(text?: string): boolean {
   if (!text) return false
   const value = Number.parseInt(text.replace(/[^\d]/g, ''), 10)
   return Number.isFinite(value) && value < 50
 }
 
-const banNames = computed(() => props.team.bans.map((ban) => champName(ban)))
+/** 玩家槽位的图：已选/预选英雄 > 召唤师头像（profileIconId） */
+function slotIcon(player: PlayerView): string | undefined {
+  return player.pick?.icon ?? player.profileIcon
+}
+
+function slotInitial(player: PlayerView): string {
+  return player.pick?.initial || player.name.slice(0, 1) || '?'
+}
+
+const bans = computed(() => props.team.bans)
 /** 设计稿里禁选方块只显示首字，悬停时给出完整英雄名 */
 const hoveredBan = ref(-1)
 </script>
@@ -72,34 +37,35 @@ const hoveredBan = ref(-1)
       <span class="team__name">{{ team.name }}</span>
       <span class="team__badge">{{ team.badge }}</span>
       <span class="team__flex" />
-      <span class="team__ban-label">已禁用 {{ team.bans.length }} / {{ banTotal }}</span>
+      <span class="team__ban-label">已禁用 {{ bans.length }} / {{ banTotal }}</span>
     </header>
 
     <div class="team__players">
       <div
         v-for="player in team.players"
-        :key="`${player.order}-${player.name}`"
+        :key="player.key"
         class="player"
         :class="{ 'player--me': player.me }">
         <div class="player__slot">
           <Avatar
             :size="44"
             :radius="12"
-            :initial="champName(player.pick)"
-            :src="player.pick ? champOf(player.pick)?.icon : undefined"
-            :color="player.pick ? 'var(--slot)' : 'var(--bg-app)'"
-            :alt="champName(player.pick)" />
+            :initial="slotInitial(player)"
+            :src="slotIcon(player)"
+            color="var(--slot)"
+            :alt="player.name" />
           <span class="player__order">{{ player.order }}</span>
         </div>
 
         <div class="player__info">
           <div class="player__name-row">
-            <span class="player__name">{{ playerName(player) }}</span>
+            <span class="player__name">{{ player.name }}</span>
             <span v-if="player.me" class="player__tag player__tag--me">你</span>
-            <span v-else-if="player.tag" class="player__tag">{{ player.tag }}</span>
+            <!-- TODO(数据源): 设计稿里队友的「组队」标签需要大厅 / party 数据，
+                 champ-select 会话里没有 partyId（只能看到 cellId/puuid），等接 /lol-lobby 后再补 -->
           </div>
           <div class="player__rank-row">
-            <span class="player__rank">{{ playerRank(player) }}</span>
+            <span class="player__rank">{{ player.rank }}</span>
             <span
               v-if="player.winRate"
               class="player__wr"
@@ -109,23 +75,10 @@ const hoveredBan = ref(-1)
           </div>
         </div>
 
-        <div class="player__mains">
-          <span
-            v-for="(main, index) in player.mains"
-            :key="`${main.name}-${index}`"
-            class="player__main"
-            :title="champName(main)">
-            {{ champOf(main)?.initial ?? '?' }}
-          </span>
-        </div>
-
-        <div class="player__form">
-          <span
-            v-for="(win, index) in player.form"
-            :key="index"
-            class="player__dot"
-            :class="win ? 'player__dot--win' : 'player__dot--loss'" />
-        </div>
+        <!-- TODO(数据源): 设计稿的「常用英雄」两格需要别人的熟练度
+             （/lol-champion-mastery/v1/scouting，body 结构本机没实测）或逐人拉对局历史，
+             现在没有数据源，先不渲染，避免给真实玩家编造常用英雄 -->
+        <!-- TODO(数据源): 近 5 场胜负点同样没有批量接口，敌人的 puuid 还常常是 obfuscated 的 -->
       </div>
     </div>
 
@@ -141,20 +94,20 @@ const hoveredBan = ref(-1)
       </div>
       <div class="bans__list">
         <div
-          v-for="(ban, index) in team.bans"
-          :key="`${ban.name}-${index}`"
+          v-for="(ban, index) in bans"
+          :key="ban.id"
           class="ban"
-          :title="banNames[index]"
+          :title="ban.name"
           @mouseenter="hoveredBan = index"
           @mouseleave="hoveredBan = -1">
           <Avatar
             :size="30"
             :radius="9"
-            :initial="banNames[index].slice(0, 1) || '?'"
-            :src="champOf(ban)?.icon"
+            :initial="ban.initial"
+            :src="ban.icon"
             color="var(--slot)"
-            :alt="banNames[index]" />
-          <span v-if="hoveredBan === index" class="ban__name">{{ banNames[index] }}</span>
+            :alt="ban.name" />
+          <span v-if="hoveredBan === index" class="ban__name">{{ ban.name }}</span>
         </div>
       </div>
     </div>
@@ -321,41 +274,6 @@ const hoveredBan = ref(-1)
 }
 .player__wr--low {
   color: var(--loss);
-}
-.player__mains {
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
-.player__main {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-hover);
-  color: #fff;
-  font-family: var(--font-cn);
-  font-size: 11px;
-  font-weight: 700;
-}
-.player__form {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.player__dot {
-  width: 8px;
-  height: 12px;
-  border-radius: 3px;
-}
-.player__dot--win {
-  background: var(--win);
-}
-.player__dot--loss {
-  background: var(--loss);
 }
 
 .bans {

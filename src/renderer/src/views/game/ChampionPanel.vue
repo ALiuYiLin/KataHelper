@@ -1,35 +1,48 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import { getItemIconUrl } from '@renderer/store'
-import { useChampionStore } from '@renderer/store/champion'
-import { getChampionIconUrl } from '@renderer/utils'
-import { ITEMS_MOCK, MY_PICK_MOCK, RUNES_MOCK, SPELLS_MOCK, type ChampRef } from './mock'
+import type { BuildView, ImportState, MyPickView, RuneRowView } from './types'
+import { SHOWCASE_GRADIENT } from './mock'
 
-/**
- * 英雄引用 → 展示用数据。英雄名与头像是**真实数据**（DDragon），
- * 查不到时回落到设计稿文案；再查不到返回 undefined，不拼 `undefined.png`。
- */
-function champOf(ref?: ChampRef): { name: string; initial: string; icon?: string } | undefined {
-  if (!ref) return undefined
-  const store = useChampionStore()
-  const all = Object.values(store.champions ?? {}) as { key: string; id: string; name: string }[]
-  const hit =
-    (ref.id !== undefined ? all.find((item) => String(item.key) === String(ref.id)) : undefined) ??
-    (ref.name ? all.find((item) => item.name === ref.name) : undefined)
-  if (hit) {
-    return {
-      name: hit.name,
-      initial: hit.name.slice(0, 1),
-      icon: getChampionIconUrl(Number(hit.key))
-    }
+const props = defineProps<{
+  pick: MyPickView
+  /** 推荐符文（真实 getRecommendedPerkPages，第一套） */
+  runes: RuneRowView[]
+  runeError: string
+  build: BuildView | null
+  buildPriceText: string
+  /** itemId → DDragon 图标（getItemIconUrl 在 store 为空时返回空串） */
+  buildIcons: Record<number, string>
+  importState: ImportState
+  canImport: boolean
+}>()
+
+const emit = defineEmits<{ import: [] }>()
+
+const champion = computed(() => props.pick.champion)
+const watermark = computed(() => champion.value?.initial ?? '?')
+
+/** 6 个出装格子：有统计就显示真实装备，没有就用设计稿的序号占位 */
+const itemSlots = computed<{ id: number; icon?: string }[]>(() => {
+  const items = props.build?.items ?? []
+  if (items.length) {
+    return items.map((item) => ({ id: item.id, icon: props.buildIcons[item.id] }))
   }
-  if (!ref.name) return undefined
-  return { name: ref.name, initial: ref.name.slice(0, 1) }
-}
+  return Array.from({ length: 6 }, (_, index) => ({ id: -index - 1, icon: undefined }))
+})
 
-const champion = champOf(MY_PICK_MOCK.champion)
-const watermark = champion?.initial ?? '?'
-const itemIds = ITEMS_MOCK.ids
+const applyLabel = computed(() => {
+  if (props.importState.status === 'loading') return '导入中…'
+  if (props.importState.status === 'done') return '符文已导入'
+  if (props.importState.status === 'error') return '重新导入符文'
+  return '导入符文与出装'
+})
+
+const applyTone = computed(() => {
+  if (props.importState.status === 'done') return 'pick__msg--done'
+  if (props.importState.status === 'error') return 'pick__msg--error'
+  return ''
+})
 </script>
 
 <template>
@@ -39,26 +52,28 @@ const itemIds = ITEMS_MOCK.ids
       <span class="pick__flex" />
       <span class="pick__role">
         <AppIcon name="target" :size="11" />
-        <span>{{ MY_PICK_MOCK.role }}</span>
+        <span>{{ pick.role }}</span>
       </span>
     </header>
 
-    <div class="pick__showcase" :style="{ background: MY_PICK_MOCK.showcase }">
+    <div class="pick__showcase" :style="{ background: SHOWCASE_GRADIENT }">
       <img v-if="champion?.icon" class="pick__art" :src="champion.icon" alt="" />
       <span class="pick__watermark">{{ watermark }}</span>
       <div class="pick__showcase-body">
-        <span class="pick__name">{{ champion?.name ?? '?' }}</span>
-        <span class="pick__subtitle">{{ MY_PICK_MOCK.subtitle }}</span>
-        <span class="pick__mastery">{{ MY_PICK_MOCK.mastery }}</span>
+        <span class="pick__name">{{ champion?.name ?? '尚未选择英雄' }}</span>
+        <span class="pick__subtitle">{{ pick.subtitle }}</span>
+        <span class="pick__mastery">{{ pick.mastery }}</span>
       </div>
       <div class="pick__spells">
         <span
-          v-for="spell in SPELLS_MOCK"
-          :key="spell.name"
+          v-for="(spell, index) in pick.spells"
+          :key="index"
           class="pick__spell"
-          :class="{ 'pick__spell--gold': spell.gold }"
-          :title="spell.name">
-          <AppIcon :name="spell.icon" :size="16" />
+          :class="{ 'pick__spell--gold': index === 0 }"
+          :title="spell.name || '召唤师技能未同步'">
+          <img v-if="spell.icon" class="pick__spell-icon" :src="spell.icon" alt="" />
+          <!-- 拿不到真实技能图标时沿用设计稿的占位图标 -->
+          <AppIcon v-else :name="spell.fallback" :size="16" />
         </span>
       </div>
     </div>
@@ -69,7 +84,7 @@ const itemIds = ITEMS_MOCK.ids
         <span class="block__flex" />
         <span class="block__action">一键应用</span>
       </header>
-      <div v-for="rune in RUNES_MOCK" :key="rune.keystone" class="rune">
+      <div v-for="rune in runes" :key="rune.tree" class="rune">
         <span class="rune__icon" :style="{ background: rune.color }">
           <AppIcon :name="rune.icon" :size="14" />
         </span>
@@ -79,37 +94,48 @@ const itemIds = ITEMS_MOCK.ids
         </span>
         <AppIcon name="chevron-right" :size="14" class="rune__chev" />
       </div>
+      <span v-if="!runes.length" class="block__empty">{{ runeError || '暂无推荐符文' }}</span>
     </section>
 
     <section class="block">
       <header class="block__head">
         <span class="block__title">推荐出装</span>
         <span class="block__flex" />
-        <span class="block__action block__action--gold">{{ ITEMS_MOCK.price }}</span>
+        <span class="block__action block__action--gold">{{ buildPriceText }}</span>
       </header>
       <div class="items">
         <span
-          v-for="(itemId, index) in itemIds"
-          :key="itemId"
+          v-for="(item, index) in itemSlots"
+          :key="item.id"
           class="item"
-          :class="{ 'item--core': index < 3 }">
-          <img
-            v-if="getItemIconUrl(itemId)"
-            class="item__icon"
-            :src="getItemIconUrl(itemId)"
-            alt="" />
+          :class="{ 'item--core': index < 3 }"
+          :title="build?.items[index]?.name ?? ''">
+          <img v-if="item.icon" class="item__icon" :src="item.icon" alt="" />
           <span v-else class="item__idx">{{ index + 1 }}</span>
         </span>
       </div>
+      <span v-if="build && !build.items.length" class="block__empty">
+        近期没有玩过这个英雄，暂无常用出装
+      </span>
     </section>
 
     <span class="pick__grow" />
 
-    <!-- 导入符文 / 出装需要 LCU 的 perks 与 item-set 封装，项目里没有实现 -->
-    <!-- TODO(数据源): 接 LCU /lol-perks/v1/pages 与 /lol-item-sets/v1/item-sets 后才能真的导入 -->
-    <button class="pick__apply" type="button" aria-disabled="true" disabled>
+    <span v-if="importState.message" class="pick__msg" :class="applyTone">
+      {{ importState.message }}
+    </span>
+    <button
+      class="pick__apply"
+      type="button"
+      :disabled="!canImport"
+      :title="
+        canImport
+          ? '把推荐符文页导入客户端（名称：卡特助手 · 英雄名）'
+          : '选好英雄并拿到推荐符文后才能导入'
+      "
+      @click="emit('import')">
       <AppIcon name="download" :size="16" />
-      <span>导入符文与出装</span>
+      <span>{{ applyLabel }}</span>
     </button>
   </section>
 </template>
@@ -229,9 +255,15 @@ const itemIds = ITEMS_MOCK.ids
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
+  overflow: hidden;
 }
 .pick__spell--gold {
   color: var(--blade-gold);
+}
+.pick__spell-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .block {
@@ -261,6 +293,11 @@ const itemIds = ITEMS_MOCK.ids
 .block__action--gold {
   font-family: var(--font-body);
   color: var(--blade-gold);
+}
+.block__empty {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .rune {
@@ -338,6 +375,18 @@ const itemIds = ITEMS_MOCK.ids
   flex: 1;
   min-height: 0;
 }
+.pick__msg {
+  flex: none;
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.pick__msg--done {
+  color: var(--win);
+}
+.pick__msg--error {
+  color: var(--loss);
+}
 .pick__apply {
   flex: none;
   height: 42px;
@@ -351,6 +400,7 @@ const itemIds = ITEMS_MOCK.ids
   font-family: var(--font-cn);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 .pick__apply:disabled {
   cursor: not-allowed;

@@ -1,0 +1,92 @@
+/**
+ * 对局助手 · 选人阶段的展示模型。
+ *
+ * 这些类型都是「由真实 LCU 数据拼出来的展示行」，不是接口 DTO：
+ * `ChampSelect*` 的字段全部可选（见 `types/lcu.ts` 的说明），缺字段时这里会降级成
+ * 占位文案（如「未知玩家」「未定级」），组件拿到的一定是可直接渲染的值。
+ */
+
+/** 英雄展示项（选人槽位 / 禁用槽位） */
+export interface ChampView {
+  id: number
+  name: string
+  initial: string
+  /** 拿不到 DDragon 数据时为空串，Avatar 会用首字兜底 */
+  icon?: string
+}
+
+/** 一名玩家的展示行 */
+export interface PlayerView {
+  key: string
+  cellId: number
+  name: string
+  /** 本机召唤师 */
+  me: boolean
+  /** 段位文案；批量段位拿不到就是「未定级」 */
+  rank: string
+  /** 只有自己能从 summoner store 算出真实胜率；其他玩家没有数据源 */
+  winRate?: string
+  /** 选人顺序（右下角小圆圈） */
+  order: number
+  /** 分路（assignedPosition） */
+  position?: string
+  /** 已锁定/预选的英雄 */
+  pick?: ChampView
+  /** true = championId 已锁定，false = 只是预选（championPickIntent） */
+  championLocked?: boolean
+  /** 召唤师头像（profileIconId + DDragon） */
+  profileIcon?: string
+}
+
+export interface TeamView {
+  side: 'blue' | 'red'
+  name: string
+  badge: string
+  players: PlayerView[]
+  bans: ChampView[]
+}
+
+/** 推荐符文的一行（设计稿是「主系 / 副系」两行） */
+export interface RuneRowView {
+  tree: string
+  keystone: string
+  icon: string
+  color: string
+}
+
+/** 我的选择面板 */
+export interface SpellView {
+  /** LCU 的 spell1Id / spell2Id，0 表示还没同步 */
+  id: number
+  name: string
+  icon?: string
+  /** 拿不到真实图标时用的设计稿占位图标名 */
+  fallback: string
+}
+
+export interface MyPickView {
+  role: string
+  champion?: ChampView
+  subtitle: string
+  mastery: string
+  spells: SpellView[]
+}
+
+/** 推荐出装（用自己近期该英雄的常用出装聚合） */
+export interface BuildView {
+  items: { id: number; name: string }[]
+  /** LCU items.json 的 priceTotal 求和 */
+  price: number
+  /** 参与统计的场次数 */
+  sample: number
+}
+
+export type ImportStatus = 'idle' | 'loading' | 'done' | 'error'
+
+export interface ImportState {
+  status: ImportStatus
+  message: string
+}
+
+/** 选人会话的三种页面状态 + 首次读取中 */
+export type PageStatus = 'loading' | 'active' | 'idle' | 'offline'

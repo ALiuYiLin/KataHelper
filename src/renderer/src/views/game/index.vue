@@ -1,33 +1,56 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import { useSummonerStore } from '@renderer/store/summoner'
 import ChampionPanel from './ChampionPanel.vue'
 import TeamColumn from './TeamColumn.vue'
-import {
-  AUTO_ACCEPT_MOCK,
-  COMPOSITION_MOCK,
-  PHASE_ACTIVE_STEP,
-  PHASE_CHIP_MOCK,
-  PHASE_STEPS,
-  PREDICTION_MOCK,
-  QUEUE_MOCK,
-  TEAMS_MOCK
-} from './mock'
-
-const summoner = useSummonerStore()
-
-/** 自动接受开关：纯本地状态，项目里没有任何自动接受实现，不落盘也不发请求 */
-const autoAccept = ref(AUTO_ACCEPT_MOCK.on)
+import { COMPOSITION_MOCK, PHASE_STEPS, PREDICTION_MOCK, QUEUE_MOCK } from './mock'
+import { useChampSelect } from './useChampSelect'
 
 /**
- * 设计稿 TeamsRow 的子节点顺序就是「蓝色方 → 我的选择 → 红色方」，
- * 这里照抄设计稿的层级与顺序。
+ * 选人会话 / 双方玩家 / 我的选择 / 推荐符文 / 推荐出装 / 自动接受
+ * 全部来自真实 LCU 数据，见 ./useChampSelect.ts。
  */
-const blueTeam = computed(() => TEAMS_MOCK.find((team) => team.side === 'blue') ?? TEAMS_MOCK[0])
-const redTeam = computed(() => TEAMS_MOCK.find((team) => team.side === 'red') ?? TEAMS_MOCK[1])
-/** 双方禁选加起来是设计稿里的 5 / 10 */
-const banTotal = computed(() => blueTeam.value.bans.length + redTeam.value.bans.length)
+const {
+  status,
+  phaseChip,
+  timerText,
+  activeStep,
+  blueTeam,
+  redTeam,
+  banTotal,
+  myPick,
+  runeRows,
+  runeError,
+  build,
+  buildPriceText,
+  buildIcons,
+  importState,
+  canImport,
+  importRunes,
+  autoAccept,
+  autoAcceptMessage,
+  autoAcceptFailed
+} = useChampSelect()
+
+/** 自动接受开关：只存本地状态（不落盘），打开后轮询 ready-check 并自动同意 */
+const AUTO_ACCEPT_HINT = '开启后会自动接受对局'
+
+const emptyIcon = computed(() => {
+  if (status.value === 'offline') return 'server'
+  return 'swords'
+})
+
+const emptyTitle = computed(() => {
+  if (status.value === 'loading') return '正在读取选人会话…'
+  if (status.value === 'offline') return '未连接客户端'
+  return '当前不在选人阶段'
+})
+
+const emptySub = computed(() => {
+  if (status.value === 'loading') return '正在读取 LCU 选人会话（/lol-champ-select/v1/session）'
+  if (status.value === 'offline') return '请先启动英雄联盟客户端，并在「连接」页完成连接'
+  return '进入禁用/选用英雄阶段后，这里会显示双方阵容、我的选择、推荐符文与出装'
+})
 
 /** 阵容分析里三项能力的配色 */
 const metricTone: Record<string, string> = {
@@ -35,11 +58,6 @@ const metricTone: Record<string, string> = {
   blade: 'metric__value--blade',
   gold: 'metric__value--gold'
 }
-
-onMounted(() => {
-  // 只是为了让「你」这一行显示真实召唤师名字 / 段位；选人数据依旧没有来源
-  void summoner.load()
-})
 </script>
 
 <template>
@@ -48,114 +66,144 @@ onMounted(() => {
     <div class="topline">
       <div class="topline__phase">
         <span class="topline__pulse" />
-        <span class="topline__phase-text">{{ PHASE_CHIP_MOCK }}</span>
+        <span class="topline__phase-text">{{ phaseChip }}</span>
       </div>
       <span class="topline__flex" />
-      <div class="topline__auto">
-        <span class="topline__auto-label">{{ AUTO_ACCEPT_MOCK.label }}</span>
+      <div class="topline__auto" :title="AUTO_ACCEPT_HINT">
+        <span class="topline__auto-label">自动接受对局</span>
+        <span class="topline__auto-hint">{{ AUTO_ACCEPT_HINT }}</span>
         <span
           class="topline__knob"
           :class="{ 'topline__knob--on': autoAccept }"
           role="switch"
           :aria-checked="autoAccept"
+          :aria-label="AUTO_ACCEPT_HINT"
           @click="autoAccept = !autoAccept">
           <span class="topline__knob-dot" />
         </span>
         <span class="topline__auto-state">{{ autoAccept ? '开' : '关' }}</span>
+        <span
+          v-if="autoAcceptMessage"
+          class="topline__auto-msg"
+          :class="autoAcceptFailed ? 'topline__auto-msg--error' : 'topline__auto-msg--done'">
+          {{ autoAcceptMessage }}
+        </span>
       </div>
     </div>
 
-    <!-- MatchStatus -->
-    <section class="status">
-      <div class="status__queue">
-        <span class="status__queue-name">{{ QUEUE_MOCK.queue }}</span>
-        <span class="status__queue-sub">{{ QUEUE_MOCK.sub }}</span>
-      </div>
-      <span class="status__vdiv" />
-      <div class="status__steps">
-        <div v-for="(step, index) in PHASE_STEPS" :key="step" class="status__step">
-          <AppIcon
-            v-if="index < PHASE_ACTIVE_STEP"
-            name="circle-check"
-            :size="15"
-            class="status__step-done" />
-          <span
-            v-else
-            class="status__step-dot"
-            :class="{ 'status__step-dot--next': index === PHASE_ACTIVE_STEP }" />
-          <span
-            class="status__step-label"
-            :class="{ 'status__step-label--active': index === PHASE_ACTIVE_STEP }">
-            {{ step }}
-          </span>
+    <!-- 不在选人阶段（LCU 返回 404）：只显示空状态，不显示任何假的对局 -->
+    <section v-if="status !== 'active'" class="empty">
+      <span class="empty__icon">
+        <AppIcon :name="emptyIcon" :size="28" />
+      </span>
+      <span class="empty__title">{{ emptyTitle }}</span>
+      <span class="empty__sub">{{ emptySub }}</span>
+    </section>
+
+    <template v-else>
+      <!-- MatchStatus -->
+      <section class="status">
+        <div class="status__queue">
+          <span class="status__queue-name">{{ QUEUE_MOCK.queue }}</span>
+          <span class="status__queue-sub">{{ QUEUE_MOCK.sub }}</span>
         </div>
-      </div>
-      <span class="status__flex" />
-      <div class="status__timer">
-        <span class="status__timer-label">{{ QUEUE_MOCK.timerLabel }}</span>
-        <span class="status__timer-value">{{ QUEUE_MOCK.timerValue }}</span>
-        <span class="status__timer-unit">{{ QUEUE_MOCK.timerUnit }}</span>
-      </div>
-    </section>
-
-    <!-- TeamsRow：蓝色方 → 我的选择 → 红色方 -->
-    <section class="teams">
-      <TeamColumn :team="blueTeam" :ban-total="banTotal" />
-      <ChampionPanel />
-      <TeamColumn :team="redTeam" :ban-total="banTotal" />
-    </section>
-
-    <!-- BottomRow -->
-    <section class="bottom">
-      <section class="compose">
-        <header class="compose__head">
-          <span class="compose__title">阵容分析</span>
-          <span class="compose__flex" />
-          <span class="compose__sub">{{ COMPOSITION_MOCK.sub }}</span>
-        </header>
-        <div class="compose__damage">
-          <div v-for="row in COMPOSITION_MOCK.damage" :key="row.label" class="damage">
-            <div class="damage__top">
-              <span class="damage__pct" :style="{ color: row.color }">{{ row.pct }}</span>
-              <span class="damage__label">{{ row.label }}</span>
-            </div>
-            <span class="damage__bar">
-              <span
-                class="damage__fill"
-                :style="{ width: `${row.width}px`, background: row.color }" />
+        <span class="status__vdiv" />
+        <div class="status__steps">
+          <div v-for="(step, index) in PHASE_STEPS" :key="step" class="status__step">
+            <AppIcon
+              v-if="index < activeStep"
+              name="circle-check"
+              :size="15"
+              class="status__step-done" />
+            <span
+              v-else
+              class="status__step-dot"
+              :class="{ 'status__step-dot--next': index === activeStep }" />
+            <span
+              class="status__step-label"
+              :class="{ 'status__step-label--active': index === activeStep }">
+              {{ step }}
             </span>
           </div>
         </div>
-        <div class="compose__metrics">
-          <div v-for="metric in COMPOSITION_MOCK.metrics" :key="metric.label" class="metric">
-            <span class="metric__label">{{ metric.label }}</span>
-            <span class="metric__flex" />
-            <span class="metric__value" :class="metricTone[metric.tone]">{{ metric.value }}</span>
-          </div>
+        <span class="status__flex" />
+        <div class="status__timer">
+          <span class="status__timer-label">剩余</span>
+          <span class="status__timer-value">{{ timerText }}</span>
+          <span class="status__timer-unit">秒</span>
         </div>
       </section>
 
-      <section class="predict">
-        <header class="predict__head">
-          <span class="predict__title">对局预测</span>
-          <span class="predict__flex" />
-          <span class="predict__sub">{{ PREDICTION_MOCK.sub }}</span>
-        </header>
-        <div class="predict__bar">
-          <div class="predict__share predict__share--blue" :style="{ flex: PREDICTION_MOCK.blue }">
-            <span>{{ PREDICTION_MOCK.blue }}%</span>
-          </div>
-          <div class="predict__share predict__share--red" :style="{ flex: PREDICTION_MOCK.red }">
-            <span>{{ PREDICTION_MOCK.red }}%</span>
-          </div>
-        </div>
-        <div class="predict__labels">
-          <span class="predict__left">{{ PREDICTION_MOCK.left }}</span>
-          <span class="predict__flex" />
-          <span class="predict__right">{{ PREDICTION_MOCK.right }}</span>
-        </div>
+      <!-- TeamsRow：蓝色方 → 我的选择 → 红色方 -->
+      <section class="teams">
+        <TeamColumn :team="blueTeam" :ban-total="banTotal" />
+        <ChampionPanel
+          :pick="myPick"
+          :runes="runeRows"
+          :rune-error="runeError"
+          :build="build"
+          :build-price-text="buildPriceText"
+          :build-icons="buildIcons"
+          :import-state="importState"
+          :can-import="canImport"
+          @import="importRunes" />
+        <TeamColumn :team="redTeam" :ban-total="banTotal" />
       </section>
-    </section>
+
+      <!-- BottomRow -->
+      <section class="bottom">
+        <section class="compose">
+          <header class="compose__head">
+            <span class="compose__title">阵容分析</span>
+            <span class="compose__flex" />
+            <span class="compose__sub">{{ COMPOSITION_MOCK.sub }}</span>
+          </header>
+          <div class="compose__damage">
+            <div v-for="row in COMPOSITION_MOCK.damage" :key="row.label" class="damage">
+              <div class="damage__top">
+                <span class="damage__pct" :style="{ color: row.color }">{{ row.pct }}</span>
+                <span class="damage__label">{{ row.label }}</span>
+              </div>
+              <span class="damage__bar">
+                <span
+                  class="damage__fill"
+                  :style="{ width: `${row.width}px`, background: row.color }" />
+              </span>
+            </div>
+          </div>
+          <div class="compose__metrics">
+            <div v-for="metric in COMPOSITION_MOCK.metrics" :key="metric.label" class="metric">
+              <span class="metric__label">{{ metric.label }}</span>
+              <span class="metric__flex" />
+              <span class="metric__value" :class="metricTone[metric.tone]">{{ metric.value }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="predict">
+          <header class="predict__head">
+            <span class="predict__title">对局预测</span>
+            <span class="predict__flex" />
+            <span class="predict__sub">{{ PREDICTION_MOCK.sub }}</span>
+          </header>
+          <div class="predict__bar">
+            <div
+              class="predict__share predict__share--blue"
+              :style="{ flex: PREDICTION_MOCK.blue }">
+              <span>{{ PREDICTION_MOCK.blue }}%</span>
+            </div>
+            <div class="predict__share predict__share--red" :style="{ flex: PREDICTION_MOCK.red }">
+              <span>{{ PREDICTION_MOCK.red }}%</span>
+            </div>
+          </div>
+          <div class="predict__labels">
+            <span class="predict__left">{{ PREDICTION_MOCK.left }}</span>
+            <span class="predict__flex" />
+            <span class="predict__right">{{ PREDICTION_MOCK.right }}</span>
+          </div>
+        </section>
+      </section>
+    </template>
   </div>
 </template>
 
@@ -216,6 +264,11 @@ onMounted(() => {
   font-size: 12px;
   color: var(--text-secondary);
 }
+.topline__auto-hint {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
+}
 .topline__knob {
   width: 38px;
   height: 22px;
@@ -242,6 +295,54 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 600;
   color: var(--blade-strong);
+}
+.topline__auto-msg {
+  font-family: var(--font-cn);
+  font-size: 11px;
+}
+.topline__auto-msg--done {
+  color: var(--win);
+}
+.topline__auto-msg--error {
+  color: var(--loss);
+}
+
+/* ---------- 不在选人阶段的空状态 ---------- */
+.empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.empty__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blade-soft);
+  color: var(--blade-strong);
+}
+.empty__title {
+  font-family: var(--font-cn);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.empty__sub {
+  max-width: 420px;
+  text-align: center;
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 /* ---------- MatchStatus ---------- */
