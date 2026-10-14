@@ -1,29 +1,21 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { useRecordStore } from '@renderer/store'
 
-const pageNum = ref(1)
-const page = {
-  pageNext: (): void => {
-    pageNum.value += 1
-  },
-  pagePre: (): void => {
-    pageNum.value = pageNum.value === 1 ? 1 : pageNum.value - 1
-  }
-}
+const recordStore = useRecordStore()
 </script>
 
 <template>
   <div class="page">
     <div>
-      <input v-model="pageNum" type="text" />
-      <button @click="page.pagePre()">上一页</button>
-      <button @click="page.pageNext()">下一页</button>
-      <select name="" >
-        <option value="">20项</option>
+      <input v-model="recordStore.page" type="text" />
+      <button @click="recordStore.pagePre()">上一页</button>
+      <button @click="recordStore.pageNext()">下一页</button>
+      <select name="">
+        <option value="">{{ recordStore.pageRange }}项</option>
       </select>
     </div>
     <div>
-      <select name="" >
+      <select name="">
         <option value="">所有模式</option>
       </select>
     </div>

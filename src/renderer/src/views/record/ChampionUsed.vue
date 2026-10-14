@@ -1,79 +1,69 @@
 <template>
   <div class="champion-used">
-    <table>
-      <thead>
-        <tr>
-          <th>S2025</th>
-          <th>单双</th>
-          <th>灵活</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="i in 5" :key="'i' + i">
-          <td>
-            <div class="champion-used-left">
-              <img src="https://ddragon.leagueoflegends.com/cdn/15.16.1/img/champion/Aatrox.png" />
-              <div>
-                <p>Aatrox</p>
-                <p>战斗评分 180</p>
-              </div>
-            </div>
-          </td>
-          <td>
-            <div class="champion-used-center">
-              <p>3.15:1 KDA</p>
-              <p>8.9 / 4.6 / 5.4</p>
-            </div>
-          </td>
-          <td>
-            <div>
-              <p>59%</p>
-              <p>24场</p>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="top-bar">
+      <div>S2025</div>
+      <div>单双</div>
+      <div>灵活</div>
+    </div>
+    <div v-for="i in 5" :key="i + 'i'" class="champion-used-detail">
+      <div class="score">
+        <img src="https://ddragon.leagueoflegends.com/cdn/15.16.1/img/champion/Aatrox.png" />
+        <div>
+          <p>Aatrox</p>
+          <p>战斗评分 180</p>
+        </div>
+      </div>
+      <div class="kda">
+        <p>3.15:1 KDA</p>
+        <p>8.9 / 4.6 / 5.4</p>
+      </div>
+      <div class="session">
+        <p>59%</p>
+        <p>24场</p>
+      </div>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .champion-used {
-  padding: 20px;
-  background-color: rgba(#1e1e21, 1);
+  background-color: rgba(#1a1a1d, 1);
   font-size: 12px;
   color: rgba(#fff, 0.7);
 
   img {
-    width: 50px;
-    height: 50px;
+    width: 30px;
+    height: 30px;
+    border-radius: 100%;
   }
-  table {
-    width: 100%;
-    gap: 10px;
+
+  .champion-used-detail {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: rgba(#1e1e21, 1);
+    padding: 10px;
+    border-radius: 5px;
   }
-  th,
-  td {
-    text-align: left;
+  .champion-used-detail + .champion-used-detail {
+    margin-top: 5px;
   }
-  td {
-    padding: 5px 0;
-    position: relative;
+  .top-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: rgba(#1e1e21, 1);
+    margin-bottom: 5px;
+    & > div {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+    }
   }
-  .champion-used-left {
+  .score {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 5px;
-  }
-  .champion-used-center {
-    & > p:nth-child(1) {
-      font-size: 14px;
-    }
-  }
-
-  p + p {
-    margin-top: 0px;
   }
 }
 </style>

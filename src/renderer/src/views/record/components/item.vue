@@ -40,6 +40,7 @@ function getImgUrl(): string {
 <style scoped>
 .item {
   position: relative;
+  background-color: #222222;
 }
 img {
   position: absolute;

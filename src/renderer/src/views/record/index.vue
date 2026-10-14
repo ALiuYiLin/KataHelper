@@ -1,33 +1,18 @@
-
 <script lang="ts" setup>
-import { getCurrentSummonerMatches } from '@renderer/api/match-history'
-import { Matches } from '@renderer/types'
 import RecentMatches from './components/RecentMatches.vue'
-import { onMounted, ref } from 'vue'
+import { onBeforeMount } from 'vue'
 import RankStats from './components/RankStats.vue'
 import Page from './page.vue'
 import Overview from './overview.vue'
 import ChampionUsed from './ChampionUsed.vue'
 import Summoner from './summoner.vue'
+import { useRecordStore } from '@renderer/store'
 
-const recentMatchs = ref<Matches>()
-const page = ref({
-  begIndex: 0,
-  endIndex: 19
-})
+const recordStore = useRecordStore()
 
-onMounted(async () => {
-  await getRecentMatches()
+onBeforeMount(async () => {
+  await recordStore.updateRecentMatches()
 })
-async function getRecentMatches(): Promise<void> {
-  console.log('page: ', page.value)
-  recentMatchs.value = await getCurrentSummonerMatches<Matches>({
-    begIndex: page.value.begIndex,
-    endIndex: page.value.endIndex
-  })
-  console.log('recentMatchs.value: ', recentMatchs.value)
-  // changeCurrentGame(recentMatchs.value.games.games[0].gameId)
-}
 </script>
 
 <template>
@@ -45,7 +30,7 @@ async function getRecentMatches(): Promise<void> {
         <overview></overview>
         <champion-used></champion-used>
       </div>
-      <recent-matches :matches="recentMatchs"></recent-matches>
+      <recent-matches :matches="recordStore.recentMatches"></recent-matches>
     </div>
   </div>
 </template>

@@ -9,7 +9,8 @@ import { PropType } from 'vue'
 import MatchBoard from './MatchBoard.vue'
 const props = defineProps({
   matches: {
-    type: Object as PropType<Matches>
+    type: Object as PropType<Matches>,
+    required: true
   }
 })
 

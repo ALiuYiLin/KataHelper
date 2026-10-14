@@ -10,11 +10,15 @@ import Item from './item.vue'
 defineProps({
   items: {
     type: Object as PropType<number[]>,
-    require: true
+    required: true
   }
 })
 </script>
-
+<style>
+.equips .item + .item {
+  margin-left: 3px;
+}
+</style>
 <style scoped>
 .equips {
   display: flex;

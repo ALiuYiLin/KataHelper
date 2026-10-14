@@ -428,3 +428,18 @@ https://static.developer.riotgames.com/docs/lol/queues.json
 }
 ```
 
+## queryType
+
+```json
+// 游戏队列类型枚举注释
+RANKED_TFT_DOUBLE_UP,   // 云顶之弈：双人作战排位模式 (2v2v2v2)
+RANKED_TFT_PAIRS,       // 云顶之弈：双人作战模式早期的名称，现通常使用 RANKED_TFT_DOUBLE_UP
+RANKED_TFT_TURBO,       // 云顶之弈：迅捷蟹模式（快节奏实验模式）排位
+RANKED_TFT,             // 云顶之弈标准排位模式（经典8人对战）
+RANKED_FLEX_TT,         // 扭曲丛林（3v3地图）灵活组排排位模式（该地图已退役）
+CHERRY,                 // 英雄联盟：新模式「蓝奏云玫瑰」或特定活动模式的队列（名称可能变化）
+RANKED_FLEX_SR,         // 召唤师峡谷（5v5地图）灵活组排排位模式
+RANKED_SOLO_5x5,        // 召唤师峡谷（5v5地图）单人/双人排位模式
+NONE                    // 自定义游戏、训练模式或不属于任何特定队列的情况
+```
+
