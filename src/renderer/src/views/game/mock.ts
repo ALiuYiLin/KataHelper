@@ -14,6 +14,9 @@ export const PHASE_STEPS = ['禁用英雄', '选用英雄', '符文调整', '进
 // TODO(数据源): LCU 选人会话不提供开黑分组
 // `/lol-champ-select/v1/session` 的 ChampSelectPlayer 只有 cellId / puuid / summonerId / assignedPosition，
 // 没有任何 party 字段；`/lol-lobby/v2/lobby/members` 只在**进入对局前的大厅**可用，选人阶段拿不到。
+// **可能的真数据源**：`GET /lol-premade-voice/v1/participants` —— 实测不在队伍里时返回 `200 []`
+// （不是 404），看着就是"当前开黑队伍成员"；但没进过队伍，非空时的字段名没实测过，按约定不猜字段名。
+// 以后真组队进一次选人、打一次那个接口拿到字段，就能把下面这块换成真数据（详见 docs/lcu-api-opportunities.md §6）。
 // 所以下面整块编组只能用 mock：优先按名字对上真实玩家，对不上按槽位顺序，接不到真实分组前不要删。
 
 /**
