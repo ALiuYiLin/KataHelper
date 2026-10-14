@@ -1,0 +1,167 @@
+import { ref } from 'vue'
+import { getChampionInfo, getGameVersion, getPRunes, getSummonerSpell } from '@renderer/api/ddragon'
+import { useChampionStore, useGameStore } from '@renderer/store'
+import { useConfigStore } from '@renderer/store/config'
+import { useSummonerStore } from '@renderer/store/summoner'
+import { lcuGet } from './request'
+
+/**
+ * LCU 自动连接（不再有「手动连接」页面）。
+ *
+ * 启动即尝试发现客户端（端口与 token 来自 lockfile / 进程命令行 / Ux 日志，
+ * 见 `src/main/utils/lcu.ts`），拿不到就每隔 `RETRY_MS` 重试一次；
+ * 连上之后顺手把 DDragon 数据（版本 / 英雄 / 召唤师技能 / 符文）和召唤师资料拉好，
+ * 这样各页面不用各自判断。
+ *
+ * 连接期间还有一层「健康检查」：本地请求偶尔会 401（客户端重启后 token 变了），
+ * 一旦发现就切回未连接并重新走发现流程，避免一直拿着过期 token 报错。
+ */
+const connected = ref(false)
+const checking = ref(false)
+const tried = ref(false)
+const error = ref('')
+const loadingGameData = ref(false)
+
+/** 主进程的发现流程要起 PowerShell + 扫目录，间隔别太短 */
+const RETRY_MS = 8000
+const HEALTH_MS = 20000
+
+let retryTimer: number | undefined
+let healthTimer: number | undefined
+
+async function loadGameData(force = false): Promise<void> {
+  const gameStore = useGameStore()
+  const championStore = useChampionStore()
+  const hasChampions = Object.keys(championStore.champions ?? {}).length > 0
+  if (!force && gameStore.version && hasChampions) return
+  if (loadingGameData.value) return
+  loadingGameData.value = true
+  try {
+    const versions = await getGameVersion<string[]>()
+    gameStore.version = versions?.[0] ?? gameStore.version
+    const [spells, runes, champions] = await Promise.allSettled([
+      getSummonerSpell(),
+      getPRunes(),
+      getChampionInfo<{ data: Record<string, unknown> }>()
+    ])
+    if (spells.status === 'fulfilled') gameStore.summoner = spells.value
+    if (runes.status === 'fulfilled') gameStore.pRunes = runes.value
+    if (champions.status === 'fulfilled' && champions.value?.data) {
+      championStore.champions = champions.value.data
+    }
+  } catch {
+    // 外网拿不到就保持空数组/空对象，页面自己会降级
+  } finally {
+    loadingGameData.value = false
+  }
+}
+
+function stopRetry(): void {
+  if (retryTimer !== undefined) {
+    window.clearInterval(retryTimer)
+    retryTimer = undefined
+  }
+}
+
+function stopHealth(): void {
+  if (healthTimer !== undefined) {
+    window.clearInterval(healthTimer)
+    healthTimer = undefined
+  }
+}
+
+/** 连上以后定期确认 token 还有效；失效就回到未连接并重新发现 */
+function startHealth(): void {
+  if (healthTimer !== undefined) return
+  healthTimer = window.setInterval(async () => {
+    if (!connected.value) return
+    const response = await lcuGet('/lol-summoner/v1/current-summoner')
+    if (response.status === 401 || response.status === 0) {
+      connected.value = false
+      error.value = '客户端连接已失效，正在重新检测'
+      stopHealth()
+      const configStore = useConfigStore()
+      configStore.appPort.value = null
+      configStore.remotingAuthToken.value = null
+      void startAutoConnect()
+    }
+  }, HEALTH_MS)
+}
+
+function startRetry(): void {
+  if (retryTimer !== undefined) return
+  retryTimer = window.setInterval(() => {
+    if (connected.value) {
+      stopRetry()
+      return
+    }
+    void connect()
+  }, RETRY_MS)
+}
+
+/** 发现一次客户端；成功就把端口/token 写进 config 并预热数据 */
+export async function connect(): Promise<boolean> {
+  if (checking.value) return connected.value
+  checking.value = true
+  const configStore = useConfigStore()
+  try {
+    const result = await window.api.gameInfo()
+    tried.value = true
+    if (result?.ok && result.credentials) {
+      configStore.appPort.value = result.credentials.appPort
+      configStore.remotingAuthToken.value = result.credentials.remotingAuthToken
+      connected.value = true
+      error.value = ''
+      stopRetry()
+      startHealth()
+      // 预热：游戏数据 + 召唤师资料（失败不影响已连接状态）
+      void loadGameData().then(() => useSummonerStore().load(true))
+      return true
+    }
+    connected.value = false
+    error.value = result?.error ?? '未检测到英雄联盟客户端'
+    return false
+  } catch (err) {
+    connected.value = false
+    error.value = (err as Error).message
+    return false
+  } finally {
+    checking.value = false
+  }
+}
+
+/** 启动时调用一次：立刻试，失败就自动重试 */
+export async function startAutoConnect(): Promise<void> {
+  if (connected.value || checking.value) return
+  const ok = await connect()
+  if (!ok) startRetry()
+}
+
+/** 用户点「重新检测」 */
+export async function reconnect(): Promise<boolean> {
+  stopRetry()
+  const ok = await connect()
+  if (!ok) startRetry()
+  return ok
+}
+
+/** 用户点「手动选择路径」：弹目录选择框 → 存起来 → 重新发现 */
+export async function pickInstallPath(): Promise<boolean> {
+  const picked = await window.api.pickLeaguePath()
+  if (!picked) return false
+  return reconnect()
+}
+
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+export function useConnection() {
+  return {
+    connected,
+    checking,
+    tried,
+    error,
+    startAutoConnect,
+    reconnect,
+    pickInstallPath,
+    connect
+  }
+}

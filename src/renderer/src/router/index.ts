@@ -1,7 +1,10 @@
-import { useConfigStore } from '@renderer/store/config'
 import { createRouter, createWebHistory, RouteLocationRaw } from 'vue-router'
-const configStore = useConfigStore()
 
+/**
+ * 注意：这里**没有**「手动连接」页了。
+ * 启动后由 `utils/connection.ts` 自动发现 LCU；没连上时各页面用设计稿 `D6h8C`
+ * 的「未连接」状态卡引导用户重新检测 / 手动选择路径。
+ */
 const routes = [
   {
     path: '/',
@@ -38,25 +41,15 @@ const routes = [
     component: () => import('@renderer/views/settings/index.vue')
   },
   {
-    path: '/connect',
-    name: 'connect',
-    component: () => import('@renderer/views/connect/index.vue')
+    path: '/match/:gameId',
+    name: 'match-detail',
+    component: () => import('@renderer/views/match/index.vue')
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
-})
-
-router.beforeEach((to, _from, next) => {
-  if (configStore.appPort.value === null && to.path !== '/connect') {
-    next({
-      path: '/connect'
-    })
-    return
-  }
-  next()
 })
 
 export const routerPush = (to: RouteLocationRaw): void => {

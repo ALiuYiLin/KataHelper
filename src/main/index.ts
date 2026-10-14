@@ -1,6 +1,6 @@
-import { app, shell, BrowserWindow, ipcMain, session } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, session, dialog } from 'electron'
 import { join } from 'path'
-import { readdir, stat } from 'fs/promises'
+import { readdir, stat, writeFile } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import axios, { AxiosRequestConfig } from 'axios'
@@ -151,6 +151,27 @@ app.whenReady().then(() => {
     } catch {
       return false
     }
+  })
+
+  // 「未连接」卡片上的「手动选择路径」：让用户指定英雄联盟安装目录，
+  // 存到 userData，之后发现 LCU 凭证时会把这里一起算进候选目录
+  ipcMain.handle('lcu:pickPath', async () => {
+    const result = await dialog.showOpenDialog({
+      title: '选择英雄联盟安装目录',
+      properties: ['openDirectory']
+    })
+    if (result.canceled || !result.filePaths.length) return null
+    const chosen = result.filePaths[0]
+    try {
+      await writeFile(
+        join(app.getPath('userData'), 'lcu-path.json'),
+        JSON.stringify({ path: chosen }, null, 2),
+        'utf8'
+      )
+    } catch {
+      // 存不下也返回，至少这次能用它去发现
+    }
+    return chosen
   })
 
   createWindow()

@@ -16,7 +16,9 @@ const api = {
     ipcRenderer.invoke('requestRaw', config),
   appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
   cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
-  clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache')
+  clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache'),
+  /** 弹目录选择框，返回用户选的英雄联盟安装目录（取消则 null） */
+  pickLeaguePath: (): Promise<string | null> => ipcRenderer.invoke('lcu:pickPath')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

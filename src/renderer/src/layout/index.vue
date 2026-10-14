@@ -1,6 +1,13 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { startAutoConnect } from '@renderer/utils/connection'
 import Sidebar from './Sidebar.vue'
 import TopBar from './TopBar.vue'
+
+// 启动即自动连接 LCU（不再有手动连接页），失败会自己重试
+onMounted(() => {
+  void startAutoConnect()
+})
 </script>
 
 <template>

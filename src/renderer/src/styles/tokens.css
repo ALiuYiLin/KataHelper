@@ -38,7 +38,12 @@
   --blade-strong: #ff7e6b;
   --blade-gold: #e8a93c;
   --blade-gradient: linear-gradient(135deg, #ff3b2f 0%, #ff8a5c 100%);
-  --blade-glow: radial-gradient(ellipse 150% 150% at 36% 22%, #ff3b2f4a 0%, #ff3b2f0f 45%, #ff3b2f00 100%);
+  --blade-glow: radial-gradient(
+    ellipse 150% 150% at 36% 22%,
+    #ff3b2f4a 0%,
+    #ff3b2f0f 45%,
+    #ff3b2f00 100%
+  );
 
   /* 语义色 */
   --win: #35c08a;
@@ -47,6 +52,34 @@
   --loss-soft: #e0556814;
   --slot: #2a3448;
   --chip-dark: #0a0d13;
+
+  /* 战绩标签（设计稿 badge-* 变量，dark 值） */
+  --badge-blue-bg: #4c8dff33;
+  --badge-blue-fg: #8fb8ff;
+  --badge-red-bg: #e0556833;
+  --badge-red-fg: #ff8a7a;
+  --badge-green-bg: #35c08a33;
+  --badge-green-fg: #5fd9ac;
+  --badge-purple-bg: #7c5cff33;
+  --badge-purple-fg: #b49bff;
+  --badge-gold-bg: #c8aa6e33;
+  --badge-gold-fg: #e0c68c;
+  /* 实心标签（设计稿里是节点内字面量，没有单独变量） */
+  --badge-mvp-bg: #e8a93c;
+  --badge-mvp-fg: #241b06;
+  --badge-double-bg: #5b6ef5;
+  --badge-triple-bg: #8b45d9;
+  --badge-multi-bg: #e05568;
+
+  /* 开黑组队（设计稿 party-* 变量，dark 值；party-4 为预留） */
+  --party-1-bg: #5b6ef52e;
+  --party-1-fg: #93a2ff;
+  --party-2-bg: #4bc0a52e;
+  --party-2-fg: #6fe3c8;
+  --party-3-bg: #a56bff2e;
+  --party-3-fg: #c79bff;
+  --party-4-bg: #e8a93c2e;
+  --party-4-fg: #f0c178;
 
   /* 字体：设计稿是 Inter + Noto Sans SC，本机没装时回退到系统字体 */
   --font-body: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;

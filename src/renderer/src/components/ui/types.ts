@@ -18,6 +18,16 @@ export interface MatchRowData {
   items?: (string | null | undefined)[]
   duration?: string
   timeAgo?: string
+  /**
+   * 战绩标签（设计稿 `Badge1–4`，最多 4 个）。
+   * 计数式写法如 `单杀x5`，样式表按 `x\d+$` 剥后缀匹配。
+   */
+  badges?: string[]
+  /**
+   * 开黑组队：`id` 是第几组（决定组队色），`size` 是这一组的人数，
+   * 会画在头像左下角的角标上（设计稿 `DuoBadge`）。
+   */
+  party?: { id: number; size?: number }
 }
 
 export interface SegmentOption {
@@ -31,3 +41,9 @@ export interface MiniBar {
   tone?: 'win' | 'loss' | 'accent'
   label?: string
 }
+
+/**
+ * 系统状态（设计稿 `D6h8C` 要求每个数据界面都支持四种非成功态）
+ * - loading 骨架屏 · empty 空 · error 错误 · disconnected 未连接
+ */
+export type StatusKind = 'loading' | 'empty' | 'error' | 'disconnected'

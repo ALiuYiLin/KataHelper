@@ -20,6 +20,8 @@ declare global {
       cacheStats: () => Promise<{ bytes: number; path: string }>
       /** 清缓存，返回是否成功 */
       clearCache: () => Promise<boolean>
+      /** 弹目录选择框选英雄联盟安装目录；取消返回 null */
+      pickLeaguePath: () => Promise<string | null>
     }
   }
 }

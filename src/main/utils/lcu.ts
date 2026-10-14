@@ -3,6 +3,7 @@ import { promisify } from 'util'
 import { existsSync } from 'fs'
 import { open, readdir, readFile, stat } from 'fs/promises'
 import { join } from 'path'
+import { app } from 'electron'
 import https from 'https'
 import axios from 'axios'
 
@@ -145,9 +146,27 @@ if ($blocked) { Write-Output 'LCU_NO_ACCESS' }
   return probe
 }
 
-/** 猜测可能的客户端安装目录（官方启动器 / 国服 WeGame） */
+/**
+ * 用户手动指定的安装目录（「未连接」卡片上的「手动选择路径」存下来的）。
+ * 用户可能选的是安装根目录，也可能直接选了 `LeagueClient` 子目录，两个都算上。
+ */
+async function manualInstallDirs(): Promise<string[]> {
+  try {
+    const raw = await readFile(join(app.getPath('userData'), 'lcu-path.json'), 'utf8')
+    const parsed = JSON.parse(raw) as { path?: string }
+    const chosen = typeof parsed?.path === 'string' ? parsed.path : ''
+    if (!chosen) return []
+    return [chosen, join(chosen, '..')]
+  } catch {
+    // 没设过就忽略
+    return []
+  }
+}
+
+/** 猜测可能的客户端安装目录（用户手选 > 官方启动器 > 国服 WeGame） */
 async function candidateInstallDirs(): Promise<string[]> {
   const dirs: string[] = []
+  dirs.push(...(await manualInstallDirs()))
   for (const letter of DRIVE_LETTERS) {
     const root = `${letter}:\\`
     if (!existsSync(root)) {
