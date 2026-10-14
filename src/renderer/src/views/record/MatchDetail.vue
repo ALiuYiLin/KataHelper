@@ -9,6 +9,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { getGameDetails } from '@renderer/api'
+import { routerPush } from '@renderer/router'
 import { getItemIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import type { Game, Participant, ParticipantIdentity } from '@renderer/types/match'
@@ -51,6 +52,25 @@ function playerOf(participant: Participant): ParticipantIdentity['player'] | und
   return game.value?.participantIdentities?.find(
     (item) => item.participantId === participant.participantId
   )?.player
+}
+
+/**
+ * 点记分板里的某一行 → 看那个人的战绩，用和入口同一套路由契约
+ * `/record?puuid=<puuid>&name=<gameName>`（认不出 puuid 就不跳，不猜）。
+ */
+function openPlayerRecord(participant: Participant): void {
+  const player = playerOf(participant)
+  if (!player?.puuid) return
+  routerPush({
+    path: '/record',
+    query: { puuid: player.puuid, name: player.gameName || player.summonerName || '' }
+  })
+}
+
+/** 记分板行的 hover 提示（和「查看 TA 的战绩」文案一致） */
+function playerTitle(participant: Participant): string {
+  const name = playerOf(participant)?.gameName || playerOf(participant)?.summonerName
+  return `查看 ${name || '该玩家'} 的对局记录`
 }
 
 function cs(participant: Participant): number {
@@ -211,7 +231,11 @@ const teamColumns = computed(() =>
             v-for="participant in team.players"
             :key="participant.participantId"
             class="player"
-            :class="{ 'player--me': playerOf(participant)?.puuid === myPuuid }">
+            :class="{ 'player--me': playerOf(participant)?.puuid === myPuuid }"
+            role="button"
+            tabindex="0"
+            :title="playerTitle(participant)"
+            @click.stop="openPlayerRecord(participant)">
             <span class="player__avatar">
               <img
                 v-if="champion(participant.championId)?.icon"
@@ -415,6 +439,12 @@ const teamColumns = computed(() =>
   padding: 4px 6px;
   border-radius: var(--r-sm);
   min-width: 0;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+/* 点任意一行 → 看那个人的战绩（对局详情页记分板的同一个入口） */
+.player:hover {
+  background: var(--bg-hover);
 }
 .player--me {
   background: var(--blade-soft);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
@@ -19,7 +20,9 @@ import {
   getFriends,
   getGameDetails,
   getLpChangeNotification,
-  getRecentlyPlayedSummoners
+  getRecentlyPlayedSummoners,
+  getSummonerByPuuid,
+  getSummonerMatches
 } from '@renderer/api'
 import { getQueue } from '@renderer/constant'
 import { getItemIconUrl, getProfileIconUrl } from '@renderer/store'
@@ -28,13 +31,15 @@ import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
 import type {
+  BulkTier,
   LolChatFriend,
   RankedLpNotification,
-  RecentlyPlayedSummoner
+  RecentlyPlayedSummoner,
+  SummonerProfile
 } from '@renderer/types/lcu'
-import type { Game, Stat } from '@renderer/types/match'
+import type { Game, Matches, Stat } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
-import { getChampionIconUrl } from '@renderer/utils'
+import { getChampionIconUrl, lcuGet, lcuVector } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
 import {
   formatDuration,
@@ -62,8 +67,43 @@ const configStore = useConfigStore()
 /** 连接状态只读 `utils/connection`，本页不自己写连接逻辑 */
 const connection = useConnection()
 
+/* ------------------------------------------------------------------ *
+ * 查看他人（路由契约：`/record?puuid=<puuid>&name=<gameName>`）
+ *
+ * - `puuid` 存在且**不等于我自己的 puuid** → 「查看他人」模式；
+ * - 没有 `puuid`，或 `puuid === 我` → 还是现在的「我的战绩」。
+ *
+ * 入口在别的页面（对局详情记分板 / 顶部搜索框），本页只认 query。
+ * 他人模式**不写 `useRecordStore()`** —— 那是我自己的分页状态，
+ * 写进去会污染我的列表；他人模式的列表与分页都用本页的局部 ref。
+ * ------------------------------------------------------------------ */
+const route = useRoute()
+
+/** query 里的值可能是数组（同名参数），统一收敛成字符串 */
+function queryText(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value
+  return typeof raw === 'string' ? raw : ''
+}
+
+/** query 里的 puuid（空串 = 看我自己） */
+const queryPuuid = computed(() => queryText(route.query.puuid))
+/** query 里的 gameName，只作资料接口还没拿到时的显示兜底 */
+const queryName = computed(() => queryText(route.query.name))
+
+/**
+ * 是不是「查看他人」。
+ * 我自己的 puuid 还没拿到时（首次自动连接期间）先按他人模式走，
+ * 但 `refresh()` 会**先**把 `summoner.load()` 跑完再决定去哪儿拉数据，
+ * 所以真正发请求时这个判断已经是准的（`?puuid=我自己的 puuid` 会退回我的战绩）。
+ */
+const viewingOther = computed(
+  () => Boolean(queryPuuid.value) && queryPuuid.value !== summoner.profile?.puuid
+)
+
 const filter = ref<string | number>('all')
 const refreshing = ref(false)
+/** 刷新期间又来了一次请求（例如路由切到了别人）→ 当前这次跑完再补一次 */
+let refreshQueued = false
 const updatedAt = ref<number>(Date.now())
 
 /** 最近一次拉取失败的真实原因（`StatusCard` 的 error 态 sub 直接展示它） */
@@ -79,6 +119,15 @@ const FILTERS: SegmentOption[] = [
   { label: '灵活组排', value: 440 },
   { label: '大乱斗', value: 450 }
 ]
+
+/** 段位卡的两个排位队列（顺序和设计稿一致） */
+const RANK_CARDS = [
+  { queue: '单双排位', key: 'RANKED_SOLO_5x5' },
+  { queue: '灵活组排', key: 'RANKED_FLEX_SR' }
+] as const
+
+/** LCU 的 `division` 是数字 1-4，`rankLabel` 要罗马数字（和对局详情页同一个做法） */
+const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }
 
 /** 好友列表接口失败 / 未连接时的兜底文案（照抄设计稿） */
 const FRIENDS_ONLINE_MOCK = 12
@@ -107,7 +156,48 @@ const friends = ref<LolChatFriend[]>([])
  */
 const lpNotification = ref<LpChange | null>(null)
 
-const games = computed<Game[]>(() => recordStore.recentMatches?.games?.games ?? [])
+/* --------------------------- 他人模式的局部状态 --------------------------- */
+
+/** 他人模式的对局列表（**局部 ref**，不经过 recordStore） */
+const otherMatches = ref<Game[]>([])
+/** 他人模式的分页游标（局部 ref；我自己那份走 `recordStore.page` / `pageRange`） */
+const otherPage = ref(1)
+const otherPageRange = ref(recordStore.pageRange || 20)
+/** 他人对局列表返回的 platformId（用来在档案卡上显示大区） */
+const otherPlatformId = ref('')
+/** 被查看的人的资料（名字 / 头像 / 等级 / summonerId），来自 `getSummonerByPuuid` */
+const otherProfile = ref<SummonerProfile | null>(null)
+/** 被查看的人的段位：queueType → 已达成段位（来自 `/lol-ranked/v2/tiers`） */
+const otherTierByQueue = ref<Map<string, { tier: string; division: number }>>(new Map())
+
+/** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore */
+const games = computed<Game[]>(() =>
+  viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
+)
+
+/**
+ * 当前档案卡/对局属于谁：他人模式就是 query 里的那个人。
+ * 对局展开态的内嵌 `MatchDetail` 也用它当 `my-puuid`，
+ * 这样记分板里高亮的「我方」就是被查看的人（而不是我）。
+ */
+const viewerPuuid = computed(() =>
+  viewingOther.value ? queryPuuid.value : (summoner.profile?.puuid ?? '')
+)
+const viewedName = computed(() => {
+  if (!viewingOther.value) return summoner.gameName || '未获取到召唤师'
+  const profile = otherProfile.value
+  return profile?.gameName || profile?.displayName || queryName.value || '未知召唤师'
+})
+const viewedTagLine = computed(() =>
+  viewingOther.value ? (otherProfile.value?.tagLine ?? '') : summoner.tagLine
+)
+const viewedLevel = computed(() =>
+  viewingOther.value ? (otherProfile.value?.summonerLevel ?? 0) : summoner.level
+)
+const viewedInitial = computed(() => viewedName.value.slice(0, 1))
+const viewedAvatarUrl = computed(() =>
+  viewingOther.value ? getProfileIconUrl(otherProfile.value?.profileIconId) : myAvatarUrl.value
+)
 
 /** 展开中的对局：点某一行展开设计稿 i7WJ81 的「对局展开态」 */
 const expandedGameId = ref<number | null>(null)
@@ -298,28 +388,34 @@ watch(
   { immediate: true }
 )
 
-/** 当前召唤师的身份（participantIdentities 里按 puuid 找自己） */
-function myIdentity(game: Game): { participantId?: number; puuid?: string } | undefined {
-  const puuid = summoner.profile?.puuid
+/** 某个人在某一局的 participant（按 puuid 认人；认不出来返回 undefined，不猜） */
+function participantOf(game: Game, puuid?: string): Game['participants'][number] | undefined {
+  if (!puuid) return undefined
+  const identity = (game.participantIdentities ?? []).find((item) => item.player?.puuid === puuid)
+  if (!identity) return undefined
+  return game.participants?.find((item) => item.participantId === identity.participantId)
+}
+
+/**
+ * 「被查看的人」在某一局的 participant（自己和他人共用一个口径）：
+ * 先按 `viewerPuuid` 在 `participantIdentities` 里认人；
+ * - 他人模式实测列表里 `games[].participants[0]` 就是这个人（而且列表只返回 TA 那一份），
+ *   所以认不出身份时用第一条 participant 兜底；
+ * - 我自己那份保持原来的行为（认不出就用第一条身份对应的 participant）。
+ */
+function viewerParticipant(game: Game): Game['participants'][number] | undefined {
+  const hit = participantOf(game, viewerPuuid.value)
+  if (hit) return hit
+  if (viewingOther.value) return game.participants?.[0]
   const list = game.participantIdentities ?? []
-  return list.find((item) => item.player?.puuid === puuid) ?? list[0]
+  return game.participants?.find((item) => item.participantId === list[0]?.participantId)
 }
 
-function myParticipant(game: Game): Game['participants'][number] | undefined {
-  const identity = myIdentity(game)
-  return game.participants?.find((item) => item.participantId === identity?.participantId)
-}
-
-/** 我在这局的 teamId；判不出来返回 undefined */
-function myTeamId(game: Game): number | undefined {
-  return myParticipant(game)?.teamId
-}
-
-/** gameId → 我这局的胜负；「最近队友」用它给队友算胜场 */
+/** gameId → 被查看的人这局的胜负；「最近队友」用它给队友算胜场 */
 const winByGameId = computed<Map<number, boolean>>(() => {
   const map = new Map<number, boolean>()
   for (const game of games.value) {
-    const stats = myParticipant(game)?.stats
+    const stats = viewerParticipant(game)?.stats
     if (game.gameId && stats) map.set(game.gameId, Boolean(stats.win))
   }
   return map
@@ -338,7 +434,7 @@ const matchRows = computed<MatchRowData[]>(() => {
   // 显式读一下版本号，详情缓存变化后这个 computed 一定会重算
   void detailVersion.value
   return filteredGames.value.map((game) => {
-    const participant = myParticipant(game)
+    const participant = viewerParticipant(game)
     const stats = participant?.stats
     const kills = stats?.kills ?? 0
     const deaths = stats?.deaths ?? 0
@@ -388,11 +484,18 @@ const matchRows = computed<MatchRowData[]>(() => {
 const connectionError = computed(() => connection.error.value)
 const disconnected = computed(() => !connection.connected.value && connection.tried.value)
 const errorReason = computed(() => loadError.value || connectionError.value)
-const emptyReason = computed(() =>
-  games.value.length
+const emptyReason = computed(() => {
+  const filtered = games.value.length > 0
+  if (viewingOther.value) {
+    // 他人模式必须说清是谁、以及为什么是空的（没打过 / 隐私 / 筛选筛没了）
+    return filtered
+      ? `「${viewedName.value}」在当前筛选条件下没有对局，换一个模式或点「全部」看看。`
+      : `「${viewedName.value}」最近没有可查看的对局，或该玩家设置了隐私（对局记录不可见）。`
+  }
+  return filtered
     ? '当前筛选条件下没有对局，换一个模式或点「全部」看看。'
     : '该召唤师最近 7 天内没有进行过匹配对局。可以先打一局，或点「刷新战绩」重试。'
-)
+})
 
 /** 对局区当前该显示哪一态；成功态返回 null（正常渲染列表） */
 const recordState = computed<'loading' | 'error' | 'empty' | 'disconnected' | null>(() => {
@@ -413,6 +516,10 @@ const statusSub = computed(() => {
 
 const statusTitle = computed(() => {
   if (recordState.value === 'error') return '战绩拉取失败'
+  // 他人模式的空态：标题带上是谁，避免看着像「我没有对局」
+  if (recordState.value === 'empty' && viewingOther.value) {
+    return `「${viewedName.value}」最近没有对局记录`
+  }
   return undefined
 })
 
@@ -444,6 +551,11 @@ function openMatchDetail(gameId?: number): void {
   routerPush({ name: 'match-detail', params: { gameId } })
 }
 
+/** 「← 返回我的战绩」：清掉 query（没有 puuid 就是「我的战绩」模式） */
+function backToMine(): void {
+  routerPush({ path: '/record' })
+}
+
 /** 胜率环形图：用当前筛选出的对局算，不写死 */
 const summary = computed(() => {
   const rows = matchRows.value
@@ -465,11 +577,14 @@ const summary = computed(() => {
   return { wins, losses, percent, trend }
 })
 
-/** 常用英雄：按已加载对局现算 */
+/**
+ * 常用英雄：按**已经拉到的这些对局**现算（他人模式就是用 TA 的对局聚合，不需要额外请求）。
+ * 场次 / 胜率都来自 `games` 里被查看的人那一份 `stats`，不是编的。
+ */
 const topChampions = computed(() => {
   const bucket = new Map<number, { name: string; icon?: string; games: number; wins: number }>()
   for (const game of games.value) {
-    const participant = myParticipant(game)
+    const participant = viewerParticipant(game)
     const id = participant?.championId
     if (!id) continue
     const champion = championEntry(id)
@@ -486,7 +601,9 @@ const topChampions = computed(() => {
 })
 
 /**
- * 最近一起玩过的人（GET /lol-match-history/v1/recently-played-summoners，实测 174 条 / 19 局，1 次请求）。
+ * **我自己**的最近队友：`GET /lol-match-history/v1/recently-played-summoners`
+ * （实测 174 条 / 19 局，1 次请求；这个接口只返回**我自己**的最近对局，
+ * 所以他人模式不能用它，见下面的 `otherRecentMates`）。
  *
  * 实测两个关键点：
  * 1. 返回里**不含自己**（self entry found in games: 0），所以「我在这局的 teamId」要先用
@@ -505,12 +622,12 @@ async function loadRecentlyPlayed(): Promise<void> {
   }
 }
 
-/** 最近队友：按一起玩过的场次排序，取前 4（设计稿） */
-const recentMates = computed(() => {
+/** 我自己那份「最近队友」：按一起玩过的场次排序，取前 4（设计稿） */
+const myRecentMates = computed(() => {
   const myPuuid = summoner.profile?.puuid
   const myTeamByGameId = new Map<number, number>()
   for (const game of games.value) {
-    const teamId = myTeamId(game)
+    const teamId = participantOf(game, myPuuid)?.teamId
     if (game.gameId && teamId !== undefined) myTeamByGameId.set(game.gameId, teamId)
   }
 
@@ -542,6 +659,53 @@ const recentMates = computed(() => {
     .sort((a, b) => b.games - a.games || b.wins - a.wins)
     .slice(0, 4)
 })
+
+/**
+ * **他人**的最近队友：LCU 没有「某个人的最近队友」接口（`recently-played-summoners`
+ * 只给本机这个账号），所以用页面本来就要拉的对局详情缓存 `getGameDetails`（全场 10 人，
+ * 已经为战绩标签拉过）真算：同 `gameId` + 同 `teamId` + 不是 TA 本人。
+ * 详情还没拉到的局直接跳过（不猜），拉到哪几局就算哪几局。
+ */
+const otherRecentMates = computed(() => {
+  // 显式读版本号：详情缓存变化后这里要重算
+  void detailVersion.value
+  const bucket = new Map<string, { name: string; games: number; wins: number }>()
+  for (const game of filteredGames.value) {
+    const gameId = game.gameId
+    if (!gameId) continue
+    const detail = gameDetailCache.value.get(gameId)
+    if (!detail) continue
+    const me = viewerParticipant(detail)
+    if (!me) continue
+    const win = Boolean(me.stats?.win)
+    for (const mate of detail.participants ?? []) {
+      if (mate.teamId !== me.teamId) continue
+      if (mate.participantId === me.participantId) continue
+      const player = (detail.participantIdentities ?? []).find(
+        (item) => item.participantId === mate.participantId
+      )?.player
+      const puuid = player?.puuid
+      if (!puuid) continue
+      const entry = bucket.get(puuid) ?? {
+        name: player.gameName || player.summonerName || '未知玩家',
+        games: 0,
+        wins: 0
+      }
+      entry.games += 1
+      if (win) entry.wins += 1
+      bucket.set(puuid, entry)
+    }
+  }
+  return [...bucket.entries()]
+    .map(([puuid, entry]) => ({ puuid, ...entry, losses: entry.games - entry.wins }))
+    .sort((a, b) => b.games - a.games || b.wins - a.wins)
+    .slice(0, 4)
+})
+
+/** 右栏「最近队友」：自己用接口，他人用详情缓存算出来的那份 */
+const recentMates = computed(() =>
+  viewingOther.value ? otherRecentMates.value : myRecentMates.value
+)
 
 /**
  * LP 变化通知是 `{status, data}` 形状：204（data 为 null）表示当前没有变化。
@@ -600,18 +764,123 @@ const lpDeltaUnit = computed(() => {
   return '最近变化'
 })
 
+/* ------------------------------------------------------------------ *
+ * 他人模式的数据（全部只读 GET，其余接口/写法都复用自己那份）
+ * ------------------------------------------------------------------ */
+
+/**
+ * 被查看的人的对局列表：`GET /lol-match-history/v1/products/lol/{puuid}/matches`。
+ * 实测（国服，别人的 puuid）：200，返回结构和自己那份完全一样，
+ * `games[].participants[0]` 就是这个人（`stats.win` 是他的胜负），
+ * 所以行映射（英雄 / KDA / 补刀 / 装备 / 胜负）直接复用。
+ * 结果只写本页的 `otherMatches`，**不碰 recordStore**。
+ */
+async function loadOtherMatches(): Promise<void> {
+  const puuid = queryPuuid.value
+  if (!puuid) return
+  otherPage.value = 1
+  const begin = (otherPage.value - 1) * otherPageRange.value
+  const data = await getSummonerMatches<Matches>(puuid, {
+    begIndex: begin,
+    endIndex: begin + otherPageRange.value - 1
+  })
+  // 请求期间用户可能又切到别人了：过期响应直接丢掉，不覆盖新数据
+  if (queryPuuid.value !== puuid) return
+  otherMatches.value = data?.games?.games ?? []
+  otherPlatformId.value = data?.platformId ?? ''
+}
+
+/**
+ * 被查看的人的段位：`GET /lol-ranked/v2/tiers?summonerIds=[…]&queueTypes=[…]`
+ * （vector 参数必须是 JSON 数组 → `lcuVector`，写成 `1,2` 会报 input not a collection）。
+ * 这里用 `lcuGet` 而不是 `getBulkTiers`：没打过的队列 LCU 会返回非 2xx，不能当异常抛。
+ * 注意这个接口**只给「已达成段位」**（tier + division），没有 LP / 赛季胜负，
+ * 所以档案卡上那两个位置留 '—'，不编数（见 rankCards）。
+ */
+async function loadOtherTiers(): Promise<void> {
+  otherTierByQueue.value = new Map()
+  const summonerId = otherProfile.value?.summonerId
+  if (!summonerId) return
+  const res = await lcuGet<BulkTier[]>('/lol-ranked/v2/tiers', {
+    params: {
+      summonerIds: lcuVector([summonerId]),
+      queueTypes: lcuVector(RANK_CARDS.map((card) => card.key))
+    }
+  })
+  if (!res.ok || !res.data) return
+  const map = new Map<string, { tier: string; division: number }>()
+  for (const entry of res.data[0]?.achievedTiers ?? []) {
+    map.set(entry.queueType, { tier: entry.tier, division: entry.division })
+  }
+  otherTierByQueue.value = map
+}
+
+/**
+ * 被查看的人的名字 / 头像 / 等级（`getSummonerByPuuid`）+ 段位。
+ * 这是档案卡的补充信息：失败只是卡片空着，不影响对局列表的错误态。
+ */
+async function loadOtherSummoner(): Promise<void> {
+  const puuid = queryPuuid.value
+  if (!puuid) return
+  let profile: SummonerProfile | null = null
+  try {
+    profile = await getSummonerByPuuid(puuid)
+  } catch {
+    profile = null
+  }
+  // 同上：过期响应不覆盖切换后那个人的档案卡
+  if (queryPuuid.value !== puuid) return
+  otherProfile.value = profile
+  await loadOtherTiers()
+}
+
 /** 手动刷新 / 重试：拉一次真实数据，失败的接口不阻塞其它接口 */
 async function refresh(): Promise<void> {
-  if (refreshing.value) return
+  if (refreshing.value) {
+    // 已经在拉了：把这次也记下来，等当前这次跑完再补一次
+    // （路由在这期间切到别人时，不能被重入保护吞掉）
+    refreshQueued = true
+    return
+  }
   refreshing.value = true
-  const [summonerResult, matchesResult] = await Promise.allSettled([
+  try {
+    do {
+      refreshQueued = false
+      await loadOnce()
+    } while (refreshQueued)
+  } finally {
+    updatedAt.value = Date.now()
+    refreshing.value = false
+    loadFinished.value = true
+  }
+  // 之前拉失败的详情（比如中途断连）在这里补一次
+  const retryIds = filteredGames.value
+    .map((game) => game.gameId)
+    .filter((gameId): gameId is number => Boolean(gameId))
+  await ensureGameDetails(retryIds)
+}
+
+/** 真正跑一轮：先自己的资料（决定模式），再按模式拉对局列表，最后补他人档案卡 */
+async function loadOnce(): Promise<void> {
+  // 1) 自己的资料必须先就绪：判断「这个 puuid 是不是我自己」要用它对比
+  //    （好友在线 / LP 通知跟着一起发，失败都有各自的兜底）
+  const [summonerResult] = await Promise.allSettled([
     summoner.load(true),
-    recordStore.updateRecentMatches(),
-    loadRecentlyPlayed(),
     loadFriends(),
     loadLpChange()
   ])
-  // 只有「战绩」这一路失败才算这一页拉取失败（好友 / LP 失败都有自己的兜底）
+  const other = viewingOther.value
+  // 2)「最近队友」：我这份走 recently-played-summoners（1 次请求）；
+  //    他人那份用对局详情缓存算，不需要这次请求
+  if (!other) await loadRecentlyPlayed()
+  // 3) 模式确定后再拉对局列表：他人模式走 getSummonerMatches + 局部 ref，
+  //    绝不写 recordStore（那是我的分页状态）
+  const [matchesResult] = await Promise.allSettled([
+    other ? loadOtherMatches() : recordStore.updateRecentMatches()
+  ])
+  // 4) 他人模式的档案卡 / 段位是补充信息，失败不改这一页的错误态
+  if (other) await loadOtherSummoner()
+  // 只有「对局列表」这一路失败才算这一页拉取失败
   const failure =
     matchesResult.status === 'rejected'
       ? matchesResult
@@ -619,14 +888,9 @@ async function refresh(): Promise<void> {
         ? summonerResult
         : null
   loadError.value = failure ? errorMessage(failure.reason) : ''
-  updatedAt.value = Date.now()
-  refreshing.value = false
-  loadFinished.value = true
-  // 之前拉失败的详情（比如中途断连）在这里补一次
-  const retryIds = filteredGames.value
-    .map((game) => game.gameId)
-    .filter((gameId): gameId is number => Boolean(gameId))
-  await ensureGameDetails(retryIds)
+  configStore.platformId.value = other
+    ? otherPlatformId.value
+    : (recordStore.recentMatches?.platformId ?? '')
 }
 
 /** 把任意抛出物转成一句能给用户看的真实原因 */
@@ -642,10 +906,6 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-  const platformId = recordStore.recentMatches?.platformId
-  if (platformId) {
-    configStore.platformId.value = platformId
-  }
 })
 
 /** 连接是异步自动重试的：从「未连接」变成「已连接」时补拉一次（没连上时不发请求） */
@@ -656,13 +916,55 @@ watch(
   }
 )
 
-/** 排位卡：设计稿里两张（单双 / 灵活），没打过的显示未定级 */
-function rankDisplay(entry: HighestRankedEntry | null): {
+/**
+ * 路由 query 变化（他人模式开关 / 换一个人）→ 清掉上一个人的数据与展开态后重拉。
+ * 首屏不在这里（`onMounted` 里那次 `refresh()` 已经包含）。
+ * `name` 只是显示兜底，只有 `puuid` 变了才需要重新请求。
+ */
+watch([queryPuuid, queryName], async ([puuid], [previousPuuid]) => {
+  if (puuid === previousPuuid) return
+  expandedGameId.value = null
+  otherMatches.value = []
+  otherProfile.value = null
+  otherTierByQueue.value = new Map()
+  loadError.value = ''
+  loading.value = true
+  try {
+    await refresh()
+  } finally {
+    loading.value = false
+  }
+})
+
+/**
+ * 模式翻转时用正确的数据源再拉一次。
+ * 触发场景：`?puuid=<我自己的 puuid>`（从记分板点到我自己）时，如果我自己的资料
+ * 比这次请求晚拿到（自动连接在别处同时拉资料，`summoner.load()` 会直接返回），
+ * 会先按他人模式拉一次，资料到了再翻回「自己」—— 这时必须回到 `recordStore`，
+ * 否则页面拿不到列表。刷新期间显示骨架，避免闪一下空态。
+ */
+watch(viewingOther, async (isOther, wasOther) => {
+  if (isOther === wasOther) return
+  expandedGameId.value = null
+  loading.value = true
+  try {
+    await refresh()
+  } finally {
+    loading.value = false
+  }
+})
+
+/** 段位卡：设计稿里两张（单双 / 灵活），没打过的显示未定级 */
+interface RankCard {
+  queue: string
   tier: string
   record: string
-  lp: number
+  /** 他人模式拿不到 LP，用 '—' 占位（不编数字） */
+  lp: number | string
   emblem: string
-} {
+}
+
+function rankDisplay(entry: HighestRankedEntry | null): Omit<RankCard, 'queue'> {
   const ranked = Boolean(entry && entry.tier && !entry.isProvisional)
   const total = entry ? entry.wins + entry.losses : 0
   return {
@@ -673,36 +975,69 @@ function rankDisplay(entry: HighestRankedEntry | null): {
   }
 }
 
-const rankCards = computed(() => [
-  { queue: '单双排位', ...rankDisplay(summoner.solo) },
-  { queue: '灵活组排', ...rankDisplay(summoner.flex) }
-])
+const rankCards = computed<RankCard[]>(() => {
+  // 自己：`useSummonerStore` 里那份真实排位数据
+  if (!viewingOther.value) {
+    return RANK_CARDS.map((card) => ({
+      queue: card.queue,
+      ...rankDisplay(card.key === 'RANKED_SOLO_5x5' ? summoner.solo : summoner.flex)
+    }))
+  }
+  // 他人：`/lol-ranked/v2/tiers` 只给段位（没有 LP / 赛季胜负），拿不到的位置留 '—'
+  return RANK_CARDS.map((card) => {
+    const entry = otherTierByQueue.value.get(card.key)
+    const tier = entry?.tier
+    return {
+      queue: card.queue,
+      tier: tier ? rankLabel(tier, ROMAN[entry?.division ?? 0] ?? '') : '未定级',
+      record: tier ? '—' : '暂无对局',
+      lp: '—',
+      emblem: tier ? rankEmblem(tier) : ''
+    }
+  })
+})
 </script>
 
 <template>
   <div class="page">
     <div class="page__left">
+      <!-- 查看他人：说清在看谁 + 一键回到我的战绩（只有他人模式才有） -->
+      <div v-if="viewingOther" class="viewing">
+        <span class="viewing__text">
+          正在查看
+          <b class="viewing__name">{{ viewedName }}</b>
+          的战绩
+        </span>
+        <span class="viewing__spacer" />
+        <button class="viewing__back" type="button" @click="backToMine">
+          <AppIcon name="chevron-left" :size="13" />
+          <span>返回我的战绩</span>
+        </button>
+      </div>
+
       <!-- ProfileCard：未连接时不渲染（等 StatusCard 里连上后自动补拉） -->
       <section v-if="!disconnected" class="profile">
         <div class="profile__identity">
           <div class="profile__avatar">
             <img
-              v-if="myAvatarUrl"
+              v-if="viewedAvatarUrl"
               class="profile__avatar-img"
-              :src="myAvatarUrl"
-              :alt="summoner.gameName" />
-            <span v-else class="profile__initial">{{ summoner.initial || '?' }}</span>
-            <span class="profile__level">{{ summoner.level }}</span>
+              :src="viewedAvatarUrl"
+              :alt="viewedName" />
+            <span v-else class="profile__initial">{{ viewedInitial || '?' }}</span>
+            <span class="profile__level">{{ viewedLevel }}</span>
           </div>
           <div class="profile__name-block">
             <div class="profile__name-row">
-              <span class="profile__name">{{ summoner.gameName || '未获取到召唤师' }}</span>
-              <span v-if="summoner.tagLine" class="profile__tag">#{{ summoner.tagLine }}</span>
+              <span class="profile__name">{{ viewedName }}</span>
+              <span v-if="viewedTagLine" class="profile__tag">#{{ viewedTagLine }}</span>
             </div>
             <div class="profile__chips">
               <Chip icon="server" :text="configStore.platformName.value || '未知大区'" />
               <Chip icon="history" :text="`${updatedText}更新`" />
+              <!-- 好友在线数是「我的」，看别人时不显示 -->
               <Chip
+                v-if="!viewingOther"
                 icon="users"
                 :text="
                   friendsOnline === null
@@ -754,7 +1089,9 @@ const rankCards = computed(() => [
             </div>
             <div class="rank-card__lp">
               <span class="rank-card__lp-value">{{ card.lp }}</span>
-              <span class="rank-card__lp-label">LP</span>
+              <!-- 他人模式的 LP 拿不到（ranked-stats 对别人 500、对自己返回 NA），
+                   这时值是 '—'，就别再挂一个孤零零的 LP 单位 -->
+              <span v-if="typeof card.lp === 'number'" class="rank-card__lp-label">LP</span>
             </div>
           </div>
         </div>
@@ -772,6 +1109,7 @@ const rankCards = computed(() => [
           :state="recordState"
           :title="statusTitle"
           :sub="statusSub"
+          :loading-text="viewingOther ? `正在拉取「${viewedName}」的近期对局…` : undefined"
           @action="onStatusAction" />
 
         <!-- 出状态卡时列表让位（否则「未连接」下面还挂着上次缓存的对局，自相矛盾） -->
@@ -794,9 +1132,7 @@ const rankCards = computed(() => [
                   <span>查看完整对局</span>
                 </button>
               </div>
-              <MatchDetail
-                :game-id="filteredGames[index].gameId"
-                :my-puuid="summoner.profile?.puuid ?? ''" />
+              <MatchDetail :game-id="filteredGames[index].gameId" :my-puuid="viewerPuuid" />
             </div>
           </template>
         </div>
@@ -832,12 +1168,16 @@ const rankCards = computed(() => [
         <p v-if="!recentMates.length" class="rail__empty">暂无数据</p>
       </GlassCard>
 
-      <GlassCard title="近 7 日 LP 变化">
+      <!-- LP 变化是「本机自己攒的历史」：LCU 没有别人的 LP 历史接口，所以看别人时留空状态 -->
+      <GlassCard v-if="!viewingOther" title="近 7 日 LP 变化">
         <div class="lp">
           <span class="lp__delta">{{ lpDeltaText }}</span>
           <span class="lp__unit">{{ lpDeltaUnit }}</span>
         </div>
         <MiniBarChart :bars="lpBars" />
+      </GlassCard>
+      <GlassCard v-else title="近 7 日 LP 变化">
+        <p class="rail__empty">LP 变化是本机自己累计的历史记录，只能查看自己的。</p>
       </GlassCard>
     </aside>
   </div>
@@ -863,6 +1203,48 @@ const rankCards = computed(() => [
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* ---------- 查看他人（只有他人模式渲染） ---------- */
+.viewing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-lg);
+  background: var(--blade-soft);
+  border: 1px solid var(--border);
+}
+.viewing__text {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.viewing__name {
+  font-weight: 700;
+  color: var(--blade-strong);
+}
+.viewing__spacer {
+  flex: 1;
+}
+.viewing__back {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+.viewing__back:hover {
+  filter: brightness(1.15);
+  color: var(--blade-strong);
 }
 
 /* ---------- ProfileCard ---------- */
