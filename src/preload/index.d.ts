@@ -11,6 +11,15 @@ declare global {
       relaunchAsAdmin: () => Promise<boolean>
       windowControl: (action: 'minimize' | 'toggle-maximize' | 'close') => void
       request: (config: AxiosRequestConfig) => Promise<any>
+      requestRaw: (
+        config: AxiosRequestConfig
+      ) => Promise<{ status: number; data: any; error?: string }>
+      /** 应用版本号（app.getVersion()） */
+      appVersion: () => Promise<string>
+      /** 真实缓存占用 */
+      cacheStats: () => Promise<{ bytes: number; path: string }>
+      /** 清缓存，返回是否成功 */
+      clearCache: () => Promise<boolean>
     }
   }
 }

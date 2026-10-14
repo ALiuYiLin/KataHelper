@@ -122,6 +122,51 @@ node DESIGN/pen-dump.cjs <帧id> --depth 3    # 限制层数
 2. 算不出来的 → 保留设计稿的视觉与文案，把假数据集中成一个常量并加 `// TODO(数据源): …` 注释，
    方便以后接真实来源。
 
+### 5.1 新增的 LCU 接口层（优先用这些）
+
+端点清单、参数格式与**实测结论**见 [`lcu-api-opportunities.md`](lcu-api-opportunities.md)。代码侧（都从 `@renderer/api` 导出）：
+
+| 模块 | 主要导出 |
+| --- | --- |
+| `chat.ts` | `getFriends()`、`getChatMe()`、`countOnlineFriends(friends)` |
+| `match-history.ts` | `getRecentlyPlayedSummoners()`（最近队友，1 次请求就够）、`getGameDetails(gameId)` |
+| `champ-select.ts` | `getChampSelectSession()`、`getChampSelectGridChampions()`、`getPickableChampionIds()`、`getBannableChampionIds()`、`patchChampSelectAction()`、`completeChampSelectAction()`、`setMyChampSelectSelection()` |
+| `mastery.ts` | `getLocalChampionMastery()`、`getChampionMasteryScore()`、`getChampionMasteryTop(puuid, count)`、`scoutingChampionMastery(puuids)` |
+| `leaderboard.ts` | `getApexLeague(queue, tier)`、`getSocialLeaderboard(queue)`、`getLeagueLadders(puuid)`、`getBulkTiers(ids, queues)`、`getChallengerLaddersEnabled()`、`getLpChangeNotification()` |
+| `perks.ts` | `getPerkPages()`、`getRecommendedPerkPages(championId, position, mapId)`、`importRunePage(page)`、`autoSelectRecommendedRunes()` |
+| `matchmaking.ts` | `getReadyCheck()`、`acceptReadyCheck()`、`declineReadyCheck()` |
+| `summoner.ts` | `getSummonerByName('名字#TAG')`、`getSummonerByPuuid(puuid)`、**`getSummonersByPuuids([...])` / `getSummonersByIds([...])`（批量拿名字，带 gameName）**、`getSummonerIconsByPuuids([...])`、`lookupAlias(gameName, tagLine)` |
+| `game-data.ts` | `getLcuChampionSummary()`、`getLcuItems()`、`getLcuChampionDetail(id)` |
+
+### 5.2 三个必须注意的点
+
+1. **`request()` 会把非 2xx 当异常抛掉，但 LCU 里 404 常常是正常状态**（不在选人 / 不在排队时）。
+   这类接口用 `lcuGet()` / `requestRaw()`，拿到的是 `{ status, data, ok, error }`；
+   注意**非 2xx 时 `data` 是 LCU 的错误体**（含 `message`，例如 `LEADERBOARD_NOT_AVAILABLE`），
+   所以判断"有没有上下文"要看 `status` / `ok`，不要用 `data === null`：
+
+   ```ts
+   const res = await getChampSelectSession()
+   if (res.status === 404) return // 当前不在选人，正常状态
+   if (!res.ok) return
+   const session = res.data
+   ```
+
+2. **vector 参数必须传 JSON 数组**，用 `lcuVector([...])`（已封装在 `getBulkTiers` 等函数里）。
+   写成 `1,2` 会报 `input not a collection`。
+
+3. **实时数据只能轮询** —— 这套 API 没有事件订阅。用 `@renderer/utils/polling` 的
+   `usePolling(task, intervalMs)`，返回 `{ start, stop, runOnce, active }`，组件卸载自动停。
+   选人页建议 1000ms。
+
+### 5.3 仍然只能 mock 的
+
+- 全服英雄**胜率 / 登场率 / Ban 率 / 梯队**（LCU 无任何全局统计）
+- 段位分布百分比
+- 历史 LP 曲线（可以从现在开始轮询 `getLpChangeNotification()` 自己攒）
+- **选人会话的字段本机没实测过**（没进过选人状态）：`types/lcu.ts` 里 `ChampSelect*`
+  全部是可选取字段，页面**必须逐字段兜底**，不要假设某个字段一定存在。
+
 ## 6. 约定
 
 - Vue 3 `<script setup lang="ts">`，样式 `scoped`，只用 `tokens.css` 里的变量，不要写死颜色

@@ -9,7 +9,14 @@ const api = {
   relaunchAsAdmin: (): Promise<boolean> => ipcRenderer.invoke('relaunchAsAdmin'),
   windowControl: (action: 'minimize' | 'toggle-maximize' | 'close'): void =>
     ipcRenderer.send('window:control', action),
-  request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config)
+  request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
+  requestRaw: (
+    config: AxiosRequestConfig
+  ): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('requestRaw', config),
+  appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
+  cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
+  clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

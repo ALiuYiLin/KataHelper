@@ -1,4 +1,5 @@
 import { Game, TeamData } from '@renderer/types'
+import { RecentlyPlayedSummoner } from '@renderer/types/lcu'
 import { request } from '@renderer/utils'
 
 /**
@@ -68,7 +69,7 @@ export const getNameWithTagLineByGame = (game: any, index: number): string => {
 // 获取当前游戏队伍数据
 export const getCurrentGameTeamDatas = async (gameId: number): Promise<TeamData[]> => {
   const game = await getGameDetails<Game>(gameId)
-  console.log('game: ', game);
+  console.log('game: ', game)
   const teamDatas: TeamData[] = []
   // 是否存在 subteamPlacement不为0
   if (game.participants.find((p) => p.stats.subteamPlacement !== 0)) {
@@ -98,3 +99,13 @@ export const getCurrentGameTeamDatas = async (gameId: number): Promise<TeamData[
   }
   return teamDatas
 }
+
+/**
+ * 最近一起玩过的人（实测 174 条，含 championId / teamId / puuid / gameCreationDate）。
+ * 做「最近队友」应该用这个，一次请求就够，不用逐局拉详情。
+ */
+export const getRecentlyPlayedSummoners = async (): Promise<RecentlyPlayedSummoner[]> =>
+  request({
+    url: '/lol-match-history/v1/recently-played-summoners',
+    method: 'get'
+  })

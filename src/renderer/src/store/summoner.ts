@@ -1,23 +1,11 @@
 import { defineStore } from 'pinia'
 import { getCurrentRankStats, getCurrentSummoner } from '@renderer/api'
 import type { HighestRankedEntry, RankStats } from '@renderer/types/rank'
+import type { SummonerProfile } from '@renderer/types/lcu'
 import { rankLabel, winRate } from '@renderer/utils/rank'
 
-/** LCU /lol-summoner/v1/current-summoner 的字段（项目里原本没有这个类型） */
-export interface SummonerProfile {
-  accountId?: number
-  displayName?: string
-  gameName?: string
-  tagLine?: string
-  internalName?: string
-  summonerId?: number
-  puuid?: string
-  profileIconId?: number
-  summonerLevel?: number
-  xpSinceLastLevel?: number
-  xpUntilNextLevel?: number
-  privacy?: string
-}
+// 类型定义已挪到 @renderer/types/lcu，这里继续 re-export 方便旧引用
+export type { SummonerProfile }
 
 export const useSummonerStore = defineStore('summoner', {
   state: () => ({

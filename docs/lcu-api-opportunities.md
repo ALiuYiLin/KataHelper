@@ -19,6 +19,15 @@
 2. **这个仓库只有 HTTP API，没有事件订阅**。实时性（选人倒计时、阶段切换、对局开始）只能**轮询**。
    LCU 本身有 `wss://127.0.0.1:<port>/` 的 `OnJsonApiEvent` 事件流，但不在这份文档里，要自己实现。
 
+3. **批量查名字别用 `summoner-names-by-puuids`**：实测它在国服返回的 `displayName` 是**空字符串**，
+   榜单里的 `summonerName`、`SummonerIdAndName.displayName` 也都是空的。要批量拿名字得用：
+   ```
+   POST /lol-summoner/v2/summoners/puuid    body: ["puuid1","puuid2"]   ← body 是裸 JSON 数组
+   GET  /lol-summoner/v2/summoners?ids=[1,2]                            ← 也返回完整资料
+   ```
+   两者都返回带 `gameName` / `tagLine` 的完整资料（实测：王者榜第一 puuid → 舒子缘#41307）。
+   对应封装：`getSummonersByPuuids()` / `getSummonersByIds()`。头像仍可用 `summoner-icons-by-puuids`。
+
 `404` 在这类接口里通常表示"**当前没有这个上下文**"而不是"接口不存在"，例如不在选人时
 `/lol-champ-select/v1/session` 返回 404。写代码时要把 404 当作正常状态处理。
 

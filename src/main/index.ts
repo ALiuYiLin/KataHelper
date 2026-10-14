@@ -1,5 +1,6 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, session } from 'electron'
 import { join } from 'path'
+import { readdir, stat } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import axios, { AxiosRequestConfig } from 'axios'
@@ -100,6 +101,56 @@ app.whenReady().then(() => {
           reject(error)
         })
     })
+  })
+
+  // 带状态码的请求：LCU 里 404 往往表示「当前没有这个上下文」（例如不在选人时
+  // /lol-champ-select/v1/session），不能当成异常，所以这里把状态码透给渲染层
+  ipcMain.handle('requestRaw', async (_event, config: AxiosRequestConfig) => {
+    try {
+      const response = await axios.request({ ...config, validateStatus: () => true })
+      return { status: response.status, data: response.data }
+    } catch (error) {
+      return { status: 0, data: null, error: (error as Error).message }
+    }
+  })
+
+  // 设置页要用的真实信息：版本号 + 缓存占用 + 清缓存
+  ipcMain.handle('app:version', () => app.getVersion())
+
+  ipcMain.handle('app:cacheStats', async () => {
+    const root = app.getPath('userData')
+    const dirSize = async (dir: string): Promise<number> => {
+      let total = 0
+      try {
+        for (const entry of await readdir(dir, { withFileTypes: true })) {
+          const full = join(dir, entry.name)
+          if (entry.isDirectory()) {
+            total += await dirSize(full)
+          } else {
+            total += (await stat(full)).size
+          }
+        }
+      } catch {
+        // 目录不存在就跳过
+      }
+      return total
+    }
+    let bytes = 0
+    for (const name of ['Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'blob_storage']) {
+      bytes += await dirSize(join(root, name))
+    }
+    return { bytes, path: root }
+  })
+
+  ipcMain.handle('app:clearCache', async () => {
+    try {
+      await session.defaultSession.clearCache()
+      // 只清缓存类存储，不动 localStorage（以后 App 设置可能存那里）
+      await session.defaultSession.clearStorageData({ storages: ['cachestorage', 'shadercache'] })
+      return true
+    } catch {
+      return false
+    }
   })
 
   createWindow()
