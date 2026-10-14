@@ -1,9 +1,12 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
+import type { LcuDiscoveryResult } from '../main/utils/lcu'
 // Custom APIs for renderer
 const api = {
-  gameInfo: () => ipcRenderer.invoke('getGameInfo'),
+  gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
+  isElevated: (): Promise<boolean> => ipcRenderer.invoke('isElevated'),
+  relaunchAsAdmin: (): Promise<boolean> => ipcRenderer.invoke('relaunchAsAdmin'),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config)
 }
 

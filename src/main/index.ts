@@ -2,8 +2,8 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { exec } from 'child_process'
 import axios, { AxiosRequestConfig } from 'axios'
+import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu'
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 function createWindow(): void {
@@ -55,7 +55,9 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
-  ipcMain.handle('getGameInfo', getGameInfo)
+  ipcMain.handle('getGameInfo', () => discoverLcuCredentials())
+  ipcMain.handle('isElevated', () => isElevated())
+  ipcMain.handle('relaunchAsAdmin', () => relaunchAsAdmin())
   // ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
   //   return new Promise((resolve, reject) => {
   //     axios
@@ -101,27 +103,4 @@ app.on('window-all-closed', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.
-async function getGameInfo(): Promise<{ [key: string]: string }> {
-  const order = "wmic PROCESS WHERE name='LeagueClientUx.exe' GET commandline"
-  return new Promise((resolve, reject) => {
-    exec(order, (error, stdout) => {
-      if (error) {
-        console.error(`exec error: ${error}`)
-        reject(error)
-      }
-      const dict = {}
-      const lines = stdout.split('"')
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i]
-        const temp = line.split('=')
-        if (temp.length > 1) {
-          const key = temp[0].replace('--', '')
-          const value = temp[1]
-          dict[key] = value
-        }
-      }
-      console.log('dict: ', dict)
-      resolve(dict)
-    })
-  })
-}
+// LCU 凭证的发现逻辑见 ./utils/lcu.ts
