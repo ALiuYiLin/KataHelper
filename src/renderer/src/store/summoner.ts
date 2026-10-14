@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia'
-import { getCurrentRankStats, getCurrentSummoner } from '@renderer/api'
+import { getChatMe, getCurrentRankStats, getCurrentSummoner } from '@renderer/api'
 import type { HighestRankedEntry, RankStats } from '@renderer/types/rank'
 import type { SummonerProfile } from '@renderer/types/lcu'
 import { rankLabel, winRate } from '@renderer/utils/rank'
+import { useConfigStore } from './config'
+
+const configStore = useConfigStore()
 
 // 类型定义已挪到 @renderer/types/lcu，这里继续 re-export 方便旧引用
 export type { SummonerProfile }
@@ -66,6 +69,19 @@ export const useSummonerStore = defineStore('summoner', {
       }
       if (rank.status === 'fulfilled') {
         this.rank = rank.value
+      }
+      /*
+       * 大区：/lol-summoner/v1/current-summoner 不带 platformId，而 /lol-chat/v1/me 带
+       * （实测国服返回 "HN1"）。在这里统一解析，顶栏和各页就都能显示真实大区，
+       * 不用依赖「先进战绩页」这种隐式前提。
+       */
+      if (!configStore.platformId.value) {
+        try {
+          const me = await getChatMe()
+          if (me?.platformId) configStore.platformId.value = me.platformId
+        } catch {
+          // 拿不到大区不影响其它数据
+        }
       }
       this.loading = false
     }

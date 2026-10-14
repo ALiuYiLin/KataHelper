@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
@@ -14,6 +14,7 @@ import {
   getSocialLeaderboard,
   getSummonersByPuuids
 } from '@renderer/api'
+import { getGameVersion } from '@renderer/api/ddragon'
 import { useConfigStore } from '@renderer/store/config'
 import { useGameStore } from '@renderer/store/game'
 import { useSummonerStore } from '@renderer/store/summoner'
@@ -48,9 +49,12 @@ const QUEUE_TYPES: Record<string, string | null> = {
   aram: null
 }
 
-/** 榜单 tier：设计稿没有 tier 选择器，固定王者榜（实测 200 条） */
-// TODO(设计): 以后要加 tier 选择器时可选 CHALLENGER / GRANDMASTER / MASTER（实测 200 / 500 / 10000 条）
-const APEX_TIER = 'CHALLENGER'
+/**
+ * 巅峰榜的三档。设计稿没有 tier 选择器，但真实榜单里本来就同时有王者/宗师/大师，
+ * 所以三档各取前 200 条、按 LP 合并成一张总榜 —— 天梯本身就是按 LP 排序的
+ * （王者 ≥500、宗师 ≥200、大师 ≥0），跨档按 LP 降序不会错序。
+ */
+const APEX_TIERS = ['CHALLENGER', 'GRANDMASTER', 'MASTER'] as const
 
 const PAGE_SIZE = 7
 /** 页码按钮个数：设计稿是 3 个（对应当时 3 页 mock），真实榜单约 29 页，用滑动窗口保持同样的宽度 */
@@ -116,39 +120,102 @@ interface LadderEntry {
 }
 
 /**
- * 段位分布：需要全服统计，本地算不出来。
- * 好友榜（social-leaderboard）也不能直接替换：设计稿这 6 档里没有「翡翠」「黑铁」，
- * 而实测 15 位已定级好友里有 3 位是翡翠，硬映射会算错。所以保留设计稿数值。
+ * 段位分布：LCU 没有「全服」段位分布接口。
+ * 但好友榜（social-leaderboard）里每位好友都带真实段位，所以这张卡改成
+ * **好友段位分布** —— 数字全是真的，只是样本是好友而不是全服（副标题已注明）。
  */
-// TODO(数据源): LCU 无全服段位分布接口
-const TIER_DISTRIBUTION_MOCK = [
-  { tier: '大师+', percent: '2.3%', width: 10, color: 'var(--blade-strong)' },
-  { tier: '钻石', percent: '12.4%', width: 55, color: 'var(--blade-strong)' },
-  { tier: '铂金', percent: '26.8%', width: 119, color: '#4bc0a5' },
-  { tier: '黄金', percent: '31.2%', width: 138, color: '#c8aa6e' },
-  { tier: '白银', percent: '18.6%', width: 82, color: 'var(--text-secondary)' },
-  { tier: '青铜', percent: '8.7%', width: 38, color: '#b07d5a' }
+const TIER_ORDER = [
+  'CHALLENGER',
+  'GRANDMASTER',
+  'MASTER',
+  'DIAMOND',
+  'EMERALD',
+  'PLATINUM',
+  'GOLD',
+  'SILVER',
+  'BRONZE',
+  'IRON',
+  'NONE'
 ]
 
-/** 我的名次兜底：王者榜 / 我所在段位榜 / 好友榜三条真实路径都拿不到时才用它 */
-// TODO(数据源): 名次兜底值，真实名次见 resolveMyRank()
-const MY_RANK_MOCK = { rank: 1284, percentile: '前 12%' }
+const TIER_SHORT: Record<string, string> = {
+  CHALLENGER: '王者',
+  GRANDMASTER: '宗师',
+  MASTER: '大师',
+  DIAMOND: '钻石',
+  EMERALD: '翡翠',
+  PLATINUM: '铂金',
+  GOLD: '黄金',
+  SILVER: '白银',
+  BRONZE: '青铜',
+  IRON: '黑铁',
+  NONE: '未定级'
+}
+
+/** 好友榜原始行（段位分布 + 我的名次兜底都用它） */
+interface FriendRow {
+  puuid?: string
+  tier?: string
+  division?: string
+  leaguePoints?: number
+  wins?: number
+  leaderboardPosition?: number
+  availability?: string
+}
+
+const friendRows = ref<FriendRow[]>([])
+
+interface DistributionRow {
+  tier: string
+  percent: string
+  width: number
+  color: string
+}
+
+const tierDistribution = computed<DistributionRow[]>(() => {
+  const list = friendRows.value
+  if (!list.length) return []
+  const counts = new Map<string, number>()
+  for (const row of list) {
+    const tier = (row.tier ?? 'NONE').toUpperCase()
+    counts.set(tier, (counts.get(tier) ?? 0) + 1)
+  }
+  const max = Math.max(...counts.values())
+  // 设计稿里最宽的一条是 138px，按最大计数等比缩放
+  return [...counts.entries()]
+    .sort((a, b) => TIER_ORDER.indexOf(a[0]) - TIER_ORDER.indexOf(b[0]))
+    .map(([tier, count]) => ({
+      tier: TIER_SHORT[tier] ?? tier,
+      percent: `${Math.round((count / list.length) * 100)}%`,
+      width: Math.max(6, Math.round((count / max) * 138)),
+      color: tierColor(tier)
+    }))
+})
 
 /** 大段内 100 LP 晋一个小段，I 段满 100 LP 升入下一个大段 */
 const DIVISION_LADDER = ['IV', 'III', 'II', 'I']
 const TIER_LADDER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND']
 
-const rows = ref<LadderEntry[]>([])
+/** 合并后的完整榜单（王者+宗师+大师，最多约 1 万条） */
+const standings = ref<ApexStanding[]>([])
 const loading = ref(false)
 /** challenger-ladders-enabled 的结果；null = 没拿到，按 QUEUE_TYPES 判断 */
 const ladderQueues = ref<string[] | null>(null)
-/** 我的真实名次；null = 三条路都没拿到，模板退回 MY_RANK_MOCK */
+/** 我的真实名次；null = 三条路都没拿到，页面显示占位符 */
 const myRank = ref<{ rank: number; percentile: string } | null>(null)
 
-/** puuid → 召唤师资料（批量接口拿到的 gameName / tagLine / profileIconId），跨 tab 复用 */
-const profileCache: Record<string, SummonerProfile> = {}
+/**
+ * puuid → 召唤师资料（批量接口拿到的 gameName / tagLine / profileIconId），跨 tab 复用。
+ * 用 reactive 是为了让名字/头像**异步解析完之后自动重渲染**（下面的 rows 是 computed）。
+ */
+const profileCache = reactive<Record<string, SummonerProfile>>({})
 /** 请求序号：切 tab 很快时用来丢弃过期响应 */
 let latestRequest = 0
+
+/** 行数据由「榜单 + 名字缓存」推出来，所以补到名字会自动刷新 */
+const rows = computed<LadderEntry[]>(() =>
+  standings.value.map((standing, index) => toEntry(standing, index + 1))
+)
 
 function tierColor(tier?: string | null): string {
   return TIER_COLOR[(tier ?? '').toUpperCase()] ?? 'var(--text-secondary)'
@@ -196,14 +263,14 @@ function sparkOf(standing: ApexStanding): number[] {
   })
 }
 
-function toEntry(standing: ApexStanding): LadderEntry {
+function toEntry(standing: ApexStanding, rank: number): LadderEntry {
   const profile = profileCache[standing.puuid]
   // standings.summonerName 实测是空字符串，名字要用 getSummonersByPuuids 解析
   const name = profile?.gameName || standing.summonerName || UNKNOWN_SUMMONER
   const tagLine = profile?.tagLine
   return {
     puuid: standing.puuid,
-    rank: standing.position,
+    rank,
     name,
     tag: tagLine ? `#${tagLine}` : '',
     initial: Array.from(name)[0] ?? '?',
@@ -244,7 +311,7 @@ function setMyRank(rank?: number, total?: number): void {
  * 1. getApexLeague 的 standings 里按自己的 puuid 找；
  * 2. getLeagueLadders(myPuuid) 里找包含自己的那个榜（同段位榜）；
  * 3. 好友榜 getSocialLeaderboard(queueType) 里找自己（实测 45 行里包含自己）。
- * 三条都拿不到 → 保持 null，模板退回 MY_RANK_MOCK。
+ * 三条都拿不到 → 保持 null，页面上显示占位符（不再编一个假名次）。
  */
 async function resolveMyRank(queueType: string, apexRows: LadderEntry[]): Promise<void> {
   const myPuuid = summoner.profile?.puuid
@@ -278,29 +345,65 @@ async function resolveMyRank(queueType: string, apexRows: LadderEntry[]): Promis
   }
 }
 
+/**
+ * 三档各取一次，按 LP 合并成一张总榜并按 LP 降序。
+ * 每档接口上限 200 条，所以总榜最多 600 人。
+ */
+async function fetchApexLadder(queueType: string): Promise<ApexStanding[]> {
+  const results = await Promise.allSettled(APEX_TIERS.map((tier) => getApexLeague(queueType, tier)))
+  const merged: ApexStanding[] = []
+  const seen = new Set<string>()
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue
+    for (const standing of result.value?.divisions?.[0]?.standings ?? []) {
+      if (!standing?.puuid || seen.has(standing.puuid)) continue
+      seen.add(standing.puuid)
+      merged.push(standing)
+    }
+  }
+  // 王者 ≥500 LP、宗师 ≥200、大师 ≥0，跨档按 LP 降序就是天梯顺序
+  merged.sort((a, b) => (b.leaguePoints ?? 0) - (a.leaguePoints ?? 0))
+  return merged
+}
+
+/**
+ * 只解析「要渲染的那几条」（前三 + 当前页 7 条）。
+ * 合并后的榜单上万条，一次性把 puuid 全丢给批量接口会被拒（实测 200 个以内没问题），
+ * 而且用户翻页时才需要新的名字，所以按页懒解析。解析完 profileCache 变化 → rows 自动重算。
+ */
+async function resolveVisibleProfiles(): Promise<void> {
+  const puuids = [
+    ...new Set([...rows.value.slice(0, 3), ...visibleRows.value].map((row) => row.puuid))
+  ]
+  await resolveProfiles(puuids)
+}
+
 async function loadLadder(): Promise<void> {
   const queueType = QUEUE_TYPES[String(queue.value)] ?? null
   const requestId = ++latestRequest
   myRank.value = null
+  friendRows.value = []
   if (!queueType) {
-    rows.value = []
+    standings.value = []
     loading.value = false
     return
   }
   loading.value = true
   try {
-    const apex = await getApexLeague(queueType, APEX_TIER)
+    // 好友榜：段位分布要用，同时也是「我的名次」的兜底来源，跟队列一起取
+    const social = await getSocialLeaderboard(queueType).catch(() => null)
     if (requestId !== latestRequest) return
-    const list = (apex.divisions?.[0]?.standings ?? []).slice()
-    // 实测 standings 不是按名次排的（最后一条 position=187），必须自己按 position 排
-    list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-    await resolveProfiles(list.map((standing) => standing.puuid))
+    friendRows.value = (social?.rowData ?? []) as FriendRow[]
+
+    const list = await fetchApexLadder(queueType)
     if (requestId !== latestRequest) return
-    rows.value = list.map(toEntry)
+    standings.value = list
+    await resolveVisibleProfiles()
+    if (requestId !== latestRequest) return
     await resolveMyRank(queueType, rows.value)
   } catch {
     if (requestId !== latestRequest) return
-    rows.value = []
+    standings.value = []
     myRank.value = null
   } finally {
     if (requestId === latestRequest) loading.value = false
@@ -338,7 +441,10 @@ const pageButtons = computed<number[]>(() => {
 const showEmpty = computed(() => !hasLadder.value || (!loading.value && rows.value.length === 0))
 const emptyText = computed(() => (hasLadder.value ? EMPTY_LOAD_FAILED : EMPTY_NO_LADDER))
 
-const myRankDisplay = computed(() => myRank.value ?? MY_RANK_MOCK)
+const myRankDisplay = computed<{ rank: number | null; percentile: string }>(() => ({
+  rank: myRank.value?.rank ?? null,
+  percentile: myRank.value?.percentile ?? '—'
+}))
 
 const platformName = computed(() => configStore.platformName.value || '未知大区')
 
@@ -399,6 +505,11 @@ watch(queue, () => {
   void loadLadder()
 })
 
+// 翻页时补当前页的名字（名字是按页懒解析的）
+watch(page, () => {
+  void resolveVisibleProfiles()
+})
+
 watch(totalPages, (total) => {
   if (page.value > total) page.value = total
 })
@@ -407,6 +518,15 @@ watch(totalPages, (total) => {
 // 所以天梯与「我的排名」都等连上之后再拉；客户端重启后重新连上也会再跑一次
 useConnectedEffect(async () => {
   await summoner.load()
+  // 头像走 DDragon，需要版本号；直接进这一页时 gameStore.version 还是空的（只有走过战绩/英雄页才会被填）
+  if (!gameStore.version) {
+    try {
+      const versions = await getGameVersion<string[]>()
+      gameStore.version = versions[0] ?? ''
+    } catch {
+      // 拿不到版本号就不显示头像，退回首字色块
+    }
+  }
   // 哪些队列有天梯（大乱斗不在列表里）；这一条拿不到就退回 QUEUE_TYPES 的判断
   try {
     ladderQueues.value = await getChallengerLaddersEnabled()
@@ -442,7 +562,7 @@ async function onStatusAction(key: string): Promise<void> {
 
     <template v-else>
       <div class="page__left">
-        <!-- Podium：前三名（真实王者榜的前 3） -->
+        <!-- Podium：前三名（真实巅峰榜的前 3） -->
         <section v-if="podium.length" class="podium">
           <article
             v-for="entry in podium"
@@ -532,7 +652,9 @@ async function onStatusAction(key: string): Promise<void> {
           <span v-if="!showEmpty" class="board__grow" />
 
           <footer v-if="rows.length" class="board__foot">
-            <span class="board__info">榜单前 {{ rows.length }} 名 · 每 1 小时更新一次</span>
+            <span class="board__info">
+              王者 · 宗师 · 大师 按 LP 合并 · 共 {{ groupNumber(rows.length) }} 人
+            </span>
             <span class="board__grow" />
             <button
               class="board__pager board__pager--icon"
@@ -572,7 +694,9 @@ async function onStatusAction(key: string): Promise<void> {
           </div>
           <div class="myrank__rank">
             <span class="myrank__hash">#</span>
-            <span class="myrank__num">{{ groupNumber(myRankDisplay.rank) }}</span>
+            <span class="myrank__num">
+              {{ myRankDisplay.rank === null ? '—' : groupNumber(myRankDisplay.rank) }}
+            </span>
             <span class="myrank__grow" />
             <span class="myrank__pct">{{ myRankDisplay.percentile }}</span>
           </div>
@@ -596,14 +720,14 @@ async function onStatusAction(key: string): Promise<void> {
           </div>
         </section>
 
-        <!-- TierDistribution -->
+        <!-- TierDistribution：好友段位分布（全服分布没有接口，见 tierDistribution 注释） -->
         <section class="dist">
           <div class="dist__head">
             <span class="dist__title">段位分布</span>
             <span class="dist__grow" />
-            <span class="dist__sub">全服占比</span>
+            <span class="dist__sub">好友占比</span>
           </div>
-          <div v-for="row in TIER_DISTRIBUTION_MOCK" :key="row.tier" class="dist__row">
+          <div v-for="row in tierDistribution" :key="row.tier" class="dist__row">
             <span class="dist__tier">{{ row.tier }}</span>
             <span class="dist__bar">
               <span
@@ -613,6 +737,7 @@ async function onStatusAction(key: string): Promise<void> {
             <span class="dist__grow" />
             <span class="dist__pct">{{ row.percent }}</span>
           </div>
+          <p v-if="!tierDistribution.length" class="dist__empty">暂无好友段位数据</p>
         </section>
       </aside>
     </template>
@@ -1104,5 +1229,10 @@ async function onStatusAction(key: string): Promise<void> {
   font-family: var(--font-body);
   font-size: 11px;
   color: var(--text-secondary);
+}
+.dist__empty {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 </style>

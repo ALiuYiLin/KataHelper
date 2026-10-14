@@ -41,6 +41,8 @@ export interface LolChatMe {
   puuid: string
   summonerId: number
   statusMessage: string
+  /** 大区（实测国服返回 "HN1"）。这是拿大区最省事的来源，其它接口都不带 */
+  platformId?: string
   lol?: Record<string, string>
 }
 
