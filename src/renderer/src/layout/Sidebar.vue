@@ -194,7 +194,7 @@ const port = computed(() => configStore.appPort.value ?? '')
     border-color 0.15s ease;
 }
 .sidebar__user:hover {
-  background: #ffffff0d;
+  background: var(--bg-hover);
   border-color: var(--border-glass-soft);
 }
 .sidebar__user-info {

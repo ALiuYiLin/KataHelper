@@ -86,11 +86,11 @@ img {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #ffffff1f;
+  background: var(--scrollbar);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffffff33;
+  background: var(--scrollbar-hover);
 }
 
 /* 数字用等宽表格数字，避免跳动 */

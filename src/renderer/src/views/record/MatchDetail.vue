@@ -277,7 +277,7 @@ const teamColumns = computed(() =>
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--r-lg);
-  background: #0b0e14f2;
+  background: var(--glass-deep);
   border: 1px solid var(--border);
   overflow: hidden;
 }

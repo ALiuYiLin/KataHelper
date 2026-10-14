@@ -182,3 +182,42 @@ node DESIGN/pen-dump.cjs <帧id> --depth 3    # 限制层数
 - 不新增依赖
 - 自检：`npx vue-tsc --noEmit -p tsconfig.web.json --composite false` 必须无报错；
   `npx prettier --write <改动的文件>`；`npx eslint <改动的文件>` 必须 0 error
+
+## 7. 主题：深色 / 浅色 / 赤刃
+
+三套主题都写在 `styles/tokens.css` 里，靠 `<html data-theme="dark|light|blade">` 切换；
+状态与持久化在 `store/theme.ts`（存在 localStorage 的 `kata.theme`），挂载前由 `main.ts` 的
+`initTheme()` 应用一次，避免首帧闪主题。**组件一律不用动** —— 全部走变量。
+
+| 主题 | 设计稿来源 | 底 | 强调色 `$accent` | 面板 |
+| --- | --- | --- | --- | --- |
+| `dark` 深色 | `theme.mode = dark` 那 6 屏（`LxJCu` 等） | `$bg-app #0A0D13` | `#4C8DFF` 蓝 | 不透明 `$bg-panel #141A25` |
+| `light` 浅色 | `theme.mode = light` 那 6 屏（`PFQPi` 等，用 `--light` 看 dump） | `#F1F3F8` | `#2E6FE0` | 不透明 `#FFFFFF` + `#E4E8F0` 描边 |
+| `blade` 赤刃 | `xEBSa` / `FdsFG` / `QCDDF` / `VLaxp` / `m7MIwd` / `YTpuS` | 同深色 | `$accent-blade #FF3B2F` 红 | 半透明玻璃 `#0B0E14xx` + 亚克力模糊 |
+
+要点：
+- **壁纸只有赤刃有**。深色/浅色那两套是纯色底，根节点直接 `fill=$bg-app`，
+  没有 `WallpaperScrim` / `BladeGlow` 节点 —— 所以 `layout/index.vue` 里那三层
+  （壁纸 / 压暗层 / 红光）用 `hasWallpaper` 控制显隐。
+- 组件里历史遗留的 `--blade*` 现在统一是**当前主题强调色的别名**（`--blade: var(--accent)`），
+  所以深色主题下激活导航就是设计稿的蓝色 `$accent`，只有赤刃才是红色。
+- `--glass*` 同理：深色/浅色是不透明面板，赤刃才是玻璃（因为只有赤刃有壁纸要透出来）。
+  新增的 `--glass-deep` 对应最实的一档（对局展开态 `MatchDetail` 的 `#0B0E14F2`）。
+- 实心战绩标签（MVP / 多杀档）在设计稿里标注「深浅主题通用」，所以三套主题同值。
+- 设计稿的「主题」控件只有 深色 / 浅色 / 跟随系统；**赤刃是按需求加进来的第四项**。
+
+### 7.1 设计稿没覆盖、因此**没有实现**的部分
+
+- **强调色可选**（设置页那一行）：`.pen` 里每套主题只有**一个** `$accent`，
+  没有给出可选颜色的取值与预览，所以只显示不做。
+- **界面密度**（紧凑 / 标准 / 宽松）：控件是设计好的，但 26 屏里每屏只有**一种**版式，
+  没有三档疏密的具体尺寸，所以只显示不做。
+- **窗口效果**（亚克力模糊开关）：有开关，但没有「开/关」的视觉差异说明；
+  真正的圆角/材质属于 `BrowserWindow` 参数。
+- **启动行为与语言**（开机自启 / 托盘 / 关闭即退出 / 界面语言）：控件在，但分别需要
+  main 进程的 `setLoginItemSettings`、`Tray` 与 i18n，都不在本次范围。
+- **另外两套皮肤**：设计稿还有 `战绩查询 · 红刃壁纸`（`kFiGc`）与 `战绩查询 · 暗金`（`MhlZM`），
+  各只做了 1 屏，**没要求所以没做**。
+- **对局详情 · 全场数据 `i2bLtq` / 符文与加点 `BHGgT` / 对局展开态 `i7WJ81` 只有赤刃设计**：
+  这三屏没有深色/浅色的稿子；它们现在会跟着主题走（全部走变量），
+  但**没有逐屏对照的设计依据**。

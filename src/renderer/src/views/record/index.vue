@@ -1254,7 +1254,7 @@ const rankCards = computed<RankCard[]>(() => {
   gap: 18px;
   padding: 20px;
   border-radius: var(--r-xl);
-  background: #0b0e149e;
+  background: var(--glass);
   border: 1px solid var(--border-glass-strong);
   backdrop-filter: blur(10px);
 }

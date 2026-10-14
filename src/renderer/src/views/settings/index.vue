@@ -22,6 +22,7 @@ import { platforms } from '@renderer/constant'
 import type { Platform } from '@renderer/constant/platform'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
+import { useTheme } from '@renderer/store/theme'
 import { getProfileIconUrl } from '@renderer/store'
 import { useConnection } from '@renderer/utils/connection'
 
@@ -33,11 +34,16 @@ const summonerAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.pro
 
 /* ---------------- 本地设置状态（无持久化） ---------------- */
 
-// TODO(持久化): 目前只存在内存里，重启会丢
-const theme = ref<'dark' | 'light' | 'system'>('dark')
-// TODO(功能): 目前只有赤刃一套令牌，切换主题需先在 styles/tokens.css 增加浅色令牌
+/**
+ * 主题：**真的接了** `store/theme` —— 写 `<html data-theme>` 并存在 localStorage，重启后还在。
+ * 设计稿这个控件只有 深色 / 浅色 / 跟随系统 三项，赤刃是按需求加进来的第四项。
+ */
+const { choice: theme, setTheme, options: THEME_OPTIONS } = useTheme()
+
+// TODO(功能): 设计稿只有「强调色」这一行，没有给出可选颜色的取值/预览 → 未实现
 // TODO(持久化): 目前只存在内存里，重启会丢
 const accent = ref<'blade' | 'blade-strong' | 'win' | 'loss' | 'gold'>('blade')
+// TODO(功能): 设计稿只有「紧凑/标准/宽松」这个控件，没有给出三档各自的版式 → 未实现
 // TODO(持久化): 目前只存在内存里，重启会丢
 const density = ref<string | number>('standard')
 // TODO(功能): 亚克力模糊 / 圆角边框属于 BrowserWindow 参数，main 进程暂未暴露开关
@@ -264,7 +270,7 @@ async function onStatusAction(key: string): Promise<void> {
               <p class="card__sub">主题、强调色与界面密度</p>
             </div>
             <span class="card__flex" />
-            <!-- TODO(功能): 浅色主题尚未落地，目前只有赤刃一套令牌 -->
+            <!-- 设计稿原文案，保持不动 -->
             <span class="tag tag--blade">浅色主题已支持</span>
           </header>
 
@@ -272,19 +278,14 @@ async function onStatusAction(key: string): Promise<void> {
 
           <div class="themes">
             <button
-              v-for="item in [
-                { value: 'dark', label: '深色' },
-                { value: 'light', label: '浅色' },
-                { value: 'system', label: '跟随系统' }
-              ]"
+              v-for="item in THEME_OPTIONS"
               :key="item.value"
               class="theme"
               :class="{ 'theme--active': theme === item.value }"
               type="button"
-              @click="theme = item.value as 'dark' | 'light' | 'system'">
-              <span
-                class="theme__preview theme__preview--dark"
-                :class="`theme__preview--${item.value}`">
+              @click="setTheme(item.value)">
+              <!-- 缩略图的颜色是缩略图自己的内容，不跟当前界面主题走 -->
+              <span class="theme__preview" :class="`theme__preview--${item.value}`">
                 <span class="theme__side" />
                 <template v-if="item.value === 'system'">
                   <span class="theme__side theme__side--light" />
@@ -806,6 +807,10 @@ async function onStatusAction(key: string): Promise<void> {
 .theme__preview--light {
   background: #ffffff;
 }
+/* 赤刃：深色底 + 左上一点红光（对应壁纸上的 BladeGlow） */
+.theme__preview--blade {
+  background: linear-gradient(125deg, #3a1519 0%, #14090c 42%, #0a0d13 100%);
+}
 /* 跟随系统：左半深色 + 右半浅色 */
 .theme__preview--system {
   background: linear-gradient(270deg, #0a0d13 0%, #ffffff 100%);
@@ -815,7 +820,7 @@ async function onStatusAction(key: string): Promise<void> {
   width: 26px;
   height: 38px;
   border-radius: 5px;
-  background: var(--bg-elevated);
+  background: #1a2230;
   opacity: 0.9;
 }
 .theme__side--light {
@@ -835,7 +840,7 @@ async function onStatusAction(key: string): Promise<void> {
   width: 56px;
   height: 7px;
   border-radius: 3px;
-  background: var(--slot);
+  background: #2a3448;
 }
 .theme__bar--soft {
   width: 38px;
@@ -848,7 +853,17 @@ async function onStatusAction(key: string): Promise<void> {
   width: 22px;
   height: 8px;
   border-radius: 4px;
-  background: var(--blade);
+  /* 缩略图里的强调色方块：跟着「被预览的那套主题」的强调色走 */
+  background: #4c8dff;
+}
+.theme__preview--light .theme__accent {
+  background: #2e6fe0;
+}
+.theme__preview--blade .theme__accent {
+  background: #ff3b2f;
+}
+.theme__preview--system .theme__accent {
+  background: linear-gradient(90deg, #4c8dff 0%, #2e6fe0 100%);
 }
 .theme__label-row {
   display: flex;

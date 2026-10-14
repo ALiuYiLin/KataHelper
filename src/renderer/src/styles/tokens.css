@@ -1,94 +1,19 @@
 /**
- * 设计令牌 —— 取自 DESIGN/kata-helper.pen 的「赤刃」版本（theme.mode = dark）
- * 变量名与设计稿里的 $token 一一对应，改皮肤只需要改这里。
+ * 设计令牌 —— 取自 `DESIGN/kata-helper.pen`
+ *
+ * 三套主题，靠 `<html data-theme="…">` 切换：
+ * - `dark`  **深色**：设计稿里 `theme.mode = dark` 的那一套（纯色底、**无壁纸**、蓝色强调色 `$accent`）
+ * - `light` **浅色**：`mode = light`（纯色底、**无壁纸**、`$accent` 深一点）
+ * - `blade` **赤刃**：深色底 + **全屏壁纸 `kata.webp`** + 压暗层 + 红光 + 红色强调色 + 半透明玻璃面板
+ *
+ * 命名说明：组件里大量在用 `--blade*`（历史原因，当初只有赤刃一套）。
+ * 现在它们统一是「**当前主题的强调色**」的别名 —— `--blade` = `--accent`，
+ * 所以深色主题下它就是设计稿的蓝色 `$accent`，只有赤刃主题下才是红色。
+ * 面板同理：深色/浅色是不透明面板，赤刃才是半透明玻璃（因为只有赤刃有壁纸透出来）。
  */
+
+/* ------------------------------------------------------------------ 与主题无关 */
 :root {
-  color-scheme: dark;
-
-  /* 背景 */
-  --bg-app: #0a0d13;
-  --bg-sidebar: #0e121a;
-  --bg-panel: #141a25;
-  --bg-elevated: #1a2230;
-  --bg-hover: #222c3c;
-
-  /* 玻璃面板（设计稿里的半透明卡片） */
-  --glass: #0b0e1499;
-  --glass-2: #0b0e14c7;
-  --glass-strong: #0f131bd9;
-  --glass-topbar: #0a0d132e;
-  --glass-sidebar: #0b0e1599;
-
-  /* 边框 */
-  --border: #212a38;
-  --border-strong: #2c3849;
-  --border-glass: #ffffff26;
-  --border-glass-soft: #ffffff1a;
-  --border-glass-strong: #ffffff2e;
-  --border-topbar: #ffffff1f;
-
-  /* 文本 */
-  --text-primary: #e9eef7;
-  --text-secondary: #93a0b5;
-  --text-muted: #5e6b80;
-
-  /* 赤刃强调色 */
-  --blade: #ff3b2f;
-  --blade-soft: #ff3b2f29;
-  --blade-strong: #ff7e6b;
-  --blade-gold: #e8a93c;
-  --blade-gradient: linear-gradient(135deg, #ff3b2f 0%, #ff8a5c 100%);
-  --blade-glow: radial-gradient(
-    ellipse 150% 150% at 36% 22%,
-    #ff3b2f4a 0%,
-    #ff3b2f0f 45%,
-    #ff3b2f00 100%
-  );
-
-  /* 语义色 */
-  --win: #35c08a;
-  --win-soft: #35c08a14;
-  --loss: #e05568;
-  --loss-soft: #e0556814;
-  --slot: #2a3448;
-  --chip-dark: #0a0d13;
-
-  /* 战绩标签（设计稿 badge-* 变量，dark 值） */
-  --badge-blue-bg: #4c8dff33;
-  --badge-blue-fg: #8fb8ff;
-  --badge-red-bg: #e0556833;
-  --badge-red-fg: #ff8a7a;
-  --badge-green-bg: #35c08a33;
-  --badge-green-fg: #5fd9ac;
-  --badge-purple-bg: #7c5cff33;
-  --badge-purple-fg: #b49bff;
-  --badge-gold-bg: #c8aa6e33;
-  --badge-gold-fg: #e0c68c;
-  /* 实心标签（设计稿里是节点内字面量，没有单独变量） */
-  --badge-mvp-bg: #e8a93c;
-  --badge-mvp-fg: #241b06;
-  --badge-double-bg: #5b6ef5;
-  --badge-triple-bg: #8b45d9;
-  --badge-multi-bg: #e05568;
-
-  /* 开黑组队（设计稿 party-* 变量，dark 值；party-4 为预留） */
-  --party-1-bg: #5b6ef52e;
-  --party-1-fg: #93a2ff;
-  --party-2-bg: #4bc0a52e;
-  --party-2-fg: #6fe3c8;
-  --party-3-bg: #a56bff2e;
-  --party-3-fg: #c79bff;
-  --party-4-bg: #e8a93c2e;
-  --party-4-fg: #f0c178;
-  /*
-   * 实底组队色：设计稿节点里引用的是 `$party-N-solid`，但 .pen 的 variables 里**并没有定义**它们，
-   * 取值来自 DESIGN/todo.md §四（靛蓝 / 青绿 / 紫罗兰 / 琥珀）。选人页的 15×15 组队角标用它。
-   */
-  --party-1-solid: #5b6ef5;
-  --party-2-solid: #33ae93;
-  --party-3-solid: #9b5cf0;
-  --party-4-solid: #d08f24;
-
   /* 字体：设计稿是 Inter + Noto Sans SC，本机没装时回退到系统字体 */
   --font-body: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-cn: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
@@ -104,7 +29,221 @@
   --topbar-h: 64px;
 }
 
-/* 壁纸遮罩：设计稿 WallpaperScrim */
-.scrim {
-  background: linear-gradient(180deg, #0a0d132e 0%, #0a0d138f 26%, #0a0d13d6 52%, #0a0d13f0 100%);
+/* ------------------------------------------------------------------ 深色（默认） */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app: #0a0d13;
+  --bg-sidebar: #0e121a;
+  --bg-panel: #141a25;
+  --bg-elevated: #1a2230;
+  --bg-hover: #222c3c;
+
+  /* 深色没有壁纸 → 面板是不透明的 $bg-panel / $bg-elevated */
+  --glass: #141a25;
+  --glass-2: #141a25;
+  --glass-strong: #1a2230;
+  --glass-deep: #141a25;
+  --glass-topbar: #0e121a;
+  --glass-sidebar: #0e121a;
+
+  --border: #212a38;
+  --border-strong: #2c3849;
+  --border-glass: #212a38;
+  --border-glass-soft: #212a38;
+  --border-glass-strong: #2c3849;
+  --border-topbar: #212a38;
+
+  --text-primary: #e9eef7;
+  --text-secondary: #93a0b5;
+  --text-muted: #5e6b80;
+
+  /* 强调色 = 设计稿的 $accent（深色是亮蓝） */
+  --accent: #4c8dff;
+  --accent-soft: #4c8dff22;
+  --accent-strong: #7fb0ff;
+  --accent-gold: #c8aa6e;
+
+  --win: #35c08a;
+  --win-soft: #35c08a14;
+  --loss: #e05568;
+  --loss-soft: #e0556814;
+  --slot: #2a3448;
+  --chip-dark: #0a0d13;
+
+  /* 滚动条（浅色主题要换成深色半透明，否则白底上看不见） */
+  --scrollbar: #ffffff1f;
+  --scrollbar-hover: #ffffff33;
+
+  /* 战绩标签（badge-*，dark 值） */
+  --badge-blue-bg: #4c8dff33;
+  --badge-blue-fg: #8fb8ff;
+  --badge-red-bg: #e0556833;
+  --badge-red-fg: #ff8a7a;
+  --badge-green-bg: #35c08a33;
+  --badge-green-fg: #5fd9ac;
+  --badge-purple-bg: #7c5cff33;
+  --badge-purple-fg: #b49bff;
+  --badge-gold-bg: #c8aa6e33;
+  --badge-gold-fg: #e0c68c;
+
+  /* 开黑组队（party-*，dark 值） */
+  --party-1-bg: #5b6ef52e;
+  --party-1-fg: #93a2ff;
+  --party-1-solid: #5b6ef5;
+  --party-2-bg: #4bc0a52e;
+  --party-2-fg: #6fe3c8;
+  --party-2-solid: #33ae93;
+  --party-3-bg: #a56bff2e;
+  --party-3-fg: #c79bff;
+  --party-3-solid: #9b5cf0;
+  --party-4-bg: #e8a93c2e;
+  --party-4-fg: #f0c178;
+  --party-4-solid: #d08f24;
+
+  /* 实心标签：设计稿说「深浅主题通用」，所以三套主题同值（在下面统一给） */
+  --blade-gradient: linear-gradient(135deg, #4c8dff 0%, #7fb0ff 100%);
+  --blade-glow: none;
+}
+
+/* ------------------------------------------------------------------ 浅色 */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-app: #f1f3f8;
+  --bg-sidebar: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f4f6fa;
+  --bg-hover: #e7ebf3;
+
+  --glass: #ffffff;
+  --glass-2: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-deep: #ffffff;
+  --glass-topbar: #ffffff;
+  --glass-sidebar: #ffffff;
+
+  --border: #e4e8f0;
+  --border-strong: #c9d2e0;
+  --border-glass: #e4e8f0;
+  --border-glass-soft: #e4e8f0;
+  --border-glass-strong: #c9d2e0;
+  --border-topbar: #e4e8f0;
+
+  --text-primary: #111827;
+  --text-secondary: #5a6780;
+  --text-muted: #8a94a8;
+
+  --accent: #2e6fe0;
+  --accent-soft: #2e6fe018;
+  --accent-strong: #2e6fe0;
+  --accent-gold: #9a7b3a;
+
+  --win: #12996a;
+  --win-soft: #12996a12;
+  --loss: #d3374e;
+  --loss-soft: #d3374e12;
+  --slot: #e7ebf3;
+  --chip-dark: #e7ebf3;
+
+  --scrollbar: #11182726;
+  --scrollbar-hover: #11182740;
+
+  --badge-blue-bg: #4c8dff1a;
+  --badge-blue-fg: #1f5fd0;
+  --badge-red-bg: #e055681a;
+  --badge-red-fg: #c42b41;
+  --badge-green-bg: #35c08a1a;
+  --badge-green-fg: #0b7a52;
+  --badge-purple-bg: #7c5cff1a;
+  --badge-purple-fg: #5734c9;
+  --badge-gold-bg: #c8aa6e26;
+  --badge-gold-fg: #7e6220;
+
+  --party-1-bg: #5b6ef51a;
+  --party-1-fg: #3b4ed0;
+  --party-1-solid: #4a5fe0;
+  --party-2-bg: #4bc0a51a;
+  --party-2-fg: #0e7a6a;
+  --party-2-solid: #1e9077;
+  --party-3-bg: #a56bff1a;
+  --party-3-fg: #6a2fc9;
+  --party-3-solid: #7f3fd6;
+  --party-4-bg: #e8a93c1a;
+  --party-4-fg: #8a6220;
+  --party-4-solid: #a9711a;
+
+  --blade-gradient: linear-gradient(135deg, #2e6fe0 0%, #5b90ff 100%);
+  --blade-glow: none;
+}
+
+/* ------------------------------------------------------------------ 赤刃 */
+[data-theme='blade'] {
+  /* 底子仍是深色（bg / text / win / loss / 标签都继承上面的 dark），
+     只把强调色换成赤刃红、面板换成透出壁纸的玻璃 */
+  --accent: #ff3b2f;
+  --accent-soft: #ff3b2f29;
+  --accent-strong: #ff7e6b;
+  --accent-gold: #e8a93c;
+
+  /* $panel-glass / $panel-glass-2 + 设计稿节点里的压暗半透明面板 */
+  --glass: #0b0e1499;
+  --glass-2: #0b0e14c7;
+  --glass-strong: #0f131bd9;
+  /* 最实的一档面板（对局展开态 MatchDetail 是 #0B0E14F2） */
+  --glass-deep: #0b0e14f2;
+  --glass-topbar: #0a0d132e;
+  --glass-sidebar: #0b0e1599;
+
+  --border-glass: #ffffff26;
+  --border-glass-soft: #ffffff1a;
+  --border-glass-strong: #ffffff2e;
+  --border-topbar: #ffffff1f;
+
+  --blade-gradient: linear-gradient(135deg, #ff3b2f 0%, #ff8a5c 100%);
+  /* 设计稿 BladeGlow：径向红光（center 36% 22%） */
+  --blade-glow: radial-gradient(
+    ellipse 150% 150% at 36% 22%,
+    #ff3b2f4a 0%,
+    #ff3b2f0f 45%,
+    #ff3b2f00 100%
+  );
+}
+
+/* 强调色别名：组件里用的是 --blade* 这一套名字 */
+:root,
+[data-theme='dark'],
+[data-theme='light'],
+[data-theme='blade'] {
+  --blade: var(--accent);
+  --blade-soft: var(--accent-soft);
+  --blade-strong: var(--accent-strong);
+  --blade-gold: var(--accent-gold);
+}
+
+/*
+ * 实心标签（MVP / 多杀档）在 .pen 里是节点内字面量，不是变量；
+ * 设计稿标注「实心：深浅主题通用」，所以三套主题同值。
+ */
+:root,
+[data-theme='dark'],
+[data-theme='light'],
+[data-theme='blade'] {
+  --badge-mvp-bg: #e8a93c;
+  --badge-mvp-fg: #241b06;
+  --badge-double-bg: #5b6ef5;
+  --badge-triple-bg: #8b45d9;
+  --badge-multi-bg: #e05568;
+}
+
+/* 壁纸压暗层（设计稿 WallpaperScrim）—— 只有赤刃有壁纸，所以只在赤刃身上给值 */
+[data-theme='blade'] {
+  --wallpaper-scrim: linear-gradient(
+    180deg,
+    #0a0d132e 0%,
+    #0a0d138f 26%,
+    #0a0d13d6 52%,
+    #0a0d13f0 100%
+  );
 }

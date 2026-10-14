@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { useTheme } from '@renderer/store/theme'
 import { startAutoConnect } from '@renderer/utils/connection'
 import Sidebar from './Sidebar.vue'
 import TopBar from './TopBar.vue'
@@ -8,13 +9,18 @@ import TopBar from './TopBar.vue'
 onMounted(() => {
   void startAutoConnect()
 })
+
+/** 壁纸 / 压暗层 / 红光只有赤刃有；深色与浅色是纯色底（设计稿如此） */
+const { hasWallpaper } = useTheme()
 </script>
 
 <template>
   <div class="shell">
-    <div class="shell__wallpaper" />
-    <div class="shell__scrim" />
-    <div class="shell__glow" />
+    <template v-if="hasWallpaper">
+      <div class="shell__wallpaper" />
+      <div class="shell__scrim" />
+      <div class="shell__glow" />
+    </template>
 
     <Sidebar />
 
@@ -50,7 +56,7 @@ onMounted(() => {
   background-repeat: no-repeat;
 }
 .shell__scrim {
-  background: linear-gradient(180deg, #0a0d132e 0%, #0a0d138f 26%, #0a0d13d6 52%, #0a0d13f0 100%);
+  background: var(--wallpaper-scrim);
 }
 .shell__glow {
   background: var(--blade-glow);
