@@ -7,6 +7,8 @@ const api = {
   gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
   isElevated: (): Promise<boolean> => ipcRenderer.invoke('isElevated'),
   relaunchAsAdmin: (): Promise<boolean> => ipcRenderer.invoke('relaunchAsAdmin'),
+  windowControl: (action: 'minimize' | 'toggle-maximize' | 'close'): void =>
+    ipcRenderer.send('window:control', action),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config)
 }
 

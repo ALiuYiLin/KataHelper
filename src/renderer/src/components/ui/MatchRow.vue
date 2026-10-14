@@ -1,0 +1,178 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import AppIcon from '@renderer/components/AppIcon.vue'
+import Avatar from './Avatar.vue'
+import type { MatchRowData } from './types'
+
+const props = defineProps<{ match: MatchRowData }>()
+defineEmits<{ click: [] }>()
+
+const ITEM_SLOTS = 6
+
+const slots = computed(() => {
+  const list = (props.match.items ?? []).slice(0, ITEM_SLOTS)
+  while (list.length < ITEM_SLOTS) list.push(undefined)
+  return list
+})
+</script>
+
+<template>
+  <div
+    class="mrow"
+    :class="match.win ? 'mrow--win' : 'mrow--loss'"
+    role="button"
+    tabindex="0"
+    @click="$emit('click')">
+    <span class="mrow__bar" />
+    <Avatar
+      :size="44"
+      :radius="12"
+      :src="match.championIcon"
+      :initial="match.championName.slice(0, 1)"
+      :alt="match.championName" />
+    <div class="mrow__champ">
+      <span class="mrow__champ-name">{{ match.championName }}</span>
+      <span class="mrow__muted">{{ match.position }}</span>
+    </div>
+    <div class="mrow__col mrow__col--queue">
+      <span class="mrow__secondary">{{ match.queue }}</span>
+      <span class="mrow__result">{{ match.win ? '胜利' : '失败' }}</span>
+    </div>
+    <div class="mrow__col mrow__col--kda">
+      <span class="mrow__strong tnum">{{ match.kda }}</span>
+      <span class="mrow__muted tnum">{{ match.kdaRatio }}</span>
+    </div>
+    <div class="mrow__col mrow__col--cs">
+      <span class="mrow__strong tnum">{{ match.cs }}</span>
+      <span class="mrow__muted tnum">{{ match.csPerMin }}</span>
+    </div>
+    <div class="mrow__items">
+      <span v-for="(item, index) in slots" :key="index" class="mrow__item">
+        <img v-if="item" :src="item" alt="" />
+      </span>
+    </div>
+    <div class="mrow__col mrow__col--meta">
+      <span class="mrow__secondary tnum">{{ match.duration }}</span>
+      <span class="mrow__muted">{{ match.timeAgo }}</span>
+    </div>
+    <AppIcon name="chevron-right" :size="16" class="mrow__chevron" />
+  </div>
+</template>
+
+<style scoped>
+.mrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  min-width: 0;
+}
+.mrow:hover {
+  filter: brightness(1.12);
+}
+.mrow--win {
+  background: var(--win-soft);
+}
+.mrow--loss {
+  background: var(--loss-soft);
+}
+.mrow__bar {
+  flex: none;
+  width: 3px;
+  height: 52px;
+  border-radius: 2px;
+}
+.mrow--win .mrow__bar {
+  background: var(--win);
+}
+.mrow--loss .mrow__bar {
+  background: var(--loss);
+}
+.mrow__champ {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mrow__champ-name {
+  font-family: var(--font-cn);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mrow__col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: none;
+}
+.mrow__col--queue {
+  width: 80px;
+}
+.mrow__col--kda {
+  width: 104px;
+}
+.mrow__col--cs {
+  width: 70px;
+}
+.mrow__col--meta {
+  width: 72px;
+  align-items: flex-end;
+}
+.mrow__strong {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.mrow__secondary {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.mrow__muted {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mrow__result {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mrow--win .mrow__result {
+  color: var(--win);
+}
+.mrow--loss .mrow__result {
+  color: var(--loss);
+}
+.mrow__items {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.mrow__item {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--slot);
+  overflow: hidden;
+}
+.mrow__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mrow__chevron {
+  color: var(--text-muted);
+  flex: none;
+}
+</style>

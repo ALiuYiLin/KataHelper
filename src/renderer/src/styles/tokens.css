@@ -1,0 +1,69 @@
+/**
+ * 设计令牌 —— 取自 DESIGN/kata-helper.pen 的「赤刃」版本（theme.mode = dark）
+ * 变量名与设计稿里的 $token 一一对应，改皮肤只需要改这里。
+ */
+:root {
+  color-scheme: dark;
+
+  /* 背景 */
+  --bg-app: #0a0d13;
+  --bg-sidebar: #0e121a;
+  --bg-panel: #141a25;
+  --bg-elevated: #1a2230;
+  --bg-hover: #222c3c;
+
+  /* 玻璃面板（设计稿里的半透明卡片） */
+  --glass: #0b0e1499;
+  --glass-2: #0b0e14c7;
+  --glass-strong: #0f131bd9;
+  --glass-topbar: #0a0d132e;
+  --glass-sidebar: #0b0e1599;
+
+  /* 边框 */
+  --border: #212a38;
+  --border-strong: #2c3849;
+  --border-glass: #ffffff26;
+  --border-glass-soft: #ffffff1a;
+  --border-glass-strong: #ffffff2e;
+  --border-topbar: #ffffff1f;
+
+  /* 文本 */
+  --text-primary: #e9eef7;
+  --text-secondary: #93a0b5;
+  --text-muted: #5e6b80;
+
+  /* 赤刃强调色 */
+  --blade: #ff3b2f;
+  --blade-soft: #ff3b2f29;
+  --blade-strong: #ff7e6b;
+  --blade-gold: #e8a93c;
+  --blade-gradient: linear-gradient(135deg, #ff3b2f 0%, #ff8a5c 100%);
+  --blade-glow: radial-gradient(ellipse 150% 150% at 36% 22%, #ff3b2f4a 0%, #ff3b2f0f 45%, #ff3b2f00 100%);
+
+  /* 语义色 */
+  --win: #35c08a;
+  --win-soft: #35c08a14;
+  --loss: #e05568;
+  --loss-soft: #e0556814;
+  --slot: #2a3448;
+  --chip-dark: #0a0d13;
+
+  /* 字体：设计稿是 Inter + Noto Sans SC，本机没装时回退到系统字体 */
+  --font-body: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-cn: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+
+  /* 圆角 */
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+
+  /* 骨架尺寸 */
+  --sidebar-w: 216px;
+  --topbar-h: 64px;
+}
+
+/* 壁纸遮罩：设计稿 WallpaperScrim */
+.scrim {
+  background: linear-gradient(180deg, #0a0d132e 0%, #0a0d138f 26%, #0a0d13d6 52%, #0a0d13f0 100%);
+}

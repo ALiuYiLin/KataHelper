@@ -9,6 +9,7 @@ declare global {
       gameInfo: () => Promise<LcuDiscoveryResult>
       isElevated: () => Promise<boolean>
       relaunchAsAdmin: () => Promise<boolean>
+      windowControl: (action: 'minimize' | 'toggle-maximize' | 'close') => void
       request: (config: AxiosRequestConfig) => Promise<any>
     }
   }

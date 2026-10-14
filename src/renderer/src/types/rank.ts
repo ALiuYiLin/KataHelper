@@ -108,22 +108,33 @@ export interface RANKED_TFT_TURBO extends HighestRankedEntry {
 
 /**
  * 所有排位队列数据的映射
+ *
+ * 实测 LCU /lol-ranked/v1/current-ranked-stats 返回的 key 是 **大写开头**：
+ *   RANKED_SOLO_5x5 / RANKED_FLEX_SR / RANKED_TFT / RANKED_TFT_DOUBLE_UP /
+ *   RANKED_PREMADE_5x5 / JADE_RANKED_SOLO_5x5
+ * （项目里原来写的 rANKED_ 前缀是错的，会导致永远读不到段位；未打过的队列不会出现）
  */
 export interface QueueMap {
-  /** 灵活组排数据 */
-  rANKED_FLEX_SR: RANKED_FLEX_SR
-
   /** 单双排数据 */
-  rANKED_SOLO_5x5: RANKED_SOLO_5x5
+  RANKED_SOLO_5x5?: RANKED_SOLO_5x5
+
+  /** 灵活组排数据 */
+  RANKED_FLEX_SR?: RANKED_FLEX_SR
 
   /** 云顶之弈标准模式数据 */
-  rANKED_TFT: RANKED_TFT
+  RANKED_TFT?: RANKED_TFT
 
   /** 云顶之弈双人模式数据 */
-  rANKED_TFT_DOUBLE_UP: RANKED_TFT_DOUBLE_UP
+  RANKED_TFT_DOUBLE_UP?: RANKED_TFT_DOUBLE_UP
 
   /** 云顶之弈极速模式数据 */
-  rANKED_TFT_TURBO: RANKED_TFT_TURBO
+  RANKED_TFT_TURBO?: RANKED_TFT_TURBO
+
+  /** 国服「冠军杯赛」等预组队队列 */
+  RANKED_PREMADE_5x5?: RANKED_SOLO_5x5
+
+  /** 翡翠及以上相关的新队列 */
+  JADE_RANKED_SOLO_5x5?: RANKED_SOLO_5x5
 }
 
 /**
@@ -152,19 +163,19 @@ export interface SeasonBase {
  */
 export interface Season {
   /** 灵活组排赛季信息 */
-  rANKED_FLEX_SR: SeasonBase
+  RANKED_FLEX_SR?: SeasonBase
 
   /** 单双排赛季信息 */
-  rANKED_SOLO_5x5: SeasonBase
+  RANKED_SOLO_5x5?: SeasonBase
 
   /** 云顶之弈标准模式赛季信息 */
-  rANKED_TFT: SeasonBase
+  RANKED_TFT?: SeasonBase
 
   /** 云顶之弈双人模式赛季信息 */
-  rANKED_TFT_DOUBLE_UP: SeasonBase
+  RANKED_TFT_DOUBLE_UP?: SeasonBase
 
   /** 云顶之弈极速模式赛季信息 */
-  rANKED_TFT_TURBO: SeasonBase
+  RANKED_TFT_TURBO?: SeasonBase
 }
 
 /**

@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { computed, markRaw, type Component } from 'vue'
+import {
+  ArrowDownWideNarrow,
+  ArrowLeftRight,
+  Ban,
+  BarChart3,
+  Bell,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  CircleCheck,
+  Download,
+  Droplet,
+  Ellipsis,
+  Flame,
+  Gem,
+  History,
+  Home,
+  MessageSquare,
+  Minus,
+  Power,
+  Radio,
+  RefreshCw,
+  Search,
+  Server,
+  Settings,
+  Settings2,
+  Shield,
+  ShieldHalf,
+  Sparkles,
+  Square,
+  Star,
+  Swords,
+  Target,
+  ThumbsUp,
+  Trash2,
+  Trophy,
+  Upload,
+  Users,
+  X,
+  Zap
+} from '@lucide/vue'
+
+/** 设计稿里用 kebab-case 的 Lucide 图标名 */
+const REGISTRY: Record<string, Component> = {
+  'arrow-down-wide-narrow': markRaw(ArrowDownWideNarrow),
+  'arrow-left-right': markRaw(ArrowLeftRight),
+  ban: markRaw(Ban),
+  'bar-chart-3': markRaw(BarChart3),
+  bell: markRaw(Bell),
+  calendar: markRaw(Calendar),
+  check: markRaw(Check),
+  'chevron-down': markRaw(ChevronDown),
+  'chevron-left': markRaw(ChevronLeft),
+  'chevron-right': markRaw(ChevronRight),
+  'chevrons-up-down': markRaw(ChevronsUpDown),
+  'circle-check': markRaw(CircleCheck),
+  download: markRaw(Download),
+  droplet: markRaw(Droplet),
+  ellipsis: markRaw(Ellipsis),
+  flame: markRaw(Flame),
+  gem: markRaw(Gem),
+  history: markRaw(History),
+  home: markRaw(Home),
+  'message-square': markRaw(MessageSquare),
+  minus: markRaw(Minus),
+  power: markRaw(Power),
+  radio: markRaw(Radio),
+  'refresh-cw': markRaw(RefreshCw),
+  search: markRaw(Search),
+  server: markRaw(Server),
+  settings: markRaw(Settings),
+  'settings-2': markRaw(Settings2),
+  shield: markRaw(Shield),
+  'shield-half': markRaw(ShieldHalf),
+  sparkles: markRaw(Sparkles),
+  square: markRaw(Square),
+  star: markRaw(Star),
+  swords: markRaw(Swords),
+  target: markRaw(Target),
+  'thumbs-up': markRaw(ThumbsUp),
+  'trash-2': markRaw(Trash2),
+  trophy: markRaw(Trophy),
+  upload: markRaw(Upload),
+  users: markRaw(Users),
+  x: markRaw(X),
+  zap: markRaw(Zap)
+}
+
+const props = withDefaults(
+  defineProps<{
+    name: string
+    size?: number | string
+    strokeWidth?: number
+  }>(),
+  { size: 16, strokeWidth: 1.75 }
+)
+
+const icon = computed<Component | null>(() => REGISTRY[props.name] ?? null)
+</script>
+
+<template>
+  <component :is="icon" v-if="icon" :size="size" :stroke-width="strokeWidth" class="app-icon" />
+  <span
+    v-else
+    class="app-icon app-icon--missing"
+    :style="{
+      width: typeof size === 'number' ? `${size}px` : size,
+      height: typeof size === 'number' ? `${size}px` : size
+    }" />
+</template>
+
+<style scoped>
+.app-icon {
+  display: block;
+  flex: none;
+}
+.app-icon--missing {
+  border: 1px dashed currentColor;
+  border-radius: 3px;
+  opacity: 0.4;
+}
+</style>

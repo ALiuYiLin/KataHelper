@@ -9,11 +9,15 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 1152,
-    height: 770,
+    width: 1440,
+    height: 900,
+    minWidth: 1200,
+    minHeight: 720,
     show: false,
+    // 设计稿自带最小化/最大化/关闭按钮，所以用无边框窗口
+    frame: false,
+    backgroundColor: '#0A0D13',
     autoHideMenuBar: true,
-    // frame: false,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -55,6 +59,21 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.on('window:control', (event, action: 'minimize' | 'toggle-maximize' | 'close') => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    if (!window) return
+    if (action === 'minimize') {
+      window.minimize()
+    } else if (action === 'toggle-maximize') {
+      if (window.isMaximized()) {
+        window.unmaximize()
+      } else {
+        window.maximize()
+      }
+    } else if (action === 'close') {
+      window.close()
+    }
+  })
   ipcMain.handle('getGameInfo', () => discoverLcuCredentials())
   ipcMain.handle('isElevated', () => isElevated())
   ipcMain.handle('relaunchAsAdmin', () => relaunchAsAdmin())

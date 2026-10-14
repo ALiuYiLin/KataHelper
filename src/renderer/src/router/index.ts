@@ -5,8 +5,12 @@ const configStore = useConfigStore()
 const routes = [
   {
     path: '/',
-    name: 'career',
-    component: () => import('@renderer/views/career/index.vue')
+    redirect: '/record'
+  },
+  {
+    path: '/record',
+    name: 'record',
+    component: () => import('@renderer/views/record/index.vue')
   },
   {
     path: '/game',
@@ -14,19 +18,24 @@ const routes = [
     component: () => import('@renderer/views/game/index.vue')
   },
   {
+    path: '/champions',
+    name: 'champions',
+    component: () => import('@renderer/views/champions/index.vue')
+  },
+  {
     path: '/rank',
     name: 'rank',
     component: () => import('@renderer/views/rank/index.vue')
   },
   {
-    path: '/secondary',
-    name: 'secondary',
-    component: () => import('@renderer/views/secondary/index.vue')
+    path: '/automation',
+    name: 'automation',
+    component: () => import('@renderer/views/automation/index.vue')
   },
   {
-    path: '/record',
-    name: 'record',
-    component: () => import('@renderer/views/record/index.vue')
+    path: '/settings',
+    name: 'settings',
+    component: () => import('@renderer/views/settings/index.vue')
   },
   {
     path: '/connect',
@@ -40,7 +49,7 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   if (configStore.appPort.value === null && to.path !== '/connect') {
     next({
       path: '/connect'
