@@ -175,7 +175,7 @@
 2. 英雄数据页：加"我的熟练度/等级/最近使用"列 → `/lol-champion-mastery/v1/local-player/champion-mastery`。
 3. 设置页：假版本号 → `app.getVersion()`；缓存占用 → 真实统计。
 
-**P1（新功能，价值最高）** 4. 排行榜页全真：apex-leagues（Podium + 表格 + 名次）+ social-leaderboard（好友榜）。5. 对局助手全真：`champ-select/v1/session` + 批量名字/段位/熟练度 + `perks` 一键符文。6. 战绩页对局详情：`game-timelines/{gameId}` 画分均经济/伤害曲线。
+**P1（新功能，价值最高）** 4. ✅ **已落地**：排行榜页全真 —— apex-leagues 三档（王者/宗师/大师，实测 200/500/10000 行）按 LP 合并成一张总榜 + `social-leaderboard` 做好友段位分布；名字用 `POST /lol-summoner/v2/summoners/puuid`（body 是**裸 JSON 数组**，包成 `{puuids:[…]}` 会被 400 拒）按可见页懒解析；自己在段位内的名次用 `league-ladders/{puuid}`。5. 对局助手全真：`champ-select/v1/session` + 批量名字/段位/熟练度 + `perks` 一键符文。6. 战绩页对局详情：`game-timelines/{gameId}` 画分均经济/伤害曲线。
 
 **P2** 7. 自动化页接真实动作（ready-check accept、honor、perks、item-sets）—— 先给 `request` 补状态码。8. LP 历史：轮询 + 本地持久化。9. LCU WebSocket 事件订阅，替代轮询。
 
