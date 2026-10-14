@@ -78,7 +78,10 @@ export interface MyPickView {
   spells: SpellView[]
 }
 
-/** 推荐出装（用自己近期该英雄的常用出装聚合） */
+/**
+ * 常用出装（**不是**推荐出装：LCU 没有推荐装数据，schema 里的 `/lol-item-sets` 是玩家自己的套装）。
+ * 由「我自己近期该英雄的 item0..item5 出现次数」聚合，所以没玩过的英雄就是空的。
+ */
 export interface BuildView {
   items: { id: number; name: string }[]
   /** LCU items.json 的 priceTotal 求和 */

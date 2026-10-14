@@ -99,7 +99,16 @@ const applyTone = computed(() => {
 
     <section class="block">
       <header class="block__head">
-        <span class="block__title">推荐出装</span>
+        <!--
+          这里**不是**推荐出装：LCU 没有任何推荐装数据（schema 里没有相关接口，
+          英雄资源里的 recommendedItemDefaults 对每个英雄都是空数组），
+          所以只能给「我自己近 20 局里这个英雄的常用出装」。标题如实写「常用出装」。
+        -->
+        <span
+          class="block__title"
+          title="数据源：我自己近 20 局里这个英雄的常用出装（LCU 没有推荐出装接口）">
+          常用出装
+        </span>
         <span class="block__flex" />
         <span class="block__action block__action--gold">{{ buildPriceText }}</span>
       </header>

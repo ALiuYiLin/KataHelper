@@ -7,7 +7,7 @@ import { PHASE_STEPS } from './mock'
 import { useChampSelect } from './useChampSelect'
 
 /**
- * 选人会话 / 双方玩家 / 我的选择 / 推荐符文 / 推荐出装 / 自动接受
+ * 选人会话 / 双方玩家 / 我的选择 / 推荐符文 / 常用出装 / 自动接受
  * 全部来自真实 LCU 数据，见 ./useChampSelect.ts。
  */
 const {
@@ -53,7 +53,7 @@ const emptyTitle = computed(() => {
 const emptySub = computed(() => {
   if (status.value === 'loading') return '正在读取 LCU 选人会话（/lol-champ-select/v1/session）'
   if (status.value === 'offline') return '请先启动英雄联盟客户端，并在「连接」页完成连接'
-  return '进入禁用/选用英雄阶段后，这里会显示双方阵容、我的选择、推荐符文与出装'
+  return '进入禁用/选用英雄阶段后，这里会显示双方阵容、我的选择、推荐符文与常用出装'
 })
 
 /** 阵容分析里三项能力的配色 */
