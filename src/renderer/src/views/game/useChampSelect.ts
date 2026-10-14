@@ -300,6 +300,33 @@ export function useChampSelect(): ChampSelectState {
       .filter((view): view is ChampView => Boolean(view))
   }
 
+  /**
+   * 从「已完成的 ban 动作」里取禁选英雄。
+   *
+   * 实测（自定义对局）：禁选动作在 `session.actions` 里是 `{type:'ban', completed:true, championId:67}`，
+   * 但同一时刻 `session.bans.myTeamBans` 仍然是**空数组**、`numBans = 0`。
+   * 所以只依赖 `bans` 的话这一局什么都显示不出来，这里用动作兜底（只认 completed，避免把 hover 当成已禁）。
+   */
+  function banIdsFromActions(mine: boolean): number[] {
+    const myCells = new Set(myTeam.value.map((player) => num(player.cellId)))
+    const ids: number[] = []
+    for (const action of (session.value?.actions ?? []).flat()) {
+      if (str(action?.type) !== 'ban' || !action?.completed) continue
+      const championId = num(action.championId)
+      if (championId <= 0) continue
+      if (myCells.has(num(action.actorCellId)) === mine) ids.push(championId)
+    }
+    return ids
+  }
+
+  /** 我方 / 敌方的禁选列表：优先 session.bans，为空时回落到禁选动作 */
+  function banIdsOf(mine: boolean): number[] {
+    const bans = session.value?.bans
+    const declared = mine ? bans?.myTeamBans : bans?.theirTeamBans
+    if (declared?.length) return declared
+    return banIdsFromActions(mine)
+  }
+
   const playersOf = (current: ChampSelectSession): ChampSelectPlayer[] => [
     ...(current.myTeam ?? []),
     ...(current.theirTeam ?? [])
@@ -408,7 +435,7 @@ export function useChampSelect(): ChampSelectState {
     name: '蓝色方',
     badge: '己方',
     players: playerRows(myTeam.value, 'blue'),
-    bans: banViews(session.value?.bans?.myTeamBans)
+    bans: banViews(banIdsOf(true))
   }))
 
   const redTeam = computed<TeamView>(() => ({
@@ -416,15 +443,14 @@ export function useChampSelect(): ChampSelectState {
     name: '红色方',
     badge: '敌方',
     players: playerRows(theirTeam.value, 'red'),
-    bans: banViews(session.value?.bans?.theirTeamBans)
+    bans: banViews(banIdsOf(false))
   }))
 
   /** 设计稿「已禁用 5 / 10」的分母：优先 session.bans.numBans，拿不到用双方实际禁选数 */
   const banTotal = computed(() => {
-    const bans = session.value?.bans
-    const declared = num(bans?.numBans)
+    const declared = num(session.value?.bans?.numBans)
     if (declared > 0) return declared
-    return (bans?.myTeamBans?.length ?? 0) + (bans?.theirTeamBans?.length ?? 0)
+    return blueTeam.value.bans.length + redTeam.value.bans.length
   })
 
   /* ------------------------------------------------------------------ 队列 / 双方对比 */
@@ -623,11 +649,17 @@ export function useChampSelect(): ChampSelectState {
 
   const masteryText = computed(() => {
     const entry = grid.value[myChampionId.value]
-    const level = num(entry?.masteryLevel)
-    const points = num(entry?.masteryPoints)
+    const local = masteries.value[myChampionId.value]
+    /*
+     * 熟练度优先用选人网格（它带 masteryLevel/masteryPoints），但**网格接口只在选人期间可用** ——
+     * 页面在进选人之前挂载时它是空的，所以回落到 `/lol-champion-mastery/v1/local-player/champion-mastery`
+     * （这个接口任何时候都能用，实测 Syndra 5 级 / 26147 点）。
+     */
+    const level = num(entry?.masteryLevel) || num(local?.championLevel)
+    const points = num(entry?.masteryPoints) || num(local?.championPoints)
     if (!level && !points) return '暂无该英雄熟练度'
     const parts = [`熟练度 ${level} 级`, `${groupNumber(points)} 点`]
-    const grade = str(masteries.value[myChampionId.value]?.highestGrade)
+    const grade = str(local?.highestGrade)
     if (grade) parts.push(`最高评分 ${grade}`)
     return parts.join(' · ')
   })
@@ -919,6 +951,9 @@ export function useChampSelect(): ChampSelectState {
 
   /* ------------------------------------------------------------------ 轮询 */
 
+  /** 网格补拉只做一次（选人结束/新一局时复位） */
+  let gridRetried = false
+
   async function pollSession(): Promise<void> {
     const response = await getChampSelectSession()
     // status 0 = 请求本身失败（客户端没起来 / 连接断了）
@@ -932,6 +967,7 @@ export function useChampSelect(): ChampSelectState {
       if (response.status === 404) {
         status.value = 'idle'
         session.value = null
+        gridRetried = false
       } else if (status.value !== 'active') {
         status.value = 'idle'
       }
@@ -945,6 +981,15 @@ export function useChampSelect(): ChampSelectState {
     }
     session.value = current
     status.value = 'active'
+    /*
+     * 选人网格（/lol-champ-select/v1/all-grid-champions）只在选人期间可用，
+     * 而 loadStatic() 是页面 mount 时跑的（那时通常还没进选人）→ 网格是空的。
+     * 所以第一次进选人补拉一次（只补一次，避免每秒重试）。
+     */
+    if (!gridRetried && !Object.keys(grid.value).length) {
+      gridRetried = true
+      void loadStatic()
+    }
     // 每轮都看一眼大厅：开黑信息只在「排队前那几个人」时才有效，进对局后大厅变整队就不采信了
     void captureLobby()
     await ensureEnrichment(current)
