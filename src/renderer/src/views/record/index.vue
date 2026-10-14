@@ -5,19 +5,30 @@ import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import GlassCard from '@renderer/components/ui/GlassCard.vue'
 import MatchRow from '@renderer/components/ui/MatchRow.vue'
+import MatchDetail from './MatchDetail.vue'
 import MiniBarChart from '@renderer/components/ui/MiniBarChart.vue'
 import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
 import WinRateDonut from '@renderer/components/ui/WinRateDonut.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
-import { getGameDetails } from '@renderer/api'
+import {
+  countOnlineFriends,
+  getFriends,
+  getLpChangeNotification,
+  getRecentlyPlayedSummoners
+} from '@renderer/api'
 import { getQueue } from '@renderer/constant'
 import { getItemIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
+import type {
+  LolChatFriend,
+  RankedLpNotification,
+  RecentlyPlayedSummoner
+} from '@renderer/types/lcu'
 import type { Game } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { getChampionIconUrl } from '@renderer/utils'
@@ -30,6 +41,12 @@ import {
   timeAgo
 } from '@renderer/utils/format'
 import { rankEmblem, rankLabel } from '@renderer/utils/rank'
+
+/**
+ * `RankedLpNotification` 在 `types/lcu.ts` 里按未知字段兜底写成了索引签名，
+ * 这里只补一个本页面要读的可选字段（不改 types/ 目录）。
+ */
+type LpChange = RankedLpNotification & { division?: string }
 
 const recordStore = useRecordStore()
 const championStore = useChampionStore()
@@ -47,21 +64,42 @@ const FILTERS: SegmentOption[] = [
   { label: '大乱斗', value: 450 }
 ]
 
-/** 设计稿里「12 位好友在线」需要 /lol-chat/v1/friends，暂时没接 */
-// TODO(数据源): 接 LCU /lol-chat/v1/friends 统计在线好友数
+/** 好友列表接口失败 / 未连接时的兜底文案（照抄设计稿） */
 const FRIENDS_ONLINE_MOCK = 12
 
-/** 设计稿里「近 7 日 LP 变化」，LCU 没有 LP 历史（current-ranked-stats 只是快照） */
-// TODO(数据源): LP 历史需要本地持久化或第三方战绩源
+/**
+ * 设计稿里「近 7 日 LP 变化」的**曲线**部分。
+ * LCU 只提供 `current-lp-change-notification`（**只有当前这一次变化，没有历史**），
+ * 近 7 日的历史曲线只能从接入那天开始本地累计（见 docs/lcu-api-opportunities.md §2.1）。
+ */
+// TODO(数据源): 历史 LP 曲线需要本地持久化（从接入起轮询 getLpChangeNotification 攒）或第三方战绩源
 const LP_TREND_MOCK = {
   delta: '+124',
   unit: 'LP 净增长',
   bars: [34, 48, 26, 58, 40, 66, 78],
-  tones: ['win', 'win', 'loss', 'win', 'loss', 'win', 'accent'] as const,
+  /** 显式标注成 MiniBar['tone']，下面按索引取值才不会退化成 string */
+  tones: ['win', 'win', 'loss', 'win', 'loss', 'win', 'accent'] as MiniBar['tone'][],
   labels: ['一', '二', '三', '四', '五', '六', '日']
 }
 
+/** 好友列表（GET /lol-chat/v1/friends，实测 44 位；空数组 = 还没拿到 → 回退设计稿文案） */
+const friends = ref<LolChatFriend[]>([])
+
+/**
+ * LP 变化通知（GET /lol-ranked/v1/current-lp-change-notification）。
+ * 实测 204（data 为 null）= 当前没有变化；有变化时才返回 LolRankedLcuLeagueNotification。
+ */
+const lpNotification = ref<LpChange | null>(null)
+
 const games = computed<Game[]>(() => recordStore.recentMatches?.games?.games ?? [])
+
+/** 展开中的对局：点某一行展开设计稿 i7WJ81 的「对局展开态」 */
+const expandedGameId = ref<number | null>(null)
+
+function toggleDetail(gameId?: number): void {
+  if (!gameId) return
+  expandedGameId.value = expandedGameId.value === gameId ? null : gameId
+}
 
 const filteredGames = computed<Game[]>(() => {
   if (filter.value === 'all') return games.value
@@ -79,6 +117,21 @@ function myParticipant(game: Game): Game['participants'][number] | undefined {
   const identity = myIdentity(game)
   return game.participants?.find((item) => item.participantId === identity?.participantId)
 }
+
+/** 我在这局的 teamId；判不出来返回 undefined */
+function myTeamId(game: Game): number | undefined {
+  return myParticipant(game)?.teamId
+}
+
+/** gameId → 我这局的胜负；「最近队友」用它给队友算胜场 */
+const winByGameId = computed<Map<number, boolean>>(() => {
+  const map = new Map<number, boolean>()
+  for (const game of games.value) {
+    const stats = myParticipant(game)?.stats
+    if (game.gameId && stats) map.set(game.gameId, Boolean(stats.win))
+  }
+  return map
+})
 
 /** DDragon 里查英雄名；查不到返回空串（避免拼出 undefined.png） */
 function championEntry(championId?: number): { name: string; icon: string } | null {
@@ -168,55 +221,88 @@ const topChampions = computed(() => {
 })
 
 /**
- * 最近队友：
- * 对局列表接口（products/matches）实测只返回**自己**那一个 participant（participants=1），
- * 必须再按 gameId 拉详情才有同队 10 人信息。只取最近 5 局，避免请求过多。
+ * 最近一起玩过的人（GET /lol-match-history/v1/recently-played-summoners，实测 174 条 / 19 局，1 次请求）。
+ *
+ * 实测两个关键点：
+ * 1. 返回里**不含自己**（self entry found in games: 0），所以「我在这局的 teamId」要先用
+ *    puuid（若接口给了自己那条）判，判不出来再回退到对局列表 `products/matches` 里我这局的 teamId；
+ *    两个都拿不到（例如这一局不在当前分页里）就跳过该局，不猜阵营。
+ * 2. 每条记录带 `teamId`，队友 = 同 gameId + 同 teamId + 不是自己。
  */
-const mateDetails = ref<Game[]>([])
+const recentSummoners = ref<RecentlyPlayedSummoner[]>([])
 
-async function loadMateDetails(): Promise<void> {
-  const ids = games.value
-    .slice(0, 5)
-    .map((game) => game.gameId)
-    .filter(Boolean)
-  if (!ids.length) return
-  const results = await Promise.allSettled(ids.map((id) => getGameDetails<Game>(id)))
-  mateDetails.value = results
-    .filter((item): item is PromiseFulfilledResult<Game> => item.status === 'fulfilled')
-    .map((item) => item.value)
+/** 上面那个接口本身不会 reject 之外的失败（未连接时抛错），失败就保持空数组 */
+async function loadRecentlyPlayed(): Promise<void> {
+  try {
+    recentSummoners.value = (await getRecentlyPlayedSummoners()) ?? []
+  } catch {
+    recentSummoners.value = []
+  }
 }
 
-/** 最近队友：来自上面拉到的对局详情 */
+/** 最近队友：按一起玩过的场次排序，取前 4（设计稿） */
 const recentMates = computed(() => {
-  const puuid = summoner.profile?.puuid
+  const myPuuid = summoner.profile?.puuid
+  const myTeamByGameId = new Map<number, number>()
+  for (const game of games.value) {
+    const teamId = myTeamId(game)
+    if (game.gameId && teamId !== undefined) myTeamByGameId.set(game.gameId, teamId)
+  }
+
+  const entriesByGameId = new Map<number, RecentlyPlayedSummoner[]>()
+  for (const entry of recentSummoners.value) {
+    const list = entriesByGameId.get(entry.gameId) ?? []
+    list.push(entry)
+    entriesByGameId.set(entry.gameId, list)
+  }
+
   const bucket = new Map<string, { name: string; games: number; wins: number }>()
-  for (const game of mateDetails.value) {
-    const me =
-      game.participantIdentities?.find((item) => item.player?.puuid === puuid) ??
-      game.participantIdentities?.[0]
-    const meParticipant = game.participants?.find(
-      (item) => item.participantId === me?.participantId
-    )
-    if (!meParticipant) continue
-    const win = Boolean(meParticipant.stats?.win)
-    for (const item of game.participantIdentities ?? []) {
-      const player = item.player
-      if (!player?.puuid || player.puuid === puuid) continue
-      const teamId = game.participants?.find(
-        (entry) => entry.participantId === item.participantId
-      )?.teamId
-      if (teamId !== meParticipant.teamId) continue
-      const entry = bucket.get(player.puuid) ?? { name: player.gameName ?? '', games: 0, wins: 0 }
-      entry.games += 1
-      if (win) entry.wins += 1
-      bucket.set(player.puuid, entry)
+  for (const [gameId, entries] of entriesByGameId) {
+    const detail = entries.find((entry) => entry.puuid === myPuuid)
+    const teamId = detail?.teamId ?? myTeamByGameId.get(gameId)
+    if (teamId === undefined) continue // 判不出阵营，跳过这局，不猜
+    const win = winByGameId.value.get(gameId)
+    for (const entry of entries) {
+      if (!entry.puuid || entry.puuid === myPuuid) continue
+      if (entry.teamId !== teamId) continue
+      const mate = bucket.get(entry.puuid) ?? { name: entry.gameName ?? '', games: 0, wins: 0 }
+      mate.games += 1
+      if (win) mate.wins += 1
+      bucket.set(entry.puuid, mate)
     }
   }
-  return [...bucket.values()]
-    .sort((a, b) => b.games - a.games)
+
+  return [...bucket.entries()]
+    .map(([puuid, entry]) => ({ puuid, ...entry, losses: entry.games - entry.wins }))
+    .sort((a, b) => b.games - a.games || b.wins - a.wins)
     .slice(0, 4)
-    .map((entry) => ({ ...entry, losses: entry.games - entry.wins }))
 })
+
+/**
+ * LP 变化通知是 `{status, data}` 形状：204（data 为 null）表示当前没有变化。
+ * 只在这里取 data，拿不到就保持 null，卡片回退设计稿文案。
+ */
+async function loadLpChange(): Promise<void> {
+  try {
+    const res = await getLpChangeNotification()
+    lpNotification.value = res.ok ? res.data : null
+  } catch {
+    lpNotification.value = null
+  }
+}
+
+/** 在线好友数；还没拿到列表时返回 null → 回退设计稿文案 */
+const friendsOnline = computed<number | null>(() =>
+  friends.value.length ? countOnlineFriends(friends.value) : null
+)
+
+async function loadFriends(): Promise<void> {
+  try {
+    friends.value = (await getFriends()) ?? []
+  } catch {
+    friends.value = []
+  }
+}
 
 const lpBars = computed<MiniBar[]>(() =>
   LP_TREND_MOCK.bars.map((height, index) => ({
@@ -228,11 +314,37 @@ const lpBars = computed<MiniBar[]>(() =>
 
 const updatedText = computed(() => timeAgo(updatedAt.value) || '刚刚')
 
+/**
+ * LP 卡上的「最近变化」：有真实通知就用真实值，没有就用设计稿文案。
+ * LCU 没有 LP 历史接口，柱子（lpBars）仍然是 mock。
+ */
+const lpDeltaText = computed(() => {
+  const delta = lpNotification.value?.leaguePointsDelta
+  if (delta === undefined) return LP_TREND_MOCK.delta
+  return delta > 0 ? `+${delta}` : `${delta}`
+})
+
+const lpDeltaUnit = computed(() => {
+  const notification = lpNotification.value
+  if (!notification || notification.leaguePointsDelta === undefined) return LP_TREND_MOCK.unit
+  // 有真实通知时替换成「最近变化」；段位/小段也带上，例如「最近变化 · 当前 钻石 II」
+  if (notification.tier) {
+    const rank = rankLabel(notification.tier, notification.division) || notification.tier
+    return `最近变化 · 当前 ${rank}`
+  }
+  return '最近变化'
+})
+
 async function refresh(): Promise<void> {
   if (refreshing.value) return
   refreshing.value = true
-  await Promise.allSettled([summoner.load(true), recordStore.updateRecentMatches()])
-  await loadMateDetails()
+  await Promise.allSettled([
+    summoner.load(true),
+    recordStore.updateRecentMatches(),
+    loadRecentlyPlayed(),
+    loadFriends(),
+    loadLpChange()
+  ])
   updatedAt.value = Date.now()
   refreshing.value = false
 }
@@ -247,7 +359,9 @@ onMounted(async () => {
     configStore.platformId.value = platformId
   }
   updatedAt.value = Date.now()
-  void loadMateDetails()
+  void loadRecentlyPlayed()
+  void loadFriends()
+  void loadLpChange()
 })
 
 /** 排位卡：设计稿里两张（单双 / 灵活），没打过的显示未定级 */
@@ -291,7 +405,13 @@ const rankCards = computed(() => [
             <div class="profile__chips">
               <Chip icon="server" :text="configStore.platformName.value || '未知大区'" />
               <Chip icon="history" :text="`${updatedText}更新`" />
-              <Chip icon="users" :text="`${FRIENDS_ONLINE_MOCK} 位好友在线`" />
+              <Chip
+                icon="users"
+                :text="
+                  friendsOnline === null
+                    ? `${FRIENDS_ONLINE_MOCK} 位好友在线`
+                    : `${friendsOnline} 位好友在线`
+                " />
             </div>
           </div>
           <div class="profile__actions">
@@ -346,7 +466,16 @@ const rankCards = computed(() => [
         </SectionHeader>
 
         <div class="matches__list">
-          <MatchRow v-for="(row, index) in matchRows" :key="index" :match="row" />
+          <template v-for="(row, index) in matchRows" :key="index">
+            <MatchRow
+              :match="row"
+              :expanded="expandedGameId === filteredGames[index]?.gameId"
+              @click="toggleDetail(filteredGames[index]?.gameId)" />
+            <MatchDetail
+              v-if="filteredGames[index]?.gameId && expandedGameId === filteredGames[index].gameId"
+              :game-id="filteredGames[index].gameId"
+              :my-puuid="summoner.profile?.puuid ?? ''" />
+          </template>
           <p v-if="!matchRows.length" class="matches__empty">没有符合条件的对局</p>
         </div>
       </section>
@@ -368,7 +497,7 @@ const rankCards = computed(() => [
       </GlassCard>
 
       <GlassCard title="最近队友" action="查看全部">
-        <div v-for="mate in recentMates" :key="mate.name" class="mate">
+        <div v-for="mate in recentMates" :key="mate.puuid" class="mate">
           <Avatar :size="30" :radius="9" :initial="mate.name.slice(0, 1) || '?'" />
           <div class="mate__info">
             <div class="mate__name-row">
@@ -383,8 +512,8 @@ const rankCards = computed(() => [
 
       <GlassCard title="近 7 日 LP 变化">
         <div class="lp">
-          <span class="lp__delta">{{ LP_TREND_MOCK.delta }}</span>
-          <span class="lp__unit">{{ LP_TREND_MOCK.unit }}</span>
+          <span class="lp__delta">{{ lpDeltaText }}</span>
+          <span class="lp__unit">{{ lpDeltaUnit }}</span>
         </div>
         <MiniBarChart :bars="lpBars" />
       </GlassCard>

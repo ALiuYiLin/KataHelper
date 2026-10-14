@@ -22,6 +22,13 @@ node DESIGN/pen-dump.cjs <帧id> --depth 3    # 限制层数
 | `VLaxp` | 排行榜 · 巅峰榜单 | `/rank` |
 | `m7MIwd` | 自动化 · 客户端助手 | `/automation` |
 | `YTpuS` | 设置 · 偏好与外观 | `/settings` |
+| `i7WJ81` | 战绩查询 · 对局展开态 | `/record`（点开某一局，行内展开） |
+
+> `i7WJ81` 是**后加**的帧：战绩页里某一局被点开的状态（该行高亮 + 箭头朝下），
+> 下方是 `MatchDetail` 面板 —— 概要 6 项（输出伤害/承受伤害/参团率/视野得分/小龙/大龙）、
+> 双方伤害对比条、以及蓝红双方各 5 人的 KDA/补刀/装备。数据全部来自
+> `getGameDetails(gameId)`（对局详情，返回全部 10 人）+ `game.teams[].dragonKills / baronKills`。
+> 展开态的行需要 `MatchRow` 的 `expanded` prop（已支持）。
 
 工具会把设计稿里的 `ref`（组件实例 + descendants 覆盖）展开成组件树，
 所以规格树里的 `[ref=NavItem]`、`[ref=MatchRow]` 就是复用组件。

@@ -5,8 +5,11 @@
  * 对应设计稿 Content 帧：LeftColumn（外观 / 常规）+ RightRail 300（账号与大区 / 数据与缓存 / 关于）。
  * 设计稿里的 TopBar（标题、所有更改已保存、窗口按钮）由 layout/ 的成品侧栏顶栏负责，本页不重复实现。
  *
- * 数据说明：本项目**没有任何持久化层**（store/config.ts 只是内存 ref，没有 electron-store /
- * localStorage / 配置文件），所以下面所有设置项都只有 UI + 本地 ref 状态。
+ * 数据说明：
+ * - 真实：版本号（IPC `app:version`）、缓存占用与清缓存（IPC `app:cacheStats` / `app:clearCache`）、
+ *   账号与大区（summoner store + `platforms`）、权限与连接（`isElevated` / `relaunchAsAdmin` / LCU 端口）
+ * - 本项目**没有任何持久化层**（store/config.ts 只是内存 ref，没有 electron-store / localStorage /
+ *   配置文件），所以下面主题 / 密度 / 开关 / 下拉这些设置项都只有 UI + 本地 ref 状态。
  */
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
@@ -104,6 +107,64 @@ const accountSub = computed(() => {
 const connected = computed(() => Boolean(configStore.appPort.value))
 const elevated = ref(false)
 
+/* ---------------- 真实数据：版本号 / 缓存（IPC，preload 已暴露） ---------------- */
+
+/** `window.api.appVersion()` -> 主进程 app.getVersion()（如 "1.0.0"）；拿不到时显示占位符 */
+const appVersion = ref('')
+/** `window.api.cacheStats()` -> { bytes, path }；拿不到（null）时显示占位符 */
+const cacheBytes = ref<number | null>(null)
+const cacheClearing = ref(false)
+/** 清缓存的反馈文案（成功 / 失败） */
+const cacheNote = ref<{ text: string; ok: boolean } | null>(null)
+
+/** bytes -> 128.4 MB / 1.24 GB（设计稿文案是「战绩与图标缓存 128 MB」） */
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB'
+  const kb = bytes / 1024
+  if (kb < 1024) return `${Math.max(1, Math.round(kb))} KB`
+  const mb = kb / 1024
+  if (mb < 1024) return `${mb.toFixed(1)} MB`
+  return `${(mb / 1024).toFixed(2)} GB`
+}
+
+const versionText = computed(() => (appVersion.value ? `v${appVersion.value}` : '--'))
+const cacheSizeText = computed(() =>
+  cacheBytes.value === null ? '--' : formatBytes(cacheBytes.value)
+)
+
+async function loadAppVersion(): Promise<void> {
+  try {
+    appVersion.value = await window.api.appVersion()
+  } catch {
+    appVersion.value = ''
+  }
+}
+
+async function loadCacheStats(): Promise<void> {
+  try {
+    const stats = await window.api.cacheStats()
+    cacheBytes.value = typeof stats?.bytes === 'number' ? stats.bytes : null
+  } catch {
+    cacheBytes.value = null
+  }
+}
+
+/** 清除缓存 -> 重新统计一次刷新显示，并给出成功 / 失败反馈 */
+async function clearCache(): Promise<void> {
+  if (cacheClearing.value) return
+  cacheClearing.value = true
+  cacheNote.value = null
+  try {
+    const ok = await window.api.clearCache()
+    await loadCacheStats()
+    cacheNote.value = ok ? { text: '已清除', ok: true } : { text: '清除失败', ok: false }
+  } catch {
+    cacheNote.value = { text: '清除失败', ok: false }
+  } finally {
+    cacheClearing.value = false
+  }
+}
+
 async function refreshAccount(): Promise<void> {
   await summoner.load(true)
 }
@@ -113,18 +174,16 @@ async function relaunchAsAdmin(): Promise<void> {
 }
 
 onMounted(async () => {
+  // 版本号与缓存占用是本页的真实数据，先取，避免后面的 LCU 调用异常时取不到
+  await Promise.all([loadAppVersion(), loadCacheStats()])
   await summoner.load()
   elevated.value = await window.api.isElevated()
 })
 
 /* ---------------- 设计稿里没有真实来源的展示值 ---------------- */
 
-// TODO(数据源): 没有更新检查实现，也没有构建时的版本注入，先按设计稿写死
-const APP_VERSION_MOCK = 'v1.4.2'
-// TODO(数据源): 没有更新检查实现，无法判断是否最新
+// TODO(功能): 没有更新检查实现，无法判断是否最新
 const UPDATE_STATUS_MOCK = '已是最新'
-// TODO(数据源): 没有统计缓存目录大小的实现
-const CACHE_SIZE_MOCK = '128 MB'
 // TODO(持久化): 目前只存在内存里，重启会丢
 const dataSource = ref('lcu')
 const DATA_SOURCE_OPTIONS = [
@@ -454,9 +513,15 @@ const currentDataSourceLabel = computed(
         <div class="row row--rail">
           <div class="row__text">
             <h3 class="row__title">缓存占用</h3>
-            <p class="row__desc">战绩与图标缓存 {{ CACHE_SIZE_MOCK }}</p>
+            <p class="row__desc">战绩与图标缓存 {{ cacheSizeText }}</p>
           </div>
-          <button class="ghost-btn" type="button">
+          <span
+            v-if="cacheNote"
+            class="cache-note"
+            :class="cacheNote.ok ? 'cache-note--ok' : 'cache-note--fail'">
+            {{ cacheNote.text }}
+          </span>
+          <button class="ghost-btn" type="button" :disabled="cacheClearing" @click="clearCache">
             <AppIcon name="trash-2" :size="13" />
             <span>清除</span>
           </button>
@@ -510,7 +575,7 @@ const currentDataSourceLabel = computed(
         <div class="row row--rail">
           <div class="row__text">
             <h3 class="row__title">当前版本</h3>
-            <p class="row__desc">{{ APP_VERSION_MOCK }}</p>
+            <p class="row__desc">{{ versionText }}</p>
           </div>
           <Chip tone="win" :text="UPDATE_STATUS_MOCK" />
         </div>
@@ -925,5 +990,27 @@ const currentDataSourceLabel = computed(
 .ghost-btn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
+}
+.ghost-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.ghost-btn:disabled:hover {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+/* 清缓存的成功 / 失败反馈（真实动作结果） */
+.cache-note {
+  flex: none;
+  font-family: var(--font-cn);
+  font-size: 11px;
+  font-weight: 600;
+}
+.cache-note--ok {
+  color: var(--win);
+}
+.cache-note--fail {
+  color: var(--loss);
 }
 </style>

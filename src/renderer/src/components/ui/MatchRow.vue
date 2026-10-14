@@ -4,7 +4,9 @@ import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from './Avatar.vue'
 import type { MatchRowData } from './types'
 
-const props = defineProps<{ match: MatchRowData }>()
+const props = withDefaults(defineProps<{ match: MatchRowData; expanded?: boolean }>(), {
+  expanded: false
+})
 defineEmits<{ click: [] }>()
 
 const ITEM_SLOTS = 6
@@ -19,7 +21,7 @@ const slots = computed(() => {
 <template>
   <div
     class="mrow"
-    :class="match.win ? 'mrow--win' : 'mrow--loss'"
+    :class="[match.win ? 'mrow--win' : 'mrow--loss', expanded ? 'mrow--expanded' : '']"
     role="button"
     tabindex="0"
     @click="$emit('click')">
@@ -55,7 +57,7 @@ const slots = computed(() => {
       <span class="mrow__secondary tnum">{{ match.duration }}</span>
       <span class="mrow__muted">{{ match.timeAgo }}</span>
     </div>
-    <AppIcon name="chevron-right" :size="16" class="mrow__chevron" />
+    <AppIcon :name="expanded ? 'chevron-down' : 'chevron-right'" :size="16" class="mrow__chevron" />
   </div>
 </template>
 
@@ -79,6 +81,21 @@ const slots = computed(() => {
 }
 .mrow--loss {
   background: var(--loss-soft);
+}
+/* 展开态（设计稿「对局展开态」）：背景更实、描边用胜负色、箭头朝下 */
+.mrow--expanded.mrow--win {
+  background: #35c08a1f;
+  border-color: var(--win);
+}
+.mrow--expanded.mrow--loss {
+  background: #e055681f;
+  border-color: var(--loss);
+}
+.mrow--expanded .mrow__chevron {
+  color: var(--win);
+}
+.mrow--expanded.mrow--loss .mrow__chevron {
+  color: var(--loss);
 }
 .mrow__bar {
   flex: none;

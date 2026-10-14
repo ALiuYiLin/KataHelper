@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { getChampionMasteryScore, getLocalChampionMastery } from '@renderer/api'
 import { getChampionInfo, getGameVersion } from '@renderer/api/ddragon'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
@@ -8,6 +9,7 @@ import Segmented from '@renderer/components/ui/Segmented.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import { useChampionStore } from '@renderer/store/champion'
 import { useGameStore } from '@renderer/store/game'
+import type { LolChampionMastery } from '@renderer/types/lcu'
 import { getChampionIconUrl } from '@renderer/utils'
 import { groupNumber } from '@renderer/utils/format'
 
@@ -37,7 +39,15 @@ interface MockStat {
   spark: number[]
 }
 
-/** 表格行：英雄身份是真的，统计列是 mock */
+/** 我的熟练度徽标（真实数据，来自 LCU 的 champion-mastery） */
+interface MasteryBadge {
+  /** 熟练度等级 */
+  level: number
+  /** 熟练度点数，已千分位格式化 */
+  points: string
+}
+
+/** 表格行：英雄身份是真的，统计列是 mock；熟练度是真实数据（有才显示） */
 interface TierRow extends MockStat {
   key: string
   rank: number
@@ -47,6 +57,7 @@ interface TierRow extends MockStat {
   icon?: string
   roleKey: RoleKey
   roleLabel: string
+  mastery?: MasteryBadge
 }
 
 /** 设计稿给定的梯队榜条目：统计值照抄设计稿 */
@@ -230,8 +241,13 @@ const RANK_CURVE_MOCK = {
   deltaRange: 0.7
 }
 
-/** 版本摘要里拿不到的三项；版本号与登场英雄数用真实数据（useGameStore / useChampionStore） */
-// TODO(数据源): 「数据更新」「分析对局」「平均对局时长」需要统计服务，暂时照抄设计稿
+/**
+ * 版本摘要里的兜底/假数据：
+ * - `version` / `championCount` 只在 DDragon 还没加载时兜底（正常显示真实版本号与英雄总数）
+ * - `updatedAt` / `analyzed` / `avgDuration` 没有任何来源，照抄设计稿
+ */
+// TODO(数据源): 无统计服务 —— 「数据更新」「分析对局」「平均对局时长」这三个指标拿不到真实数据，
+// 先保留设计稿文案。`我的总熟练度` 已用 LCU 的 champion-mastery-score 做成真实数据。
 const VERSION_SUMMARY_MOCK = {
   version: '14.24',
   updatedAt: '2 小时前',
@@ -247,6 +263,43 @@ const PAGE_BUTTONS = 3
 const champions = computed<Record<string, ChampionEntry>>(
   () => (championStore.champions ?? {}) as Record<string, ChampionEntry>
 )
+
+/* ---------------- 我的熟练度（真实数据） ---------------- */
+
+/**
+ * LCU：GET /lol-champion-mastery/v1/local-player/champion-mastery（实测 170 条）
+ * key 是数字 championId，和 DDragon 条目的 `key` 对齐。
+ */
+const masteryByChampionId = ref<Record<number, LolChampionMastery>>({})
+/** LCU：GET /lol-champion-mastery/v1/local-player/champion-mastery-score（实测返回数字，如 863） */
+const masteryScore = ref<number | null>(null)
+
+/** 拿不到就留空（未连接客户端），不要假装有数据 */
+async function loadMastery(): Promise<void> {
+  const [list, score] = await Promise.allSettled([
+    getLocalChampionMastery(),
+    getChampionMasteryScore()
+  ])
+  if (list.status === 'fulfilled') {
+    const map: Record<number, LolChampionMastery> = {}
+    for (const item of list.value ?? []) {
+      if (typeof item?.championId === 'number') map[item.championId] = item
+    }
+    masteryByChampionId.value = map
+  }
+  if (score.status === 'fulfilled' && typeof score.value === 'number') {
+    masteryScore.value = score.value
+  }
+}
+
+/** 按 DDragon 条目的数字 key 取熟练度 */
+function masteryOf(entry?: ChampionEntry): MasteryBadge | undefined {
+  const numeric = entry?.key === undefined ? Number.NaN : Number(entry.key)
+  if (Number.isNaN(numeric)) return undefined
+  const hit = masteryByChampionId.value[numeric]
+  if (!hit) return undefined
+  return { level: hit.championLevel, points: groupNumber(Math.round(hit.championPoints ?? 0)) }
+}
 
 /** champions 为空 / 版本号缺失时 getChampionIconUrl 会拼出 undefined.png，这里统一兜成 undefined */
 function championIcon(entry?: ChampionEntry): string | undefined {
@@ -317,7 +370,8 @@ const tierRows = computed<TierRow[]>(() => {
       pickRate: formatPercent(seed.pickRate),
       banRate: formatPercent(seed.banRate),
       games: groupNumber(seed.games),
-      spark: seed.spark
+      spark: seed.spark,
+      mastery: masteryOf(entry)
     }
   })
 
@@ -333,7 +387,8 @@ const tierRows = computed<TierRow[]>(() => {
       initial: name.slice(0, 1),
       icon: championIcon(entry),
       ...roleOf(entry.tags),
-      ...curveStat(rank)
+      ...curveStat(rank),
+      mastery: masteryOf(entry)
     })
   }
 
@@ -373,10 +428,21 @@ const championCount = computed(
   () => Object.keys(champions.value).length || VERSION_SUMMARY_MOCK.championCount
 )
 
+/** 真实：LCU champion-mastery-score；拿不到（未连接客户端）时显示占位符 */
+const masteryScoreText = computed(() =>
+  masteryScore.value === null ? '--' : groupNumber(masteryScore.value)
+)
+
 const summaryMetrics = computed<SummaryMetric[]>(() => [
   { label: '数据更新', value: VERSION_SUMMARY_MOCK.updatedAt },
   { label: '分析对局', value: VERSION_SUMMARY_MOCK.analyzed },
   { label: '登场英雄', value: groupNumber(championCount.value) },
+  // 设计稿的四个指标位都已有含义，这里在「登场英雄」后补一格展示真实的总熟练度分
+  {
+    label: '我的总熟练度',
+    value: masteryScoreText.value,
+    muted: masteryScore.value === null
+  },
   { label: '平均对局时长', value: VERSION_SUMMARY_MOCK.avgDuration, muted: true }
 ])
 
@@ -389,6 +455,8 @@ watch(role, () => {
 })
 
 onMounted(async () => {
+  // 熟练度与英雄名单无关，先取（未连接客户端时静默留空）
+  void loadMastery()
   if (Object.keys(champions.value).length) return
   // 没走过 /connect 就进这个页面时补一次 DDragon 英雄名单，失败就保持设计稿兜底文案
   try {
@@ -485,6 +553,11 @@ onMounted(async () => {
               <span class="tier-row__name">{{ row.name }}</span>
               <span class="tier-row__title">{{ row.title }}</span>
             </div>
+            <!-- 真实数据：LCU 熟练度（DDragon key 对齐 championId），不新增列，见下方 @container 说明 -->
+            <span v-if="row.mastery" class="mastery">
+              <span class="mastery__level">Lv.{{ row.mastery.level }}</span>
+              <span class="mastery__points tnum">{{ row.mastery.points }}</span>
+            </span>
           </div>
 
           <div class="tier-row__role col--role">
@@ -787,6 +860,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 12px;
+  /* 作为容器查询的参照：英雄列被压窄时隐藏熟练度徽标（见 .mastery 的 @container） */
+  container-type: inline-size;
 }
 .tier-row__names {
   flex: 1;
@@ -811,6 +886,37 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/*
+ * 我的熟练度（真实数据）。
+ * 设计稿的 8 列在 1440 宽度下已经占满整行（英雄列是仅剩的弹性列），
+ * 再插一列 88px 会在窗口最小宽度 1200 时把整行挤出表格，所以做成「英雄」单元格里的徽标。
+ */
+.mastery {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+.mastery__level {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--blade-strong);
+}
+.mastery__points {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+/* 窗口缩到最小宽度时英雄列只剩 ~104px，藏掉徽标，保证不顶到「位置」列 */
+@container (max-width: 240px) {
+  .mastery {
+    display: none;
+  }
 }
 .tier-row__role {
   display: flex;
