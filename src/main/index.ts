@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain, session, dialog } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, session, dialog, screen } from 'electron'
 import { join } from 'path'
 import { readdir, stat, writeFile } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -8,12 +8,23 @@ import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 function createWindow(): void {
+  /*
+   * 窗口尺寸对齐设计稿：设计稿是 1440x900 的固定画布（侧栏 216 + 内容区 1224）。
+   * - 打开时就是 1440x900，和设计稿 1:1
+   * - **最小尺寸也取设计稿尺寸**：被拖小之后排版会挤坏（列被压缩、内容溢出），所以不允许更小；
+   *   设计稿右上角自带最大化按钮，说明本来就要能放大，所以不锁死上限
+   * - 万一工作区比设计稿还小（小屏笔记本），退到工作区大小，别让窗口跑到屏幕外
+   */
+  const { workAreaSize } = screen.getPrimaryDisplay()
+  const width = Math.min(1440, workAreaSize.width)
+  const height = Math.min(900, workAreaSize.height)
+
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1200,
-    minHeight: 720,
+    width,
+    height,
+    minWidth: width,
+    minHeight: height,
     show: false,
     // 设计稿自带最小化/最大化/关闭按钮，所以用无边框窗口
     frame: false,
