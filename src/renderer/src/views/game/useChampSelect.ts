@@ -9,10 +9,13 @@ import {
   getLcuItems,
   getLobby,
   getLocalChampionMastery,
+  getPerkInventory,
+  getPerkPages,
   getReadyCheck,
   getRecommendedPerkPages,
   getSummonersByPuuids,
   importRunePage,
+  updateRunePage,
   type ChampionBuild
 } from '@renderer/api'
 import { getChampionInfo, getGameVersion, getSummonerSpell } from '@renderer/api/ddragon'
@@ -847,7 +850,17 @@ export function useChampSelect(): ChampSelectState {
       importState.value.status !== 'loading'
   )
 
-  /** 导入符文页（用户点按钮才执行；名称用「卡特助手 · 英雄名」） */
+  /**
+   * 导入符文页。
+   *
+   * ⚠️ 坑：国服账号的**自定义符文页有上限**（实测这个号 `customPageCount=2`、`canAddCustomPage=false`），
+   * 直接 POST 会返回 400 `Max pages reached`。所以顺序是：
+   * 1. 先找我们自己以前建的页（名字以「卡特助手」开头）→ **PUT 覆盖更新**（不占新页，实测 201）；
+   * 2. 没有我们的页、且还能新建 → POST 新建；
+   * 3. 页数满了又没有可复用的页 → 明确说清「去客户端删一页」，而不是把 400 原样抛给用户。
+   *
+   * 为什么不直接删页腾位置：那会动用户自己手写的符文页，代价太大（他账号里就有一页是别处导入的）。
+   */
   async function importRunes(): Promise<void> {
     const page = recommendedPage.value
     const champion = champView(myChampionId.value)
@@ -866,9 +879,29 @@ export function useChampSelect(): ChampSelectState {
     }
 
     const name = `卡特助手 · ${champion?.name ?? '英雄'}`
+    const body = { name, primaryStyleId, subStyleId, selectedPerkIds }
     importState.value = { status: 'loading', message: '正在导入符文页…' }
     try {
-      await importRunePage({ name, primaryStyleId, subStyleId, selectedPerkIds })
+      const pages = (await getPerkPages().catch(() => [])) as { id?: number; name?: string }[]
+      const mine = (Array.isArray(pages) ? pages : []).find((item) =>
+        str(item?.name).startsWith('卡特助手')
+      )
+      if (mine && num(mine.id) > 0) {
+        await updateRunePage(num(mine.id), body)
+        importState.value = { status: 'done', message: `已更新符文页「${name}」` }
+        return
+      }
+
+      const inventory = await getPerkInventory().catch(() => null)
+      if (inventory?.canAddCustomPage === false) {
+        importState.value = {
+          status: 'error',
+          message: `自定义符文页已满（${num(inventory.customPageCount)}/${num(inventory.ownedPageCount)}）：请在客户端删掉一个符文页后重试`
+        }
+        return
+      }
+
+      await importRunePage(body)
       importState.value = { status: 'done', message: `已导入符文页「${name}」` }
     } catch (error) {
       importState.value = { status: 'error', message: `导入失败：${errorMessage(error)}` }
