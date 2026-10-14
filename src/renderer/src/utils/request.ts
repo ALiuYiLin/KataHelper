@@ -14,9 +14,7 @@ function lcuConfig(config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>): AxiosR
     },
     headers: {
       'Cache-Control': 'no-cache, no-store, must-revalidate',
-      // eslint-disable-next-line prettier/prettier
       Pragma: 'no-cache',
-      // eslint-disable-next-line prettier/prettier
       Expires: '0'
     }
   }

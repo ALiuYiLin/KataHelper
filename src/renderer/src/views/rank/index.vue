@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
+import {
+  getApexLeague,
+  getChallengerLaddersEnabled,
+  getLeagueLadders,
+  getSocialLeaderboard,
+  getSummonersByPuuids
+} from '@renderer/api'
 import { useConfigStore } from '@renderer/store/config'
+import { useGameStore } from '@renderer/store/game'
 import { useSummonerStore } from '@renderer/store/summoner'
+import type { ApexStanding, SummonerProfile } from '@renderer/types/lcu'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { groupNumber } from '@renderer/utils/format'
-import { rankLabel, winRate } from '@renderer/utils/rank'
+import { rankLabel, totalGames, winRate } from '@renderer/utils/rank'
 
 const summoner = useSummonerStore()
 const configStore = useConfigStore()
+const gameStore = useGameStore()
 
 /** 设计稿顶栏里的 单双排 / 灵活组排 / 大乱斗（顶栏由 layout 提供，这里放进内容区） */
 const QUEUES: SegmentOption[] = [
@@ -24,8 +34,48 @@ const QUEUES: SegmentOption[] = [
 const queue = ref<string | number>('solo')
 const page = ref(1)
 
+/**
+ * 队列 tab → LCU 的天梯队列类型（`LolRankedLeagueQueueType`）。
+ * 大乱斗没有天梯：`getChallengerLaddersEnabled()` 的返回里没有它，apex-leagues 传 RANKED_ARAM
+ * 也会直接 400（"RANKED_ARAM is not a valid LolRankedLeagueQueueType"），
+ * 所以这里保持 null → 页面走空状态，不编数据。
+ */
+const QUEUE_TYPES: Record<string, string | null> = {
+  solo: 'RANKED_SOLO_5x5',
+  flex: 'RANKED_FLEX_SR',
+  aram: null
+}
+
+/** 榜单 tier：设计稿没有 tier 选择器，固定王者榜（实测 200 条） */
+// TODO(设计): 以后要加 tier 选择器时可选 CHALLENGER / GRANDMASTER / MASTER（实测 200 / 500 / 10000 条）
+const APEX_TIER = 'CHALLENGER'
+
 const PAGE_SIZE = 7
-const TOTAL_PAGES = 3
+/** 页码按钮个数：设计稿是 3 个（对应当时 3 页 mock），真实榜单约 29 页，用滑动窗口保持同样的宽度 */
+const PAGE_BUTTONS = 3
+
+/** 趋势柱：设计稿里 5 根柱子从浅到深 */
+const SPARK_OPACITY = [0.35, 0.48, 0.61, 0.74, 0.87]
+/** 趋势柱的根数与高度范围（设计稿容器高 24px） */
+const SPARK_BARS = 5
+const SPARK_MIN = 8
+const SPARK_MAX = 22
+
+/** 名字解析不出来时的兜底（standings.summonerName 实测是空字符串） */
+const UNKNOWN_SUMMONER = '未知召唤师'
+
+/** 空状态文案：设计稿没有空状态，为了不编数据补的两句 */
+const EMPTY_NO_LADDER = '该队列暂无天梯榜单'
+const EMPTY_LOAD_FAILED = '榜单数据获取失败'
+
+/** 头像兜底色块：设计稿那批色值 tokens.css 里没有，这里只用 token，按 puuid 哈希取稳定色 */
+const AVATAR_COLORS = [
+  'var(--bg-hover)',
+  'var(--slot)',
+  'var(--bg-elevated)',
+  'var(--border-strong)',
+  'var(--blade-soft)'
+]
 
 /**
  * 各段位在设计稿里的强调色。设计稿用了 宗师紫 / 翡翠青 / 黄金金 等色值，
@@ -44,346 +94,31 @@ const TIER_COLOR: Record<string, string> = {
   CHALLENGER: 'var(--blade-gold)'
 }
 
-/** 趋势柱：设计稿里 5 根柱子从浅到深 */
-const SPARK_OPACITY = [0.35, 0.48, 0.61, 0.74, 0.87]
-
 interface LadderEntry {
+  /** 只用于 :key 与定位自己，不渲染 */
+  puuid: string
   rank: number
   name: string
   tag: string
   initial: string
   color: string
+  /** DDragon 头像 URL；空串表示没有图，Avatar 退回首字色块 */
+  iconSrc: string
   tier: string
   division?: string
   lp: number
   winRate: number
   games: number
-  /** 5 根趋势柱的高度（设计稿的 24px 高容器内） */
+  /** 5 根趋势柱的高度（设计稿的 24px 高容器内），由真实的名次变化推导 */
   spark: number[]
 }
 
 /**
- * 榜单全部是 mock：LCU 没有任何天梯 / 榜单接口，也没有按名字搜索召唤师、
- * 批量查他人段位的能力（只有 getRankStatsByPPUID(puuid) 能查单个已知 puuid 的当前段位，项目里还没有调用点）。
- * 这里按设计稿把名次 1-24 的假数据集中成常量，视觉与文案与设计稿一致。
+ * 段位分布：需要全服统计，本地算不出来。
+ * 好友榜（social-leaderboard）也不能直接替换：设计稿这 6 档里没有「翡翠」「黑铁」，
+ * 而实测 15 位已定级好友里有 3 位是翡翠，硬映射会算错。所以保留设计稿数值。
  */
-// TODO(数据源): 榜单需要第三方天梯数据源（或 LCU 未来接口），接入后替换 PODIUM_MOCK / LADDER_MOCK
-const PODIUM_MOCK: LadderEntry[] = [
-  {
-    rank: 2,
-    name: '月下独狼',
-    tag: '',
-    initial: '月',
-    color: '#ff3b2f',
-    tier: 'GRANDMASTER',
-    lp: 986,
-    winRate: 64,
-    games: 1204,
-    spark: []
-  },
-  {
-    rank: 1,
-    name: 'RiftKing',
-    tag: '',
-    initial: 'R',
-    color: '#ff7e6b',
-    tier: 'CHALLENGER',
-    lp: 1284,
-    winRate: 68,
-    games: 1842,
-    spark: []
-  },
-  {
-    rank: 3,
-    name: 'DarkPhoenix',
-    tag: '',
-    initial: 'D',
-    color: '#633b4a',
-    tier: 'GRANDMASTER',
-    lp: 942,
-    winRate: 62,
-    games: 986,
-    spark: []
-  }
-]
-
-// TODO(数据源): 同上，榜单行（4-24 名）为 mock
-const LADDER_MOCK: LadderEntry[] = [
-  {
-    rank: 4,
-    name: '一只小狐狸',
-    tag: '#1028',
-    initial: '一',
-    color: '#5a3b63',
-    tier: 'MASTER',
-    lp: 610,
-    winRate: 61,
-    games: 824,
-    spark: [12, 14, 13, 16, 18]
-  },
-  {
-    rank: 5,
-    name: 'K1lljoy',
-    tag: '#1035',
-    initial: 'K',
-    color: '#3b4a63',
-    tier: 'MASTER',
-    lp: 588,
-    winRate: 59,
-    games: 1120,
-    spark: [14, 13, 15, 14, 17]
-  },
-  {
-    rank: 6,
-    name: 'Nightfall',
-    tag: '#1042',
-    initial: 'N',
-    color: '#3b6353',
-    tier: 'DIAMOND',
-    division: 'I',
-    lp: 96,
-    winRate: 58,
-    games: 1204,
-    spark: [11, 13, 12, 15, 16]
-  },
-  {
-    rank: 7,
-    name: 'Seraphine',
-    tag: '#1049',
-    initial: 'S',
-    color: '#3b5e63',
-    tier: 'DIAMOND',
-    division: 'I',
-    lp: 88,
-    winRate: 57,
-    games: 640,
-    spark: [13, 12, 14, 13, 15]
-  },
-  {
-    rank: 8,
-    name: 'RiftWalker',
-    tag: '#1056',
-    initial: 'R',
-    color: '#3b6353',
-    tier: 'DIAMOND',
-    division: 'I',
-    lp: 74,
-    winRate: 56,
-    games: 986,
-    spark: [10, 12, 13, 14, 15]
-  },
-  {
-    rank: 9,
-    name: '沉默的羔羊',
-    tag: '#1063',
-    initial: '沉',
-    color: '#5a3b63',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 61,
-    winRate: 55,
-    games: 512,
-    spark: [12, 11, 13, 12, 14]
-  },
-  {
-    rank: 10,
-    name: '小怪兽阿布',
-    tag: '#1070',
-    initial: '小',
-    color: '#633b4a',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 47,
-    winRate: 54,
-    games: 1342,
-    spark: [11, 12, 12, 13, 14]
-  },
-  {
-    rank: 11,
-    name: '剑意无双',
-    tag: '#1077',
-    initial: '剑',
-    color: '#3b4a63',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 512,
-    winRate: 53,
-    games: 480,
-    spark: [12, 13, 12, 14, 13]
-  },
-  {
-    rank: 12,
-    name: '星火燎原',
-    tag: '#1084',
-    initial: '星',
-    color: '#5a3b63',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 498,
-    winRate: 53,
-    games: 703,
-    spark: [10, 11, 13, 12, 14]
-  },
-  {
-    rank: 13,
-    name: 'TidalWave',
-    tag: '#1091',
-    initial: 'T',
-    color: '#3b5e63',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 470,
-    winRate: 52,
-    games: 1150,
-    spark: [13, 12, 11, 13, 12]
-  },
-  {
-    rank: 14,
-    name: '半夏微凉',
-    tag: '#1098',
-    initial: '半',
-    color: '#633b4a',
-    tier: 'DIAMOND',
-    division: 'II',
-    lp: 455,
-    winRate: 52,
-    games: 388,
-    spark: [11, 12, 14, 13, 13]
-  },
-  {
-    rank: 15,
-    name: 'IronVow',
-    tag: '#1105',
-    initial: 'I',
-    color: '#3b6353',
-    tier: 'DIAMOND',
-    division: 'III',
-    lp: 402,
-    winRate: 51,
-    games: 621,
-    spark: [12, 11, 12, 14, 12]
-  },
-  {
-    rank: 16,
-    name: '雾都孤影',
-    tag: '#1112',
-    initial: '雾',
-    color: '#5a3b63',
-    tier: 'DIAMOND',
-    division: 'III',
-    lp: 388,
-    winRate: 51,
-    games: 934,
-    spark: [10, 12, 11, 13, 12]
-  },
-  {
-    rank: 17,
-    name: 'Lumen',
-    tag: '#1119',
-    initial: 'L',
-    color: '#3b4a63',
-    tier: 'DIAMOND',
-    division: 'III',
-    lp: 360,
-    winRate: 50,
-    games: 512,
-    spark: [11, 11, 13, 12, 13]
-  },
-  {
-    rank: 18,
-    name: '长安不夜',
-    tag: '#1126',
-    initial: '长',
-    color: '#633b4a',
-    tier: 'DIAMOND',
-    division: 'III',
-    lp: 340,
-    winRate: 50,
-    games: 1226,
-    spark: [12, 13, 12, 12, 14]
-  },
-  {
-    rank: 19,
-    name: 'FrostBite',
-    tag: '#1133',
-    initial: 'F',
-    color: '#3b5e63',
-    tier: 'DIAMOND',
-    division: 'III',
-    lp: 322,
-    winRate: 49,
-    games: 470,
-    spark: [10, 11, 12, 13, 12]
-  },
-  {
-    rank: 20,
-    name: '无名之辈',
-    tag: '#1140',
-    initial: '无',
-    color: '#3b6353',
-    tier: 'DIAMOND',
-    division: 'IV',
-    lp: 300,
-    winRate: 49,
-    games: 856,
-    spark: [11, 12, 11, 12, 13]
-  },
-  {
-    rank: 21,
-    name: 'SkyFall',
-    tag: '#1147',
-    initial: 'S',
-    color: '#5a3b63',
-    tier: 'DIAMOND',
-    division: 'IV',
-    lp: 288,
-    winRate: 48,
-    games: 1042,
-    spark: [12, 11, 12, 11, 13]
-  },
-  {
-    rank: 22,
-    name: '青灯古卷',
-    tag: '#1154',
-    initial: '青',
-    color: '#3b4a63',
-    tier: 'DIAMOND',
-    division: 'IV',
-    lp: 266,
-    winRate: 48,
-    games: 398,
-    spark: [10, 12, 11, 12, 12]
-  },
-  {
-    rank: 23,
-    name: 'HexCore',
-    tag: '#1161',
-    initial: 'H',
-    color: '#633b4a',
-    tier: 'DIAMOND',
-    division: 'IV',
-    lp: 252,
-    winRate: 47,
-    games: 733,
-    spark: [11, 11, 12, 12, 11]
-  },
-  {
-    rank: 24,
-    name: '一叶知秋',
-    tag: '#1168',
-    initial: '一',
-    color: '#3b5e63',
-    tier: 'DIAMOND',
-    division: 'IV',
-    lp: 240,
-    winRate: 47,
-    games: 1290,
-    spark: [12, 12, 11, 13, 12]
-  }
-]
-
-/** 段位分布：需要全服统计，本地无法计算 */
-// TODO(数据源): 段位占比要全服榜单统计，目前无接口
+// TODO(数据源): LCU 无全服段位分布接口
 const TIER_DISTRIBUTION_MOCK = [
   { tier: '大师+', percent: '2.3%', width: 10, color: 'var(--blade-strong)' },
   { tier: '钻石', percent: '12.4%', width: 55, color: 'var(--blade-strong)' },
@@ -393,13 +128,25 @@ const TIER_DISTRIBUTION_MOCK = [
   { tier: '青铜', percent: '8.7%', width: 38, color: '#b07d5a' }
 ]
 
-/** 我的名次 / 百分位：需要全服榜单才能算，本地没有（段位 · LP · 胜率是真实数据） */
-// TODO(数据源): 名次与百分位依赖全服榜单，目前只保留设计稿的展示位
+/** 我的名次兜底：王者榜 / 我所在段位榜 / 好友榜三条真实路径都拿不到时才用它 */
+// TODO(数据源): 名次兜底值，真实名次见 resolveMyRank()
 const MY_RANK_MOCK = { rank: 1284, percentile: '前 12%' }
 
 /** 大段内 100 LP 晋一个小段，I 段满 100 LP 升入下一个大段 */
 const DIVISION_LADDER = ['IV', 'III', 'II', 'I']
 const TIER_LADDER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND']
+
+const rows = ref<LadderEntry[]>([])
+const loading = ref(false)
+/** challenger-ladders-enabled 的结果；null = 没拿到，按 QUEUE_TYPES 判断 */
+const ladderQueues = ref<string[] | null>(null)
+/** 我的真实名次；null = 三条路都没拿到，模板退回 MY_RANK_MOCK */
+const myRank = ref<{ rank: number; percentile: string } | null>(null)
+
+/** puuid → 召唤师资料（批量接口拿到的 gameName / tagLine / profileIconId），跨 tab 复用 */
+const profileCache: Record<string, SummonerProfile> = {}
+/** 请求序号：切 tab 很快时用来丢弃过期响应 */
+let latestRequest = 0
 
 function tierColor(tier?: string | null): string {
   return TIER_COLOR[(tier ?? '').toUpperCase()] ?? 'var(--text-secondary)'
@@ -409,9 +156,187 @@ function tierLabelOf(entry: { tier: string; division?: string }): string {
   return rankLabel(entry.tier, entry.division)
 }
 
+function avatarColorOf(seed: string): string {
+  let hash = 0
+  for (let index = 0; index < seed.length; index++) {
+    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0
+  }
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
+/** 头像走 DDragon；`useGameStore().version` 为空（还没连过客户端）时不显示图片，退回首字 */
+function profileIconUrl(profile?: SummonerProfile): string {
+  const iconId = profile?.profileIconId
+  if (!gameStore.version || !iconId) return ''
+  return `https://ddragon.leagueoflegends.com/cdn/${gameStore.version}/img/profileicon/${iconId}.png`
+}
+
+/** 名次变化：正数表示名次上升。positionDelta 实测全是 0，优先用 previousPosition / position 自己算 */
+function positionDeltaOf(standing: ApexStanding): number {
+  const previous = standing.previousPosition ?? 0
+  if (previous > 0 && standing.position > 0) return previous - standing.position
+  return standing.positionDelta ?? 0
+}
+
+/**
+ * 设计稿的 5 根趋势柱。LCU 没有历史名次序列，只有「名次相对上次的变化」（positionDelta / previousPosition），
+ * 所以柱子形状由这个真实变化推导：名次上升 → 递增、下降 → 递减、没变 → 等高。
+ */
+// TODO(数据源): 真实的历史名次曲线要自己按天存 standings（LCU 无历史接口）
+function sparkOf(standing: ApexStanding): number[] {
+  const delta = positionDeltaOf(standing)
+  const span = Math.min(SPARK_MAX - SPARK_MIN, Math.abs(delta) * 2)
+  return Array.from({ length: SPARK_BARS }, (_, index) => {
+    const step = (index + 1) / SPARK_BARS
+    if (delta > 0) return Math.round(SPARK_MIN + span * step)
+    if (delta < 0) return Math.round(SPARK_MIN + span * (1 - step))
+    return Math.round((SPARK_MIN + SPARK_MAX) / 2)
+  })
+}
+
+function toEntry(standing: ApexStanding): LadderEntry {
+  const profile = profileCache[standing.puuid]
+  // standings.summonerName 实测是空字符串，名字要用 getSummonersByPuuids 解析
+  const name = profile?.gameName || standing.summonerName || UNKNOWN_SUMMONER
+  const tagLine = profile?.tagLine
+  return {
+    puuid: standing.puuid,
+    rank: standing.position,
+    name,
+    tag: tagLine ? `#${tagLine}` : '',
+    initial: Array.from(name)[0] ?? '?',
+    color: avatarColorOf(standing.puuid || name),
+    iconSrc: profileIconUrl(profile),
+    tier: standing.tier,
+    // apex standings 里的 division 是平台（实测 "NA"），不是罗马小段位；王者/宗师/大师本来也没有小段位
+    division: undefined,
+    lp: standing.leaguePoints ?? 0,
+    winRate: winRate(standing.wins, standing.losses),
+    games: totalGames(standing.wins, standing.losses),
+    spark: sparkOf(standing)
+  }
+}
+
+/** 批量补名字/头像：实测一次请求能拿整个榜（200 个 puuid）的完整资料，顺序与入参一致，但仍按 puuid 建索引 */
+async function resolveProfiles(puuids: string[]): Promise<void> {
+  const missing = Array.from(new Set(puuids.filter((puuid) => puuid && !profileCache[puuid])))
+  if (!missing.length) return
+  try {
+    const profiles = await getSummonersByPuuids(missing)
+    profiles.forEach((profile) => {
+      if (profile?.puuid) profileCache[profile.puuid] = profile
+    })
+  } catch {
+    // 解析名字失败不致命：退回首字色块 + 「未知召唤师」
+  }
+}
+
+/** 百分位 = 名次 / 该榜单人数（是「所在榜单内」的百分位，不是全服百分位） */
+function setMyRank(rank?: number, total?: number): void {
+  if (!rank || !total) return
+  myRank.value = { rank, percentile: `前 ${Math.max(1, Math.round((rank / total) * 100))}%` }
+}
+
+/**
+ * 我的真实名次，三条路依次尝试（王者榜里通常找不到自己）：
+ * 1. getApexLeague 的 standings 里按自己的 puuid 找；
+ * 2. getLeagueLadders(myPuuid) 里找包含自己的那个榜（同段位榜）；
+ * 3. 好友榜 getSocialLeaderboard(queueType) 里找自己（实测 45 行里包含自己）。
+ * 三条都拿不到 → 保持 null，模板退回 MY_RANK_MOCK。
+ */
+async function resolveMyRank(queueType: string, apexRows: LadderEntry[]): Promise<void> {
+  const myPuuid = summoner.profile?.puuid
+  if (!myPuuid) return
+  const apexHit = apexRows.find((row) => row.puuid === myPuuid)
+  if (apexHit) {
+    setMyRank(apexHit.rank, apexRows.length)
+    return
+  }
+  try {
+    const ladders = await getLeagueLadders(myPuuid)
+    const ladder = (ladders ?? []).find(
+      (item) => item.queueType === queueType && (item.divisions?.length ?? 0) > 0
+    )
+    const divisionRows = ladder?.divisions?.[0]?.standings ?? []
+    const self = divisionRows.find((item) => item.puuid === myPuuid)
+    if (self) {
+      setMyRank(self.position, divisionRows.length)
+      return
+    }
+  } catch {
+    // 段位榜拿不到就继续走好友榜
+  }
+  try {
+    const social = await getSocialLeaderboard(queueType)
+    const boardRows = social?.rowData ?? []
+    const self = boardRows.find((item) => item.puuid === myPuuid)
+    if (self) setMyRank(self.leaderboardPosition, boardRows.length)
+  } catch {
+    // 三条路都失败：保留 MY_RANK_MOCK
+  }
+}
+
+async function loadLadder(): Promise<void> {
+  const queueType = QUEUE_TYPES[String(queue.value)] ?? null
+  const requestId = ++latestRequest
+  myRank.value = null
+  if (!queueType) {
+    rows.value = []
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    const apex = await getApexLeague(queueType, APEX_TIER)
+    if (requestId !== latestRequest) return
+    const list = (apex.divisions?.[0]?.standings ?? []).slice()
+    // 实测 standings 不是按名次排的（最后一条 position=187），必须自己按 position 排
+    list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    await resolveProfiles(list.map((standing) => standing.puuid))
+    if (requestId !== latestRequest) return
+    rows.value = list.map(toEntry)
+    await resolveMyRank(queueType, rows.value)
+  } catch {
+    if (requestId !== latestRequest) return
+    rows.value = []
+    myRank.value = null
+  } finally {
+    if (requestId === latestRequest) loading.value = false
+  }
+}
+
+const queueType = computed(() => QUEUE_TYPES[String(queue.value)] ?? null)
+
+/** 该队列有没有天梯：以 challenger-ladders-enabled 为准，拿不到就按 QUEUE_TYPES 判断 */
+const hasLadder = computed(() => {
+  if (!queueType.value) return false
+  if (!ladderQueues.value) return true
+  return ladderQueues.value.includes(queueType.value)
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(rows.value.length / PAGE_SIZE)))
+
 const visibleRows = computed<LadderEntry[]>(() =>
-  LADDER_MOCK.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE)
+  rows.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE)
 )
+
+/** 领奖台顺序照设计稿：2 / 1 / 3 */
+const podium = computed<LadderEntry[]>(() => {
+  const top = rows.value.slice(0, 3)
+  return [top[1], top[0], top[2]].filter((entry): entry is LadderEntry => Boolean(entry))
+})
+
+/** 页码滑动窗口：始终 3 个按钮（榜单只有 1 页时就 1 个） */
+const pageButtons = computed<number[]>(() => {
+  const total = totalPages.value
+  const start = Math.min(Math.max(1, page.value - 1), Math.max(1, total - (PAGE_BUTTONS - 1)))
+  return Array.from({ length: Math.min(PAGE_BUTTONS, total) }, (_, index) => start + index)
+})
+
+const showEmpty = computed(() => !hasLadder.value || (!loading.value && rows.value.length === 0))
+const emptyText = computed(() => (hasLadder.value ? EMPTY_LOAD_FAILED : EMPTY_NO_LADDER))
+
+const myRankDisplay = computed(() => myRank.value ?? MY_RANK_MOCK)
 
 const platformName = computed(() => configStore.platformName.value || '未知大区')
 
@@ -467,19 +392,35 @@ const myGoalFill = computed(() => {
   return Math.min(100, Math.max(0, myEntry.value?.leaguePoints ?? 0))
 })
 
+watch(queue, () => {
+  page.value = 1
+  void loadLadder()
+})
+
+watch(totalPages, (total) => {
+  if (page.value > total) page.value = total
+})
+
 onMounted(async () => {
   await summoner.load()
+  // 哪些队列有天梯（大乱斗不在列表里）；这一条拿不到就退回 QUEUE_TYPES 的判断
+  try {
+    ladderQueues.value = await getChallengerLaddersEnabled()
+  } catch {
+    ladderQueues.value = null
+  }
+  await loadLadder()
 })
 </script>
 
 <template>
   <div class="page">
     <div class="page__left">
-      <!-- Podium：前三名 -->
-      <section class="podium">
+      <!-- Podium：前三名（真实王者榜的前 3） -->
+      <section v-if="podium.length" class="podium">
         <article
-          v-for="entry in PODIUM_MOCK"
-          :key="entry.rank"
+          v-for="entry in podium"
+          :key="entry.puuid"
           class="podium__card"
           :class="{ 'podium__card--first': entry.rank === 1 }">
           <span class="podium__medal">{{ entry.rank }}</span>
@@ -488,6 +429,7 @@ onMounted(async () => {
             :radius="entry.rank === 1 ? 20 : 16"
             :initial="entry.initial"
             :color="entry.color"
+            :src="entry.iconSrc"
             :alt="entry.name" />
           <span class="podium__name">{{ entry.name }}</span>
           <Chip
@@ -524,7 +466,7 @@ onMounted(async () => {
           <span class="board__th board__th--spark">趋势</span>
         </header>
 
-        <div v-for="row in visibleRows" :key="row.rank" class="board__row">
+        <div v-for="row in visibleRows" :key="row.puuid" class="board__row">
           <span class="board__rank">{{ row.rank }}</span>
           <div class="board__summoner">
             <Avatar
@@ -532,6 +474,7 @@ onMounted(async () => {
               :radius="11"
               :initial="row.initial"
               :color="row.color"
+              :src="row.iconSrc"
               :alt="row.name" />
             <div class="board__names">
               <span class="board__name">{{ row.name }}</span>
@@ -554,10 +497,16 @@ onMounted(async () => {
           </div>
         </div>
 
-        <span class="board__grow" />
+        <!-- 空状态：该队列没有天梯（大乱斗）/ 榜单没拉到 -->
+        <div v-if="showEmpty" class="board__empty">
+          <AppIcon name="bar-chart-3" :size="18" />
+          <span>{{ emptyText }}</span>
+        </div>
 
-        <footer class="board__foot">
-          <span class="board__info">榜单前 200 名 · 每 1 小时更新一次</span>
+        <span v-if="!showEmpty" class="board__grow" />
+
+        <footer v-if="rows.length" class="board__foot">
+          <span class="board__info">榜单前 {{ rows.length }} 名 · 每 1 小时更新一次</span>
           <span class="board__grow" />
           <button
             class="board__pager board__pager--icon"
@@ -567,7 +516,7 @@ onMounted(async () => {
             <AppIcon name="chevron-left" :size="15" />
           </button>
           <button
-            v-for="index in TOTAL_PAGES"
+            v-for="index in pageButtons"
             :key="index"
             class="board__pager"
             :class="{ 'board__pager--active': index === page }"
@@ -578,8 +527,8 @@ onMounted(async () => {
           <button
             class="board__pager board__pager--icon"
             type="button"
-            :disabled="page >= TOTAL_PAGES"
-            @click="page = Math.min(TOTAL_PAGES, page + 1)">
+            :disabled="page >= totalPages"
+            @click="page = Math.min(totalPages, page + 1)">
             <AppIcon name="chevron-right" :size="15" />
           </button>
         </footer>
@@ -588,7 +537,7 @@ onMounted(async () => {
 
     <!-- RightRail -->
     <aside class="page__rail">
-      <!-- MyRank：段位 / LP / 胜率走真实数据 -->
+      <!-- MyRank：段位 / LP / 胜率 / 名次走真实数据 -->
       <section class="myrank">
         <div class="myrank__head">
           <span class="myrank__title">我的排名</span>
@@ -597,9 +546,9 @@ onMounted(async () => {
         </div>
         <div class="myrank__rank">
           <span class="myrank__hash">#</span>
-          <span class="myrank__num">{{ groupNumber(MY_RANK_MOCK.rank) }}</span>
+          <span class="myrank__num">{{ groupNumber(myRankDisplay.rank) }}</span>
           <span class="myrank__grow" />
-          <span class="myrank__pct">{{ MY_RANK_MOCK.percentile }}</span>
+          <span class="myrank__pct">{{ myRankDisplay.percentile }}</span>
         </div>
         <div class="myrank__info">
           <AppIcon name="gem" :size="14" class="myrank__gem" />
@@ -909,6 +858,19 @@ onMounted(async () => {
   width: 6px;
   border-radius: 2px;
   background: var(--blade);
+}
+/* 空状态：LCU 没有该队列的天梯（大乱斗）/ 榜单没拉到。设计稿没有这一块，沿用弱化文字 */
+.board__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 20px;
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 .board__grow {
   flex: 1;
