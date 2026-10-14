@@ -366,11 +366,16 @@ export function useChampSelect(): ChampSelectState {
       // cellId 缺失的玩家不能当成自己（cellId=0 是合法格子号）
       const isMe = hasCellId && cellId === myCellId.value
       // 会话自带 gameName（schema 确认），优先用它，批量解析只作为兜底
+      /*
+       * 电脑玩家：实测自定义对局里电脑的 `summonerId` = 0、`gameName` 为空（`isHumanoid` = true），
+       * 没有任何可显示的名字 —— 标成「电脑」比「未知玩家」准确（真实玩家只在解析失败时才叫未知玩家）。
+       */
+      const isBot = num(player.summonerId) === 0 && !str(player.gameName)
       const name =
         str(player.gameName) ||
         str(profile?.gameName) ||
         (isMe ? summoner.gameName : '') ||
-        '未知玩家'
+        (isBot ? '电脑' : '未知玩家')
       return { player, profile, cellId, isMe, name, puuid }
     })
 
@@ -426,8 +431,11 @@ export function useChampSelect(): ChampSelectState {
 
   /** 队列名：会话自带 queueId（官方 schema 确认有这个字段），静态队列表查中文描述 */
   const queueLabel = computed(() => {
-    const queue = getQueue(num(session.value?.queueId))
-    return queue?.description || queue?.tag || '未知模式'
+    const current = session.value
+    const queue = getQueue(num(current?.queueId))
+    if (queue?.description || queue?.tag) return queue.description || queue.tag || ''
+    // 3100 = 国服自定义对局（本仓库队列表里没有），用会话自带的 isCustomGame 兜底
+    return current?.isCustomGame ? '自定义对局' : '未知模式'
   })
 
   /** 副标题：大区（/lol-chat/v1/me，已在 summoner store 统一解析）+ 开黑情况（大厅 members） */
@@ -546,11 +554,12 @@ export function useChampSelect(): ChampSelectState {
   const prediction = computed<PredictionView>(() => {
     const blueScore = averageScore(myTeam.value)
     const redScore = averageScore(theirTeam.value)
-    const known = blueScore !== null || redScore !== null
+    const comparable = blueScore !== null && redScore !== null
     const total = (blueScore ?? 0) + (redScore ?? 0) || 1
-    const blue = Math.round(((blueScore ?? 0) / total) * 100)
+    // 只有一方有段位时不做对比，否则会渲染成 100% / 0%，看起来像压倒性优势，其实只是没数据
+    const blue = comparable ? Math.round(((blueScore ?? 0) / total) * 100) : 50
     return {
-      sub: known ? '双方平均段位对比（不是胜率）' : '等待双方段位',
+      sub: comparable ? '双方平均段位对比（不是胜率）' : '段位不足，暂不对比',
       blue,
       red: 100 - blue,
       left: `蓝色方 平均 ${scoreLabel(blueScore)}`,
