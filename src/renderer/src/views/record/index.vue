@@ -22,7 +22,7 @@ import {
   getRecentlyPlayedSummoners
 } from '@renderer/api'
 import { getQueue } from '@renderer/constant'
-import { getItemIconUrl } from '@renderer/store'
+import { getItemIconUrl, getProfileIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
@@ -56,6 +56,8 @@ type LpChange = RankedLpNotification & { division?: string }
 const recordStore = useRecordStore()
 const championStore = useChampionStore()
 const summoner = useSummonerStore()
+/** 我的召唤师头像（DDragon profileicon）；拿不到就空串，`Avatar` 会退回首字占位 */
+const myAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
 const configStore = useConfigStore()
 /** 连接状态只读 `utils/connection`，本页不自己写连接逻辑 */
 const connection = useConnection()
@@ -684,7 +686,12 @@ const rankCards = computed(() => [
       <section v-if="!disconnected" class="profile">
         <div class="profile__identity">
           <div class="profile__avatar">
-            <span class="profile__initial">{{ summoner.initial || '?' }}</span>
+            <img
+              v-if="myAvatarUrl"
+              class="profile__avatar-img"
+              :src="myAvatarUrl"
+              :alt="summoner.gameName" />
+            <span v-else class="profile__initial">{{ summoner.initial || '?' }}</span>
             <span class="profile__level">{{ summoner.level }}</span>
           </div>
           <div class="profile__name-block">
@@ -884,6 +891,13 @@ const rankCards = computed(() => [
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* 真实召唤师头像；圆角加在图片上（不加在容器上），这样右下角的等级角标不会被裁掉 */
+.profile__avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  object-fit: cover;
 }
 .profile__initial {
   font-family: var(--font-cn);

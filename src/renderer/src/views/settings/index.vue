@@ -22,10 +22,14 @@ import { platforms } from '@renderer/constant'
 import type { Platform } from '@renderer/constant/platform'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
+import { getProfileIconUrl } from '@renderer/store'
 import { useConnection } from '@renderer/utils/connection'
 
 const configStore = useConfigStore()
 const summoner = useSummonerStore()
+
+/** 我的召唤师头像（DDragon profileicon）；拿不到就空串，Avatar 会退回首字 */
+const summonerAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
 
 /* ---------------- 本地设置状态（无持久化） ---------------- */
 
@@ -452,6 +456,7 @@ async function onStatusAction(key: string): Promise<void> {
               :size="40"
               :radius="11"
               :initial="summoner.initial || '?'"
+              :src="summonerAvatarUrl"
               color="var(--blade-gradient)" />
             <div class="account__info">
               <span class="account__name">{{ accountName }}</span>

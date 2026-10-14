@@ -5,11 +5,15 @@ import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import NavItem from '@renderer/components/ui/NavItem.vue'
 import { useConfigStore } from '@renderer/store/config'
+import { getProfileIconUrl } from '@renderer/store'
 import { useSummonerStore } from '@renderer/store/summoner'
 
 const route = useRoute()
 const configStore = useConfigStore()
 const summoner = useSummonerStore()
+
+/** 我的召唤师头像（DDragon profileicon）；拿不到就空串，Avatar 会退回首字 */
+const myAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
 
 const NAV = [
   { path: '/record', icon: 'home', label: '战绩查询' },
@@ -62,7 +66,7 @@ const port = computed(() => configStore.appPort.value ?? '')
     </div>
 
     <RouterLink to="/settings" class="sidebar__user no-drag">
-      <Avatar :size="32" :radius="9" :initial="summoner.initial || '?'" />
+      <Avatar :size="32" :radius="9" :initial="summoner.initial || '?'" :src="myAvatarUrl" />
       <div class="sidebar__user-info">
         <span class="sidebar__user-name">{{ summoner.gameName || '未获取到召唤师' }}</span>
         <span class="sidebar__user-level">Lv. {{ summoner.level }}</span>

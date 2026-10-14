@@ -46,3 +46,13 @@ export function getItemIconUrl(itemId: number): string {
   }
   return ''
 }
+
+/**
+ * 召唤师头像（DDragon 的 profileicon）。
+ * 没有 iconId 或 DDragon 版本还没拿到时返回空串 —— 调用的 `Avatar` 会退回首字占位。
+ */
+export function getProfileIconUrl(iconId?: number): string {
+  const gameStore = useGameStore()
+  if (!iconId || !gameStore.version) return ''
+  return `https://ddragon.leagueoflegends.com/cdn/${gameStore.version}/img/profileicon/${iconId}.png`
+}
