@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
+import type { ChampionStatsResult, StatsLane, StatsSort } from '../main/stats/tencent101'
 // Custom APIs for renderer
 const api = {
   gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
@@ -18,7 +19,13 @@ const api = {
   cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
   clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache'),
   /** 弹目录选择框，返回用户选的英雄联盟安装目录（取消则 null） */
-  pickLeaguePath: (): Promise<string | null> => ipcRenderer.invoke('lcu:pickPath')
+  pickLeaguePath: (): Promise<string | null> => ipcRenderer.invoke('lcu:pickPath'),
+  /** 国服官方英雄统计（101.qq.com）；force=true 忽略缓存重新抓 */
+  championStats: (options?: {
+    lane?: StatsLane
+    sort?: StatsSort
+    force?: boolean
+  }): Promise<ChampionStatsResult> => ipcRenderer.invoke('championStats', options)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { getChampionMasteryScore, getLocalChampionMastery } from '@renderer/api'
+import {
+  getChampionMasteryScore,
+  getChampionStats,
+  getLocalChampionMastery,
+  type ChampionStatsResult,
+  type StatsLane,
+  type StatsSort
+} from '@renderer/api'
 import { getChampionInfo, getGameVersion } from '@renderer/api/ddragon'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
@@ -29,15 +36,19 @@ interface ChampionData {
 
 type RoleKey = 'top' | 'jungle' | 'mid' | 'bot' | 'support'
 
-/** 统计列（全部是 mock，见 TIER_SEEDS / RANK_CURVE_MOCK 的 TODO） */
-interface MockStat {
+/** 统计列（真实数据，来自国服官方 101.qq.com） */
+interface StatColumns {
   tier: string
   winRate: string
-  delta: string
+  /** 胜率涨跌：需要本地历史，没有时为 null，UI 显示占位符 */
+  delta: string | null
   deltaWin: boolean
   pickRate: string
   banRate: string
-  games: string
+  /** 名次变化（接口原生字段） */
+  rankChangeText: string
+  rankChangeUp: boolean | null
+  /** 近 7 日胜率柱高（px）；历史不足时为空 */
   spark: number[]
 }
 
@@ -49,8 +60,8 @@ interface MasteryBadge {
   points: string
 }
 
-/** 表格行：英雄身份是真的，统计列是 mock；熟练度是真实数据（有才显示） */
-interface TierRow extends MockStat {
+/** 表格行：英雄身份来自 DDragon；统计列来自国服官方 101.qq.com；熟练度来自 LCU */
+interface TierRow extends StatColumns {
   key: string
   rank: number
   name: string
@@ -60,23 +71,6 @@ interface TierRow extends MockStat {
   roleKey: RoleKey
   roleLabel: string
   mastery?: MasteryBadge
-}
-
-/** 设计稿给定的梯队榜条目：统计值照抄设计稿 */
-interface TierSeed {
-  /** DDragon 英雄 id（championStore 的键），用来取真实名字 / 称号 / 图标 */
-  id: string
-  /** 设计稿里的中文名，DDragon 还没加载时当兜底文案，也用于按名兜底查找 */
-  name: string
-  title: string
-  role: RoleKey
-  tier: string
-  winRate: number
-  delta: number
-  pickRate: number
-  banRate: number
-  games: number
-  spark: number[]
 }
 
 interface SummaryMetric {
@@ -119,143 +113,73 @@ const TAG_ROLES: { tag: string; role: RoleKey }[] = [
   { tag: 'Tank', role: 'top' }
 ]
 
-/**
- * 梯队榜前 8 名：顺序、梯队、胜率、登场率、禁用率、对局数、近 7 日走势全部照抄设计稿。
- * 英雄本身按 DDragon id 去 championStore 里取真实名字 / 称号 / 图标。
- */
-// TODO(数据源): 胜率 / 登场率 / Ban 率 / 梯队 / 近 7 日走势都拿不到——DDragon 只有英雄基础资料，
-// LCU 也没有版本梯队接口。接真实统计源（第三方战绩站或本地战绩聚合）后替换这张表。
-const TIER_SEEDS: TierSeed[] = [
-  {
-    id: 'Aatrox',
-    name: '亚托克斯',
-    title: '暗裔剑魔',
-    role: 'top',
-    tier: 'T1',
-    winRate: 52.4,
-    delta: 0.8,
-    pickRate: 8.2,
-    banRate: 12.4,
-    games: 84120,
-    spark: [8, 11, 9, 14, 17]
-  },
-  {
-    id: 'AurelionSol',
-    name: '奥瑞利安·索尔',
-    title: '铸星龙王',
-    role: 'mid',
-    tier: 'T1',
-    winRate: 53.1,
-    delta: 1.2,
-    pickRate: 6.8,
-    banRate: 9.2,
-    games: 62340,
-    spark: [9, 10, 13, 12, 18]
-  },
-  {
-    id: 'Kaisa',
-    name: '卡莎',
-    title: '虚空之女',
-    role: 'bot',
-    tier: 'T1',
-    winRate: 51.8,
-    delta: 0.3,
-    pickRate: 11.4,
-    banRate: 8.6,
-    games: 118220,
-    spark: [12, 10, 11, 15, 16]
-  },
-  {
-    id: 'LeeSin',
-    name: '盲僧',
-    title: '盲僧',
-    role: 'jungle',
-    tier: 'T1',
-    winRate: 50.9,
-    delta: -0.2,
-    pickRate: 14.2,
-    banRate: 6.1,
-    games: 142880,
-    spark: [14, 12, 15, 11, 13]
-  },
-  {
-    id: 'Thresh',
-    name: '锤石',
-    title: '魂锁典狱长',
-    role: 'support',
-    tier: 'T2',
-    winRate: 51.2,
-    delta: 0.5,
-    pickRate: 7.6,
-    banRate: 4.3,
-    games: 68470,
-    spark: [10, 13, 12, 14, 15]
-  },
-  {
-    id: 'Yasuo',
-    name: '亚索',
-    title: '疾风剑豪',
-    role: 'mid',
-    tier: 'T2',
-    winRate: 49.6,
-    delta: -0.6,
-    pickRate: 9.8,
-    banRate: 11.2,
-    games: 96540,
-    spark: [15, 13, 11, 10, 9]
-  },
-  {
-    id: 'Jinx',
-    name: '金克丝',
-    title: '暴走萝莉',
-    role: 'bot',
-    tier: 'T2',
-    winRate: 50.4,
-    delta: 0.1,
-    pickRate: 6.2,
-    banRate: 5.8,
-    games: 58910,
-    spark: [11, 12, 14, 13, 14]
-  },
-  {
-    id: 'Leona',
-    name: '蕾欧娜',
-    title: '曙光女神',
-    role: 'support',
-    tier: 'T2',
-    winRate: 51.6,
-    delta: 0.4,
-    pickRate: 5.4,
-    banRate: 3.9,
-    games: 44260,
-    spark: [9, 11, 13, 12, 16]
-  }
-]
+/* ---------------- 国服官方统计（101.qq.com，真实数据） ---------------- */
 
-/** 第 9 名之后接的是真实英雄名单，但统计值同样没有来源，用一条确定性曲线生成（翻页数值稳定） */
-// TODO(数据源): 同上，替换成真实统计
-const RANK_CURVE_MOCK = {
-  winRateBase: 49.4,
-  winRateStep: 0.06,
-  pickBase: 4.6,
-  banBase: 6.2,
-  gamesBase: 70000,
-  deltaRange: 0.7
+/**
+ * 位置筛选 → 101 接口的 lane 取值。
+ * 注意接口用的是 `middle` / `bottom`，不是页面上的 mid / bot。
+ */
+const LANE_BY_ROLE: Record<string, StatsLane> = {
+  all: 'all',
+  top: 'top',
+  jungle: 'jungle',
+  mid: 'middle',
+  bot: 'bottom',
+  support: 'support'
 }
 
-/**
- * 版本摘要里的兜底/假数据：
- * - `version` / `championCount` 只在 DDragon 还没加载时兜底（正常显示真实版本号与英雄总数）
- * - `updatedAt` / `analyzed` / `avgDuration` 没有任何来源，照抄设计稿
- */
-// TODO(数据源): 无统计服务 —— 「数据更新」「分析对局」「平均对局时长」这三个指标拿不到真实数据，
-// 先保留设计稿文案。`我的总熟练度` 已用 LCU 的 champion-mastery-score 做成真实数据。
-const VERSION_SUMMARY_MOCK = {
-  version: '14.24',
-  updatedAt: '2 小时前',
-  analyzed: '1,284 万',
-  championCount: 168,
-  avgDuration: '28:42'
+/** 接口的位置名 → 页面位置 key */
+const ROLE_BY_LANE: Record<string, RoleKey> = {
+  top: 'top',
+  jungle: 'jungle',
+  middle: 'mid',
+  bottom: 'bot',
+  support: 'support'
+}
+
+/** 101 的四个榜＝同一批英雄按不同指标排序，所以「排序」直接换榜 */
+const SORT_OPTIONS: { label: string; value: StatsSort }[] = [
+  { label: '胜率', value: 'win' },
+  { label: '登场率', value: 'pick' },
+  { label: '禁用率', value: 'ban' },
+  { label: '梯队', value: 'tier' }
+]
+
+const sort = ref<StatsSort>('win')
+const sortOpen = ref(false)
+const stats = ref<ChampionStatsResult | null>(null)
+const statsLoading = ref(false)
+const statsError = ref('')
+
+/** 拉国服统计；force 用于「刷新」按钮（忽略缓存） */
+async function loadStats(force = false): Promise<void> {
+  statsLoading.value = true
+  statsError.value = ''
+  try {
+    const result = await getChampionStats({
+      lane: LANE_BY_ROLE[String(role.value)] ?? 'all',
+      sort: sort.value,
+      force
+    })
+    if (!result.ok) {
+      statsError.value = result.error ?? '国服统计接口暂时不可用'
+      return
+    }
+    stats.value = result
+  } catch (error) {
+    statsError.value = (error as Error).message
+  } finally {
+    statsLoading.value = false
+  }
+}
+
+const sortLabel = computed(
+  () => SORT_OPTIONS.find((option) => option.value === sort.value)?.label ?? '胜率'
+)
+
+function pickSort(value: StatsSort): void {
+  sort.value = value
+  sortOpen.value = false
 }
 
 /** 设计稿：每页 8 行、页脚显示 3 个页码 */
@@ -311,15 +235,36 @@ function championIcon(entry?: ChampionEntry): string | undefined {
   return url.includes('undefined') ? undefined : url
 }
 
-function findEntry(id: string, name: string): ChampionEntry | undefined {
-  const list = champions.value
-  return list[id] ?? Object.values(list).find((item) => item.name === name)
+/** DDragon 的 key 是数字字符串；101 给的 championId 是数字，这里建个数字索引 */
+const entryByChampionId = computed<Record<number, ChampionEntry>>(() => {
+  const out: Record<number, ChampionEntry> = {}
+  for (const entry of Object.values(champions.value)) {
+    const numeric = Number(entry.key)
+    if (Number.isFinite(numeric)) out[numeric] = entry
+  }
+  return out
+})
+
+function entryOf(championId: number): ChampionEntry | undefined {
+  return entryByChampionId.value[championId]
 }
 
 function roleOf(tags?: string[]): { roleKey: RoleKey; roleLabel: string } {
   const hit = TAG_ROLES.find((item) => (tags ?? []).includes(item.tag))
   const roleKey = hit?.role ?? 'mid'
   return { roleKey, roleLabel: ROLE_LABELS[roleKey] }
+}
+
+/** 位置：优先用接口给的常见位置，兜底才用 DDragon 的 tags */
+function roleOfChampion(
+  championId: number,
+  lane: StatsLane,
+  entry?: ChampionEntry
+): { roleKey: RoleKey; roleLabel: string } {
+  const laneName = lane !== 'all' ? lane : stats.value?.lanes?.[championId]?.[0]
+  const roleKey = laneName ? ROLE_BY_LANE[laneName] : undefined
+  if (roleKey) return { roleKey, roleLabel: ROLE_LABELS[roleKey] }
+  return roleOf(entry?.tags)
 }
 
 function formatPercent(value: number): string {
@@ -330,77 +275,55 @@ function formatDelta(delta: number): string {
   return `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`
 }
 
-/** 第 9 名起的 mock 统计曲线 */
-function curveStat(rank: number): MockStat {
-  const offset = rank - TIER_SEEDS.length - 1
-  const delta = Math.sin(offset * 1.7) * RANK_CURVE_MOCK.deltaRange
-  return {
-    tier: offset < PAGE_SIZE ? 'T2' : 'T3',
-    winRate: formatPercent(RANK_CURVE_MOCK.winRateBase - offset * RANK_CURVE_MOCK.winRateStep),
-    delta: formatDelta(delta),
-    deltaWin: delta >= 0,
-    pickRate: formatPercent(RANK_CURVE_MOCK.pickBase * Math.exp(-offset / 50) + 0.4),
-    banRate: formatPercent(RANK_CURVE_MOCK.banBase * Math.exp(-offset / 60) + 0.6),
-    games: groupNumber(Math.round(RANK_CURVE_MOCK.gamesBase * Math.exp(-offset / 80) + 2500)),
-    spark: Array.from({ length: 5 }, (_, index) => 6 + ((rank * 3 + index * 5) % 13))
-  }
+/** 胜率序列 → 柱高（px）：按行内极值归一化，只表达相对高低 */
+function sparkHeights(history: number[]): number[] {
+  if (history.length < 2) return []
+  const min = Math.min(...history)
+  const max = Math.max(...history)
+  const span = max - min || 1
+  return history.map((value) => Math.round(7 + ((value - min) / span) * 15))
+}
+
+/** 名次变化文案（接口原生字段） */
+function rankChange(change: number): string {
+  if (!change) return '—'
+  return `${change > 0 ? '↑' : '↓'}${Math.abs(change)}`
 }
 
 /**
- * 完整梯队榜：设计稿的 8 条在前（顺序、统计值照抄设计稿），
- * 后面接真实英雄名单 —— 页脚要显示「共 168 位英雄」，所以后面的名次用真英雄补齐。
+ * 梯队表：整张表就是 101 的榜（接口已按所选指标排好序）。
+ * 英雄身份 / 图标来自 DDragon，位置来自 jade_hero_lane，熟练度来自 LCU。
  */
 const tierRows = computed<TierRow[]>(() => {
-  const list = champions.value
-  const seeded = new Set(TIER_SEEDS.map((seed) => seed.id))
-  const rows: TierRow[] = TIER_SEEDS.map((seed, index) => {
-    const entry = findEntry(seed.id, seed.name)
-    const name = entry?.name ?? seed.name
+  const lane = (stats.value?.lane ?? 'all') as StatsLane
+  return (stats.value?.champions ?? []).map((row, index) => {
+    const entry = entryOf(row.championId)
+    const name = entry?.name ?? `英雄 ${row.championId}`
+    const delta = row.winRateDelta
     return {
-      key: seed.id,
-      rank: index + 1,
+      key: String(row.championId),
+      rank: row.rank || index + 1,
       name,
-      title: entry?.title ?? seed.title,
+      title: entry?.title ?? '',
       initial: name.slice(0, 1),
       icon: championIcon(entry),
-      roleKey: seed.role,
-      roleLabel: ROLE_LABELS[seed.role],
-      tier: seed.tier,
-      winRate: formatPercent(seed.winRate),
-      delta: formatDelta(seed.delta),
-      deltaWin: seed.delta >= 0,
-      pickRate: formatPercent(seed.pickRate),
-      banRate: formatPercent(seed.banRate),
-      games: groupNumber(seed.games),
-      spark: seed.spark,
+      ...roleOfChampion(row.championId, lane, entry),
+      tier: row.tier || '—',
+      winRate: formatPercent(row.winRate),
+      delta: delta === null ? null : formatDelta(delta),
+      deltaWin: (delta ?? 0) >= 0,
+      pickRate: formatPercent(row.pickRate),
+      banRate: formatPercent(row.banRate),
+      rankChangeText: rankChange(row.rankChange),
+      rankChangeUp: row.rankChange === 0 ? null : row.rankChange > 0,
+      spark: sparkHeights(row.winRateHistory),
       mastery: masteryOf(entry)
     }
   })
-
-  for (const [id, entry] of Object.entries(list)) {
-    const name = entry.name
-    if (seeded.has(id) || !name) continue
-    const rank = rows.length + 1
-    rows.push({
-      key: id,
-      rank,
-      name,
-      title: entry.title ?? '',
-      initial: name.slice(0, 1),
-      icon: championIcon(entry),
-      ...roleOf(entry.tags),
-      ...curveStat(rank),
-      mastery: masteryOf(entry)
-    })
-  }
-
-  return rows
 })
 
-const filteredRows = computed<TierRow[]>(() => {
-  if (role.value === 'all') return tierRows.value
-  return tierRows.value.filter((row) => row.roleKey === role.value)
-})
+/** 位置筛选由接口的 lane 参数完成，这里不再二次过滤 */
+const filteredRows = computed<TierRow[]>(() => tierRows.value)
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filteredRows.value.length / PAGE_SIZE)))
 
@@ -424,42 +347,61 @@ const rangeText = computed(() => {
   return `共 ${groupNumber(total)} 位英雄 · 当前显示第 ${from} - ${to} 位`
 })
 
-const versionText = computed(() => gameStore.version || VERSION_SUMMARY_MOCK.version)
-
-const championCount = computed(
-  () => Object.keys(champions.value).length || VERSION_SUMMARY_MOCK.championCount
-)
+/** 版本号：DDragon / LCU 都没拿到时显示占位符 */
+const versionText = computed(() => gameStore.version || '—')
 
 /** 真实：LCU champion-mastery-score；拿不到（未连接客户端）时显示占位符 */
 const masteryScoreText = computed(() =>
   masteryScore.value === null ? '--' : groupNumber(masteryScore.value)
 )
 
+/** 数据日期：接口的 dtstatdate（形如 20261013）→ 2026-10-13 */
+const statDateText = computed(() => {
+  const date = stats.value?.statDate ?? ''
+  if (date.length !== 8) return '—'
+  return `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`
+})
+
+/**
+ * 四个指标全是真数据：
+ * 数据日期（接口）、上榜英雄（接口返回行数）、本地历史天数（决定涨跌/走势能否显示）、我的总熟练度（LCU）。
+ * 设计稿里的「分析对局」「平均对局时长」没有任何数据来源，直接去掉，而不是编一个数。
+ */
 const summaryMetrics = computed<SummaryMetric[]>(() => [
-  { label: '数据更新', value: VERSION_SUMMARY_MOCK.updatedAt },
-  { label: '分析对局', value: VERSION_SUMMARY_MOCK.analyzed },
-  { label: '登场英雄', value: groupNumber(championCount.value) },
-  // 设计稿的四个指标位都已有含义，这里在「登场英雄」后补一格展示真实的总熟练度分
+  { label: '数据日期', value: statDateText.value, muted: !stats.value },
+  {
+    label: '上榜英雄',
+    value: stats.value ? groupNumber(stats.value.champions.length) : '—',
+    muted: !stats.value
+  },
+  {
+    label: '本地历史',
+    value: stats.value ? `${stats.value.historyDays} 天` : '—',
+    muted: true
+  },
   {
     label: '我的总熟练度',
     value: masteryScoreText.value,
     muted: masteryScore.value === null
-  },
-  { label: '平均对局时长', value: VERSION_SUMMARY_MOCK.avgDuration, muted: true }
+  }
 ])
 
 function goPage(next: number): void {
   page.value = Math.min(Math.max(1, next), pageCount.value)
 }
 
-watch(role, () => {
+// 位置与排序都是接口参数，变了就重新取（命中缓存时不会重复打接口）
+watch([role, sort], () => {
   page.value = 1
+  void loadStats()
 })
 
 onMounted(async () => {
+  // 国服统计是主进程的网络请求，跟 LCU 没关系，进页面就拉
+  void loadStats()
   // 熟练度需要 LCU，交给下面的 useConnectedEffect（等自动连接就绪再拉）
   if (Object.keys(champions.value).length) return
-  // 没走过 /connect 就进这个页面时补一次 DDragon 英雄名单，失败就保持设计稿兜底文案
+  // 没走过 /connect 就进这个页面时补一次 DDragon 英雄名单，失败就用数字 id 兜底
   try {
     if (!gameStore.version) {
       const versions = await getGameVersion<string[]>()
@@ -468,17 +410,19 @@ onMounted(async () => {
     const info = await getChampionInfo<ChampionData>()
     championStore.champions = info.data
   } catch {
-    // 未连接客户端 / 无网络：英雄名与首字用设计稿兜底，头像留空
+    // 未连接客户端 / 无网络：英雄名退化成「英雄 <id>」，头像留空
   }
 })
 
 /* ---------------- 未连接态（设计稿 D6h8C） ---------------- */
 
-/**
- * LCU 未连接时整页只显示状态卡：本页的熟练度、头像都要连上客户端 / DDragon 才有值。
- * `checking`（正在发现客户端）走加载态，避免刚启动就报「未检测到客户端」。
- */
 const { connected, checking, error, reconnect, pickInstallPath } = useConnection()
+
+/**
+ * 国服统计不依赖 LCU，所以只有「没连客户端 **且** 统计也没拿到」时才整页显示状态卡；
+ * 只要能拿到统计就照常出表格，未连接只在摘要里体现（熟练度不可用）。
+ */
+const showStatusCard = computed(() => !connected && !stats.value?.champions.length)
 
 // 熟练度只能在连上之后拉：页面会在自动连接完成之前就 mount，
 // 这时候 appPort 还是 null，直接请求必然失败（见 utils/connection.ts）
@@ -492,10 +436,10 @@ async function onStatusAction(key: string): Promise<void> {
 </script>
 
 <template>
-  <div class="page" :class="{ 'page--status': !connected }">
-    <!-- 未连接态（设计稿 D6h8C）：整页覆盖，下面的梯队表不渲染 -->
+  <div class="page" :class="{ 'page--status': showStatusCard }">
+    <!-- 未连接且统计也拿不到（设计稿 D6h8C）：整页状态卡 -->
     <StatusCard
-      v-if="!connected"
+      v-if="showStatusCard"
       :state="checking ? 'loading' : 'disconnected'"
       :sub="error || undefined"
       @action="onStatusAction" />
@@ -520,30 +464,60 @@ async function onStatusAction(key: string): Promise<void> {
         </template>
       </section>
 
+      <!-- 统计加载 / 失败提示（数据来自国服官方接口，可能偶尔不可用） -->
+      <div v-if="statsError || statsLoading" class="notice">
+        <AppIcon :name="statsError ? 'ban' : 'refresh-cw'" :size="14" />
+        <span class="notice__text">
+          {{ statsError ? `国服统计接口不可用：${statsError}` : '正在读取国服统计…' }}
+        </span>
+        <span class="notice__spacer" />
+        <button v-if="statsError" class="notice__action" type="button" @click="loadStats(true)">
+          重试
+        </button>
+      </div>
+
       <!-- FilterBar -->
       <div class="filters">
         <div class="filters__roles">
           <Segmented v-model="role" :options="ROLE_FILTERS" />
         </div>
         <span class="filters__spacer" />
-        <button class="filter-chip" type="button">
+
+        <!-- 段位：国服这个接口只提供「全段位」一档，所以不做成可点，免得假装有筛选 -->
+        <span class="filter-chip filter-chip--static" title="国服官方接口目前只提供全段位数据">
           <AppIcon name="shield" :size="14" />
           <span class="filter-chip__label">段位</span>
-          <span class="filter-chip__value">钻石+</span>
-          <AppIcon name="chevron-down" :size="13" />
-        </button>
-        <button class="filter-chip" type="button">
-          <AppIcon name="arrow-down-wide-narrow" :size="14" />
-          <span class="filter-chip__label">排序</span>
-          <span class="filter-chip__value">胜率</span>
-          <AppIcon name="chevron-down" :size="13" />
-        </button>
-        <button class="filter-chip" type="button">
+          <span class="filter-chip__value">全段位</span>
+        </span>
+
+        <!-- 排序：直接切换官方四个榜（真实生效） -->
+        <div class="filter-select">
+          <button class="filter-chip" type="button" @click="sortOpen = !sortOpen">
+            <AppIcon name="arrow-down-wide-narrow" :size="14" />
+            <span class="filter-chip__label">排序</span>
+            <span class="filter-chip__value">{{ sortLabel }}</span>
+            <AppIcon name="chevron-down" :size="13" />
+          </button>
+          <div v-if="sortOpen" class="filter-menu-backdrop" @click="sortOpen = false" />
+          <div v-if="sortOpen" class="filter-menu">
+            <button
+              v-for="option in SORT_OPTIONS"
+              :key="option.value"
+              class="filter-menu__item"
+              :class="{ 'filter-menu__item--active': option.value === sort }"
+              type="button"
+              @click="pickSort(option.value)">
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 周期：官方数据是按天统计的快照，这里显示接口给的统计日期（T-1） -->
+        <span class="filter-chip filter-chip--static" title="官方数据为每日快照（T-1）">
           <AppIcon name="calendar" :size="14" />
-          <span class="filter-chip__label">周期</span>
-          <span class="filter-chip__value">7 天</span>
-          <AppIcon name="chevron-down" :size="13" />
-        </button>
+          <span class="filter-chip__label">数据日期</span>
+          <span class="filter-chip__value">{{ statDateText }}</span>
+        </span>
       </div>
 
       <!-- TierTable -->
@@ -556,7 +530,9 @@ async function onStatusAction(key: string): Promise<void> {
           <span class="table__th col--num col--right">胜率</span>
           <span class="table__th col--num col--right">登场率</span>
           <span class="table__th col--num col--right">禁用率</span>
-          <span class="table__th col--games col--right">对局数</span>
+          <span class="table__th col--games col--right" title="接口原生字段，正数表示名次上升">
+            名次变化
+          </span>
           <span class="table__th col--spark col--right">近 7 日</span>
         </header>
 
@@ -602,9 +578,14 @@ async function onStatusAction(key: string): Promise<void> {
             <div class="tier-row__num col--num">
               <span class="row-wr tnum">{{ row.winRate }}</span>
               <span
+                v-if="row.delta"
                 class="row-delta tnum"
                 :class="row.deltaWin ? 'row-delta--win' : 'row-delta--loss'">
                 {{ row.delta }}
+              </span>
+              <!-- 涨跌要本地至少两天的快照才算得出来，没有就如实显示占位符 -->
+              <span v-else class="row-delta row-delta--muted" title="需要本地积累至少 2 天数据">
+                —
               </span>
             </div>
 
@@ -615,7 +596,14 @@ async function onStatusAction(key: string): Promise<void> {
               <span class="tnum">{{ row.banRate }}</span>
             </div>
             <div class="tier-row__num col--games">
-              <span class="tnum">{{ row.games }}</span>
+              <span
+                class="tnum"
+                :class="{
+                  'row-delta--win': row.rankChangeUp === true,
+                  'row-delta--loss': row.rankChangeUp === false
+                }">
+                {{ row.rankChangeText }}
+              </span>
             </div>
 
             <div class="tier-row__spark col--spark">
@@ -624,10 +612,18 @@ async function onStatusAction(key: string): Promise<void> {
                 :key="index"
                 class="spark-bar"
                 :style="{ height: `${bar}px`, opacity: 0.35 + index * 0.13 }" />
+              <span
+                v-if="!row.spark.length"
+                class="spark-empty"
+                title="走势来自本地每日快照，需要几天数据">
+                —
+              </span>
             </div>
           </div>
 
-          <p v-if="!pageRows.length" class="table__empty">当前没有符合条件的英雄</p>
+          <p v-if="!pageRows.length && !statsLoading" class="table__empty">
+            {{ statsError ? '统计接口暂时不可用，稍后再试' : '当前没有符合条件的英雄' }}
+          </p>
         </div>
 
         <footer class="table__foot">
@@ -776,6 +772,80 @@ async function onStatusAction(key: string): Promise<void> {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
+}
+/* 静态 chip：不提供筛选的项，别让它看起来可点 */
+.filter-chip--static {
+  cursor: default;
+}
+
+/* 排序下拉（切换官方四个榜） */
+.filter-select {
+  position: relative;
+  flex: none;
+}
+.filter-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 21;
+  min-width: 132px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px #00000066;
+}
+.filter-menu__item {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.filter-menu__item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.filter-menu__item--active {
+  background: var(--blade-soft);
+  color: var(--blade-strong);
+  font-weight: 600;
+}
+
+/* 统计加载 / 失败提示 */
+.notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.notice__text {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.notice__spacer {
+  flex: 1;
+}
+.notice__action {
+  font-family: var(--font-cn);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blade-strong);
 }
 
 /* ---------- TierTable ---------- */
@@ -1029,6 +1099,9 @@ async function onStatusAction(key: string): Promise<void> {
 .row-delta--loss {
   color: var(--loss);
 }
+.row-delta--muted {
+  color: var(--text-muted);
+}
 .tier-row__spark {
   display: flex;
   align-items: flex-end;
@@ -1040,6 +1113,11 @@ async function onStatusAction(key: string): Promise<void> {
   width: 6px;
   border-radius: 2px;
   background: var(--blade);
+}
+.spark-empty {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .table__foot {

@@ -5,6 +5,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import axios, { AxiosRequestConfig } from 'axios'
 import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu'
+import { getChampionStats, type StatsLane, type StatsSort } from './stats/tencent101'
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 function createWindow(): void {
@@ -184,6 +185,13 @@ app.whenReady().then(() => {
     }
     return chosen
   })
+
+  // 国服官方英雄统计（101.qq.com）：胜率/登场率/Ban 率/梯队 + 本地每日快照（算涨跌与走势）
+  ipcMain.handle(
+    'championStats',
+    (_event, options: { lane?: StatsLane; sort?: StatsSort; force?: boolean }) =>
+      getChampionStats(options ?? {})
+  )
 
   createWindow()
 

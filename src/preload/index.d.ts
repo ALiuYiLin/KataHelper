@@ -1,6 +1,7 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
+import type { ChampionStatsResult, StatsLane, StatsSort } from '../main/stats/tencent101'
 
 declare global {
   interface Window {
@@ -22,6 +23,12 @@ declare global {
       clearCache: () => Promise<boolean>
       /** 弹目录选择框选英雄联盟安装目录；取消返回 null */
       pickLeaguePath: () => Promise<string | null>
+      /** 国服官方英雄统计（101.qq.com）：胜率/登场率/Ban 率/梯队 */
+      championStats: (options?: {
+        lane?: StatsLane
+        sort?: StatsSort
+        force?: boolean
+      }) => Promise<ChampionStatsResult>
     }
   }
 }
