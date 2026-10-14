@@ -16,6 +16,24 @@ export const getCurrentSummonerMatches = async <T>(params?: {
   })
 }
 /**
+ * 任意召唤师的近期对局（按 puuid）。
+ *
+ * 实测（国服）：别人的 puuid 也能拿到 200，返回结构和自己那份一样，
+ * 而且 `games[].participants[0]` 就是**这个人自己**（`stats.win` 也是他的胜负），
+ * 所以战绩页"查看他人"可以直接复用同一套行映射。
+ */
+export const getSummonerMatches = async <T>(
+  puuid: string,
+  params?: { begIndex: number; endIndex: number }
+): Promise<T> => {
+  return request({
+    url: `/lol-match-history/v1/products/lol/${puuid}/matches`,
+    method: 'get',
+    params
+  })
+}
+
+/**
  * 获取对局详情
  */
 export const getGameDetails = async <T>(gameId: number): Promise<T> => {

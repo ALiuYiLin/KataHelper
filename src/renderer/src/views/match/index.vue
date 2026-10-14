@@ -34,6 +34,11 @@ const route = useRoute()
 const router = useRouter()
 const { connected, reconnect, pickInstallPath } = useConnection()
 
+/** 点记分板里的某个玩家 → 去 TA 的战绩页（战绩页用 `?puuid=` 在"查看他人"模式下工作） */
+function openSummonerRecord(puuid: string, name: string): void {
+  void router.push({ path: '/record', query: { puuid, name } })
+}
+
 const gameId = computed(() => Number(route.params.gameId) || 0)
 const {
   loading,
@@ -194,7 +199,8 @@ function back(): void {
         :my-performance="myPerformance"
         :team-compare="teamCompare"
         :objective-events="objectiveEvents"
-        :event-count="eventCount" />
+        :event-count="eventCount"
+        @select-player="openSummonerRecord" />
 
       <RunesTab
         v-else-if="activeTab === 'runes'"

@@ -89,6 +89,8 @@ export interface PlayerBadge {
 
 export interface ScoreboardPlayer {
   participantId: number
+  /** 点这一行要跳去看 TA 的战绩，所以带上 puuid */
+  puuid: string
   teamId: number
   isMe: boolean
   name: string

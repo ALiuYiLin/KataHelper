@@ -31,12 +31,17 @@ defineProps<{
   objectiveEvents: EventRow[]
   eventCount: number
 }>()
+
+/** 点记分板某一行 → 往上抛（页面里跳去那个人的战绩） */
+defineEmits<{ selectPlayer: [puuid: string, name: string] }>()
 </script>
 
 <template>
   <div class="main">
     <div class="main__left">
-      <Scoreboard :teams="teams" />
+      <Scoreboard
+        :teams="teams"
+        @select-player="(puuid, name) => $emit('selectPlayer', puuid, name)" />
 
       <div class="main__charts">
         <GoldCurve :points="goldCurve" />

@@ -390,6 +390,7 @@ export function useMatchDetail(gameId: Ref<number>) {
     const badges = badgeLabels.value.get(participant.participantId) ?? []
     return {
       participantId: participant.participantId,
+      puuid: identity?.puuid ?? '',
       teamId: participant.teamId,
       isMe: isMe(participant),
       name: identity?.gameName || identity?.summonerName || '未知玩家',

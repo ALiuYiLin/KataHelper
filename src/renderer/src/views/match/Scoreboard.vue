@@ -16,6 +16,14 @@ import type { ScoreboardPlayer, TeamBlock } from './types'
 
 defineProps<{ teams: TeamBlock[] }>()
 
+/** 点某一行 → 让页面跳去看这个人的对局记录（父级一直往上抛到页面） */
+const emit = defineEmits<{ selectPlayer: [puuid: string, name: string] }>()
+
+function openPlayer(player: ScoreboardPlayer): void {
+  if (!player.puuid) return
+  emit('selectPlayer', player.puuid, player.name)
+}
+
 /** 对比条颜色：我 = 赤刃色，蓝方 = win，红方 = loss（与设计稿一致） */
 function damageTone(player: ScoreboardPlayer): string {
   if (player.isMe) return 'var(--blade)'
@@ -53,7 +61,12 @@ function damageTone(player: ScoreboardPlayer): string {
         v-for="player in team.players"
         :key="player.participantId"
         class="row"
-        :class="{ 'row--me': player.isMe }">
+        :class="{ 'row--me': player.isMe }"
+        :title="player.isMe ? '我' : `查看 ${player.name} 的对局记录`"
+        :role="player.puuid ? 'button' : undefined"
+        :tabindex="player.puuid ? 0 : undefined"
+        @click="openPlayer(player)"
+        @keydown.enter="openPlayer(player)">
         <span class="cell cell--champ">
           <span class="champ__slot" />
           <span class="champ">
@@ -279,6 +292,16 @@ function damageTone(player: ScoreboardPlayer): string {
 .row {
   height: 34px;
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+/* 能点进去看 TA 的战绩，所以给一点悬停反馈 */
+.row:hover {
+  background: var(--bg-hover);
+}
+.row:focus-visible {
+  outline: 1px solid var(--blade);
+  outline-offset: -1px;
 }
 .row--me {
   background: var(--blade-soft);
