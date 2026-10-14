@@ -5,7 +5,12 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import axios, { AxiosRequestConfig } from 'axios'
 import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu'
-import { getChampionStats, type StatsLane, type StatsSort } from './stats/tencent101'
+import {
+  getChampionStats,
+  getChampionStrategy,
+  type StatsLane,
+  type StatsSort
+} from './stats/tencent101'
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 function createWindow(): void {
@@ -191,6 +196,13 @@ app.whenReady().then(() => {
     'championStats',
     (_event, options: { lane?: StatsLane; sort?: StatsSort; force?: boolean }) =>
       getChampionStats(options ?? {})
+  )
+
+  // 国服官方推荐出装 / 推荐符文（101 数据站，按英雄 + 分路）
+  ipcMain.handle(
+    'championStrategy',
+    (_event, options: { championId: number; lane?: string; itier?: number }) =>
+      getChampionStrategy(options ?? { championId: 0 })
   )
 
   createWindow()

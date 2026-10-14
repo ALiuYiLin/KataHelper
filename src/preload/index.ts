@@ -2,7 +2,12 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
-import type { ChampionStatsResult, StatsLane, StatsSort } from '../main/stats/tencent101'
+import type {
+  ChampionStatsResult,
+  ChampionStrategyBundle,
+  StatsLane,
+  StatsSort
+} from '../main/stats/tencent101'
 // Custom APIs for renderer
 const api = {
   gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
@@ -25,7 +30,13 @@ const api = {
     lane?: StatsLane
     sort?: StatsSort
     force?: boolean
-  }): Promise<ChampionStatsResult> => ipcRenderer.invoke('championStats', options)
+  }): Promise<ChampionStatsResult> => ipcRenderer.invoke('championStats', options),
+  /** 国服官方推荐出装 / 推荐符文（101.qq.com，按英雄 + 分路） */
+  championStrategy: (options: {
+    championId: number
+    lane?: string
+    itier?: number
+  }): Promise<ChampionStrategyBundle> => ipcRenderer.invoke('championStrategy', options)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

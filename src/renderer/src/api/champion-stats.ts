@@ -16,3 +16,17 @@ export const getChampionStats = (options?: {
   /** 忽略缓存重新抓（页面上的「强制刷新」用） */
   force?: boolean
 }): Promise<ChampionStatsResult> => window.api.championStats(options)
+
+/** 国服官方推荐出装 + 推荐符文（同一份 101 数据，按英雄 + 分路） */
+export type ChampionStrategyBundle = Awaited<ReturnType<Window['api']['championStrategy']>>
+export type ChampionBuild = ChampionStrategyBundle['build']
+export type ChampionRunes = ChampionStrategyBundle['runes']
+export type ChampionBuildPhase = ChampionBuild['core'][number]
+
+export const getChampionStrategy = (options: {
+  championId: number
+  /** 101 的分路要大写：MIDDLE / TOP / JUNGLE / BOTTOM / SUPPORT / ALL */
+  lane?: string
+  /** 站点段位档，26 = 翡翠+（默认） */
+  itier?: number
+}): Promise<ChampionStrategyBundle> => window.api.championStrategy(options)

@@ -4,6 +4,7 @@ import {
   getBulkTiers,
   getChampSelectGridChampions,
   getChampSelectSession,
+  getChampionStrategy,
   getCurrentSummonerMatches,
   getLcuItems,
   getLobby,
@@ -11,7 +12,8 @@ import {
   getReadyCheck,
   getRecommendedPerkPages,
   getSummonersByPuuids,
-  importRunePage
+  importRunePage,
+  type ChampionBuild
 } from '@renderer/api'
 import { getChampionInfo, getGameVersion, getSummonerSpell } from '@renderer/api/ddragon'
 import { getQueue } from '@renderer/constant/queues'
@@ -162,6 +164,8 @@ export interface ChampSelectState {
   runeError: Ref<string>
   build: Ref<BuildView | null>
   buildPriceText: Ref<string>
+  /** 出装卡副标题：国服官方推荐 + 版本/日期 + 选取率/胜率（拿不到官方数据时为空） */
+  buildNote: Ref<string>
   buildIcons: Ref<Record<number, string>>
   importState: Ref<ImportState>
   canImport: Ref<boolean>
@@ -700,6 +704,76 @@ export function useChampSelect(): ChampSelectState {
     }
   })
 
+  /* --------------------------------------------------- 推荐出装 / 推荐符文（国服官方 101） */
+
+  /**
+   * 国服官方数据站（101.qq.com）的**推荐出装**。
+   *
+   * 与「我自己近 20 局的常用出装」是两回事：这个才是推荐，带选取率/胜率，
+   * 来自站点按「英雄 + 分路 + 段位档（26 = 翡翠+）」统计的官方数据。
+   * 拿不到时才退回本地聚合，所以两种来源不会互相覆盖（见 loadBuild 的守卫）。
+   */
+  const strategyBuild = ref<ChampionBuild | null>(null)
+
+  /** 选人会话的分路 → 101 的分路大写值（101 里 UTILITY 叫 SUPPORT） */
+  function strategyLane(): string {
+    const position = myPosition.value
+    if (!position) return 'MIDDLE'
+    return position === 'UTILITY' ? 'SUPPORT' : position
+  }
+
+  /** 官方推荐 → 设计稿的 6 个格子：核心三件 + 第 4/5/6 件 */
+  function buildViewFromStrategy(result: ChampionBuild): BuildView | null {
+    const ids = [
+      ...(result.core[0]?.ids ?? []),
+      ...(result.fourth[0]?.ids.slice(0, 1) ?? []),
+      ...(result.fifth[0]?.ids.slice(0, 1) ?? []),
+      ...(result.sixth[0]?.ids.slice(0, 1) ?? [])
+    ].slice(0, 6)
+    if (!ids.length) return null
+    return {
+      // 名字/总价都来自 LCU 的 items.json（本地就有，不用再打接口）
+      items: ids.map((id) => ({ id, name: str(items.value[id]?.name) || `装备 ${id}` })),
+      price: ids.reduce((total, id) => total + num(items.value[id]?.priceTotal), 0),
+      sample: 0
+    }
+  }
+
+  async function loadStrategy(championId: number): Promise<void> {
+    if (!championId) {
+      strategyBuild.value = null
+      return
+    }
+    try {
+      const bundle = await getChampionStrategy({ championId, lane: strategyLane() })
+      // 英雄可能在请求途中被换掉
+      if (myChampionId.value !== championId) return
+      strategyBuild.value = bundle.build
+      const view = bundle.build.ok ? buildViewFromStrategy(bundle.build) : null
+      if (view) build.value = view
+    } catch {
+      // 拿不到官方推荐 → 保留「我自己近 20 局的常用出装」
+    }
+  }
+
+  /** 出装卡副标题：来源 + 版本/日期 + 核心选取率/胜率 + 初始装名字 */
+  const buildNote = computed(() => {
+    const result = strategyBuild.value
+    if (!result?.ok) return ''
+    const date = result.statDate
+    const parts = [
+      '国服官方推荐',
+      `${result.version}${date.length === 8 ? ` · ${date.slice(4, 6)}-${date.slice(6, 8)}` : ''}`
+    ]
+    const core = result.core[0]
+    if (core) parts.push(`核心选取 ${core.pickRate}% / 胜率 ${core.winRate}%`)
+    const starting = result.starting?.ids ?? []
+    if (starting.length) {
+      parts.push(`初始 ${starting.map((id) => str(items.value[id]?.name) || id).join(' + ')}`)
+    }
+    return parts.join(' · ')
+  })
+
   /* ------------------------------------------------------------------ 推荐符文 */
 
   function perkEntries(page: RecommendedPerkPage): PerkEntry[] {
@@ -859,10 +933,13 @@ export function useChampSelect(): ChampSelectState {
         .slice(0, 6)
         .map(([id]) => id)
 
-      build.value = {
-        items: ids.map((id) => ({ id, name: str(items.value[id]?.name) })),
-        price: ids.reduce((total, id) => total + num(items.value[id]?.priceTotal), 0),
-        sample
+      // 国服官方推荐已经到了就不要用「自己的历史」覆盖它
+      if (!strategyBuild.value?.ok) {
+        build.value = {
+          items: ids.map((id) => ({ id, name: str(items.value[id]?.name) })),
+          price: ids.reduce((total, id) => total + num(items.value[id]?.priceTotal), 0),
+          sample
+        }
       }
     } catch {
       // 拿不到对局历史：面板回落到设计稿的 6 个序号占位（不显示总价）
@@ -1049,11 +1126,14 @@ export function useChampSelect(): ChampSelectState {
     myChampionId,
     (championId) => {
       importState.value = { status: 'idle', message: '' }
+      strategyBuild.value = null
       if (!championId) {
         recommended.value = []
         build.value = null
         return
       }
+      // 官方推荐先发（命中缓存时 0ms）；自己历史的聚合后发且带守卫，不会覆盖官方数据
+      void loadStrategy(championId)
       void loadRunes(championId)
       void loadBuild(championId)
     },
@@ -1090,6 +1170,7 @@ export function useChampSelect(): ChampSelectState {
     runeError,
     build,
     buildPriceText,
+    buildNote,
     buildIcons,
     importState,
     canImport,

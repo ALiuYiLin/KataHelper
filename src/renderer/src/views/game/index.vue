@@ -27,6 +27,7 @@ const {
   runeError,
   build,
   buildPriceText,
+  buildNote,
   buildIcons,
   importState,
   canImport,
@@ -147,6 +148,7 @@ const metricTone: Record<string, string> = {
           :rune-error="runeError"
           :build="build"
           :build-price-text="buildPriceText"
+          :build-note="buildNote"
           :build-icons="buildIcons"
           :import-state="importState"
           :can-import="canImport"

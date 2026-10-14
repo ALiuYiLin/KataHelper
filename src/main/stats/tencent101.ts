@@ -326,3 +326,276 @@ export async function getChampionStats(
     }
   }
 }
+
+/* ------------------------------------------------------------------ 推荐出装 / 推荐符文 */
+
+/**
+ * 国服官方数据站的推荐出装与推荐符文（`lol_101strategy_build` / `lol_101strategy_runeinfo`）。
+ *
+ * 实测要点（2026-10-14，靠抓 101 站点自己的网络请求得到，不要凭猜）：
+ * - `version_id` 要传**版本名**（如 `16.20`），不是 `database/versionlist` 里的数字 id（229）
+ * - `lane` 要**大写**：`MIDDLE` / `TOP` / `JUNGLE` / `BOTTOM` / `SUPPORT` / `ALL`
+ * - `itier` 是站点 UI 的段位档，实测 `26` = 翡翠+
+ * - 数据在 `data.result`（JSON 字符串）；榜单类接口则在 `data._fieldValues.R<id>`，两处都要读
+ */
+
+/** 站点 UI 的段位档：26 = 翡翠+（实测可用，也是站点默认档） */
+export const DEFAULT_ITIER = 26
+
+/** 版本名缓存（6 小时；版本号一天也不会变） */
+let versionCache: { name: string; fetchedAt: number } | null = null
+
+async function fetchVersionName(): Promise<string> {
+  if (versionCache && Date.now() - versionCache.fetchedAt < CACHE_TTL_MS) return versionCache.name
+  const res = await axios.get('https://mlol.qt.qq.com/go/database/versionlist', {
+    params: { zone: 'lol' },
+    timeout: 12000,
+    headers: { 'User-Agent': http.defaults.headers['User-Agent'], Referer: 'https://101.qq.com/' }
+  })
+  const list = res.data?.data
+  const name = Array.isArray(list) ? String(list[0]?.name ?? '') : ''
+  if (!name) throw new Error('拿不到国服版本名（database/versionlist）')
+  versionCache = { name, fetchedAt: Date.now() }
+  return name
+}
+
+/** 取 strategy 系接口的原始数据串：`data.result` 或 `data._fieldValues.R*` 二选一 */
+async function fetchStrategy(
+  path: string,
+  params: Record<string, string | number>
+): Promise<string> {
+  const res = await http.get(path, { params })
+  const payload = res.data?.data
+  const result = payload?.result
+  if (typeof result === 'string' && result) return result
+  const fields = payload?._fieldValues
+  if (fields && typeof fields === 'object') {
+    for (const value of Object.values(fields)) {
+      if (typeof value === 'string' && value) return value
+    }
+  }
+  throw new Error(res.data?.message || res.data?.msg || '国服策略接口返回空数据')
+}
+
+export interface BuildPhase {
+  /** 装备 id；初始装会重复（如 2003,2003 表示两瓶药） */
+  ids: number[]
+  /** 选取率 % */
+  pickRate: number
+  /** 胜率 % */
+  winRate: number
+}
+
+export interface ChampionBuildResult {
+  ok: boolean
+  championId: number
+  lane: string
+  version: string
+  /** 数据日期（接口的 dtstatdate，形如 20261013） */
+  statDate: string
+  starting?: BuildPhase
+  shoes: BuildPhase[]
+  core: BuildPhase[]
+  fourth: BuildPhase[]
+  fifth: BuildPhase[]
+  sixth: BuildPhase[]
+  error?: string
+}
+
+export interface RuneRecommendation {
+  /** 基石符文 id */
+  keystone: number
+  /** 101 的系别码（jj/jm/qd/ws…），仅用于展示；导入时用 perkId 反查真实 styleId */
+  styleCode: string
+  /** 完整符文序列（4 主系 + 2 副系 + 3 属性碎片） */
+  perkIds: number[]
+  pickRate: number
+  winRate: number
+  /** 样本场次 */
+  games: number
+}
+
+export interface ChampionRunesResult {
+  ok: boolean
+  championId: number
+  lane: string
+  version: string
+  statDate: string
+  runes: RuneRecommendation[]
+  error?: string
+}
+
+/** `6655,4645,3157_1_15.19_53.98#...` → BuildPhase[]（按第 2 段的排名升序） */
+function parseBuildPhases(raw: string | undefined): BuildPhase[] {
+  if (!raw) return []
+  const rows: { rank: number; phase: BuildPhase }[] = []
+  for (const item of raw.split('#')) {
+    const parts = item.split('_')
+    if (parts.length < 3) continue
+    const ids = parts[0]
+      .split(',')
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id) && id > 0)
+    if (!ids.length) continue
+    rows.push({
+      rank: Number(parts[1]) || 0,
+      phase: {
+        ids,
+        pickRate: Number(parts[2]) || 0,
+        winRate: Number(parts[3]) || 0
+      }
+    })
+  }
+  return rows.sort((a, b) => a.rank - b.rank).map((row) => row.phase)
+}
+
+/**
+ * `1_8112_ws_8112,8139,..._23.43_45.82_12153#10_8229_jj_...#...` → RuneRecommendation[]
+ *
+ * ⚠️ 实测这些分段**不是按排名排列的**（字符串里先出现 `10_`、`11_`、`12_` 再出现 `1_`、`2_`…），
+ * 所以必须按第 1 段的排名排序 —— 否则会把选取率 0.89% 的冷门符文当成第一推荐
+ * （真正的第一名是选取 23.43% / 12153 场的那套）。
+ */
+function parseRuneRows(raw: string | undefined): RuneRecommendation[] {
+  if (!raw) return []
+  const rows: { rank: number; rune: RuneRecommendation }[] = []
+  for (const item of raw.split('#')) {
+    const parts = item.split('_')
+    if (parts.length < 6) continue
+    const perkIds = parts[3]
+      .split(',')
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id) && id > 0)
+    if (!perkIds.length) continue
+    rows.push({
+      rank: Number(parts[0]) || 0,
+      rune: {
+        keystone: Number(parts[1]) || perkIds[0],
+        styleCode: parts[2] || '',
+        perkIds,
+        pickRate: Number(parts[4]) || 0,
+        winRate: Number(parts[5]) || 0,
+        games: Number(parts[6]) || 0
+      }
+    })
+  }
+  return rows.sort((a, b) => a.rank - b.rank).map((row) => row.rune)
+}
+
+/** 推荐出装 + 推荐符文（一次 IPC 取回，渲染层少跑一趟） */
+export interface ChampionStrategyBundle {
+  build: ChampionBuildResult
+  runes: ChampionRunesResult
+}
+
+export async function getChampionStrategy(options: {
+  championId: number
+  lane?: string
+  itier?: number
+}): Promise<ChampionStrategyBundle> {
+  const [build, runes] = await Promise.all([getChampionBuild(options), getChampionRunes(options)])
+  return { build, runes }
+}
+
+const strategyCache = new Map<
+  string,
+  { at: number; build?: ChampionBuildResult; runes?: ChampionRunesResult }
+>()
+
+function laneKey(lane?: string): string {
+  return (lane ?? 'ALL').toUpperCase()
+}
+
+/** 推荐出装（国服 · 站点段位档） */
+export async function getChampionBuild(options: {
+  championId: number
+  lane?: string
+  itier?: number
+}): Promise<ChampionBuildResult> {
+  const lane = laneKey(options.lane)
+  const itier = options.itier ?? DEFAULT_ITIER
+  const key = `${options.championId}|${lane}|${itier}|build`
+  const cached = strategyCache.get(key)
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS && cached.build) return cached.build
+
+  const base = { ok: false, championId: options.championId, lane, version: '', statDate: '' }
+  try {
+    const version = await fetchVersionName()
+    const raw = await fetchStrategy('/lol_101strategy_build', {
+      itier,
+      version_id: version,
+      lane,
+      championid: options.championId
+    })
+    const parsed = JSON.parse(raw) as Record<string, string>
+    const result: ChampionBuildResult = {
+      ok: true,
+      championId: options.championId,
+      lane,
+      version,
+      statDate: String(parsed.dtstatdate ?? ''),
+      starting: parseBuildPhases(parsed.starting_details)[0],
+      shoes: parseBuildPhases(parsed.shoes_details),
+      core: parseBuildPhases(parsed.core_details),
+      fourth: parseBuildPhases(parsed.forth_details),
+      fifth: parseBuildPhases(parsed.fifth_details),
+      sixth: parseBuildPhases(parsed.sixth_details)
+    }
+    strategyCache.set(key, { at: Date.now(), build: result })
+    return result
+  } catch (error) {
+    return {
+      ...base,
+      shoes: [],
+      core: [],
+      fourth: [],
+      fifth: [],
+      sixth: [],
+      error: (error as Error).message
+    }
+  }
+}
+
+/** 推荐符文（国服 · 站点段位档，带选取率/胜率/场次） */
+export async function getChampionRunes(options: {
+  championId: number
+  lane?: string
+  itier?: number
+}): Promise<ChampionRunesResult> {
+  const lane = laneKey(options.lane)
+  const itier = options.itier ?? DEFAULT_ITIER
+  const key = `${options.championId}|${lane}|${itier}|runes`
+  const cached = strategyCache.get(key)
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS && cached.runes) return cached.runes
+
+  const base = {
+    ok: false,
+    championId: options.championId,
+    lane,
+    version: '',
+    statDate: '',
+    runes: []
+  }
+  try {
+    const version = await fetchVersionName()
+    const raw = await fetchStrategy('/lol_101strategy_runeinfo', {
+      itier,
+      version_id: version,
+      lane,
+      championid: options.championId
+    })
+    const parsed = JSON.parse(raw) as Record<string, string>
+    const result: ChampionRunesResult = {
+      ok: true,
+      championId: options.championId,
+      lane,
+      version,
+      statDate: String(parsed.dtstatdate ?? ''),
+      runes: parseRuneRows(parsed.rune_top_details)
+    }
+    strategyCache.set(key, { at: Date.now(), runes: result })
+    return result
+  } catch (error) {
+    return { ...base, error: (error as Error).message }
+  }
+}

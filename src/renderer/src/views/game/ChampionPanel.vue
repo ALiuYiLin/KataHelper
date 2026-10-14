@@ -11,6 +11,8 @@ const props = defineProps<{
   runeError: string
   build: BuildView | null
   buildPriceText: string
+  /** 出装来源说明：有官方推荐时是「国服官方推荐 · 16.20 · 10-13 · 核心选取 …」 */
+  buildNote: string
   /** itemId → DDragon 图标（getItemIconUrl 在 store 为空时返回空串） */
   buildIcons: Record<number, string>
   importState: ImportState
@@ -100,14 +102,13 @@ const applyTone = computed(() => {
     <section class="block">
       <header class="block__head">
         <!--
-          这里**不是**推荐出装：LCU 没有任何推荐装数据（schema 里没有相关接口，
-          英雄资源里的 recommendedItemDefaults 对每个英雄都是空数组），
-          所以只能给「我自己近 20 局里这个英雄的常用出装」。标题如实写「常用出装」。
+          有官方推荐（101 数据站，按英雄+分路+段位档统计）时就是「推荐出装」；
+          拿不到才退回「我自己近 20 局的常用出装」。两种情况都在副标题里写明来源。
         -->
         <span
           class="block__title"
-          title="数据源：我自己近 20 局里这个英雄的常用出装（LCU 没有推荐出装接口）">
-          常用出装
+          :title="buildNote || '数据源：我自己近 20 局里这个英雄的常用出装'">
+          {{ buildNote ? '推荐出装' : '常用出装' }}
         </span>
         <span class="block__flex" />
         <span class="block__action block__action--gold">{{ buildPriceText }}</span>
@@ -123,7 +124,8 @@ const applyTone = computed(() => {
           <span v-else class="item__idx">{{ index + 1 }}</span>
         </span>
       </div>
-      <span v-if="build && !build.items.length" class="block__empty">
+      <span v-if="buildNote" class="block__empty">{{ buildNote }}</span>
+      <span v-else-if="build && !build.items.length" class="block__empty">
         近期没有玩过这个英雄，暂无常用出装
       </span>
     </section>

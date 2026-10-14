@@ -1,7 +1,12 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
-import type { ChampionStatsResult, StatsLane, StatsSort } from '../main/stats/tencent101'
+import type {
+  ChampionStatsResult,
+  ChampionStrategyBundle,
+  StatsLane,
+  StatsSort
+} from '../main/stats/tencent101'
 
 declare global {
   interface Window {
@@ -29,6 +34,12 @@ declare global {
         sort?: StatsSort
         force?: boolean
       }) => Promise<ChampionStatsResult>
+      /** 国服官方推荐出装 / 推荐符文（101.qq.com） */
+      championStrategy: (options: {
+        championId: number
+        lane?: string
+        itier?: number
+      }) => Promise<ChampionStrategyBundle>
     }
   }
 }
