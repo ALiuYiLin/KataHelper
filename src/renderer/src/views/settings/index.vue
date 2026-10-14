@@ -16,11 +16,13 @@ import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
+import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import { platforms } from '@renderer/constant'
 import type { Platform } from '@renderer/constant/platform'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
+import { useConnection } from '@renderer/utils/connection'
 
 const configStore = useConfigStore()
 const summoner = useSummonerStore()
@@ -210,377 +212,418 @@ const currentRefreshLabel = computed(
 const currentDataSourceLabel = computed(
   () => DATA_SOURCE_OPTIONS.find((item) => item.value === dataSource.value)?.label ?? ''
 )
+
+/* ---------------- 未连接态（设计稿 D6h8C） ---------------- */
+
+/**
+ * 全局自动连接的 LCU 状态（`utils/connection`）。本页已有的 `connected`（是否有 LCU 端口）
+ * 保留给「权限与连接」卡片，这里用 `lcuConnected` 区分。
+ *
+ * 处理方式：未连接时**整页覆盖**成状态卡。理由是「账号与大区」卡直接依赖 summoner store
+ * （未连接时账号名是「未获取到召唤师」、等级 0），整页状态卡比留一堆空值卡片更清楚；
+ * 代价是「外观 / 常规 / 数据与缓存 / 关于」这些与 LCU 无关的本地设置项在未连接时也看不到，
+ * 恢复连接后原样出现（这些设置项本身仍是内存态，没有持久化，不受影响）。
+ * `lcuChecking`（正在发现客户端）走加载态，避免刚启动就报「未检测到客户端」。
+ */
+const {
+  connected: lcuConnected,
+  checking: lcuChecking,
+  error: lcuError,
+  reconnect,
+  pickInstallPath
+} = useConnection()
+
+/** StatusCard 抛出的动作 key：reconnect / pick-path（其余 key 本页没有） */
+async function onStatusAction(key: string): Promise<void> {
+  if (key === 'reconnect') await reconnect()
+  if (key === 'pick-path') await pickInstallPath()
+}
 </script>
 
 <template>
-  <div class="page">
-    <!-- LeftColumn -->
-    <div class="page__left">
-      <!-- Appearance -->
-      <section class="card card--gap-16">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">外观</h2>
-            <p class="card__sub">主题、强调色与界面密度</p>
-          </div>
-          <span class="card__flex" />
-          <!-- TODO(功能): 浅色主题尚未落地，目前只有赤刃一套令牌 -->
-          <span class="tag tag--blade">浅色主题已支持</span>
-        </header>
+  <div class="page" :class="{ 'page--status': !lcuConnected }">
+    <!-- 未连接态（设计稿 D6h8C）：整页覆盖，下面的左右两栏不渲染 -->
+    <StatusCard
+      v-if="!lcuConnected"
+      :state="lcuChecking ? 'loading' : 'disconnected'"
+      :sub="lcuError || undefined"
+      @action="onStatusAction" />
 
-        <p class="group-label">主题</p>
+    <template v-else>
+      <!-- LeftColumn -->
+      <div class="page__left">
+        <!-- Appearance -->
+        <section class="card card--gap-16">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">外观</h2>
+              <p class="card__sub">主题、强调色与界面密度</p>
+            </div>
+            <span class="card__flex" />
+            <!-- TODO(功能): 浅色主题尚未落地，目前只有赤刃一套令牌 -->
+            <span class="tag tag--blade">浅色主题已支持</span>
+          </header>
 
-        <div class="themes">
-          <button
-            v-for="item in [
-              { value: 'dark', label: '深色' },
-              { value: 'light', label: '浅色' },
-              { value: 'system', label: '跟随系统' }
-            ]"
-            :key="item.value"
-            class="theme"
-            :class="{ 'theme--active': theme === item.value }"
-            type="button"
-            @click="theme = item.value as 'dark' | 'light' | 'system'">
-            <span
-              class="theme__preview theme__preview--dark"
-              :class="`theme__preview--${item.value}`">
-              <span class="theme__side" />
-              <template v-if="item.value === 'system'">
-                <span class="theme__side theme__side--light" />
-              </template>
-              <span class="theme__bars">
-                <span class="theme__bar" />
-                <span
-                  class="theme__bar theme__bar--soft"
-                  :class="{ 'theme__bar--light': item.value === 'system' }" />
-                <span class="theme__accent" />
-              </span>
-            </span>
-            <span class="theme__label-row">
-              <span class="theme__label">{{ item.label }}</span>
-              <span class="theme__flex" />
-              <AppIcon
-                v-if="theme === item.value"
-                name="circle-check"
-                :size="14"
-                class="theme__check" />
-            </span>
-          </button>
-        </div>
+          <p class="group-label">主题</p>
 
-        <div class="row row--split">
-          <div class="row__text">
-            <h3 class="row__title">强调色</h3>
-            <p class="row__desc">用于按钮、选中态与关键数据</p>
-          </div>
-          <div class="swatches">
+          <div class="themes">
             <button
-              v-for="item in ACCENTS"
+              v-for="item in [
+                { value: 'dark', label: '深色' },
+                { value: 'light', label: '浅色' },
+                { value: 'system', label: '跟随系统' }
+              ]"
               :key="item.value"
-              class="swatch"
-              :class="{ 'swatch--active': accent === item.value }"
-              :style="{ background: item.color }"
+              class="theme"
+              :class="{ 'theme--active': theme === item.value }"
               type="button"
-              @click="accent = item.value">
-              <AppIcon v-if="accent === item.value" name="check" :size="14" class="swatch__check" />
+              @click="theme = item.value as 'dark' | 'light' | 'system'">
+              <span
+                class="theme__preview theme__preview--dark"
+                :class="`theme__preview--${item.value}`">
+                <span class="theme__side" />
+                <template v-if="item.value === 'system'">
+                  <span class="theme__side theme__side--light" />
+                </template>
+                <span class="theme__bars">
+                  <span class="theme__bar" />
+                  <span
+                    class="theme__bar theme__bar--soft"
+                    :class="{ 'theme__bar--light': item.value === 'system' }" />
+                  <span class="theme__accent" />
+                </span>
+              </span>
+              <span class="theme__label-row">
+                <span class="theme__label">{{ item.label }}</span>
+                <span class="theme__flex" />
+                <AppIcon
+                  v-if="theme === item.value"
+                  name="circle-check"
+                  :size="14"
+                  class="theme__check" />
+              </span>
             </button>
           </div>
-        </div>
 
-        <div class="row">
-          <div class="row__text">
-            <h3 class="row__title">界面密度</h3>
-            <p class="row__desc">紧凑 = 更多数据，宽松 = 更大间距</p>
-          </div>
-          <span class="row__flex" />
-          <Segmented v-model="density" :options="DENSITY_OPTIONS" />
-        </div>
-
-        <div class="row row--last">
-          <div class="row__text">
-            <h3 class="row__title">窗口效果</h3>
-            <p class="row__desc">启用亚克力模糊与圆角边框</p>
-          </div>
-          <span class="row__flex" />
-          <button
-            class="switch"
-            :class="{ 'switch--on': windowEffect }"
-            type="button"
-            role="switch"
-            :aria-checked="windowEffect"
-            @click="windowEffect = !windowEffect">
-            <span class="switch__knob" />
-          </button>
-        </div>
-      </section>
-
-      <!-- General -->
-      <section class="card card--gap-4">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">常规</h2>
-            <p class="card__sub">启动行为与语言</p>
-          </div>
-        </header>
-
-        <span class="card__gap" />
-
-        <div class="row">
-          <div class="row__text">
-            <h3 class="row__title">开机自动启动</h3>
-            <p class="row__desc">登录系统后自动在后台运行</p>
-          </div>
-          <span class="row__flex" />
-          <button
-            class="switch"
-            :class="{ 'switch--on': launchAtLogin }"
-            type="button"
-            role="switch"
-            :aria-checked="launchAtLogin"
-            @click="launchAtLogin = !launchAtLogin">
-            <span class="switch__knob" />
-          </button>
-        </div>
-
-        <div class="row">
-          <div class="row__text">
-            <h3 class="row__title">最小化到系统托盘</h3>
-            <p class="row__desc">关闭窗口时保留在托盘区，随时唤出</p>
-          </div>
-          <span class="row__flex" />
-          <button
-            class="switch"
-            :class="{ 'switch--on': minimizeToTray }"
-            type="button"
-            role="switch"
-            :aria-checked="minimizeToTray"
-            @click="minimizeToTray = !minimizeToTray">
-            <span class="switch__knob" />
-          </button>
-        </div>
-
-        <div class="row">
-          <div class="row__text">
-            <h3 class="row__title">关闭窗口时退出程序</h3>
-            <p class="row__desc">关闭即结束进程，不再驻留后台</p>
-          </div>
-          <span class="row__flex" />
-          <button
-            class="switch"
-            :class="{ 'switch--on': quitOnClose }"
-            type="button"
-            role="switch"
-            :aria-checked="quitOnClose"
-            @click="quitOnClose = !quitOnClose">
-            <span class="switch__knob" />
-          </button>
-        </div>
-
-        <div class="row">
-          <div class="row__text">
-            <h3 class="row__title">界面语言</h3>
-            <p class="row__desc">切换后需重启应用生效</p>
-          </div>
-          <span class="row__flex" />
-          <label class="select">
-            <span class="select__value">{{ currentLanguage }}</span>
-            <select v-model="language" class="select__native">
-              <option v-for="item in LANGUAGE_OPTIONS" :key="item.value" :value="item.value">
-                {{ item.label }}
-              </option>
-            </select>
-            <AppIcon name="chevron-down" :size="14" class="select__caret" />
-          </label>
-        </div>
-      </section>
-    </div>
-
-    <!-- RightRail -->
-    <aside class="page__rail">
-      <!-- Account -->
-      <section class="card card--gap-12">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">账号与大区</h2>
-            <p class="card__sub">当前登录的召唤师</p>
-          </div>
-        </header>
-
-        <div class="account">
-          <Avatar
-            :size="40"
-            :radius="11"
-            :initial="summoner.initial || '?'"
-            color="var(--blade-gradient)" />
-          <div class="account__info">
-            <span class="account__name">{{ accountName }}</span>
-            <span class="account__sub">{{ accountSub }}</span>
-          </div>
-          <button class="icon-btn" type="button" title="刷新账号" @click="refreshAccount">
-            <AppIcon name="refresh-cw" :size="15" />
-          </button>
-        </div>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">默认大区</h3>
-            <p class="row__desc">启动时自动选择的服务器</p>
-          </div>
-          <label class="select">
-            <span class="select__value">
-              {{ configStore.platformName.value || '未获取到大区' }}
-            </span>
-            <select v-model="platformValue" class="select__native">
-              <option value="" disabled>选择大区</option>
-              <optgroup v-for="group in platformGroups" :key="group.tag" :label="group.tag">
-                <option
-                  v-for="item in group.list"
-                  :key="`${group.tag}-${item.platformName}`"
-                  :value="`${item.platformId}|${item.platformName}`">
-                  {{ item.platformName }}
-                </option>
-              </optgroup>
-            </select>
-            <AppIcon name="chevron-down" :size="14" class="select__caret" />
-          </label>
-        </div>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">战绩数据来源</h3>
-            <p class="row__desc">本地 LCU 更快，OP.GG 数据更全</p>
-          </div>
-          <label class="select">
-            <span class="select__value">{{ currentDataSourceLabel }}</span>
-            <select v-model="dataSource" class="select__native">
-              <option v-for="item in DATA_SOURCE_OPTIONS" :key="item.value" :value="item.value">
-                {{ item.label }}
-              </option>
-            </select>
-            <AppIcon name="chevron-down" :size="14" class="select__caret" />
-          </label>
-        </div>
-      </section>
-
-      <!-- 权限与连接：设计稿里没有这张卡，用于承载 isElevated / gameInfo 的真实状态 -->
-      <section class="card card--gap-4">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">权限与连接</h2>
-            <p class="card__sub">客户端连接与系统权限</p>
-          </div>
-        </header>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">LCU 连接状态</h3>
-            <p class="row__desc">
-              {{ connected ? `已连接客户端 · 端口 ${configStore.appPort.value}` : '未连接客户端' }}
-            </p>
-          </div>
-          <span class="dot" :class="{ 'dot--off': !connected }" />
-        </div>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">管理员权限</h3>
-            <p class="row__desc">
-              {{ elevated ? '当前以管理员身份运行' : '客户端权限更高时需要管理员权限' }}
-            </p>
-          </div>
-          <span v-if="elevated" class="state">
-            <AppIcon name="circle-check" :size="14" class="state__icon" />
-            <span class="state__text">已开启</span>
-          </span>
-          <button v-else class="ghost-btn" type="button" @click="relaunchAsAdmin">
-            以管理员身份重启
-          </button>
-        </div>
-      </section>
-
-      <!-- DataCache -->
-      <section class="card card--gap-4">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">数据与缓存</h2>
-            <p class="card__sub">本地存储与更新策略</p>
-          </div>
-        </header>
-
-        <span class="card__gap" />
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">缓存占用</h3>
-            <p class="row__desc">战绩与图标缓存 {{ cacheSizeText }}</p>
-          </div>
-          <span
-            v-if="cacheNote"
-            class="cache-note"
-            :class="cacheNote.ok ? 'cache-note--ok' : 'cache-note--fail'">
-            {{ cacheNote.text }}
-          </span>
-          <button class="ghost-btn" type="button" :disabled="cacheClearing" @click="clearCache">
-            <AppIcon name="trash-2" :size="13" />
-            <span>清除</span>
-          </button>
-        </div>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">自动检查更新</h3>
-            <p class="row__desc">发现新版本时在托盘提示</p>
-          </div>
-          <button
-            class="switch"
-            :class="{ 'switch--on': autoCheckUpdate }"
-            type="button"
-            role="switch"
-            :aria-checked="autoCheckUpdate"
-            @click="autoCheckUpdate = !autoCheckUpdate">
-            <span class="switch__knob" />
-          </button>
-        </div>
-
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">数据刷新间隔</h3>
-            <p class="row__desc">战绩与榜单的自动拉取频率</p>
-          </div>
-          <label class="select">
-            <span class="select__value">{{ currentRefreshLabel }}</span>
-            <select v-model.number="refreshInterval" class="select__native">
-              <option
-                v-for="item in REFRESH_INTERVAL_OPTIONS"
+          <div class="row row--split">
+            <div class="row__text">
+              <h3 class="row__title">强调色</h3>
+              <p class="row__desc">用于按钮、选中态与关键数据</p>
+            </div>
+            <div class="swatches">
+              <button
+                v-for="item in ACCENTS"
                 :key="item.value"
-                :value="item.value">
-                {{ item.label }}
-              </option>
-            </select>
-            <AppIcon name="chevron-down" :size="14" class="select__caret" />
-          </label>
-        </div>
-      </section>
-
-      <!-- About -->
-      <section class="card card--gap-12">
-        <header class="card__head">
-          <div class="card__titles">
-            <h2 class="card__title">关于</h2>
-            <p class="card__sub">峡谷战报 · Rift Report</p>
+                class="swatch"
+                :class="{ 'swatch--active': accent === item.value }"
+                :style="{ background: item.color }"
+                type="button"
+                @click="accent = item.value">
+                <AppIcon
+                  v-if="accent === item.value"
+                  name="check"
+                  :size="14"
+                  class="swatch__check" />
+              </button>
+            </div>
           </div>
-        </header>
 
-        <div class="row row--rail">
-          <div class="row__text">
-            <h3 class="row__title">当前版本</h3>
-            <p class="row__desc">{{ versionText }}</p>
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">界面密度</h3>
+              <p class="row__desc">紧凑 = 更多数据，宽松 = 更大间距</p>
+            </div>
+            <span class="row__flex" />
+            <Segmented v-model="density" :options="DENSITY_OPTIONS" />
           </div>
-          <Chip tone="win" :text="UPDATE_STATUS_MOCK" />
-        </div>
-      </section>
-    </aside>
+
+          <div class="row row--last">
+            <div class="row__text">
+              <h3 class="row__title">窗口效果</h3>
+              <p class="row__desc">启用亚克力模糊与圆角边框</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': windowEffect }"
+              type="button"
+              role="switch"
+              :aria-checked="windowEffect"
+              @click="windowEffect = !windowEffect">
+              <span class="switch__knob" />
+            </button>
+          </div>
+        </section>
+
+        <!-- General -->
+        <section class="card card--gap-4">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">常规</h2>
+              <p class="card__sub">启动行为与语言</p>
+            </div>
+          </header>
+
+          <span class="card__gap" />
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">开机自动启动</h3>
+              <p class="row__desc">登录系统后自动在后台运行</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': launchAtLogin }"
+              type="button"
+              role="switch"
+              :aria-checked="launchAtLogin"
+              @click="launchAtLogin = !launchAtLogin">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">最小化到系统托盘</h3>
+              <p class="row__desc">关闭窗口时保留在托盘区，随时唤出</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': minimizeToTray }"
+              type="button"
+              role="switch"
+              :aria-checked="minimizeToTray"
+              @click="minimizeToTray = !minimizeToTray">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">关闭窗口时退出程序</h3>
+              <p class="row__desc">关闭即结束进程，不再驻留后台</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': quitOnClose }"
+              type="button"
+              role="switch"
+              :aria-checked="quitOnClose"
+              @click="quitOnClose = !quitOnClose">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">界面语言</h3>
+              <p class="row__desc">切换后需重启应用生效</p>
+            </div>
+            <span class="row__flex" />
+            <label class="select">
+              <span class="select__value">{{ currentLanguage }}</span>
+              <select v-model="language" class="select__native">
+                <option v-for="item in LANGUAGE_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+              <AppIcon name="chevron-down" :size="14" class="select__caret" />
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- RightRail -->
+      <aside class="page__rail">
+        <!-- Account -->
+        <section class="card card--gap-12">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">账号与大区</h2>
+              <p class="card__sub">当前登录的召唤师</p>
+            </div>
+          </header>
+
+          <div class="account">
+            <Avatar
+              :size="40"
+              :radius="11"
+              :initial="summoner.initial || '?'"
+              color="var(--blade-gradient)" />
+            <div class="account__info">
+              <span class="account__name">{{ accountName }}</span>
+              <span class="account__sub">{{ accountSub }}</span>
+            </div>
+            <button class="icon-btn" type="button" title="刷新账号" @click="refreshAccount">
+              <AppIcon name="refresh-cw" :size="15" />
+            </button>
+          </div>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">默认大区</h3>
+              <p class="row__desc">启动时自动选择的服务器</p>
+            </div>
+            <label class="select">
+              <span class="select__value">
+                {{ configStore.platformName.value || '未获取到大区' }}
+              </span>
+              <select v-model="platformValue" class="select__native">
+                <option value="" disabled>选择大区</option>
+                <optgroup v-for="group in platformGroups" :key="group.tag" :label="group.tag">
+                  <option
+                    v-for="item in group.list"
+                    :key="`${group.tag}-${item.platformName}`"
+                    :value="`${item.platformId}|${item.platformName}`">
+                    {{ item.platformName }}
+                  </option>
+                </optgroup>
+              </select>
+              <AppIcon name="chevron-down" :size="14" class="select__caret" />
+            </label>
+          </div>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">战绩数据来源</h3>
+              <p class="row__desc">本地 LCU 更快，OP.GG 数据更全</p>
+            </div>
+            <label class="select">
+              <span class="select__value">{{ currentDataSourceLabel }}</span>
+              <select v-model="dataSource" class="select__native">
+                <option v-for="item in DATA_SOURCE_OPTIONS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+              <AppIcon name="chevron-down" :size="14" class="select__caret" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 权限与连接：设计稿里没有这张卡，用于承载 isElevated / gameInfo 的真实状态 -->
+        <section class="card card--gap-4">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">权限与连接</h2>
+              <p class="card__sub">客户端连接与系统权限</p>
+            </div>
+          </header>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">LCU 连接状态</h3>
+              <p class="row__desc">
+                {{
+                  connected ? `已连接客户端 · 端口 ${configStore.appPort.value}` : '未连接客户端'
+                }}
+              </p>
+            </div>
+            <span class="dot" :class="{ 'dot--off': !connected }" />
+          </div>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">管理员权限</h3>
+              <p class="row__desc">
+                {{ elevated ? '当前以管理员身份运行' : '客户端权限更高时需要管理员权限' }}
+              </p>
+            </div>
+            <span v-if="elevated" class="state">
+              <AppIcon name="circle-check" :size="14" class="state__icon" />
+              <span class="state__text">已开启</span>
+            </span>
+            <button v-else class="ghost-btn" type="button" @click="relaunchAsAdmin">
+              以管理员身份重启
+            </button>
+          </div>
+        </section>
+
+        <!-- DataCache -->
+        <section class="card card--gap-4">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">数据与缓存</h2>
+              <p class="card__sub">本地存储与更新策略</p>
+            </div>
+          </header>
+
+          <span class="card__gap" />
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">缓存占用</h3>
+              <p class="row__desc">战绩与图标缓存 {{ cacheSizeText }}</p>
+            </div>
+            <span
+              v-if="cacheNote"
+              class="cache-note"
+              :class="cacheNote.ok ? 'cache-note--ok' : 'cache-note--fail'">
+              {{ cacheNote.text }}
+            </span>
+            <button class="ghost-btn" type="button" :disabled="cacheClearing" @click="clearCache">
+              <AppIcon name="trash-2" :size="13" />
+              <span>清除</span>
+            </button>
+          </div>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">自动检查更新</h3>
+              <p class="row__desc">发现新版本时在托盘提示</p>
+            </div>
+            <button
+              class="switch"
+              :class="{ 'switch--on': autoCheckUpdate }"
+              type="button"
+              role="switch"
+              :aria-checked="autoCheckUpdate"
+              @click="autoCheckUpdate = !autoCheckUpdate">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">数据刷新间隔</h3>
+              <p class="row__desc">战绩与榜单的自动拉取频率</p>
+            </div>
+            <label class="select">
+              <span class="select__value">{{ currentRefreshLabel }}</span>
+              <select v-model.number="refreshInterval" class="select__native">
+                <option
+                  v-for="item in REFRESH_INTERVAL_OPTIONS"
+                  :key="item.value"
+                  :value="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+              <AppIcon name="chevron-down" :size="14" class="select__caret" />
+            </label>
+          </div>
+        </section>
+
+        <!-- About -->
+        <section class="card card--gap-12">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">关于</h2>
+              <p class="card__sub">峡谷战报 · Rift Report</p>
+            </div>
+          </header>
+
+          <div class="row row--rail">
+            <div class="row__text">
+              <h3 class="row__title">当前版本</h3>
+              <p class="row__desc">{{ versionText }}</p>
+            </div>
+            <Chip tone="win" :text="UPDATE_STATUS_MOCK" />
+          </div>
+        </section>
+      </aside>
+    </template>
   </div>
 </template>
 
@@ -591,6 +634,11 @@ const currentDataSourceLabel = computed(
   display: flex;
   gap: 20px;
   min-width: 0;
+}
+/* 未连接态（设计稿 D6h8C）：整页只剩一张状态卡，撑满内容区宽度 */
+.page--status {
+  flex-direction: column;
+  gap: 16px;
 }
 .page__left {
   flex: 1;

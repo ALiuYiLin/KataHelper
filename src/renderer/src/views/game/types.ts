@@ -5,6 +5,7 @@
  * `ChampSelect*` 的字段全部可选（见 `types/lcu.ts` 的说明），缺字段时这里会降级成
  * 占位文案（如「未知玩家」「未定级」），组件拿到的一定是可直接渲染的值。
  */
+import type { PartyAssignment } from './mock'
 
 /** 英雄展示项（选人槽位 / 禁用槽位） */
 export interface ChampView {
@@ -36,6 +37,11 @@ export interface PlayerView {
   championLocked?: boolean
   /** 召唤师头像（profileIconId + DDragon） */
   profileIcon?: string
+  /**
+   * 开黑组队（v2：头像左上角 15×15 角标 + 整行组队色打底）。
+   * `undefined` = 无标记（单排 / 未知玩家）。数据源见 ./mock.ts 顶部的 TODO。
+   */
+  party?: PartyAssignment
 }
 
 export interface TeamView {

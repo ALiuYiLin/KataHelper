@@ -25,6 +25,16 @@ function slotInitial(player: PlayerView): string {
   return player.pick?.initial || player.name.slice(0, 1) || '?'
 }
 
+/**
+ * 组队色（v2）：角标 = `var(--party-N-solid)` 实底（tokens.css，设计稿 `$party-N-solid` 的悬空引用已补上），
+ * 整行打底 = `var(--party-N-bg)`（半透明）。两项都走 tokens，无标记的玩家两样都没有。
+ */
+function partyStyle(player: PlayerView): Record<string, string> | undefined {
+  const party = player.party
+  if (!party) return undefined
+  return { '--party-solid': party.solid, '--party-row-bg': party.bg }
+}
+
 const bans = computed(() => props.team.bans)
 /** 设计稿里禁选方块只显示首字，悬停时给出完整英雄名 */
 const hoveredBan = ref(-1)
@@ -45,7 +55,8 @@ const hoveredBan = ref(-1)
         v-for="player in team.players"
         :key="player.key"
         class="player"
-        :class="{ 'player--me': player.me }">
+        :class="{ 'player--me': player.me, 'player--party': !!player.party }"
+        :style="partyStyle(player)">
         <div class="player__slot">
           <Avatar
             :size="44"
@@ -54,6 +65,8 @@ const hoveredBan = ref(-1)
             :src="slotIcon(player)"
             color="var(--slot)"
             :alt="player.name" />
+          <!-- 开黑角标（v2）：头像左上角 15×15，实底 + 组号；无标记的玩家不渲染 -->
+          <span v-if="player.party" class="player__party">{{ player.party.id }}</span>
           <span class="player__order">{{ player.order }}</span>
         </div>
 
@@ -61,8 +74,7 @@ const hoveredBan = ref(-1)
           <div class="player__name-row">
             <span class="player__name">{{ player.name }}</span>
             <span v-if="player.me" class="player__tag player__tag--me">你</span>
-            <!-- TODO(数据源): 设计稿里队友的「组队」标签需要大厅 / party 数据，
-                 champ-select 会话里没有 partyId（只能看到 cellId/puuid），等接 /lol-lobby 后再补 -->
+            <!-- v2：行内不再有「组队N」文字标签，分组只由整行打底 + 头像左上角角标表达 -->
           </div>
           <div class="player__rank-row">
             <span class="player__rank">{{ player.rank }}</span>
@@ -189,8 +201,13 @@ const hoveredBan = ref(-1)
   border: 1px solid var(--border);
   min-width: 0;
 }
+/* 整行组队色打底（v2）：设计稿 Player 节点的 $party-N-bg，来自 --party-N-bg */
+.player--party {
+  background: var(--party-row-bg, var(--bg-elevated));
+}
+/* 「你」的整行高亮优先于组队色；未开黑时 --party-row-bg 无值 → 落到 --blade-soft */
 .player--me {
-  background: var(--blade-soft);
+  background: var(--party-row-bg, var(--blade-soft));
   border-color: var(--blade);
 }
 .player__slot {
@@ -198,6 +215,25 @@ const hoveredBan = ref(-1)
   flex: none;
   width: 44px;
   height: 44px;
+}
+/* 头像左上角 15×15 角标：实底 + 组号（设计稿 PartyBadge @0,0，cornerRadius=5，字号 9 加粗白字） */
+.player__party {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  background: var(--party-solid, var(--bg-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
 }
 .player__order {
   position: absolute;

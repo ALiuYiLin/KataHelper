@@ -16,7 +16,9 @@
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import GlassCard from '@renderer/components/ui/GlassCard.vue'
+import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import { useConfigStore } from '@renderer/store/config'
+import { useConnection } from '@renderer/utils/connection'
 
 /** 直接复用 preload 暴露的返回类型，避免跨进程 import main 的实现 */
 type GameInfoResult = Awaited<ReturnType<typeof window.api.gameInfo>>
@@ -186,183 +188,218 @@ onMounted(async () => {
   elevated.value = await window.api.isElevated()
   await refreshConnection()
 })
+
+/* ---------------- 未连接态（设计稿 D6h8C） ---------------- */
+
+/**
+ * 全局自动连接的 LCU 状态（`utils/connection`）。本页上面那套 `connection` / `connected`
+ * 是页面自己的探测结果，保留不动，这里用 `lcuConnected` 区分。
+ * 未连接时整页只显示状态卡：本页 8 条规则都基于 LCU 事件，连不上就没有意义。
+ * `lcuChecking`（正在发现客户端）走加载态，避免刚启动就报「未检测到客户端」。
+ */
+const {
+  connected: lcuConnected,
+  checking: lcuChecking,
+  error: lcuError,
+  reconnect,
+  pickInstallPath
+} = useConnection()
+
+/** StatusCard 抛出的动作 key：reconnect / pick-path（其余 key 本页没有） */
+async function onStatusAction(key: string): Promise<void> {
+  if (key === 'reconnect') await reconnect()
+  if (key === 'pick-path') await pickInstallPath()
+}
 </script>
 
 <template>
-  <div class="page">
-    <div class="page__left">
-      <!-- MasterCard -->
-      <section class="master">
-        <div class="master__icon">
-          <AppIcon name="zap" :size="20" />
-        </div>
-        <div class="master__text">
-          <span class="master__title">自动化助手</span>
-          <span class="master__sub">
-            已启用 {{ enabledCount }} / {{ totalCount }} 项规则 · 基于 LCU 事件实时触发
-            <span class="master__divider">·</span>
-            <span class="master__authority">{{ authorityText }}</span>
-            <button
-              v-if="!elevated"
-              class="master__elevate"
-              type="button"
-              :disabled="relaunching"
-              @click="relaunchElevated">
-              以管理员身份重启
-            </button>
-          </span>
-        </div>
-        <span class="master__label">总开关</span>
-        <button
-          class="toggle toggle--master"
-          :class="{ 'toggle--on': masterEnabled }"
-          type="button"
-          role="switch"
-          :aria-checked="masterEnabled"
-          aria-label="总开关"
-          @click="masterEnabled = !masterEnabled">
-          <span class="toggle__knob" />
-        </button>
-      </section>
+  <div class="page" :class="{ 'page--status': !lcuConnected }">
+    <!-- 未连接态（设计稿 D6h8C）：整页覆盖，下面的规则卡片与右栏不渲染 -->
+    <StatusCard
+      v-if="!lcuConnected"
+      :state="lcuChecking ? 'loading' : 'disconnected'"
+      :sub="lcuError || undefined"
+      @action="onStatusAction" />
 
-      <!-- AutoGrid：两列 × 4 条规则 -->
-      <div class="grid">
-        <div class="grid__column">
-          <article
-            v-for="rule in RULES.slice(0, 4)"
-            :key="rule.id"
-            class="rule"
-            :class="{ 'rule--on': rule.enabled && masterEnabled }">
-            <header class="rule__head">
-              <div class="rule__icon" :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
-                <AppIcon :name="rule.icon" :size="17" />
-              </div>
-              <div class="rule__titles">
-                <span
-                  class="rule__title"
-                  :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
-                  {{ rule.title }}
-                </span>
-                <span
-                  class="rule__state"
-                  :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
-                  {{ rule.enabled && masterEnabled ? '已启用' : '已关闭' }}
-                </span>
-              </div>
+    <template v-else>
+      <div class="page__left">
+        <!-- MasterCard -->
+        <section class="master">
+          <div class="master__icon">
+            <AppIcon name="zap" :size="20" />
+          </div>
+          <div class="master__text">
+            <span class="master__title">自动化助手</span>
+            <span class="master__sub">
+              已启用 {{ enabledCount }} / {{ totalCount }} 项规则 · 基于 LCU 事件实时触发
+              <span class="master__divider">·</span>
+              <span class="master__authority">{{ authorityText }}</span>
               <button
-                class="toggle"
-                :class="{ 'toggle--on': rule.enabled && masterEnabled }"
+                v-if="!elevated"
+                class="master__elevate"
                 type="button"
-                role="switch"
-                :aria-checked="rule.enabled && masterEnabled"
-                :aria-label="rule.title"
-                :disabled="!masterEnabled"
-                @click="toggleRule(rule)">
-                <span class="toggle__knob" />
+                :disabled="relaunching"
+                @click="relaunchElevated">
+                以管理员身份重启
               </button>
-            </header>
-            <p class="rule__desc">{{ rule.desc }}</p>
-            <div class="rule__config">
-              <AppIcon name="settings-2" :size="11" />
-              <span class="rule__config-text">{{ rule.config }}</span>
-            </div>
-          </article>
-        </div>
+            </span>
+          </div>
+          <span class="master__label">总开关</span>
+          <button
+            class="toggle toggle--master"
+            :class="{ 'toggle--on': masterEnabled }"
+            type="button"
+            role="switch"
+            :aria-checked="masterEnabled"
+            aria-label="总开关"
+            @click="masterEnabled = !masterEnabled">
+            <span class="toggle__knob" />
+          </button>
+        </section>
 
-        <div class="grid__column">
-          <article
-            v-for="rule in RULES.slice(4)"
-            :key="rule.id"
-            class="rule"
-            :class="{ 'rule--on': rule.enabled && masterEnabled }">
-            <header class="rule__head">
-              <div class="rule__icon" :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
-                <AppIcon :name="rule.icon" :size="17" />
+        <!-- AutoGrid：两列 × 4 条规则 -->
+        <div class="grid">
+          <div class="grid__column">
+            <article
+              v-for="rule in RULES.slice(0, 4)"
+              :key="rule.id"
+              class="rule"
+              :class="{ 'rule--on': rule.enabled && masterEnabled }">
+              <header class="rule__head">
+                <div
+                  class="rule__icon"
+                  :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
+                  <AppIcon :name="rule.icon" :size="17" />
+                </div>
+                <div class="rule__titles">
+                  <span
+                    class="rule__title"
+                    :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
+                    {{ rule.title }}
+                  </span>
+                  <span
+                    class="rule__state"
+                    :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
+                    {{ rule.enabled && masterEnabled ? '已启用' : '已关闭' }}
+                  </span>
+                </div>
+                <button
+                  class="toggle"
+                  :class="{ 'toggle--on': rule.enabled && masterEnabled }"
+                  type="button"
+                  role="switch"
+                  :aria-checked="rule.enabled && masterEnabled"
+                  :aria-label="rule.title"
+                  :disabled="!masterEnabled"
+                  @click="toggleRule(rule)">
+                  <span class="toggle__knob" />
+                </button>
+              </header>
+              <p class="rule__desc">{{ rule.desc }}</p>
+              <div class="rule__config">
+                <AppIcon name="settings-2" :size="11" />
+                <span class="rule__config-text">{{ rule.config }}</span>
               </div>
-              <div class="rule__titles">
-                <span
-                  class="rule__title"
-                  :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
-                  {{ rule.title }}
-                </span>
-                <span
-                  class="rule__state"
-                  :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
-                  {{ rule.enabled && masterEnabled ? '已启用' : '已关闭' }}
-                </span>
+            </article>
+          </div>
+
+          <div class="grid__column">
+            <article
+              v-for="rule in RULES.slice(4)"
+              :key="rule.id"
+              class="rule"
+              :class="{ 'rule--on': rule.enabled && masterEnabled }">
+              <header class="rule__head">
+                <div
+                  class="rule__icon"
+                  :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
+                  <AppIcon :name="rule.icon" :size="17" />
+                </div>
+                <div class="rule__titles">
+                  <span
+                    class="rule__title"
+                    :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
+                    {{ rule.title }}
+                  </span>
+                  <span
+                    class="rule__state"
+                    :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
+                    {{ rule.enabled && masterEnabled ? '已启用' : '已关闭' }}
+                  </span>
+                </div>
+                <button
+                  class="toggle"
+                  :class="{ 'toggle--on': rule.enabled && masterEnabled }"
+                  type="button"
+                  role="switch"
+                  :aria-checked="rule.enabled && masterEnabled"
+                  :aria-label="rule.title"
+                  :disabled="!masterEnabled"
+                  @click="toggleRule(rule)">
+                  <span class="toggle__knob" />
+                </button>
+              </header>
+              <p class="rule__desc">{{ rule.desc }}</p>
+              <div class="rule__config">
+                <AppIcon name="settings-2" :size="11" />
+                <span class="rule__config-text">{{ rule.config }}</span>
               </div>
-              <button
-                class="toggle"
-                :class="{ 'toggle--on': rule.enabled && masterEnabled }"
-                type="button"
-                role="switch"
-                :aria-checked="rule.enabled && masterEnabled"
-                :aria-label="rule.title"
-                :disabled="!masterEnabled"
-                @click="toggleRule(rule)">
-                <span class="toggle__knob" />
-              </button>
-            </header>
-            <p class="rule__desc">{{ rule.desc }}</p>
-            <div class="rule__config">
-              <AppIcon name="settings-2" :size="11" />
-              <span class="rule__config-text">{{ rule.config }}</span>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- RightRail -->
-    <aside class="page__rail">
-      <GlassCard :padding="18" :gap="10">
-        <div class="card-head">
-          <span class="card-head__title">快捷键</span>
-          <span class="card-head__spacer" />
-          <span class="card-head__sub">全局生效</span>
-        </div>
+      <!-- RightRail -->
+      <aside class="page__rail">
+        <GlassCard :padding="18" :gap="10">
+          <div class="card-head">
+            <span class="card-head__title">快捷键</span>
+            <span class="card-head__spacer" />
+            <span class="card-head__sub">全局生效</span>
+          </div>
 
-        <div v-for="hotkey in HOTKEYS" :key="hotkey.label" class="hotkey">
-          <span class="hotkey__label">{{ hotkey.label }}</span>
-          <span class="hotkey__spacer" />
-          <span class="hotkey__key">{{ hotkey.keys }}</span>
-        </div>
-      </GlassCard>
+          <div v-for="hotkey in HOTKEYS" :key="hotkey.label" class="hotkey">
+            <span class="hotkey__label">{{ hotkey.label }}</span>
+            <span class="hotkey__spacer" />
+            <span class="hotkey__key">{{ hotkey.keys }}</span>
+          </div>
+        </GlassCard>
 
-      <GlassCard class="log-card" :padding="18" :gap="10">
-        <template #header>
-          <span class="card-head__title">运行日志</span>
-          <span class="card-head__spacer" />
-          <button
-            class="card-head__action"
-            type="button"
-            :disabled="probing"
-            @click="refreshConnection">
-            {{ probing ? '检测中' : '重新检测' }}
-          </button>
-        </template>
+        <GlassCard class="log-card" :padding="18" :gap="10">
+          <template #header>
+            <span class="card-head__title">运行日志</span>
+            <span class="card-head__spacer" />
+            <button
+              class="card-head__action"
+              type="button"
+              :disabled="probing"
+              @click="refreshConnection">
+              {{ probing ? '检测中' : '重新检测' }}
+            </button>
+          </template>
 
-        <!-- 连接 / 权限：真实数据 -->
-        <div class="status">
-          <span class="status__dot" :class="{ 'status__dot--off': !connected }" />
-          <span class="status__text">{{ connected ? '已连接客户端' : '未连接客户端' }}</span>
-          <span class="status__meta">
-            {{
-              configStore.appPort.value
-                ? `LCU · 端口 ${configStore.appPort.value}`
-                : 'LCU · 未获取端口'
-            }}
-          </span>
-        </div>
-        <p v-if="connection?.error" class="status__error">{{ connection.error }}</p>
+          <!-- 连接 / 权限：真实数据 -->
+          <div class="status">
+            <span class="status__dot" :class="{ 'status__dot--off': !connected }" />
+            <span class="status__text">{{ connected ? '已连接客户端' : '未连接客户端' }}</span>
+            <span class="status__meta">
+              {{
+                configStore.appPort.value
+                  ? `LCU · 端口 ${configStore.appPort.value}`
+                  : 'LCU · 未获取端口'
+              }}
+            </span>
+          </div>
+          <p v-if="connection?.error" class="status__error">{{ connection.error }}</p>
 
-        <div v-for="(entry, index) in ACTIVITY_LOG" :key="index" class="log">
-          <span class="log__dot" :class="`log__dot--${entry.tone}`" />
-          <span class="log__text">{{ entry.text }}</span>
-          <span class="log__time">{{ entry.time }}</span>
-        </div>
-      </GlassCard>
-    </aside>
+          <div v-for="(entry, index) in ACTIVITY_LOG" :key="index" class="log">
+            <span class="log__dot" :class="`log__dot--${entry.tone}`" />
+            <span class="log__text">{{ entry.text }}</span>
+            <span class="log__time">{{ entry.time }}</span>
+          </div>
+        </GlassCard>
+      </aside>
+    </template>
   </div>
 </template>
 
@@ -376,6 +413,11 @@ onMounted(async () => {
   min-width: 0;
   min-height: 0;
   height: calc(100vh - var(--topbar-h) - 48px);
+}
+/* 未连接态（设计稿 D6h8C）：整页只剩一张状态卡，撑满内容区宽度 */
+.page--status {
+  flex-direction: column;
+  gap: 16px;
 }
 .page__left {
   flex: 1;

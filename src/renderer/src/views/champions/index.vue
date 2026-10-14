@@ -6,11 +6,13 @@ import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import IconButton from '@renderer/components/ui/IconButton.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
+import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import { useChampionStore } from '@renderer/store/champion'
 import { useGameStore } from '@renderer/store/game'
 import type { LolChampionMastery } from '@renderer/types/lcu'
 import { getChampionIconUrl } from '@renderer/utils'
+import { useConnectedEffect, useConnection } from '@renderer/utils/connection'
 import { groupNumber } from '@renderer/utils/format'
 
 /** DDragon 英雄条目（championStore.champions 推断出来是 {}，这里收窄成用得到的字段） */
@@ -455,8 +457,7 @@ watch(role, () => {
 })
 
 onMounted(async () => {
-  // 熟练度与英雄名单无关，先取（未连接客户端时静默留空）
-  void loadMastery()
+  // 熟练度需要 LCU，交给下面的 useConnectedEffect（等自动连接就绪再拉）
   if (Object.keys(champions.value).length) return
   // 没走过 /connect 就进这个页面时补一次 DDragon 英雄名单，失败就保持设计稿兜底文案
   try {
@@ -470,153 +471,182 @@ onMounted(async () => {
     // 未连接客户端 / 无网络：英雄名与首字用设计稿兜底，头像留空
   }
 })
+
+/* ---------------- 未连接态（设计稿 D6h8C） ---------------- */
+
+/**
+ * LCU 未连接时整页只显示状态卡：本页的熟练度、头像都要连上客户端 / DDragon 才有值。
+ * `checking`（正在发现客户端）走加载态，避免刚启动就报「未检测到客户端」。
+ */
+const { connected, checking, error, reconnect, pickInstallPath } = useConnection()
+
+// 熟练度只能在连上之后拉：页面会在自动连接完成之前就 mount，
+// 这时候 appPort 还是 null，直接请求必然失败（见 utils/connection.ts）
+useConnectedEffect(loadMastery)
+
+/** StatusCard 抛出的动作 key：reconnect / pick-path（其余 key 本页没有） */
+async function onStatusAction(key: string): Promise<void> {
+  if (key === 'reconnect') await reconnect()
+  if (key === 'pick-path') await pickInstallPath()
+}
 </script>
 
 <template>
-  <div class="page">
-    <!-- VersionSummary -->
-    <section class="version">
-      <div class="version__badge">
-        <span class="version__badge-label">当前版本</span>
-        <span class="version__badge-value">{{ versionText }}</span>
-      </div>
-      <template v-for="(metric, index) in summaryMetrics" :key="metric.label">
-        <span v-if="index" class="version__sep" />
-        <div class="version__metric">
-          <span class="version__metric-label">{{ metric.label }}</span>
-          <span
-            class="version__metric-value"
-            :class="{ 'version__metric-value--muted': metric.muted }">
-            {{ metric.value }}
-          </span>
+  <div class="page" :class="{ 'page--status': !connected }">
+    <!-- 未连接态（设计稿 D6h8C）：整页覆盖，下面的梯队表不渲染 -->
+    <StatusCard
+      v-if="!connected"
+      :state="checking ? 'loading' : 'disconnected'"
+      :sub="error || undefined"
+      @action="onStatusAction" />
+
+    <template v-else>
+      <!-- VersionSummary -->
+      <section class="version">
+        <div class="version__badge">
+          <span class="version__badge-label">当前版本</span>
+          <span class="version__badge-value">{{ versionText }}</span>
         </div>
-      </template>
-    </section>
-
-    <!-- FilterBar -->
-    <div class="filters">
-      <div class="filters__roles">
-        <Segmented v-model="role" :options="ROLE_FILTERS" />
-      </div>
-      <span class="filters__spacer" />
-      <button class="filter-chip" type="button">
-        <AppIcon name="shield" :size="14" />
-        <span class="filter-chip__label">段位</span>
-        <span class="filter-chip__value">钻石+</span>
-        <AppIcon name="chevron-down" :size="13" />
-      </button>
-      <button class="filter-chip" type="button">
-        <AppIcon name="arrow-down-wide-narrow" :size="14" />
-        <span class="filter-chip__label">排序</span>
-        <span class="filter-chip__value">胜率</span>
-        <AppIcon name="chevron-down" :size="13" />
-      </button>
-      <button class="filter-chip" type="button">
-        <AppIcon name="calendar" :size="14" />
-        <span class="filter-chip__label">周期</span>
-        <span class="filter-chip__value">7 天</span>
-        <AppIcon name="chevron-down" :size="13" />
-      </button>
-    </div>
-
-    <!-- TierTable -->
-    <section class="table">
-      <header class="table__head">
-        <span class="table__th col--rank col--center">排名</span>
-        <span class="table__th col--champ">英雄</span>
-        <span class="table__th col--role">位置</span>
-        <span class="table__th col--tier col--center">梯队</span>
-        <span class="table__th col--num col--right">胜率</span>
-        <span class="table__th col--num col--right">登场率</span>
-        <span class="table__th col--num col--right">禁用率</span>
-        <span class="table__th col--games col--right">对局数</span>
-        <span class="table__th col--spark col--right">近 7 日</span>
-      </header>
-
-      <div class="table__body">
-        <div v-for="row in pageRows" :key="row.key" class="tier-row">
-          <div class="tier-row__rank col--rank">
-            <span v-if="row.rank <= 3" class="rank-badge" :class="`rank-badge--${row.rank}`">
-              {{ row.rank }}
-            </span>
-            <span v-else class="rank-text tnum">{{ row.rank }}</span>
-          </div>
-
-          <div class="tier-row__champ col--champ">
-            <Avatar
-              :size="38"
-              :radius="11"
-              :initial="row.initial"
-              :src="row.icon"
-              :alt="row.name" />
-            <div class="tier-row__names">
-              <span class="tier-row__name">{{ row.name }}</span>
-              <span class="tier-row__title">{{ row.title }}</span>
-            </div>
-            <!-- 真实数据：LCU 熟练度（DDragon key 对齐 championId），不新增列，见下方 @container 说明 -->
-            <span v-if="row.mastery" class="mastery">
-              <span class="mastery__level">Lv.{{ row.mastery.level }}</span>
-              <span class="mastery__points tnum">{{ row.mastery.points }}</span>
-            </span>
-          </div>
-
-          <div class="tier-row__role col--role">
-            <span class="role-chip" :class="`role-chip--${row.roleKey}`">{{ row.roleLabel }}</span>
-          </div>
-
-          <div class="tier-row__tier col--tier">
-            <span class="tier-badge" :class="`tier-badge--${row.tier.toLowerCase()}`">
-              {{ row.tier }}
-            </span>
-          </div>
-
-          <div class="tier-row__num col--num">
-            <span class="row-wr tnum">{{ row.winRate }}</span>
+        <template v-for="(metric, index) in summaryMetrics" :key="metric.label">
+          <span v-if="index" class="version__sep" />
+          <div class="version__metric">
+            <span class="version__metric-label">{{ metric.label }}</span>
             <span
-              class="row-delta tnum"
-              :class="row.deltaWin ? 'row-delta--win' : 'row-delta--loss'">
-              {{ row.delta }}
+              class="version__metric-value"
+              :class="{ 'version__metric-value--muted': metric.muted }">
+              {{ metric.value }}
             </span>
           </div>
+        </template>
+      </section>
 
-          <div class="tier-row__num col--num">
-            <span class="tnum">{{ row.pickRate }}</span>
-          </div>
-          <div class="tier-row__num col--num">
-            <span class="tnum">{{ row.banRate }}</span>
-          </div>
-          <div class="tier-row__num col--games">
-            <span class="tnum">{{ row.games }}</span>
-          </div>
-
-          <div class="tier-row__spark col--spark">
-            <span
-              v-for="(bar, index) in row.spark"
-              :key="index"
-              class="spark-bar"
-              :style="{ height: `${bar}px`, opacity: 0.35 + index * 0.13 }" />
-          </div>
+      <!-- FilterBar -->
+      <div class="filters">
+        <div class="filters__roles">
+          <Segmented v-model="role" :options="ROLE_FILTERS" />
         </div>
-
-        <p v-if="!pageRows.length" class="table__empty">当前没有符合条件的英雄</p>
-      </div>
-
-      <footer class="table__foot">
-        <span class="table__info">{{ rangeText }}</span>
-        <span class="table__spacer" />
-        <IconButton icon="chevron-left" :size="30" :icon-size="15" @click="goPage(page - 1)" />
-        <button
-          v-for="item in visiblePages"
-          :key="item"
-          class="page-btn tnum"
-          :class="{ 'page-btn--active': item === page }"
-          type="button"
-          @click="goPage(item)">
-          {{ item }}
+        <span class="filters__spacer" />
+        <button class="filter-chip" type="button">
+          <AppIcon name="shield" :size="14" />
+          <span class="filter-chip__label">段位</span>
+          <span class="filter-chip__value">钻石+</span>
+          <AppIcon name="chevron-down" :size="13" />
         </button>
-        <IconButton icon="chevron-right" :size="30" :icon-size="15" @click="goPage(page + 1)" />
-      </footer>
-    </section>
+        <button class="filter-chip" type="button">
+          <AppIcon name="arrow-down-wide-narrow" :size="14" />
+          <span class="filter-chip__label">排序</span>
+          <span class="filter-chip__value">胜率</span>
+          <AppIcon name="chevron-down" :size="13" />
+        </button>
+        <button class="filter-chip" type="button">
+          <AppIcon name="calendar" :size="14" />
+          <span class="filter-chip__label">周期</span>
+          <span class="filter-chip__value">7 天</span>
+          <AppIcon name="chevron-down" :size="13" />
+        </button>
+      </div>
+
+      <!-- TierTable -->
+      <section class="table">
+        <header class="table__head">
+          <span class="table__th col--rank col--center">排名</span>
+          <span class="table__th col--champ">英雄</span>
+          <span class="table__th col--role">位置</span>
+          <span class="table__th col--tier col--center">梯队</span>
+          <span class="table__th col--num col--right">胜率</span>
+          <span class="table__th col--num col--right">登场率</span>
+          <span class="table__th col--num col--right">禁用率</span>
+          <span class="table__th col--games col--right">对局数</span>
+          <span class="table__th col--spark col--right">近 7 日</span>
+        </header>
+
+        <div class="table__body">
+          <div v-for="row in pageRows" :key="row.key" class="tier-row">
+            <div class="tier-row__rank col--rank">
+              <span v-if="row.rank <= 3" class="rank-badge" :class="`rank-badge--${row.rank}`">
+                {{ row.rank }}
+              </span>
+              <span v-else class="rank-text tnum">{{ row.rank }}</span>
+            </div>
+
+            <div class="tier-row__champ col--champ">
+              <Avatar
+                :size="38"
+                :radius="11"
+                :initial="row.initial"
+                :src="row.icon"
+                :alt="row.name" />
+              <div class="tier-row__names">
+                <span class="tier-row__name">{{ row.name }}</span>
+                <span class="tier-row__title">{{ row.title }}</span>
+              </div>
+              <!-- 真实数据：LCU 熟练度（DDragon key 对齐 championId），不新增列，见下方 @container 说明 -->
+              <span v-if="row.mastery" class="mastery">
+                <span class="mastery__level">Lv.{{ row.mastery.level }}</span>
+                <span class="mastery__points tnum">{{ row.mastery.points }}</span>
+              </span>
+            </div>
+
+            <div class="tier-row__role col--role">
+              <span class="role-chip" :class="`role-chip--${row.roleKey}`">
+                {{ row.roleLabel }}
+              </span>
+            </div>
+
+            <div class="tier-row__tier col--tier">
+              <span class="tier-badge" :class="`tier-badge--${row.tier.toLowerCase()}`">
+                {{ row.tier }}
+              </span>
+            </div>
+
+            <div class="tier-row__num col--num">
+              <span class="row-wr tnum">{{ row.winRate }}</span>
+              <span
+                class="row-delta tnum"
+                :class="row.deltaWin ? 'row-delta--win' : 'row-delta--loss'">
+                {{ row.delta }}
+              </span>
+            </div>
+
+            <div class="tier-row__num col--num">
+              <span class="tnum">{{ row.pickRate }}</span>
+            </div>
+            <div class="tier-row__num col--num">
+              <span class="tnum">{{ row.banRate }}</span>
+            </div>
+            <div class="tier-row__num col--games">
+              <span class="tnum">{{ row.games }}</span>
+            </div>
+
+            <div class="tier-row__spark col--spark">
+              <span
+                v-for="(bar, index) in row.spark"
+                :key="index"
+                class="spark-bar"
+                :style="{ height: `${bar}px`, opacity: 0.35 + index * 0.13 }" />
+            </div>
+          </div>
+
+          <p v-if="!pageRows.length" class="table__empty">当前没有符合条件的英雄</p>
+        </div>
+
+        <footer class="table__foot">
+          <span class="table__info">{{ rangeText }}</span>
+          <span class="table__spacer" />
+          <IconButton icon="chevron-left" :size="30" :icon-size="15" @click="goPage(page - 1)" />
+          <button
+            v-for="item in visiblePages"
+            :key="item"
+            class="page-btn tnum"
+            :class="{ 'page-btn--active': item === page }"
+            type="button"
+            @click="goPage(item)">
+            {{ item }}
+          </button>
+          <IconButton icon="chevron-right" :size="30" :icon-size="15" @click="goPage(page + 1)" />
+        </footer>
+      </section>
+    </template>
   </div>
 </template>
 
@@ -629,6 +659,11 @@ onMounted(async () => {
   flex-direction: column;
   /* 设计稿 Content: gap 14 */
   gap: 14px;
+}
+/* 未连接态（设计稿 D6h8C）：整页只剩一张状态卡，撑满内容区宽度 */
+.page--status {
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* ---------- VersionSummary ---------- */

@@ -80,6 +80,14 @@
   --party-3-fg: #c79bff;
   --party-4-bg: #e8a93c2e;
   --party-4-fg: #f0c178;
+  /*
+   * 实底组队色：设计稿节点里引用的是 `$party-N-solid`，但 .pen 的 variables 里**并没有定义**它们，
+   * 取值来自 DESIGN/todo.md §四（靛蓝 / 青绿 / 紫罗兰 / 琥珀）。选人页的 15×15 组队角标用它。
+   */
+  --party-1-solid: #5b6ef5;
+  --party-2-solid: #33ae93;
+  --party-3-solid: #9b5cf0;
+  --party-4-solid: #d08f24;
 
   /* 字体：设计稿是 Inter + Noto Sans SC，本机没装时回退到系统字体 */
   --font-body: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;

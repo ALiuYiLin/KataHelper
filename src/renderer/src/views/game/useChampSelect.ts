@@ -32,6 +32,7 @@ import { getChampionIconUrl } from '@renderer/utils'
 import { groupNumber } from '@renderer/utils/format'
 import { usePolling } from '@renderer/utils/polling'
 import { rankLabel } from '@renderer/utils/rank'
+import { matchPartyGroup, slotPartyGroup } from './mock'
 import type {
   BuildView,
   ChampView,
@@ -307,15 +308,30 @@ export function useChampSelect(): ChampSelectState {
 
   function playerRows(team: ChampSelectPlayer[], side: 'blue' | 'red'): PlayerView[] {
     const order = orderForTeam(team)
-    return team.map((player, index) => {
-      const hasCellId = typeof player.cellId === 'number'
-      const cellId = num(player.cellId)
+
+    /**
+     * TODO(数据源): LCU 选人会话不提供开黑分组（`/lol-champ-select/v1/session` 里没有 party 字段，
+     * `/lol-lobby/v2/lobby/members` 只在进入对局前的大厅可用），所以分组只能用 ./mock.ts 的编组方案。
+     *
+     * 这里先按名字匹配真实玩家：只要有一位**已知名字**的玩家命中设计稿名单，就整队按名字认
+     * （认不出的就是设计稿里的「无标记」）；整队一个都对不上（国服名字与设计稿不同）才退回
+     * 槽位顺序（蓝 2+2+1 / 红 3+1+1）。名字还没补齐（「未知玩家」）时不打组队标记。
+     */
+    const rows = team.map((player) => {
       const puuid = str(player.puuid)
       const profile = puuid ? profiles.value[puuid] : undefined
+      const hasCellId = typeof player.cellId === 'number'
+      const cellId = num(player.cellId)
       // cellId 缺失的玩家不能当成自己（cellId=0 是合法格子号）
       const isMe = hasCellId && cellId === myCellId.value
-      const summonerId = num(profile?.summonerId) || num(player.summonerId)
       const name = str(profile?.gameName) || (isMe ? summoner.gameName : '') || '未知玩家'
+      const matched = name === '未知玩家' ? null : matchPartyGroup(side, name)
+      return { player, profile, cellId, isMe, name, matched }
+    })
+    const nameMatched = rows.some((row) => row.matched !== null)
+
+    return rows.map(({ player, profile, cellId, isMe, name, matched }, index) => {
+      const summonerId = num(profile?.summonerId) || num(player.summonerId)
       const pickId = num(player.championId) || num(player.championPickIntent)
       const position = str(player.assignedPosition).toUpperCase()
       const realtimeRank = tierText.value[summonerId]
@@ -332,7 +348,8 @@ export function useChampSelect(): ChampSelectState {
         position: POSITION_LABEL[position] ?? '',
         pick: champView(pickId),
         championLocked: num(player.championId) > 0,
-        profileIcon: profileIconUrl(num(profile?.profileIconId))
+        profileIcon: profileIconUrl(num(profile?.profileIconId)),
+        party: (nameMatched ? matched : slotPartyGroup(side, index)) ?? undefined
       } satisfies PlayerView
     })
   }

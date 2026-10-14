@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
@@ -10,11 +10,14 @@ import MiniBarChart from '@renderer/components/ui/MiniBarChart.vue'
 import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
+import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import WinRateDonut from '@renderer/components/ui/WinRateDonut.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
+import { MAX_BADGES } from '@renderer/components/ui/badge'
 import {
   countOnlineFriends,
   getFriends,
+  getGameDetails,
   getLpChangeNotification,
   getRecentlyPlayedSummoners
 } from '@renderer/api'
@@ -29,9 +32,10 @@ import type {
   RankedLpNotification,
   RecentlyPlayedSummoner
 } from '@renderer/types/lcu'
-import type { Game } from '@renderer/types/match'
+import type { Game, Stat } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { getChampionIconUrl } from '@renderer/utils'
+import { useConnection } from '@renderer/utils/connection'
 import {
   formatDuration,
   kdaRatio,
@@ -41,6 +45,7 @@ import {
   timeAgo
 } from '@renderer/utils/format'
 import { rankEmblem, rankLabel } from '@renderer/utils/rank'
+import { routerPush } from '@renderer/router'
 
 /**
  * `RankedLpNotification` 在 `types/lcu.ts` 里按未知字段兜底写成了索引签名，
@@ -52,10 +57,19 @@ const recordStore = useRecordStore()
 const championStore = useChampionStore()
 const summoner = useSummonerStore()
 const configStore = useConfigStore()
+/** 连接状态只读 `utils/connection`，本页不自己写连接逻辑 */
+const connection = useConnection()
 
 const filter = ref<string | number>('all')
 const refreshing = ref(false)
 const updatedAt = ref<number>(Date.now())
+
+/** 最近一次拉取失败的真实原因（`StatusCard` 的 error 态 sub 直接展示它） */
+const loadError = ref('')
+/** 首屏加载中（骨架屏）；手动刷新走按钮上的 disabled，不盖骨架 */
+const loading = ref(true)
+/** 首屏拉取是否已经跑完（决定「空」与「错误」谁优先） */
+const loadFinished = ref(false)
 
 const FILTERS: SegmentOption[] = [
   { label: '全部', value: 'all' },
@@ -106,6 +120,172 @@ const filteredGames = computed<Game[]>(() => {
   return games.value.filter((game) => game.queueId === filter.value)
 })
 
+/* ------------------------------------------------------------------ *
+ * 战绩标签（设计稿 todo.md §4）
+ *
+ * - **只用自己 stats 就能算**：多杀（双/三/四/五杀，N 为 0 不加）、完美KDA（0 死亡）。
+ *   直接读对局列表里自己那一份，不用额外请求。
+ * - **必须全场 10 人**：最高伤害 / 最高承伤 / 最高治疗 / 最高补刀 / 最高参团 / MVP。
+ *   对局列表只返回自己那一份，所以按 `gameId` 拉 `getGameDetails()`（实测返回全部 10 人），
+ *   只对**当前筛选出的行**并发拉取，带 `Map<gameId, Game>` 缓存，失败的局就只显示自身标签。
+ * - **不做**：`单杀xN`（LCU 对局数据里没有单杀字段，不造假）、
+ *   `最高护盾`（`Stat` 里没有护盾类字段，不硬凑）、
+ *   `最高参团`（`Stat` 里没有团队控制/参团字段，只能用「击杀参与率」近似，
+ *   而那个口径已经用在 MVP 上了，不重复出标签）。
+ * ------------------------------------------------------------------ */
+
+/** gameId → 全场详情（拉失败的不进缓存，之后重试还能补上） */
+const gameDetailCache = ref<Map<number, Game>>(new Map())
+/** 已经发起过请求的 gameId，避免重复请求 */
+const detailRequested = new Set<number>()
+/** 详情缓存版本号：`Map` 原地 set 也会变，但显式版本号让依赖关系更清楚 */
+const detailVersion = ref(0)
+/** 同时最多几个详情请求（20 局一次性并发会打爆 LCU） */
+const DETAIL_CONCURRENCY = 4
+
+/** 并发拉取对局详情（失败只跳过，不影响其它局） */
+async function ensureGameDetails(gameIds: number[]): Promise<void> {
+  const queue = [...new Set(gameIds)].filter((gameId) => {
+    if (!gameId || gameDetailCache.value.has(gameId)) return false
+    if (detailRequested.has(gameId)) return false
+    detailRequested.add(gameId)
+    return true
+  })
+  if (!queue.length) return
+  let cursor = 0
+  const worker = async (): Promise<void> => {
+    while (cursor < queue.length) {
+      const gameId = queue[cursor++]
+      try {
+        const detail = await getGameDetails<Game>(gameId)
+        if (detail?.participants?.length) {
+          gameDetailCache.value.set(gameId, detail)
+        } else {
+          detailRequested.delete(gameId) // 没拿到有效数据，允许下次重试
+        }
+      } catch {
+        detailRequested.delete(gameId)
+      }
+      detailVersion.value += 1
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(DETAIL_CONCURRENCY, queue.length) }, () => worker())
+  )
+}
+
+/** 拿「全场 10 人」里的第一名；全场都没数据（全 0）时返回 undefined，不硬给标签 */
+function leaderValue(
+  detail: Game | undefined,
+  pick: (stats: Stat, participantId: number) => number
+): number | undefined {
+  let best: number | undefined
+  for (const participant of detail?.participants ?? []) {
+    const stats = participant.stats
+    if (!stats) continue
+    const value = pick(stats, participant.participantId)
+    if (!Number.isFinite(value)) continue
+    if (best === undefined || value > best) best = value
+  }
+  return best !== undefined && best > 0 ? best : undefined
+}
+
+/** 补刀 = 线上补刀 + 野怪 */
+function csOf(stats: Stat): number {
+  return (stats.totalMinionsKilled ?? 0) + (stats.neutralMinionsKilled ?? 0)
+}
+
+/** 某个参与者的击杀参与率（他参团击杀 / 他所在队伍总击杀） */
+function killParticipation(detail: Game, teamId: number, stats: Stat): number {
+  const teamKills = (detail.participants ?? [])
+    .filter((item) => item.teamId === teamId)
+    .reduce((sum, item) => sum + (item.stats?.kills ?? 0), 0)
+  return teamKills ? ((stats.kills + stats.assists) / teamKills) * 100 : 0
+}
+
+/**
+ * **MVP 启发式**（LCU 没有 MVP 字段，这里不做假字段）。
+ * 口径：`击杀参与率(%) + KDA × 8 + 输出伤害占比(%) × 0.6`，在**全场 10 人**里取第一；
+ * 第一不在胜方就退到胜方里分数最高的那个（MVP 不发给败方）。
+ */
+function isMvp(detail: Game, stats: Stat): boolean {
+  const participants = detail.participants ?? []
+  const totalDamage = participants.reduce(
+    (sum, item) => sum + (item.stats?.totalDamageDealtToChampions ?? 0),
+    0
+  )
+  const scored: { stats: Stat; win: boolean; score: number }[] = []
+  for (const item of participants) {
+    const each = item.stats
+    if (!each) continue
+    const deaths = each.deaths ?? 0
+    const kda = deaths ? ((each.kills ?? 0) + (each.assists ?? 0)) / deaths : (each.kills ?? 0)
+    const damageShare = totalDamage
+      ? ((each.totalDamageDealtToChampions ?? 0) / totalDamage) * 100
+      : 0
+    scored.push({
+      stats: each,
+      win: Boolean(each.win),
+      score: killParticipation(detail, item.teamId, each) + kda * 8 + damageShare * 0.6
+    })
+  }
+  scored.sort((a, b) => b.score - a.score)
+  if (!scored.length) return false
+  const best = scored[0].win ? scored[0] : scored.find((item) => item.win)
+  return Boolean(best && best.stats === stats)
+}
+
+/**
+ * 一局的战绩标签（按优先级最多 `MAX_BADGES` 个）：
+ * `MVP` > 多杀 > `最高伤害` > `完美KDA` > 其它（最高承伤/治疗/补刀）。
+ * 详情没拉到（`detail` 为 undefined）时只有多杀和完美KDA 这类自身标签。
+ */
+function badgesOf(detail: Game | undefined, stats: Stat): string[] {
+  const badges: string[] = []
+  if (detail && isMvp(detail, stats)) badges.push('MVP')
+  if ((stats.doubleKills ?? 0) > 0) badges.push(`双杀x${stats.doubleKills}`)
+  if ((stats.tripleKills ?? 0) > 0) badges.push(`三杀x${stats.tripleKills}`)
+  if ((stats.quadraKills ?? 0) > 0) badges.push(`四杀x${stats.quadraKills}`)
+  if ((stats.pentaKills ?? 0) > 0) badges.push(`五杀x${stats.pentaKills}`)
+  if (
+    detail &&
+    (stats.totalDamageDealtToChampions ?? 0) > 0 &&
+    stats.totalDamageDealtToChampions ===
+      leaderValue(detail, (each) => each.totalDamageDealtToChampions ?? 0)
+  ) {
+    badges.push('最高伤害')
+  }
+  if ((stats.deaths ?? 0) === 0) badges.push('完美KDA')
+  if (
+    detail &&
+    (stats.totalDamageTaken ?? 0) > 0 &&
+    stats.totalDamageTaken === leaderValue(detail, (each) => each.totalDamageTaken ?? 0)
+  ) {
+    badges.push('最高承伤')
+  }
+  if (
+    detail &&
+    (stats.totalHeal ?? 0) > 0 &&
+    stats.totalHeal === leaderValue(detail, (each) => each.totalHeal ?? 0)
+  ) {
+    badges.push('最高治疗')
+  }
+  if (detail && csOf(stats) > 0 && csOf(stats) === leaderValue(detail, (each) => csOf(each))) {
+    badges.push('最高补刀')
+  }
+  // TODO(party): 开黑组队角标需要按 game 统计同队开黑人数，本轮只做标签
+  return badges.slice(0, MAX_BADGES)
+}
+
+/** 当前筛选出的行发生变化（首屏 / 切筛选）就把这些局的详情补齐 */
+watch(
+  () => filteredGames.value.map((game) => game.gameId),
+  (gameIds) => {
+    void ensureGameDetails((gameIds ?? []).filter((gameId): gameId is number => Boolean(gameId)))
+  },
+  { immediate: true }
+)
+
 /** 当前召唤师的身份（participantIdentities 里按 puuid 找自己） */
 function myIdentity(game: Game): { participantId?: number; puuid?: string } | undefined {
   const puuid = summoner.profile?.puuid
@@ -142,8 +322,10 @@ function championEntry(championId?: number): { name: string; icon: string } | nu
   return { name: hit.name, icon: getChampionIconUrl(championId) }
 }
 
-const matchRows = computed<MatchRowData[]>(() =>
-  filteredGames.value.map((game) => {
+const matchRows = computed<MatchRowData[]>(() => {
+  // 显式读一下版本号，详情缓存变化后这个 computed 一定会重算
+  void detailVersion.value
+  return filteredGames.value.map((game) => {
     const participant = myParticipant(game)
     const stats = participant?.stats
     const kills = stats?.kills ?? 0
@@ -160,6 +342,8 @@ const matchRows = computed<MatchRowData[]>(() =>
       stats?.item4,
       stats?.item5
     ].map((id) => (id ? getItemIconUrl(id) : undefined))
+    // 详情还没拉到时 badgesOf 只给「自身」标签（多杀 / 完美KDA），不编全场类标签
+    const detail = game.gameId ? gameDetailCache.value.get(game.gameId) : undefined
     return {
       win: Boolean(stats?.win),
       championName: champion?.name ?? '未知英雄',
@@ -174,10 +358,79 @@ const matchRows = computed<MatchRowData[]>(() =>
       duration: formatDuration(game.gameDuration),
       timeAgo: timeAgo(
         game.gameCreationDate ? Date.parse(game.gameCreationDate) : game.gameCreation
-      )
+      ),
+      badges: stats ? badgesOf(detail, stats) : []
     }
   })
+})
+
+/* ------------------------------------------------------------------ *
+ * 四态（设计稿帧 D6h8C）
+ *
+ * - `loading`      首屏还在拉（骨架屏）
+ * - `error`        拉取失败 → sub 用真实错误信息，`retry` 重新拉
+ * - `disconnected` 没连上 LCU（`useConnection()`）→ `reconnect` / `pick-path`
+ * - `empty`        拉完了但当前筛选没有对局
+ * 优先级：未连接 > 错误 > 加载 > 空。
+ * ------------------------------------------------------------------ */
+const connectionError = computed(() => connection.error.value)
+const disconnected = computed(() => !connection.connected.value && connection.tried.value)
+const errorReason = computed(() => loadError.value || connectionError.value)
+const emptyReason = computed(() =>
+  games.value.length
+    ? '当前筛选条件下没有对局，换一个模式或点「全部」看看。'
+    : '该召唤师最近 7 天内没有进行过匹配对局。可以先打一局，或点「刷新战绩」重试。'
 )
+
+/** 对局区当前该显示哪一态；成功态返回 null（正常渲染列表） */
+const recordState = computed<'loading' | 'error' | 'empty' | 'disconnected' | null>(() => {
+  if (disconnected.value) return 'disconnected'
+  if (loadFinished.value && errorReason.value) return 'error'
+  if (loading.value) return 'loading'
+  if (!matchRows.value.length) return 'empty'
+  return null
+})
+
+/** 覆盖 `StatusCard` 的设计稿文案：错误态必须说真实原因，空态区分「没打过」和「筛没了」 */
+const statusSub = computed(() => {
+  const state = recordState.value
+  if (state === 'error') return errorReason.value
+  if (state === 'empty') return emptyReason.value
+  return undefined
+})
+
+const statusTitle = computed(() => {
+  if (recordState.value === 'error') return '战绩拉取失败'
+  return undefined
+})
+
+/** 状态卡的 `@action`：retry/refresh 重新拉，reconnect/pick-path 走连接层 */
+function onStatusAction(key: string): void {
+  if (key === 'retry' || key === 'refresh') {
+    void retryLoad()
+    return
+  }
+  if (key === 'reconnect') {
+    void connection.reconnect()
+    return
+  }
+  if (key === 'pick-path') void connection.pickInstallPath()
+  // 其它 key（region / logs）本页没有对应能力，忽略即可
+}
+
+/** 错误态的「立即重试」：清掉失败的详情缓存，重新拉一次 */
+async function retryLoad(): Promise<void> {
+  for (const gameId of [...detailRequested]) {
+    if (!gameDetailCache.value.has(gameId)) detailRequested.delete(gameId)
+  }
+  await refresh()
+}
+
+/** 状态卡里开的对局详情页入口（展开态右上角那个「查看完整对局」按钮也走它） */
+function openMatchDetail(gameId?: number): void {
+  if (!gameId) return
+  routerPush({ name: 'match-detail', params: { gameId } })
+}
 
 /** 胜率环形图：用当前筛选出的对局算，不写死 */
 const summary = computed(() => {
@@ -335,34 +588,61 @@ const lpDeltaUnit = computed(() => {
   return '最近变化'
 })
 
+/** 手动刷新 / 重试：拉一次真实数据，失败的接口不阻塞其它接口 */
 async function refresh(): Promise<void> {
   if (refreshing.value) return
   refreshing.value = true
-  await Promise.allSettled([
+  const [summonerResult, matchesResult] = await Promise.allSettled([
     summoner.load(true),
     recordStore.updateRecentMatches(),
     loadRecentlyPlayed(),
     loadFriends(),
     loadLpChange()
   ])
+  // 只有「战绩」这一路失败才算这一页拉取失败（好友 / LP 失败都有自己的兜底）
+  const failure =
+    matchesResult.status === 'rejected'
+      ? matchesResult
+      : summonerResult.status === 'rejected'
+        ? summonerResult
+        : null
+  loadError.value = failure ? errorMessage(failure.reason) : ''
   updatedAt.value = Date.now()
   refreshing.value = false
+  loadFinished.value = true
+  // 之前拉失败的详情（比如中途断连）在这里补一次
+  const retryIds = filteredGames.value
+    .map((game) => game.gameId)
+    .filter((gameId): gameId is number => Boolean(gameId))
+  await ensureGameDetails(retryIds)
+}
+
+/** 把任意抛出物转成一句能给用户看的真实原因 */
+function errorMessage(reason: unknown): string {
+  if (reason instanceof Error && reason.message) return reason.message
+  if (typeof reason === 'string' && reason) return reason
+  return 'LCU 请求失败，拿不到最近对局。'
 }
 
 onMounted(async () => {
-  await summoner.load()
-  if (!games.value.length) {
-    await recordStore.updateRecentMatches()
+  try {
+    await refresh()
+  } finally {
+    loading.value = false
   }
   const platformId = recordStore.recentMatches?.platformId
   if (platformId) {
     configStore.platformId.value = platformId
   }
-  updatedAt.value = Date.now()
-  void loadRecentlyPlayed()
-  void loadFriends()
-  void loadLpChange()
 })
+
+/** 连接是异步自动重试的：从「未连接」变成「已连接」时补拉一次（没连上时不发请求） */
+watch(
+  () => connection.connected.value,
+  (isConnected, wasConnected) => {
+    if (isConnected && !wasConnected) void refresh()
+  }
+)
 
 /** 排位卡：设计稿里两张（单双 / 灵活），没打过的显示未定级 */
 function rankDisplay(entry: HighestRankedEntry | null): {
@@ -390,8 +670,8 @@ const rankCards = computed(() => [
 <template>
   <div class="page">
     <div class="page__left">
-      <!-- ProfileCard -->
-      <section class="profile">
+      <!-- ProfileCard：未连接时不渲染（等 StatusCard 里连上后自动补拉） -->
+      <section v-if="!disconnected" class="profile">
         <div class="profile__identity">
           <div class="profile__avatar">
             <span class="profile__initial">{{ summoner.initial || '?' }}</span>
@@ -415,7 +695,11 @@ const rankCards = computed(() => [
             </div>
           </div>
           <div class="profile__actions">
-            <button class="profile__refresh" type="button" :disabled="refreshing" @click="refresh">
+            <button
+              class="profile__refresh"
+              type="button"
+              :disabled="refreshing || disconnected"
+              @click="retryLoad">
               <AppIcon name="refresh-cw" :size="15" />
               <span>刷新战绩</span>
             </button>
@@ -465,24 +749,45 @@ const rankCards = computed(() => [
           <Segmented v-model="filter" :options="FILTERS" />
         </SectionHeader>
 
-        <div class="matches__list">
+        <!-- 四态（设计稿帧 D6h8C）：状态卡自己给状态 + 原因 + 下一步 -->
+        <StatusCard
+          v-if="recordState"
+          :state="recordState"
+          :title="statusTitle"
+          :sub="statusSub"
+          @action="onStatusAction" />
+
+        <!-- 出状态卡时列表让位（否则「未连接」下面还挂着上次缓存的对局，自相矛盾） -->
+        <div v-if="!recordState" class="matches__list">
           <template v-for="(row, index) in matchRows" :key="index">
             <MatchRow
               :match="row"
               :expanded="expandedGameId === filteredGames[index]?.gameId"
               @click="toggleDetail(filteredGames[index]?.gameId)" />
-            <MatchDetail
+            <div
               v-if="filteredGames[index]?.gameId && expandedGameId === filteredGames[index].gameId"
-              :game-id="filteredGames[index].gameId"
-              :my-puuid="summoner.profile?.puuid ?? ''" />
+              class="detail">
+              <div class="detail__head">
+                <span class="detail__spacer" />
+                <button
+                  class="detail__more"
+                  type="button"
+                  @click="openMatchDetail(filteredGames[index]?.gameId)">
+                  <AppIcon name="chevron-right" :size="13" />
+                  <span>查看完整对局</span>
+                </button>
+              </div>
+              <MatchDetail
+                :game-id="filteredGames[index].gameId"
+                :my-puuid="summoner.profile?.puuid ?? ''" />
+            </div>
           </template>
-          <p v-if="!matchRows.length" class="matches__empty">没有符合条件的对局</p>
         </div>
       </section>
     </div>
 
-    <!-- RightRail -->
-    <aside class="page__rail">
+    <!-- RightRail；未连接时不渲染（避免在拿不到数据时报错） -->
+    <aside v-if="!disconnected" class="page__rail">
       <GlassCard title="常用英雄" action="全部">
         <ProgressRow
           v-for="champion in topChampions"
@@ -785,6 +1090,39 @@ const rankCards = computed(() => [
   font-family: var(--font-cn);
   font-size: 12px;
   color: var(--text-muted);
+}
+/* 展开态：右上角「查看完整对局」入口 + 下面的 MatchDetail 面板 */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -2px;
+}
+.detail__head {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+.detail__spacer {
+  flex: 1;
+}
+.detail__more {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+.detail__more:hover {
+  filter: brightness(1.15);
+  color: var(--text-primary);
 }
 
 /* ---------- RightRail ---------- */

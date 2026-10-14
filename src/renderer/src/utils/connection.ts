@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { getChampionInfo, getGameVersion, getPRunes, getSummonerSpell } from '@renderer/api/ddragon'
 import { useChampionStore, useGameStore } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
@@ -17,10 +17,13 @@ import { lcuGet } from './request'
  * 一旦发现就切回未连接并重新走发现流程，避免一直拿着过期 token 报错。
  */
 const connected = ref(false)
+/** 只在**首次检测**期间为 true（界面用 `checking ? 'loading' : 'disconnected'` 显示骨架） */
 const checking = ref(false)
 const tried = ref(false)
 const error = ref('')
 const loadingGameData = ref(false)
+/** 防止发现流程重入（不暴露给界面，界面看 `checking`） */
+let inFlight = false
 
 /** 主进程的发现流程要起 PowerShell + 扫目录，间隔别太短 */
 const RETRY_MS = 8000
@@ -101,12 +104,13 @@ function startRetry(): void {
 
 /** 发现一次客户端；成功就把端口/token 写进 config 并预热数据 */
 export async function connect(): Promise<boolean> {
-  if (checking.value) return connected.value
-  checking.value = true
+  if (inFlight) return connected.value
+  inFlight = true
+  // 只有「首次检测」才让界面显示骨架；之后的重试不再闪加载态
+  if (!tried.value) checking.value = true
   const configStore = useConfigStore()
   try {
     const result = await window.api.gameInfo()
-    tried.value = true
     if (result?.ok && result.credentials) {
       configStore.appPort.value = result.credentials.appPort
       configStore.remotingAuthToken.value = result.credentials.remotingAuthToken
@@ -126,7 +130,9 @@ export async function connect(): Promise<boolean> {
     error.value = (err as Error).message
     return false
   } finally {
+    inFlight = false
     checking.value = false
+    tried.value = true
   }
 }
 
@@ -150,6 +156,28 @@ export async function pickInstallPath(): Promise<boolean> {
   const picked = await window.api.pickLeaguePath()
   if (!picked) return false
   return reconnect()
+}
+
+/**
+ * 页面里包住「需要 LCU 的首次拉取」。
+ *
+ * 删掉手动连接页之后，页面会在自动连接完成**之前**就 mount，这时候 `appPort` 还是 null，
+ * 直接发请求只会拿到失败（`https://127.0.0.1:null/...`）。
+ * 用这个包一层：没连上就不跑，连上（含客户端重启后重新连上）自动跑一次。
+ *
+ * 用法（在 `<script setup>` 顶层调用，不要在 onMounted 里）：
+ * ```ts
+ * useConnectedEffect(loadMastery)
+ * ```
+ */
+export function useConnectedEffect(run: () => void | Promise<void>): void {
+  watch(
+    connected,
+    (isConnected) => {
+      if (isConnected) void run()
+    },
+    { immediate: true }
+  )
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type

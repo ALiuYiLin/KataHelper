@@ -35,12 +35,12 @@ export const BADGE_STYLES: Record<string, BadgeStyle> = {
     iconColor: '#fff'
   },
   最高伤害: { icon: 'flame', background: 'var(--badge-red-bg)', color: 'var(--badge-red-fg)' },
-  最高承伤: { icon: 'shield', background: 'var(--badge-gold-bg)', color: 'var(--badge-gold-fg)' },
+  最高承伤: { icon: 'shield', background: 'var(--badge-blue-bg)', color: 'var(--badge-blue-fg)' },
   最高治疗: { icon: 'heart', background: 'var(--badge-green-bg)', color: 'var(--badge-green-fg)' },
   最高护盾: {
     icon: 'shield-check',
-    background: 'var(--badge-blue-bg)',
-    color: 'var(--badge-blue-fg)'
+    background: 'var(--badge-green-bg)',
+    color: 'var(--badge-green-fg)'
   },
   最高参团: {
     icon: 'users',

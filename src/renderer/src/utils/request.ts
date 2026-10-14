@@ -5,9 +5,15 @@ const configStore = useConfigStore()
 
 /** LCU 请求的公共部分：baseURL + basic auth + 禁缓存 */
 function lcuConfig(config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>): AxiosRequestConfig {
+  const appPort = configStore.appPort.value
+  if (!appPort) {
+    // 自动连接还没就绪（或客户端没开）。给一句明确的错误，
+    // 别真的去发 `https://127.0.0.1:null/...`（主进程会报 Invalid URL）
+    throw new Error('未连接英雄联盟客户端')
+  }
   return {
     ...config,
-    baseURL: `https://127.0.0.1:${configStore.appPort.value}`,
+    baseURL: `https://127.0.0.1:${appPort}`,
     auth: {
       username: 'riot',
       password: configStore.remotingAuthToken.value as string
@@ -43,7 +49,14 @@ export interface LcuResponse<T> {
 export const requestRaw = async <T = unknown>(
   config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>
 ): Promise<LcuResponse<T>> => {
-  const result = await window.api.requestRaw(lcuConfig(config))
+  let payload: AxiosRequestConfig
+  try {
+    payload = lcuConfig(config)
+  } catch (error) {
+    // 还没连上（appPort 为 null）：按「请求本身失败」返回，保持永不 reject 的约定
+    return { status: 0, data: null, ok: false, error: (error as Error).message }
+  }
+  const result = await window.api.requestRaw(payload)
   return {
     status: result.status,
     data: (result.data ?? null) as T | null,
