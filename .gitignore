@@ -4,3 +4,9 @@ out
 .DS_Store
 .eslintcache
 *.log*
+
+# 设计素材库（约 45 MB 游戏素材，不入库）
+# 需要时用 `pwsh -File DESIGN/fetch-assets.ps1` 重新下载；目录里有 README 与 manifest。
+# 注意：kata.webp 曾在此目录被跟踪，已于同一次提交里 git rm --cached（同一份图仍以
+# src/renderer/src/assets/images/kata.webp 跟踪）。
+DESIGN/kata-helper-assets/
