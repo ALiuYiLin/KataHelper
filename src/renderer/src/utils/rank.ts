@@ -15,18 +15,24 @@ const TIER_CN: Record<string, string> = {
   CHALLENGER: '王者'
 }
 
-/** assets/images/rank/Rank=<Tier>.png 用的名字 */
-const TIER_ASSET: Record<string, string> = {
-  IRON: 'Iron',
-  BRONZE: 'Bronze',
-  SILVER: 'Silver',
-  GOLD: 'Gold',
-  PLATINUM: 'Platinum',
-  EMERALD: 'Emerald',
-  DIAMOND: 'Diamond',
-  MASTER: 'Master',
-  GRANDMASTER: 'Grandmaster',
-  CHALLENGER: 'Challenger'
+/**
+ * 段位徽章：走主进程注册的自定义协议 `kata-emblem://emblem/{tier}.png`。
+ *
+ * 图不在打包产物里 —— 主进程按需从 Community Dragon 拉一次、缓存进 `userData/emblems`
+ * （见 [`src/main/utils/emblems.ts`](../../main/utils/emblems.ts)），所以赛季换徽章不用手动更新，
+ * 之后也完全离线可用。拿不到图时 `<img>` 会触发 error，页面退回 shield 占位。
+ */
+const EMBLEM_TIERS: Record<string, string> = {
+  IRON: 'iron',
+  BRONZE: 'bronze',
+  SILVER: 'silver',
+  GOLD: 'gold',
+  PLATINUM: 'platinum',
+  EMERALD: 'emerald',
+  DIAMOND: 'diamond',
+  MASTER: 'master',
+  GRANDMASTER: 'grandmaster',
+  CHALLENGER: 'challenger'
 }
 
 const ROMAN: Record<string, string> = { I: 'I', II: 'II', III: 'III', IV: 'IV' }
@@ -47,9 +53,9 @@ export function rankLabel(tier?: string | null, division?: string | null): strin
 
 export function rankEmblem(tier?: string | null): string {
   if (!tier) return ''
-  const asset = TIER_ASSET[tier.toUpperCase()]
+  const asset = EMBLEM_TIERS[tier.toUpperCase()]
   if (!asset) return ''
-  return new URL(`../assets/images/rank/Rank=${asset}.png`, import.meta.url).href
+  return `kata-emblem://emblem/${asset}.png`
 }
 
 export function winRate(wins = 0, losses = 0): number {

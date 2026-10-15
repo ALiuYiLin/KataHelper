@@ -11,7 +11,12 @@ import {
   type StatsLane,
   type StatsSort
 } from './stats/tencent101'
+import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
+
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
+
+// 段位徽章的自定义协议（kata-emblem://）必须在 app ready 之前登记权限
+registerEmblemScheme()
 
 function createWindow(): void {
   /*
@@ -67,6 +72,10 @@ function createWindow(): void {
 app.whenReady().then(() => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
+
+  // 段位徽章：kata-emblem://emblem/{tier}.png → 命中缓存直接给，没有就现拉一次
+  // （必须在 createWindow 之前挂上，否则首屏战绩页的 <img> 会先撞上未注册的协议）
+  registerEmblemProtocol()
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -153,7 +162,7 @@ app.whenReady().then(() => {
       return total
     }
     let bytes = 0
-    for (const name of ['Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'blob_storage']) {
+    for (const name of ['Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'blob_storage', 'emblems']) {
       bytes += await dirSize(join(root, name))
     }
     return { bytes, path: root }
@@ -164,6 +173,8 @@ app.whenReady().then(() => {
       await session.defaultSession.clearCache()
       // 只清缓存类存储，不动 localStorage（以后 App 设置可能存那里）
       await session.defaultSession.clearStorageData({ storages: ['cachestorage', 'shadercache'] })
+      // 段位徽章也一起清：下次进战绩页会重新从 CDragon 拉（顺带成了「换赛季手动更新」的入口）
+      await clearEmblemCache()
       return true
     } catch {
       return false

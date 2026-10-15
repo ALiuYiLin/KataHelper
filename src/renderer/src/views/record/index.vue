@@ -964,6 +964,16 @@ interface RankCard {
   emblem: string
 }
 
+/**
+ * 徽章图是主进程按需下载的（`kata-emblem://`，见 `src/main/utils/emblems.ts`），
+ * 首次进页面时可能失败（境外源偶发抽风 / 断网）。失败的 URL 记在这里，
+ * 模板退回 shield 占位，别留裂图。
+ */
+const failedEmblems = ref<Record<string, boolean>>({})
+function markEmblemFailed(url: string): void {
+  failedEmblems.value = { ...failedEmblems.value, [url]: true }
+}
+
 function rankDisplay(entry: HighestRankedEntry | null): Omit<RankCard, 'queue'> {
   const ranked = Boolean(entry && entry.tier && !entry.isProvisional)
   const total = entry ? entry.wins + entry.losses : 0
@@ -1079,7 +1089,11 @@ const rankCards = computed<RankCard[]>(() => {
 
           <div v-for="card in rankCards" :key="card.queue" class="rank-card">
             <div class="rank-card__emblem">
-              <img v-if="card.emblem" :src="card.emblem" alt="" />
+              <img
+                v-if="card.emblem && !failedEmblems[card.emblem]"
+                :src="card.emblem"
+                alt=""
+                @error="markEmblemFailed(card.emblem)" />
               <AppIcon v-else name="shield" :size="22" />
             </div>
             <div class="rank-card__info">
