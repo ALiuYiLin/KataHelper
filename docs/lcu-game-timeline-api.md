@@ -234,6 +234,7 @@ DTO `LolMatchHistoryMatchHistoryParticipantFrame`，字典 key 是 participantId
 | 15 分钟对线差 | 找 `timestamp` 最接近 900000 的帧，比对位两人的 `totalGold` / `minionsKilled+jungleMinionsKilled` | ✅ 已落地（`RunesTab.vue`） |
 | 目标事件流 | 过滤 `ELITE_MONSTER_KILL` + `BUILDING_KILL` + 首杀 | ✅ 已落地（`EventFeed.vue`） |
 | 小龙计数 | 按 `timestamp` 顺序数 `monsterType === 'DRAGON'` | ✅ |
+| 中立资源参与率 | `killerId` + `assistingParticipantIds` 按人聚合，分母用本队资源数 | ✅ 直接可算（见下） |
 | 关键团战 | 用 `CHAMPION_KILL` 的 `timestamp` 做时间聚类（±15~20 s），结合 `assistingParticipantIds` 算参团人数 | ✅ 事件里有全部信息 |
 | 一血 / 团灭 | 第一个 `CHAMPION_KILL` = 一血；`victimId` 覆盖整队 = 团灭 | ✅ |
 | 抢龙（粗筛） | 见下 | ⚠️ 只能粗筛，误报高 |
@@ -249,6 +250,61 @@ DTO `LolMatchHistoryMatchHistoryParticipantFrame`，字典 key 是 participantId
 
 1. 回放中轮询游戏内 API `https://127.0.0.1:2999/liveclientdata/eventdata`，`DragonKill` 事件直接带 `stolen: bool`；
 2. Riot 官方 Match-V5 的 participant `objectivesStolen`（LCU 这边没有，见第 5 节）。
+
+### 中立资源参与率（小龙 / 大龙 / 峡谷先锋 / 三虫）
+
+**能算，而且不用推算**：`ELITE_MONSTER_KILL` 自带 `killerId` + `assistingParticipantIds`，这就是游戏自己判定
+的「参与了这次中立资源击杀」，和英雄击杀用同一套口径 —— 不需要坐标、不需要血量。
+
+```
+资源参与率 = 我在「我方拿到的资源事件」里被记名（击杀或助攻）的次数
+           ÷ 我方拿到的资源事件总数                       ← 建议口径：反映「我积不积极」
+
+争夺参与率 = 我在「任意阵营的资源事件」里被记名的次数
+           ÷ 全场资源事件总数                             ← 含被抢，分母更大
+```
+
+两种口径差别不小：实测 `11376020862` 那局蓝方只拿到 2 个资源，队里 4 个人的第一种口径参与率是
+**0%** —— 不是他们不参团，而是队伍整体一个资源都没拿到。
+
+**数据支持（6 局实测）**：
+
+| 要算的东西 | 字段 | 实测 |
+| --- | --- | --- |
+| 四类资源齐不齐 | `monsterType` | ✅ `DRAGON` 26 / `HORDE` 18 / `BARON_NASHOR` 8 / `RIFTHERALD` 6（共 58 个） |
+| 谁最后一击 | `killerId` | ✅ 58/58 有值；**从不出现在 assist 列表里**（重叠 0 次），语义干净 |
+| 谁参与了 | `assistingParticipantIds` | ✅ 44/58 非空（75.9%），其余 14 个是真·单刷 |
+| 归哪一方 | `killerId` → `games/{gameId}` 的 `teamId` | ✅（事件自己的 `teamId` 恒 0） |
+| 分母交叉验证 | `teams[].dragonKills / baronKills / riftHeraldKills / hordeKills` | ✅ 与事件计数逐局一致 |
+
+**算出来的样子**（按「召唤师技能带不带惩戒」分组，原因见第 8 节第 12 条）：
+
+| 分组 | 人数 | 资源参与率 | 人均单局参与 | 零参与人数 |
+| --- | --- | --- | --- | --- |
+| 打野（带惩戒） | 12 | **96.6%** | 4.67 次 | 0 |
+| 非打野 | 48 | **29.3%** | 1.42 次 | 16 |
+
+| 资源 | 6 局个数 | 被记名人次 | 平均每条几个人 |
+| --- | --- | --- | --- |
+| 大龙 | 8 | 26 | **3.2 人**（最像团战） |
+| 小龙 | 26 | 71 | 2.7 人 |
+| 峡谷先锋 | 6 | 13 | 2.2 人 |
+| 三虫 | 18 | 30 | **1.7 人**（最容易单刷） |
+
+**五个必须知道的坑**：
+
+1. **单局样本太粗，不能单局展示百分比。** 分母只有 1~7 个，实测 60 人里 **16 个 0%、11 个 100%**，两极化。
+   而且峡谷先锋**每局固定只有 1 个** → 单局非 0 即 100，纯噪声。要做得有意义至少聚合 **20~50 局**，而
+   LCU 只给最近一小段（本次只有 6 局）→ 必须自己落库累积。
+2. **别用坐标去"补"参与率。** 位置只有每分钟一个快照，事件时刻最近的帧最多差 ±30 s。实测
+   **79 人次被记名但不在事发帧 2000 单位内**，**35 人次在附近却没被记名** —— 位置法在这里是负资产。
+3. **assist ≠ 拿到资源的一方。** 实测 **11 个事件里有 16 人次是"输的一方"被记名**（例：`11374433063` 12:53
+   的小龙被蓝方拿走，红方仍拿到 2 个助攻）。所以 assist 的口径更接近「最近对这只野怪造成过伤害/在附近的
+   人」，不是「赢的那队」。这条对抢龙分析同样是新信息。
+4. **别拿它评判玩家水平**：打野 96.6% 是结构性的，非打野 29.3% 更多取决于队伍打法。适合做「我这局的资源
+   参与度对比队友」或打野复盘，不适合当评分。
+5. 展示上用「本局参与了 X/Y 个资源」这种原始人次，百分比只在**跨局聚合**里给，并且按资源类型分开
+   （四类口径差别很大：3.2 人/条 vs 1.7 人/条）。
 
 ---
 
@@ -280,6 +336,11 @@ DTO `LolMatchHistoryMatchHistoryParticipantFrame`，字典 key 是 participantId
 9. **窗口有限**：`products/lol/{puuid}/matches` 只给最近一小段（本次 `endIndex=40` 只回 6 局）。
 10. **只要客户端开着就能查，不需要游戏在跑**——这点和 `lol-replays/*`（必须先 `watch` 起游戏进程）完全不同。
 11. `level` 实测到过 19/20，别按 18 截断。
+12. **`participants[].timeline.lane` 不可靠，别用它判位置**：实测 60 人里 **22 个被标成 `JUNGLE`**（每局只该有
+    2 个 = 12），其中 **10 个根本没带惩戒**；`TOP` 只标出 3 个（应该有 12 个）。判位置的可靠办法是看召唤师
+    技能里有没有**惩戒**（`spell1Id`/`spell2Id` = `11`）。
+    ⚠️ 项目里 [`useMatchDetail.ts`](../src/renderer/src/views/match/useMatchDetail.ts) 的 `positionOf()` 和
+    `RunesTab` 的 15 分钟对线差都依赖 `lane`/`role`，lane 误标的局会把对位排错。
 
 ---
 
