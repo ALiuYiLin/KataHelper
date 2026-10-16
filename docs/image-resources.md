@@ -1,8 +1,8 @@
-# 图片资源：头像 / 英雄 / 装备 / 符文 / 段位徽章 是怎么拿到的
+# 图片资源：头像 / 英雄 / 装备 / 技能 / 符文 / 段位徽章 是怎么拿到的
 
-界面里所有**真实**图片（召唤师头像、英雄头像、装备、召唤师技能、符文）都来自 **DDragon**；
+界面里所有**真实**图片（召唤师头像、英雄头像、装备、召唤师技能、**英雄技能与被动**、符文）都来自 **DDragon**；
 LCU 只提供**文字数据**（中文名、金币、图标路径）。唯一的例外是**段位徽章**：DDragon 没有，
-改为主进程按需下载 + 缓存 + 自定义协议（见 4.6）。这份文档说明这些分工、每类资源的拼 URL 规则、
+改为主进程按需下载 + 缓存 + 自定义协议（见 4.7）。这份文档说明这些分工、每类资源的拼 URL 规则、
 以及"图不出来"时的排查顺序。
 
 - 图标 URL 生成： [`src/renderer/src/store/game.ts`](../src/renderer/src/store/game.ts)（`getProfileIconUrl` / `getItemIconUrl` / `getSpellIconUrl` / `getPRuneIconUrl`）、
@@ -35,8 +35,10 @@ LCU 只提供**文字数据**（中文名、金币、图标路径）。唯一的
 | 英雄头像 | `getChampionIconUrl(championId)` | `…/cdn/{version}/img/champion/{DDragon 别名}.png` | `version` + `champion.json`（**id → 别名反查**） | ✅ 28.5 KB |
 | 装备 | `getItemIconUrl(itemId)` | `…/cdn/{version}/img/item/{itemId}.png` | `version` | ✅ 7.1 KB |
 | 召唤师技能 | `getSpellIconUrl(spellId)` | `…/cdn/{version}/img/spell/{spell.id}.png` | `version` + `summoner.json`（**数字 key → id 字符串**） | ✅ 6.4 KB |
+| 英雄技能 Q/W/E/R | （待加）`getAbilityIconUrl(fileName)` | `…/cdn/{version}/img/spell/{fileName}` | `version` + `champion/{别名}.json` 的 `spells[].image.full` | ✅ 173/173 英雄 |
+| 英雄被动 | （待加）`getPassiveIconUrl(fileName)` | `…/cdn/{version}/img/passive/{fileName}` | 同上，`passive.image.full` | ✅ 173/173 英雄 |
 | 符文 / 符文系 | `runeVisual()`（对局页自建）/ `getPRuneIconUrl()`（未使用） | `…/cdn/img/{rune.icon}`（**不带版本**） | `runesReforged.json` | ✅ 51.1 KB |
-| 段位徽章 | `rankEmblem(tier)` → `kata-emblem://emblem/{tier}.png` | **主进程按需下载 + 本地缓存**（见 4.6） | 无（不依赖 DDragon，也不打包） | ✅ 首次 1.2 s / 80 KB，之后离线 |
+| 段位徽章 | `rankEmblem(tier)` → `kata-emblem://emblem/{tier}.png` | **主进程按需下载 + 本地缓存**（见 4.7） | 无（不依赖 DDragon，也不打包） | ✅ 首次 1.2 s / 80 KB，之后离线 |
 | 界面背景 | Vite 打包 | `assets/images/kata.webp` | 无 | ✅ 118 KB |
 
 `{version}` = DDragon 当前版本号，实测 `16.20.1`（来自 `GET /api/versions.json` 的第一个元素）。
@@ -57,7 +59,7 @@ LCU 只提供**文字数据**（中文名、金币、图标路径）。唯一的
 | `img-src` | 决定 `<img src>` 和 **CSS `background-image`** 能用哪些来源。不在白名单里的图会被浏览器直接拦掉，**Network 面板里不出现请求**（这是和"404"最好区分的特征；自定义协议被拦时主进程的 `protocol.handle` 也不会被调用） |
 | `'self'` | 打包进产物的图（`kata.webp`、svg） |
 | `https://ddragon.leagueoflegends.com` | 所有游戏图（头像/英雄/装备/技能/符文） |
-| `kata-emblem:` | **段位徽章**的自定义协议（主进程 `protocol.handle` 提供，见 4.6） |
+| `kata-emblem:` | **段位徽章**的自定义协议（主进程 `protocol.handle` 提供，见 4.7） |
 | `https://127.0.0.1:64747` | ⚠️ **历史遗留**：全仓库搜不到任何代码在用这个端口（LCU 的端口是每次启动随机的 `appPort`，也不是 64747），推测是早期尝试本地图源时留下的 |
 | `data:` | 预留给内联图，目前没有代码使用 |
 
@@ -164,7 +166,60 @@ return ''
 - `summoner.json` 没加载时返回 `''`（`store/game.ts` 的注释里专门记了这个：早期 `summoner` 初始值是 `{}`，`Object.values(undefined)` 会在 render 里抛错）。
 - 调用点：`useMatchDetail.ts:402`（对局详情两个人的技能）、`useChampSelect.ts:687`。
 
-### 4.5 符文（rune）—— 唯一"不带版本"的图
+### 4.5 英雄技能 Q/W/E/R + 被动（和召唤师技能**共用 `img/spell/` 目录**）
+
+和召唤师技能不同，**文件名不能拼**，必须查英雄详情 JSON：
+
+| | URL | 文件名来源 | 实测 |
+| --- | --- | --- | --- |
+| Q/W/E/R | `…/cdn/{version}/img/spell/{fileName}` | `champion/{别名}.json` → `spells[0..3].image.full` | 173/173 英雄全 200（64×64） |
+| 被动 | `…/cdn/{version}/img/passive/{fileName}` | 同上 → `passive.image.full` | 173/173，64×64（Rengar 首测瞬时失败，重试即 200） |
+
+**四个必须知道的坑**（都是 173 个英雄全量扫描出来的）：
+
+1. **文件名不能靠别名推**：`{别名}{Q/W/E/R}.png` 只对 **111/173** 个英雄成立。老英雄是历史命名 ——
+   艾尼维亚 Q = `FlashFrost.png`、机器人 Q = `RocketGrab.png`、诺手 Q = `DariusCleave.png`；
+   还有 Wrapper 后缀 —— 亚索 Q = `YasuoQ1Wrapper.png`、阿兹尔 Q = `AzirQWrapper.png`。
+   ⚠️ 连设计稿里那 6 个英雄都有 2 个中招（亚索、李青 = `LeeSinQOne/WOne/EOne.png`）。
+   唯一可靠做法：读 `champion/{别名}.json` 的 `spells[].image.full`。
+2. **被动在 `img/passive/`，不是 `img/spell/`**：`img/spell/Ahri_SoulEater2.png` → **403**，
+   `img/passive/Ahri_SoulEater2.png` → 200。
+3. **必须带版本号**：`cdn/img/spell/AhriQ.png` → **403**（这点和第 4.6 节的符文**相反**，符文才是无版本路径）。
+4. **列表用的 `champion.json` 里没有技能字段**（只有 `image` 头像），技能只在详情 JSON（`champion/{别名}.json`）里。
+   详情 JSON 每个约 10~30 KB × 173 个 → **按需拉 + 内存缓存，别全量预取**（和 `useMatchDetail` 的 `itemCache` 一个模式）。
+
+**DDragon 给的客户端原图，没有画质损失**：`img/spell/AhriQ.png` 与 LCU 本地
+`/lol-game-data/assets/ASSETS/Characters/Ahri/HUD/Icons2D/Icons_Ahri_Q.png`
+**SHA256 完全相同**（`D4007421…`，都是 64×64 / 5,817 B）。所以没必要为了"更原始"去走 LCU（何况 LCU 图片会被 CSP 拦）。
+
+**拿不到的**：客户端英雄详情里那张大的技能演示图（LCU JSON 的 `abilityVideoImagePath`，
+形如 `champion-abilities/0103/ability_0103_Q1.jpg`）—— LCU 三个候选路径全 **400**、Community Dragon **404**。
+
+代码骨架（沿用 4.4 的约定：缺数据返回 `''`，交给占位）：
+
+```ts
+// api/ddragon/index.ts
+export const getChampionDetail = async <T>(alias: string): Promise<T> =>
+  requestDdragon({ url: `/cdn/${gameStore.version}/data/zh_CN/champion/${alias}.json`, method: 'get' })
+
+// store/game.ts
+export function getAbilityIconUrl(fileName?: string): string {
+  return fileName && gameStore.version
+    ? `https://ddragon.leagueoflegends.com/cdn/${gameStore.version}/img/spell/${fileName}`
+    : ''
+}
+export function getPassiveIconUrl(fileName?: string): string {
+  return fileName && gameStore.version
+    ? `https://ddragon.leagueoflegends.com/cdn/${gameStore.version}/img/passive/${fileName}`
+    : ''
+}
+```
+
+顺带：DDragon 的 `spells` 数组**按 Q/W/E/R 顺序**，173/173 都是 4 个（变身系 Elise/Jayce 也是 4 个，
+两种形态的名字用 `/` 合并，如「神经毒素 / 剧毒之蜇」），所以不需要额外的 `spellKey` 映射
+（LCU 那份 JSON 倒是显式给了 `spellKey: q/w/e/r`，但图片和 DDragon 是同一张）。
+
+### 4.6 符文（rune）—— 唯一"不带版本"的图
 
 符文图走 DDragon 的**无版本路径** `cdn/img/`（符文图在 DDragon 里是按 `perk-images/...` 目录发布的，不分版本）：
 
@@ -188,7 +243,7 @@ icon: `${DDRAGON_RUNE_IMG}/${hit.icon}`   // hit.icon 形如 perk-images/Styles/
 2. **`store/game.ts` 的 `getPRuneIconUrl(perkId)` 只匹配符文系的 id**（`.find((p) => p.id === perkId)`，没有展开 `slots`），传基石 id（如 8010）会返回 `''`。而且**全仓库没有任何地方调用它**——真正在用的是上面那个 `runeIndex`。要么补上 slots 展开，要么删掉，别让它继续误导人。
 3. ⚠️ **`getPRunes()` 里的版本号是硬编码的 `15.16.1`**（[`api/ddragon/index.ts:48`](../src/renderer/src/api/ddragon/index.ts#L48)），而当前游戏版本是 `16.20.1`。实测两个版本都能 200（`15.16.1` 35.5 KB / `16.20.1` 36.2 KB），所以图还能出来，但**拿到的是 15.16.1 的符文名单**——新符文、改名、图标调整都会滞后。建议改成 `gameStore.version`（当前版本的 `runesReforged.json` 实测存在）。
 
-### 4.6 段位徽章（唯一"不打包、也不走 DDragon"的资源）
+### 4.7 段位徽章（唯一"不打包、也不走 DDragon"的资源）
 
 徽章**不在打包产物里**，也不再从 DDragon 取（DDragon 根本没有段位徽章）。链路是：
 
@@ -233,14 +288,14 @@ export function rankEmblem(tier?: string | null): string {
 > `.../global/default/images/ranked-emblem/emblem-{tier}.png`，旧版是 `.../global/default/ranked-emblem/`，两者现在都还能 200）。
 > 万一以后 404，先来这里核对路径和文件名。
 
-### 4.7 其它本地图
+### 4.8 其它本地图
 
 | 资源 | 位置 | 用途 |
 | --- | --- | --- |
 | `kata.webp`（118 KB） | `assets/images/` | `layout/index.vue` 的 `background-image`（赤刃主题壁纸） |
 | `resources/icon.png`（35 KB） | 仓库根 `resources/` | 应用图标（`main/index.ts` 的 `icon` asset） |
 
-> `assets/images/rank/`（10 张段位徽章，4.89 MB）**已删除** —— 改成 `kata-emblem://` 按需下载，见 4.6。
+> `assets/images/rank/`（10 张段位徽章，4.89 MB）**已删除** —— 改成 `kata-emblem://` 按需下载，见 4.7。
 
 **界面上的小图标不走图片文件**：`components/AppIcon.vue` 用的是 **`@lucide/vue` 的 SVG 组件**（按 `home` / `radio` / `trophy` 这类 kebab-case 名字查注册表，查不到就画一个虚线占位方块）。所以下面这些是**没人引用的遗留文件**，别误以为它们在用：
 
@@ -280,7 +335,7 @@ export function rankEmblem(tier?: string | null): string {
 | --- | --- | --- | --- |
 | 1 | **图全空、但文字正常**（占位是首字/空白） | `gameStore.version === ''`：`/api/versions.json` 没拉到（代理、断网、DDragon 慢） | 看 `connection.ts` 的 `loadGameData` 是否成功；或看设置页有没有版本号。**这就是之前 `https_proxy` 挂掉那次的症状** |
 | 2 | 部分图缺失、控制台有 CSP 报错、**Network 里没有该请求** | 用了不在 `img-src` 里的域名（例如 LCU 的 `assets/v1` 路径） | DevTools Console 搜 `Content Security Policy` |
-| 3 | 图 403 | **路径拼错**（DDragon 对不存在的图片返回 **403 而不是 404**）。典型：英雄用了数字 id、版本号是错的（`cdn/0.0.0/...` 也是 403） | curl 一下 URL（见下） |
+| 3 | 图 403 | **路径拼错**（DDragon 对不存在的图片返回 **403 而不是 404**）。典型：英雄用了数字 id、版本号是错的（`cdn/0.0.0/...` 也是 403）、**技能图标用别名拼**（只对 111/173 个英雄成立）、**被动图放进了 `img/spell/`**（应在 `img/passive/`） | curl 一下 URL（见下） |
 | 4 | 只有符文/英雄名不对 | `runesReforged.json` 硬编码 15.16.1；或英雄反查没命中（`champions` 没加载完） | 看 `pRunes` / `championStore.champions` 的长度 |
 | 5 | 图片偶发不刷新 | 磁盘缓存里的旧图 | 设置页「清缓存」 |
 | 6 | **只有段位徽章是 shield 占位** | 首次下载失败（CDragon 抽风 / 断网 / 被墙），或 `kata-emblem:` 不在 CSP 里 | 看 `userData/emblems/` 有没有 `{tier}.png`；主进程日志里有 `[emblems] … 取图失败` |
@@ -295,6 +350,8 @@ foreach ($u in @(
   "https://ddragon.leagueoflegends.com/cdn/$ver/img/champion/Ahri.png",
   "https://ddragon.leagueoflegends.com/cdn/$ver/img/item/3031.png",
   "https://ddragon.leagueoflegends.com/cdn/$ver/img/spell/SummonerFlash.png",
+  "https://ddragon.leagueoflegends.com/cdn/$ver/img/spell/AhriQ.png",      # 英雄技能
+  "https://ddragon.leagueoflegends.com/cdn/$ver/img/passive/Ahri_SoulEater2.png",  # 被动（注意目录）
   'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/Conqueror/Conqueror.png'
 )) {
   $r = Invoke-WebRequest $u -SkipHttpErrorCheck
@@ -311,10 +368,13 @@ foreach ($u in @(
 3. **`useChampSelect.ts:298` 与 `store/game.ts` 的头像 URL 逻辑重复**，可合并。
 4. **`Avatar.vue` 没有加载失败兜底**：它只在 `src` 为空时显示首字，没有 `@error`；一旦 URL 拼错（403）或 ddragon 被拦，就会出现裂图而不是降级占位。加一个 `@error="failed = true"` 就能统一降级（段位徽章已经在记录页这么做了，见 `failedEmblems`）。
 5. `index.html` 的 `img-src` 里 `https://127.0.0.1:64747` 无人使用，可清理（或明确标注为"预留本地图源"）。
-6. ~~段位徽章 10 张共 4.89 MB 直接进包~~ → **已改为 `kata-emblem://` 按需下载 + 缓存**（见 4.6），产物里不再有这些 png；`assets/images/rank/` 已删除。
+6. ~~段位徽章 10 张共 4.89 MB 直接进包~~ → **已改为 `kata-emblem://` 按需下载 + 缓存**（见 4.7），产物里不再有这些 png；`assets/images/rank/` 已删除。
 7. **一批死资源/死配置可以清掉**：`assets/icons/**`、`assets/images/logo-public.png`、`assets/electron.svg`、`assets/wavy-lines.svg`，以及 `electron.vite.config.ts` 里的 `vite-plugin-svg-icons` + `main.ts` 的 `virtual:svg-icons-register`（没有任何组件用 sprite）。
 8. 召唤师头像的 URL 规则在 `store/game.ts` 和 `useChampSelect.ts:298` 各写了一份，改规则时容易漏。
 9. 徽章图源是**个人第三方站点**（Community Dragon 首页自己在挂"服务器老化、靠捐赠"的公告）。如果哪天它挂了：缓存里的图还能继续用，新段位会退回 shield 占位；届时的备选是把 `BASE` 换成自建镜像或从客户端 wad 解包后随包分发。
+10. **英雄技能图标目前只有方案、还没有代码**（见 4.5）：要加 `getChampionDetail()` + `getAbilityIconUrl()` / `getPassiveIconUrl()`，
+    并给详情 JSON 做**按需拉取 + 内存缓存**（173 个英雄全量预取没必要）。设计稿那页「1–18 级逐级方块」
+    现在用的还是 `views/match/mock.ts` 里的字母方块，真图标（64×64）已经在 `DESIGN/kata-helper-assets/abilities/` 里备好了。
 
 ---
 
