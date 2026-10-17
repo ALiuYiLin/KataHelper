@@ -76,7 +76,7 @@ const DEFAULT_RULES: Record<RuleId, RuleConfig> = {
   autoPick: { enabled: false, params: { first: '劫', backups: ['亚索', '阿狸'] } },
   autoRunes: { enabled: true, params: { delaySeconds: 0 } },
   autoSwap: { enabled: false, params: { onlySamePosition: true } },
-  autoHonor: { enabled: false, params: { onlyGoodTeammates: true } },
+  autoHonor: { enabled: true, params: { onlyGoodTeammates: true } },
   autoChat: { enabled: false, params: { messages: ['GLHF', 'GG'] } },
   autoQuitClient: { enabled: false, params: { delaySeconds: 30 } }
 }

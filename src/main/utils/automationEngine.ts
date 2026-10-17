@@ -269,6 +269,67 @@ async function tickAutoRunes(): Promise<void> {
   )
 }
 
+/**
+ * 自动点赞（对局结束）。
+ *
+ * 端点已实证（`scripts/probe-lcu-endpoints.cjs`）：
+ * - `GET /lol-honor-v2/v1/ballot` → 200，带 eligibleAllies / eligibleOpponents / gameId / votePool.votes
+ * - `POST /lol-honor/v1/honor` → GET 时报 405 WRONG_METHOD，说明**路径存在、要 POST**
+ * - `POST /lol-honor/v1/ballot` → 投票结束后确认用
+ *
+ * 投票策略移植自 LeagueAkari 的 `auto-gameflow/honor-controller.ts`：
+ * 优先点房间里的队友，票数够再点其他人；这里简化为「先队友后对手」，按票数截断。
+ */
+interface HonorBallot {
+  gameId: number
+  eligibleAllies?: { puuid?: string; botPlayer?: boolean }[]
+  eligibleOpponents?: { puuid?: string; botPlayer?: boolean }[]
+  votePool?: { votes?: number }
+}
+
+async function tickAutoHonor(): Promise<void> {
+  if (!ruleOn('autoHonor')) return
+  const ballot = await lcu<HonorBallot>('/lol-honor-v2/v1/ballot')
+  if (ballot.status !== 200 || !ballot.data?.gameId) return
+
+  const key = `honor:${ballot.data.gameId}`
+  if (handled.has(key)) return
+
+  const votes = Number(ballot.data.votePool?.votes ?? 0)
+  const allies = (ballot.data.eligibleAllies ?? [])
+    .filter((player) => !player.botPlayer && player.puuid)
+    .map((player) => String(player.puuid))
+  const opponents = (ballot.data.eligibleOpponents ?? [])
+    .filter((player) => !player.botPlayer && player.puuid)
+    .map((player) => String(player.puuid))
+
+  if (!votes || (!allies.length && !opponents.length)) {
+    handled.add(key)
+    pushLog('autoHonor', '这一局没有可点赞的对象，已跳过', 'muted')
+    return
+  }
+
+  handled.add(key)
+  const targets = [...allies, ...opponents].slice(0, votes)
+  let done = 0
+  for (const puuid of targets) {
+    // honorType 用 HEART：与 LeagueAkari 的实现一致（它只用这一种）
+    const result = await lcu('/lol-honor/v1/honor', {
+      method: 'POST',
+      body: { honorType: 'HEART', recipientPuuid: puuid }
+    })
+    if (result.status >= 200 && result.status < 300) done += 1
+  }
+  // 投完确认一次，客户端才会把这轮投票收尾
+  await lcu('/lol-honor/v1/ballot', { method: 'POST' })
+
+  pushLog(
+    'autoHonor',
+    done > 0 ? `已为 ${done} 名玩家点赞` : `点赞失败（0/${targets.length}）`,
+    done > 0 ? 'win' : 'loss'
+  )
+}
+
 /* --------------------------------------------------------------- 主循环 */
 
 async function tick(): Promise<void> {
@@ -287,6 +348,8 @@ async function tick(): Promise<void> {
     await tickChampSelectActions()
     await tickAutoRunes()
   }
+  // 结算阶段：自动点赞
+  if (phase === 'EndOfGame' || phase === 'PreEndOfGame') await tickAutoHonor()
 }
 
 export function startAutomationEngine(): void {

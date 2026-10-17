@@ -436,7 +436,7 @@ app.whenReady().then(() => {
     logs: readLogs(20),
     running: isAutomationEngineRunning(),
     /** 哪些规则真的接入了（其余在界面上会标「未接入」，不假装能开） */
-    implemented: ['autoAccept', 'autoBan', 'autoPick', 'autoRunes'],
+    implemented: ['autoAccept', 'autoBan', 'autoPick', 'autoRunes', 'autoHonor'],
     titles: RULE_TITLES
   }))
 
