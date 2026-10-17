@@ -11,6 +11,7 @@ import {
   nativeImage
 } from 'electron'
 import { join } from 'path'
+import https from 'https'
 import { readdir, stat, writeFile } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -33,7 +34,25 @@ import {
   type AppSettings
 } from './utils/appSettings'
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
+/*
+ * LCU 用的是**自签名证书**（`https://127.0.0.1:{port}`），所以要放开校验。
+ * 但**只对 LCU 生效**：以前这里是 `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`，
+ * 那等于把整个进程（包括所有外网请求）的 TLS 校验都关了，还会在控制台打警告。
+ * 现在改成给 LCU 请求单独挂 `rejectUnauthorized: false` 的 agent。
+ */
+const lcuHttpsAgent = new https.Agent({ rejectUnauthorized: false })
+
+/** 这个 URL 是不是指向本机 LCU */
+function isLoopbackUrl(url?: string): boolean {
+  if (!url) return false
+  return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/)/i.test(url)
+}
+
+/** 给 LCU 请求补上「不校验自签证书」的 agent，外网请求一律不动 */
+function withLcuAgent(config: AxiosRequestConfig): AxiosRequestConfig {
+  if (!isLoopbackUrl(config.url) && !isLoopbackUrl(config.baseURL)) return config
+  return { ...config, httpsAgent: lcuHttpsAgent }
+}
 
 // 段位徽章的自定义协议（kata-emblem://）必须在 app ready 之前登记权限
 registerEmblemScheme()
@@ -316,7 +335,7 @@ app.whenReady().then(() => {
   ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
     return new Promise((resolve, reject) => {
       axios
-        .request(config)
+        .request(withLcuAgent(config))
         .then((res) => {
           resolve(res.data)
         })
@@ -330,7 +349,10 @@ app.whenReady().then(() => {
   // /lol-champ-select/v1/session），不能当成异常，所以这里把状态码透给渲染层
   ipcMain.handle('requestRaw', async (_event, config: AxiosRequestConfig) => {
     try {
-      const response = await axios.request({ ...config, validateStatus: () => true })
+      const response = await axios.request({
+        ...withLcuAgent(config),
+        validateStatus: () => true
+      })
       return { status: response.status, data: response.data }
     } catch (error) {
       return { status: 0, data: null, error: (error as Error).message }
