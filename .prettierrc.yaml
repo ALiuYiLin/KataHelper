@@ -5,3 +5,7 @@ trailingComma: none
 
 htmlWhitespaceSensitivity: ignore
 bracketSameLine: true
+
+# 仓库里 core.autocrlf=true，检出后是 CRLF；这里放到 auto，避免 CRLF 检出时
+# prettier 把整个文件都报成 warning（1478 行 = 整个文件）
+endOfLine: auto
