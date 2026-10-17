@@ -26,6 +26,21 @@ import {
 import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
 import { sgpRequest } from './utils/sgp'
 import {
+  clearLogs,
+  loadAutomation,
+  readLogs,
+  RULE_TITLES,
+  saveAutomation,
+  setRuleEnabled,
+  type AutomationSettings,
+  type RuleId
+} from './utils/automation'
+import {
+  isAutomationEngineRunning,
+  startAutomationEngine,
+  stopAutomationEngine
+} from './utils/automationEngine'
+import {
   applyLaunchAtLogin,
   getAppSettings,
   loadAppSettings,
@@ -415,6 +430,35 @@ app.whenReady().then(() => {
     }
   })
 
+  /* ------------------------------------------------------------- 自动化 */
+  ipcMain.handle('automation:get', () => ({
+    settings: loadAutomation(),
+    logs: readLogs(20),
+    running: isAutomationEngineRunning(),
+    /** 哪些规则真的接入了（其余在界面上会标「未接入」，不假装能开） */
+    implemented: ['autoAccept', 'autoBan', 'autoPick', 'autoRunes'],
+    titles: RULE_TITLES
+  }))
+
+  ipcMain.handle('automation:set', (_event, patch: Partial<AutomationSettings>) => {
+    const saved = saveAutomation(patch ?? {})
+    if (saved.master) startAutomationEngine()
+    else stopAutomationEngine()
+    return { settings: saved, running: isAutomationEngineRunning() }
+  })
+
+  ipcMain.handle('automation:toggleRule', (_event, rule: RuleId, enabled: boolean) => {
+    const saved = setRuleEnabled(rule, enabled)
+    return { settings: saved }
+  })
+
+  ipcMain.handle('automation:clearLogs', () => {
+    clearLogs()
+    return { logs: readLogs(20) }
+  })
+
+  ipcMain.handle('automation:logs', () => readLogs(20))
+
   ipcMain.handle('app:settings:set', (_event, patch: Partial<AppSettings>) => {
     const saved = saveAppSettings(patch ?? {})
     const applied = applySystemSettings(saved)
@@ -507,6 +551,9 @@ app.whenReady().then(() => {
   // 设置：先读盘再应用，然后建窗口（托盘/登录项要在窗口出现前就位）
   const bootSettings = loadAppSettings()
   applySystemSettings(bootSettings)
+
+  // 自动化引擎：总开关开着就启动（它自己会去发现 LCU 凭证）
+  if (loadAutomation().master) startAutomationEngine()
 
   createWindow()
 

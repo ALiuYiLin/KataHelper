@@ -10,6 +10,16 @@ import type {
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
 import type { AppSettings, Density } from '../main/utils/appSettings'
+import type { AutomationLogEntry, AutomationSettings, RuleId } from '../main/utils/automation'
+
+/** 自动化页一次拉回来的全部状态 */
+export interface AutomationState {
+  settings: AutomationSettings
+  logs: AutomationLogEntry[]
+  running: boolean
+  implemented: RuleId[]
+  titles: Record<RuleId, string>
+}
 
 /** 系统集成设置的主进程真实状态 */
 export interface AppSettingsState {
@@ -44,6 +54,18 @@ const api = {
   appSettingsGet: (): Promise<AppSettingsState> => ipcRenderer.invoke('app:settings:get'),
   appSettingsSet: (patch: Partial<AppSettings>): Promise<AppSettingsState> =>
     ipcRenderer.invoke('app:settings:set', patch),
+  /* ---- 自动化规则（引擎在主进程） ---- */
+  automationGet: (): Promise<AutomationState> => ipcRenderer.invoke('automation:get'),
+  automationSet: (patch: Partial<AutomationSettings>): Promise<{ settings: AutomationSettings }> =>
+    ipcRenderer.invoke('automation:set', patch),
+  automationToggleRule: (
+    rule: RuleId,
+    enabled: boolean
+  ): Promise<{ settings: AutomationSettings }> =>
+    ipcRenderer.invoke('automation:toggleRule', rule, enabled),
+  automationLogs: (): Promise<AutomationLogEntry[]> => ipcRenderer.invoke('automation:logs'),
+  automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
+    ipcRenderer.invoke('automation:clearLogs'),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
   requestRaw: (
     config: AxiosRequestConfig
