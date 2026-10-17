@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { useTheme } from '@renderer/store/theme'
 import { startAutoConnect } from '@renderer/utils/connection'
+import { useChampSelectOverlay } from '@renderer/utils/champSelectOverlay'
 import Sidebar from './Sidebar.vue'
 import TopBar from './TopBar.vue'
 
@@ -9,6 +10,9 @@ import TopBar from './TopBar.vue'
 onMounted(() => {
   void startAutoConnect()
 })
+
+/** 选人阶段按设置自动开关悬浮小窗（设计稿 ScWKM） */
+useChampSelectOverlay()
 
 /** 壁纸 / 压暗层 / 红光只有赤刃有；深色与浅色是纯色底（设计稿如此） */
 const { hasWallpaper } = useTheme()

@@ -148,6 +148,51 @@ async function main() {
   const remain = (await listTargets()).filter((t) => t.url.includes('overlay=1'))
   console.log('[关闭]', JSON.stringify(closed), `剩余小窗 ${remain.length}`)
 
+  // 设置页的「悬浮小窗」开关（真的写 localStorage）
+  await mainCdp.evaluate(`
+    (() => {
+      const link = [...document.querySelectorAll('a, button')].find((el) =>
+        (el.textContent || '').trim() === '设置'
+      )
+      if (link) link.click()
+    })()
+  `)
+  await sleep(1600)
+  const settingsReport = await mainCdp.evaluate(`
+    (() => {
+      const cards = [...document.querySelectorAll('.card')]
+      const card = cards.find((c) => (c.querySelector('.card__title')?.textContent || '').trim() === '悬浮小窗')
+      if (!card) return { found: false, url: location.pathname }
+      const rows = [...card.querySelectorAll('.row')].map((row) => ({
+        title: row.querySelector('.row__title')?.textContent?.trim(),
+        on: row.querySelector('.switch--on') !== null
+      }))
+      const before = localStorage.getItem('kata.settings')
+      // 点第一个开关（选人时自动打开）
+      const firstSwitch = card.querySelector('.switch')
+      firstSwitch?.click()
+      return { found: true, rows, before, url: location.pathname }
+    })()
+  `)
+  await sleep(500)
+  const afterToggle = await mainCdp.evaluate(
+    `({ stored: localStorage.getItem('kata.settings'), on: document.querySelectorAll('.card .switch--on').length })`
+  )
+  console.log('[设置页]', JSON.stringify(settingsReport, null, 2))
+  console.log('[开关写入]', JSON.stringify(afterToggle))
+
+  // 还原开关，别把用户配置改掉
+  await mainCdp.evaluate(`
+    (() => {
+      const cards = [...document.querySelectorAll('.card')]
+      const card = cards.find((c) => (c.querySelector('.card__title')?.textContent || '').trim() === '悬浮小窗')
+      card?.querySelector('.switch')?.click()
+    })()
+  `)
+  await sleep(400)
+  const restored = await mainCdp.evaluate(`localStorage.getItem('kata.settings')`)
+  console.log('[已还原]', restored)
+
   cdp.ws.close()
   mainCdp.ws.close()
 }

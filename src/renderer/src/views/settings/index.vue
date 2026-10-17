@@ -21,10 +21,22 @@ import type { SegmentOption } from '@renderer/components/ui/types'
 import { platforms } from '@renderer/constant'
 import type { Platform } from '@renderer/constant/platform'
 import { useConfigStore } from '@renderer/store/config'
+import { useSettingsStore } from '@renderer/store/settings'
 import { useSummonerStore } from '@renderer/store/summoner'
 import { useTheme } from '@renderer/store/theme'
 import { getProfileIconUrl } from '@renderer/store'
 import { useConnection } from '@renderer/utils/connection'
+
+/**
+ * 悬浮小窗的开关（设计稿 cffUE / Nnhun）。
+ * 和前几组「只有 UI」的开关不同，这三项**真的会存进 localStorage** 并立刻生效
+ * （见 store/settings.ts 与 utils/champSelectOverlay.ts）。
+ */
+const { settings } = useSettingsStore()
+
+async function openOverlayNow(): Promise<void> {
+  await window.api.overlayToggle()
+}
 
 const configStore = useConfigStore()
 const summoner = useSummonerStore()
@@ -437,6 +449,73 @@ async function onStatusAction(key: string): Promise<void> {
               </select>
               <AppIcon name="chevron-down" :size="14" class="select__caret" />
             </label>
+          </div>
+        </section>
+
+        <!-- 悬浮小窗（设计稿 cffUE / Nnhun）：真的落到 localStorage，立刻生效 -->
+        <section class="card card--gap-4">
+          <header class="card__head">
+            <div class="card__titles">
+              <h2 class="card__title">悬浮小窗</h2>
+              <p class="card__sub">盖在游戏客户端上的符文与出装面板</p>
+            </div>
+            <span class="row__flex" />
+            <button class="icon-btn" type="button" title="立刻打开一次" @click="openOverlayNow">
+              <AppIcon name="external-link" :size="14" />
+            </button>
+          </header>
+
+          <span class="card__gap" />
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">选人时自动打开</h3>
+              <p class="row__desc">进入选人阶段（ChampSelect）时自动弹出，省得手动点</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': settings.overlayAutoOpen }"
+              type="button"
+              role="switch"
+              :aria-checked="settings.overlayAutoOpen"
+              @click="settings.overlayAutoOpen = !settings.overlayAutoOpen">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="row__text">
+              <h3 class="row__title">离开选人时自动关闭</h3>
+              <p class="row__desc">只关「自动打开的」那一次，手动开的不动</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': settings.overlayAutoClose }"
+              type="button"
+              role="switch"
+              :aria-checked="settings.overlayAutoClose"
+              @click="settings.overlayAutoClose = !settings.overlayAutoClose">
+              <span class="switch__knob" />
+            </button>
+          </div>
+
+          <div class="row row--last">
+            <div class="row__text">
+              <h3 class="row__title">默认置顶</h3>
+              <p class="row__desc">自动打开时是否压在客户端最上层</p>
+            </div>
+            <span class="row__flex" />
+            <button
+              class="switch"
+              :class="{ 'switch--on': settings.overlayPinned }"
+              type="button"
+              role="switch"
+              :aria-checked="settings.overlayPinned"
+              @click="settings.overlayPinned = !settings.overlayPinned">
+              <span class="switch__knob" />
+            </button>
           </div>
         </section>
       </div>
