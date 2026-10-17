@@ -69,7 +69,9 @@ const maxOrderText = computed(() => {
 
 const steps = computed<BuildStep[]>(() => props.buildSteps.get(selectedId.value) ?? [])
 
-const totalGold = computed(() => steps.value.filter((s) => !s.isTrinket).reduce((sum, s) => sum + s.gold, 0))
+const totalGold = computed(() =>
+  steps.value.filter((s) => !s.isTrinket).reduce((sum, s) => sum + s.gold, 0)
+)
 const totalText = computed(() => {
   const count = steps.value.filter((s) => !s.isTrinket && s.gold > 0).length
   return `共 ${count} 件成品 · 总价 ${totalGold.value.toLocaleString('en-US')}`
@@ -112,7 +114,9 @@ const totalText = computed(() => {
       <div v-if="skillCells.length" class="skill__cells">
         <div v-for="cell in skillCells" :key="cell.level" class="skill__cell">
           <span class="skill__sq" :style="{ borderColor: SKILL_TONE[cell.key] ?? 'var(--border)' }">
-            <span class="skill__key" :style="{ color: SKILL_TONE[cell.key] ?? 'var(--text-secondary)' }">
+            <span
+              class="skill__key"
+              :style="{ color: SKILL_TONE[cell.key] ?? 'var(--text-secondary)' }">
               {{ cell.key }}
             </span>
           </span>

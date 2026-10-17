@@ -62,7 +62,10 @@ function linePath(key: 'b' | 'r'): string {
   const points = series.value.list
   if (!points.length) return ''
   return points
-    .map((item, index) => `${index === 0 ? 'M' : 'L'}${item[`${key}x`].toFixed(1)},${item[`${key}y`].toFixed(1)}`)
+    .map(
+      (item, index) =>
+        `${index === 0 ? 'M' : 'L'}${item[`${key}x`].toFixed(1)},${item[`${key}y`].toFixed(1)}`
+    )
     .join(' ')
 }
 
@@ -106,8 +109,14 @@ const ticks = computed(() => {
   <div class="chart" :style="{ '--plot-h': `${height}px` }">
     <header class="chart__head">
       <span v-if="title" class="chart__title">{{ title }}</span>
-      <span class="chart__legend"><i class="dot dot--blue" />蓝色方</span>
-      <span class="chart__legend"><i class="dot dot--red" />红色方</span>
+      <span class="chart__legend">
+        <i class="dot dot--blue" />
+        蓝色方
+      </span>
+      <span class="chart__legend">
+        <i class="dot dot--red" />
+        红色方
+      </span>
       <span class="chart__team">{{ teamName }}</span>
       <span class="chart__diff tnum" :class="diffTone">{{ diffText }}</span>
     </header>

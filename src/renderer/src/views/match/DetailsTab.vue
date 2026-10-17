@@ -1,0 +1,270 @@
+<script setup lang="ts">
+/**
+ * 「详尽」tab —— 设计稿 `ILtsw`（TabDetail）。
+ *
+ * 结构：`TableHead`（"统计项（共 N 项 · M 组）" + 10 列玩家）→ 可滚动的
+ * `GroupHead`（分组名 + slug + 项数）+ 若干 `R` 行（统计项名 + 10 个数值）。
+ *
+ * 字段清单在 [`details-table/groups.ts`](./details-table/groups.ts)（移植自 LeagueAkari，
+ * 同一套 17 组口径）；取值在 `useMatchDetail.detailPlayers`（LCU stats + SGP participant）；
+ * 其中 `akariScore` 一行是我们自己按 Akari 口径算的，见 [`details-table/score.ts`](./details-table/score.ts)。
+ */
+import { computed } from 'vue'
+import { formatDuration } from '@renderer/utils/format'
+import { DETAIL_GROUPS, type DetailItem, type DetailRender } from './details-table/groups'
+import type { DetailPlayer } from './types'
+
+const props = defineProps<{
+  players: DetailPlayer[]
+  /** 高亮「本人」那一列 */
+  mePuuid?: string
+}>()
+
+const mePuuid = computed(() => props.mePuuid ?? '')
+
+const groupCount = computed(() => DETAIL_GROUPS.length)
+const itemCount = computed(() => DETAIL_GROUPS.reduce((sum, group) => sum + group.items.length, 0))
+
+const POSITION_NAMES: Record<string, string> = {
+  TOP: '上单',
+  JUNGLE: '打野',
+  MIDDLE: '中单',
+  MID: '中单',
+  BOTTOM: '下路',
+  BOT: '下路',
+  UTILITY: '辅助',
+  SUPPORT: '辅助',
+  NONE: '—'
+}
+
+function numberText(value: number, digits: number): string {
+  return Number.isInteger(value) && digits === 0
+    ? value.toLocaleString('en-US')
+    : value.toFixed(digits)
+}
+
+function formatValue(raw: unknown, render: DetailRender = 'auto', unit?: string): string {
+  if (raw === null || raw === undefined || raw === '') return '—'
+  const numeric = typeof raw === 'number' ? raw : Number(raw)
+  const isNumeric = Number.isFinite(numeric) && !(typeof raw === 'string' && raw.trim() === '')
+
+  switch (render) {
+    case 'integer':
+      return isNumeric ? `${numberText(Math.round(numeric), 0)}${unit ?? ''}` : String(raw)
+    case 'float':
+      return isNumeric ? `${numberText(numeric, 2)}${unit ?? ''}` : String(raw)
+    case 'percentage':
+      return isNumeric ? `${(numeric * 100).toFixed(1)}%` : String(raw)
+    case 'game-time':
+      return isNumeric ? formatDuration(numeric / 1000) : String(raw)
+    case 'boolean':
+      return raw === true || raw === 'true' || numeric === 1 ? '是' : '否'
+    case 'position':
+      return POSITION_NAMES[String(raw).toUpperCase()] ?? String(raw)
+    case 'akari-score':
+      return isNumeric ? numeric.toFixed(2) : String(raw)
+    case 'text':
+      return `${String(raw)}${unit ?? ''}`
+    default:
+      return isNumeric
+        ? `${numberText(numeric, Number.isInteger(numeric) ? 0 : 2)}${unit ?? ''}`
+        : String(raw)
+  }
+}
+
+function cellValue(player: DetailPlayer, item: DetailItem): string {
+  return formatValue(player.values[item.key], item.render, item.unit)
+}
+
+/** Akari Score 是重点行，单独标一下 */
+function isHighlight(item: DetailItem): boolean {
+  return item.key === 'akariScore'
+}
+</script>
+
+<template>
+  <div class="details">
+    <div class="details__head">
+      <span class="details__caption">统计项（共 {{ itemCount }} 项 · {{ groupCount }} 组）</span>
+      <span
+        v-for="player in players"
+        :key="player.puuid"
+        class="details__col"
+        :class="{ 'details__col--me': player.puuid && player.puuid === mePuuid }"
+        :title="player.name">
+        <i class="details__av">
+          <img v-if="player.championIcon" :src="player.championIcon" alt="" />
+          <span v-else>{{ player.initial }}</span>
+        </i>
+        <span class="details__name">{{ player.name }}</span>
+      </span>
+    </div>
+
+    <div class="details__scroll">
+      <template v-for="group in DETAIL_GROUPS" :key="group.slug">
+        <div class="group">
+          <span class="group__label">{{ group.label }}</span>
+          <span class="group__slug">{{ group.slug }}</span>
+          <span class="group__count">{{ group.items.length }} 项</span>
+        </div>
+        <div
+          v-for="item in group.items"
+          :key="`${group.slug}-${item.key}`"
+          class="row"
+          :class="{ 'row--highlight': isHighlight(item) }">
+          <span class="row__label" :title="item.key">{{ item.label }}</span>
+          <span
+            v-for="player in players"
+            :key="player.puuid"
+            class="row__cell tnum"
+            :class="{ 'row__cell--me': player.puuid && player.puuid === mePuuid }">
+            {{ cellValue(player, item) }}
+          </span>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.details {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.details__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+.details__caption {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details__col {
+  flex: none;
+  width: 60px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.details__av {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-cn);
+  font-size: 9px;
+  color: #fff;
+}
+.details__av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.details__name {
+  min-width: 0;
+  font-family: var(--font-cn);
+  font-size: 9.5px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details__col--me .details__name {
+  color: var(--blade-strong);
+  font-weight: 600;
+}
+
+.details__scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  margin-top: 4px;
+  padding: 0 6px;
+  background: var(--bg-elevated);
+  border-radius: var(--r-sm);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.group__label {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.group__slug {
+  font-family: var(--font-body);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.group__count {
+  margin-left: auto;
+  font-family: var(--font-cn);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+}
+.row:hover {
+  background: var(--bg-hover);
+}
+.row--highlight {
+  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+}
+.row__label {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row__cell {
+  flex: none;
+  width: 60px;
+  text-align: right;
+  padding-right: 4px;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row__cell--me {
+  color: var(--blade-strong);
+  font-weight: 600;
+}
+</style>

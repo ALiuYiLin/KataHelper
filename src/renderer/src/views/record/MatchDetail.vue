@@ -20,6 +20,7 @@ import { routerPush } from '@renderer/router'
 import { useConnectedEffect } from '@renderer/utils/connection'
 import { kdaRatio } from '@renderer/utils/format'
 import BuildsTab from '@renderer/views/match/BuildsTab.vue'
+import DetailsTab from '@renderer/views/match/DetailsTab.vue'
 import EventFeed from '@renderer/views/match/EventFeed.vue'
 import TimelineTab from '@renderer/views/match/TimelineTab.vue'
 import type { ScoreboardPlayer, TeamBlock } from '@renderer/views/match/types'
@@ -65,17 +66,22 @@ const {
   sgpError,
   sgpReady,
   loadSgp,
+  sgpSummaryLoading,
+  loadSgpSummary,
   skillOrders,
   skillMaxOrder,
   buildSteps,
-  metricCurves
+  metricCurves,
+  detailPlayers
 } = detail
 
 /** 构建 tab 的玩家列表（双方 10 人，蓝方在前） */
 const allPlayers = computed(() => teams.value.flatMap((team) => team.players))
 
 watch(activeTab, (tab) => {
-  if (tab === 'builds' || tab === 'detail') void loadSgp()
+  // 构建要 DETAILS（技能加点/购买时间），详尽要 SUMMARY（challenges 等 200+ 字段）
+  if (tab === 'builds') void loadSgp()
+  if (tab === 'detail') void loadSgpSummary()
 })
 
 // 首屏拉取交给「已连接」信号（和独立详情页同一套约定，见 useMatchDetail 末尾的注释）
@@ -83,7 +89,12 @@ useConnectedEffect(() => reload())
 
 /** TabBar 右侧那行元信息：单双排位 · 32 分 14 秒 · 3 小时前 · 补丁 16.20 */
 const metaText = computed(() =>
-  [header.value.queueLabel, header.value.durationText, header.value.timeAgoText, header.value.versionText]
+  [
+    header.value.queueLabel,
+    header.value.durationText,
+    header.value.timeAgoText,
+    header.value.versionText
+  ]
     .filter(Boolean)
     .join(' · ')
 )
@@ -160,7 +171,11 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
             <span class="team__gold">总经济 {{ team.goldText }}</span>
             <span v-if="team.bans.length" class="team__bans">
               <span class="team__bans-label">禁用</span>
-              <i v-for="ban in visibleBans(team)" :key="ban.championId" class="ban" :title="ban.name">
+              <i
+                v-for="ban in visibleBans(team)"
+                :key="ban.championId"
+                class="ban"
+                :title="ban.name">
                 <img v-if="ban.icon" :src="ban.icon" alt="" />
               </i>
               <span v-if="extraBans(team)" class="ban ban--more">+{{ extraBans(team) }}</span>
@@ -214,7 +229,9 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
                 <span class="kda-sep">/</span>
                 <b>{{ kdaParts(player)[2] }}</b>
               </span>
-              <span class="kda-sub">KDA {{ ratioOf(player) }} · 参团 {{ player.participation }}%</span>
+              <span class="kda-sub">
+                KDA {{ ratioOf(player) }} · 参团 {{ player.participation }}%
+              </span>
             </div>
 
             <div class="cell cell--dmg">
@@ -288,10 +305,17 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
       </div>
     </div>
 
-    <!-- 详尽：等 S5 -->
-    <div v-else class="pane pane--todo">
-      <AppIcon name="scroll-text" :size="18" />
-      <p>详尽统计（17 组 · 230 项）与 Akari Score 随切片 S5 接入</p>
+    <!-- 详尽 -->
+    <div v-else class="pane">
+      <p v-if="sgpSummaryLoading" class="pane__loading">
+        <AppIcon name="loader-circle" :size="12" />
+        正在从 SGP 补全 challenges 等字段…
+      </p>
+      <DetailsTab v-if="detailPlayers.length" :players="detailPlayers" :me-puuid="myPuuid" />
+      <div v-else class="hint">
+        <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
+        <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -716,6 +740,14 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   font-family: var(--font-cn);
   font-size: 11.5px;
   line-height: 1.6;
+}
+.pane__loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  color: var(--text-muted);
 }
 .hint {
   display: flex;

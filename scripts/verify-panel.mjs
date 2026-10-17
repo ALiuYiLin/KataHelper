@@ -271,6 +271,49 @@ async function main() {
   `)
   console.log('[切换玩家]', switchedPlayer, JSON.stringify(afterSwitch))
 
+  // 7) 详尽 tab：17 组 / 234 项宽表 + Akari Score
+  await evaluate(`
+    (() => {
+      const btn = [...document.querySelectorAll('.detail__bar .segmented__item')]
+        .find((e) => e.textContent.trim() === '详尽')
+      if (btn) btn.click()
+    })()
+  `)
+  await sleep(3500) // 等 SGP 合并进来（challenges 等字段）
+  const details = await evaluate(`
+    (() => {
+      const pane = document.querySelector('.detail .pane')
+      if (!pane || !pane.querySelector('.details')) return { found: false }
+      const rows = [...pane.querySelectorAll('.row')]
+      const emptyRows = rows.filter(
+        (row) => [...row.querySelectorAll('.row__cell')].every((c) => c.textContent.trim() === '—')
+      )
+      const akariRow = rows.find((row) => (row.querySelector('.row__label')?.textContent ?? '').includes('Akari Score'))
+      const killsRow = rows.find((row) => row.querySelector('.row__label')?.textContent.trim() === '击杀')
+      const groupLabels = [...pane.querySelectorAll('.group__label')].map((e) => e.textContent.trim())
+      return {
+        found: true,
+        caption: pane.querySelector('.details__caption')?.textContent?.trim() ?? '',
+        columns: pane.querySelectorAll('.details__col').length,
+        groups: groupLabels.length,
+        groupLabels,
+        rows: rows.length,
+        rowsWithoutData: emptyRows.length,
+        akariScores: akariRow
+          ? [...akariRow.querySelectorAll('.row__cell')].map((c) => c.textContent.trim())
+          : [],
+        kills: killsRow
+          ? [...killsRow.querySelectorAll('.row__cell')].map((c) => c.textContent.trim())
+          : [],
+        sampleFilled: rows.slice(0, 6).map((row) => ({
+          label: row.querySelector('.row__label')?.textContent.trim(),
+          first: row.querySelector('.row__cell')?.textContent.trim()
+        }))
+      }
+    })()
+  `)
+  console.log('[tab:详尽]', JSON.stringify(details, null, 2))
+
   console.log('[runtime errors]', logs.length ? JSON.stringify(logs.slice(0, 8), null, 2) : '无')
   ws.close()
 }

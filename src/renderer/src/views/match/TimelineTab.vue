@@ -55,7 +55,9 @@ const METRICS: MetricOption[] = [
 const metric = ref<MetricKey>('gold')
 const averaged = ref(false)
 
-const active = computed<MetricOption>(() => METRICS.find((item) => item.key === metric.value) ?? METRICS[0])
+const active = computed<MetricOption>(
+  () => METRICS.find((item) => item.key === metric.value) ?? METRICS[0]
+)
 const points = computed(() => props.metricCurves[metric.value] ?? [])
 
 /** 选了需要 SGP 的项目但还没有数据 → 让父组件去拉一次 */
@@ -87,11 +89,7 @@ watch(
   <div class="timeline">
     <template v-if="hasTimeline">
       <div class="timeline__body">
-        <MetricChart
-          :points="points"
-          :title="active.title"
-          :averaged="averaged"
-          :height="222" />
+        <MetricChart :points="points" :title="active.title" :averaged="averaged" :height="222" />
 
         <aside class="side">
           <span class="side__label">数据类型</span>

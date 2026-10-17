@@ -166,7 +166,14 @@ app.whenReady().then(() => {
       return total
     }
     let bytes = 0
-    for (const name of ['Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'blob_storage', 'emblems']) {
+    for (const name of [
+      'Cache',
+      'Code Cache',
+      'GPUCache',
+      'DawnCache',
+      'blob_storage',
+      'emblems'
+    ]) {
       bytes += await dirSize(join(root, name))
     }
     return { bytes, path: root }

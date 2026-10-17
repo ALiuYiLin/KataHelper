@@ -14,7 +14,13 @@
  * 拿不到的：技能加点 / 购买时间 / 评分与全服百分位 → 见 `mock.ts` 的 TODO(数据源)。
  */
 import { computed, ref, watch, type Ref } from 'vue'
-import { getBulkTiers, getGameDetails, getLcuItems, sgpGetGameDetails } from '@renderer/api'
+import {
+  getBulkTiers,
+  getGameDetails,
+  getLcuItems,
+  sgpGetGameDetails,
+  sgpGetGameSummary
+} from '@renderer/api'
 import { MAX_BADGES, resolveBadge } from '@renderer/components/ui/badge'
 import { getQueue, platforms } from '@renderer/constant'
 import { getItemIconUrl, getSpellIconUrl, useGameStore } from '@renderer/store'
@@ -36,11 +42,13 @@ import {
 } from '@renderer/utils/format'
 import { rankLabel } from '@renderer/utils/rank'
 import { PERCENTILE_NOTE_MOCK, RATING_MOCK } from './mock'
+import { computeMatchAkariScores, type AkariScore } from './details-table/score'
 import type {
   BuildRow,
   BuildStep,
   CompareRow,
   DamageSummary,
+  DetailPlayer,
   EventRow,
   GameTimeline,
   GoldCurvePoint,
@@ -891,6 +899,33 @@ export function useMatchDetail(gameId: Ref<number>) {
   /** 拉到没有（构建 tab / 时间线的伤害曲线都看这个） */
   const sgpReady = computed(() => Boolean(sgpDetail.value))
 
+  /**
+   * SGP 的 **SUMMARY**（一局约 100~550 KB）：`challenges`（121 项）/ `missions` / `PlayerBehavior`
+   * 这些只有它带，「详尽」表的 200 多项大部分靠它。
+   * 注意别和 DETAILS 搞混：DETAILS 才有 SKILL_LEVEL_UP / ITEM_PURCHASED / 每分钟伤害。
+   */
+  const sgpSummary = ref<{ json: { participants: Record<string, unknown>[] } } | null>(null)
+  const sgpSummaryLoading = ref(false)
+
+  async function loadSgpSummary(): Promise<void> {
+    if (sgpSummary.value || sgpSummaryLoading.value) return
+    const id = gameId.value
+    if (!id) return
+    sgpSummaryLoading.value = true
+    try {
+      const result = await sgpGetGameSummary<{ json: { participants: Record<string, unknown>[] } }>(
+        id
+      )
+      if (result.status === 200 && result.data?.json?.participants?.length) {
+        sgpSummary.value = result.data
+      }
+    } catch {
+      // 拉不到就算了：详尽表只用 LCU 的 stats，缺的字段显示 —
+    } finally {
+      sgpSummaryLoading.value = false
+    }
+  }
+
   async function loadSgp(): Promise<void> {
     if (sgpDetail.value || sgpLoading.value) return
     const id = gameId.value
@@ -1084,6 +1119,82 @@ export function useMatchDetail(gameId: Ref<number>) {
     }
 
     return result
+  })
+
+  /* ------------------------------------------------ 详尽 tab 的一行行数据 */
+  /*
+   * 设计稿 `ILtsw`：一张「统计项（共 N 项 · M 组）」的宽表，左边是统计项名，右边 10 列是玩家。
+   * 取值优先级：LCU `participants[].stats`（对局详情，字段最全且和这一局严格一致）
+   * → SGP participant（含 `challenges` 子对象，LCU 没有的字段从这儿补）。
+   */
+
+  const akariScores = computed<Map<string, AkariScore>>(() => {
+    const detail = game.value
+    if (!detail?.participants?.length) return new Map()
+    return computeMatchAkariScores({
+      participants: detail.participants,
+      participantIdentities: detail.participantIdentities ?? [],
+      gameDuration: detail.gameDuration ?? 0
+    })
+  })
+
+  const detailPlayers = computed<DetailPlayer[]>(() => {
+    const sgpByPuuid = new Map<string, Record<string, unknown>>()
+    // 优先用 SUMMARY（带 challenges/missions/PlayerBehavior），没有就退回 DETAILS
+    const sgpParticipants =
+      sgpSummary.value?.json?.participants ??
+      (sgpDetail.value?.json?.participants as unknown as Record<string, unknown>[] | undefined) ??
+      []
+    for (const participant of sgpParticipants) {
+      const record = participant as unknown as Record<string, unknown>
+      sgpByPuuid.set(String(record.puuid ?? ''), record)
+    }
+
+    return participants.value.map((participant) => {
+      const identity = identityOf(participant.participantId)
+      const puuid = identity?.puuid ?? ''
+      const champion = championOf(participant.championId)
+      const sgp = sgpByPuuid.get(puuid)
+      const sgpChallenges = (sgp?.challenges ?? {}) as Record<string, unknown>
+      const sgpMissions = (sgp?.missions ?? {}) as Record<string, unknown>
+      const sgpBehavior = (sgp?.PlayerBehavior ?? {}) as Record<string, unknown>
+      const stats = (participant.stats ?? {}) as unknown as Record<string, unknown>
+      // 顺序：SGP 的杂项 → LCU stats（对局详情，两者重名时以 LCU 为准）
+      const values: Record<string, unknown> = {
+        ...sgpChallenges,
+        ...sgpMissions,
+        ...sgpBehavior,
+        ...(sgp ?? {}),
+        ...stats
+      }
+
+      // 我们自己补的字段
+      const damage = Number(stats.totalDamageDealtToChampions ?? 0)
+      const gold = Number(stats.goldEarned ?? 0)
+      values.damageGoldEfficiency = gold > 0 ? damage / gold : 0
+      const score = akariScores.value.get(puuid)
+      if (score) {
+        values.akariScore = score.total
+        values.akariKdaScore = score.kdaScore
+        values.akariWinRateScore = score.winRateScore
+        values.akariDmgScore = score.dmgScore
+        values.akariDmgTakenScore = score.dmgTakenScore
+        values.akariHealingScore = score.healingScore
+        values.akariCsScore = score.csScore
+        values.akariGoldScore = score.goldScore
+        values.akariParticipationScore = score.participationScore
+        values.akariVisionScore = score.visionScore
+      }
+
+      return {
+        participantId: participant.participantId,
+        puuid,
+        name: identity?.gameName || identity?.summonerName || '未知玩家',
+        championIcon: champion?.icon ?? '',
+        initial: champion?.initial ?? '?',
+        values
+      }
+    })
   })
 
   /* ------------------------------------------------------- 出装顺序（真 + mock 时间） */
@@ -1341,11 +1452,16 @@ export function useMatchDetail(gameId: Ref<number>) {
     /** SGP 详情是否已就绪（时间线的伤害两项依赖它） */
     sgpReady,
     loadSgp,
+    /** 详尽 tab：SGP SUMMARY（challenges 等） */
+    sgpSummaryLoading,
+    loadSgpSummary,
     skillOrders,
     skillMaxOrder,
     buildSteps,
     /** 时间线 tab 的 5 种数据类型（伤害两种要 SGP） */
     metricCurves,
+    /** 详尽 tab：10 列玩家 + 摊平后的取值 + Akari Score */
+    detailPlayers,
     eventRows,
     objectiveEvents,
     eventCount,

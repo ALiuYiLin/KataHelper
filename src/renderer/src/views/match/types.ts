@@ -184,6 +184,17 @@ export interface MetricPoint {
 
 export type MetricCurves = Record<MetricKey, MetricPoint[]>
 
+/** 「详尽」表的一列（一个玩家）+ 摊平后的取值 */
+export interface DetailPlayer {
+  participantId: number
+  puuid: string
+  name: string
+  championIcon: string
+  initial: string
+  /** 字段名 → 值（LCU stats + SGP participant + 我们自己补的 akariScore 等） */
+  values: Record<string, unknown>
+}
+
 export interface DamagePart {
   label: string
   percent: number

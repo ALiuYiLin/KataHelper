@@ -1,5 +1,5 @@
 import { net } from 'electron'
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
 import https from 'https'
 
 /**
@@ -45,10 +45,22 @@ const SERVERS: Record<string, ServerConfig> = {
   TENCENT_PBE: tencent('pbe-sgp.lol.qq.com:21019'),
   TENCENT_PREPBE: tencent('prepbe-sgp.lol.qq.com:21019'),
   // ---- 国际服 ----
-  NA1: { common: 'https://na-red.lol.sgp.pvp.net', matchHistory: 'https://usw2-red.pp.sgp.pvp.net' },
-  BR1: { common: 'https://br-red.lol.sgp.pvp.net', matchHistory: 'https://usw2-red.pp.sgp.pvp.net' },
-  LA1: { common: 'https://lan-red.lol.sgp.pvp.net', matchHistory: 'https://usw2-red.pp.sgp.pvp.net' },
-  LA2: { common: 'https://las-red.lol.sgp.pvp.net', matchHistory: 'https://usw2-red.pp.sgp.pvp.net' },
+  NA1: {
+    common: 'https://na-red.lol.sgp.pvp.net',
+    matchHistory: 'https://usw2-red.pp.sgp.pvp.net'
+  },
+  BR1: {
+    common: 'https://br-red.lol.sgp.pvp.net',
+    matchHistory: 'https://usw2-red.pp.sgp.pvp.net'
+  },
+  LA1: {
+    common: 'https://lan-red.lol.sgp.pvp.net',
+    matchHistory: 'https://usw2-red.pp.sgp.pvp.net'
+  },
+  LA2: {
+    common: 'https://las-red.lol.sgp.pvp.net',
+    matchHistory: 'https://usw2-red.pp.sgp.pvp.net'
+  },
   PBE: {
     common: 'https://pbe-red.lol.sgp.pvp.net',
     matchHistory: 'https://usw2-red.pp.sgp.pvp.net',
@@ -60,19 +72,43 @@ const SERVERS: Record<string, ServerConfig> = {
     regionPathParam: 'EUW1'
   },
   RU: { common: 'https://ru-red.lol.sgp.pvp.net', matchHistory: 'https://euc1-red.pp.sgp.pvp.net' },
-  TR1: { common: 'https://tr-red.lol.sgp.pvp.net', matchHistory: 'https://euc1-red.pp.sgp.pvp.net' },
+  TR1: {
+    common: 'https://tr-red.lol.sgp.pvp.net',
+    matchHistory: 'https://euc1-red.pp.sgp.pvp.net'
+  },
   JP: {
     common: 'https://jp-red.lol.sgp.pvp.net',
     matchHistory: 'https://apne1-red.pp.sgp.pvp.net',
     regionPathParam: 'JP1'
   },
-  KR: { common: 'https://kr-red.lol.sgp.pvp.net', matchHistory: 'https://apne1-red.pp.sgp.pvp.net' },
-  OC1: { common: 'https://oce-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' },
-  TW2: { common: 'https://tw2-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' },
-  SG2: { common: 'https://sg2-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' },
-  PH2: { common: 'https://ph2-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' },
-  VN2: { common: 'https://vn2-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' },
-  TH2: { common: 'https://th2-red.lol.sgp.pvp.net', matchHistory: 'https://apse1-red.pp.sgp.pvp.net' }
+  KR: {
+    common: 'https://kr-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apne1-red.pp.sgp.pvp.net'
+  },
+  OC1: {
+    common: 'https://oce-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  },
+  TW2: {
+    common: 'https://tw2-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  },
+  SG2: {
+    common: 'https://sg2-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  },
+  PH2: {
+    common: 'https://ph2-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  },
+  VN2: {
+    common: 'https://vn2-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  },
+  TH2: {
+    common: 'https://th2-red.lol.sgp.pvp.net',
+    matchHistory: 'https://apse1-red.pp.sgp.pvp.net'
+  }
 }
 
 /** LCU 的 region 别名 → SGP 服务器 id（照 Akari 的 `getSgpServerId`） */
@@ -134,7 +170,7 @@ function tokenCacheKey(kind: SgpTokenType, appPort: string, auth: string): strin
   return `${kind}|${appPort}|${auth.slice(0, 12)}`
 }
 
-function lcuConfig(appPort: string, auth: string) {
+function lcuConfig(appPort: string, auth: string): AxiosRequestConfig {
   return {
     baseURL: `https://127.0.0.1:${appPort}`,
     auth: { username: 'riot', password: auth },
