@@ -39,6 +39,8 @@ declare global {
       ) => Promise<{ settings: AutomationSettings }>
       automationLogs: () => Promise<AutomationLogEntry[]>
       automationClearLogs: () => Promise<{ logs: AutomationLogEntry[] }>
+      automationExport: () => Promise<{ path: string; value: AutomationSettings }>
+      automationImport: () => Promise<{ ok: boolean; settings: AutomationSettings; error?: string }>
       request: (config: AxiosRequestConfig) => Promise<any>
       requestRaw: (
         config: AxiosRequestConfig

@@ -27,6 +27,8 @@ import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from '
 import { sgpRequest } from './utils/sgp'
 import {
   clearLogs,
+  exportAutomation,
+  importAutomation,
   loadAutomation,
   readLogs,
   RULE_TITLES,
@@ -458,6 +460,15 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('automation:logs', () => readLogs(20))
+
+  /** 导出/导入规则配置（固定写到 userData/automation-export.json，不走原生对话框） */
+  ipcMain.handle('automation:export', () => exportAutomation())
+  ipcMain.handle('automation:import', () => {
+    const result = importAutomation()
+    if (result.settings.master) startAutomationEngine()
+    else stopAutomationEngine()
+    return result
+  })
 
   ipcMain.handle('app:settings:set', (_event, patch: Partial<AppSettings>) => {
     const saved = saveAppSettings(patch ?? {})

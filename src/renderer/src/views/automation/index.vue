@@ -209,6 +209,17 @@ async function loadAutomation(): Promise<void> {
   }))
 }
 
+/** 导出 / 导入规则配置（写固定文件，不走原生对话框） */
+async function exportConfig(): Promise<void> {
+  await window.api.automationExport()
+  await loadAutomation()
+}
+
+async function importConfig(): Promise<void> {
+  await window.api.automationImport()
+  await loadAutomation()
+}
+
 async function clearActivityLog(): Promise<void> {
   await window.api.automationClearLogs()
   activityLog.value = []
@@ -303,6 +314,26 @@ async function onStatusAction(key: string): Promise<void> {
               </button>
             </span>
           </div>
+          <span
+            class="master__state"
+            :class="automationRunning ? 'master__state--on' : 'master__state--off'">
+            <i class="master__dot" />
+            {{ automationRunning ? '运行中' : '已停止' }}
+          </span>
+          <button
+            class="master__btn"
+            type="button"
+            title="导出规则配置到 userData/automation-export.json"
+            @click="exportConfig">
+            导出配置
+          </button>
+          <button
+            class="master__btn"
+            type="button"
+            title="从同一文件导入规则配置"
+            @click="importConfig">
+            导入配置
+          </button>
           <span class="master__label">总开关</span>
           <button
             class="toggle toggle--master"
@@ -560,6 +591,47 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .master__elevate:disabled {
   opacity: 0.6;
+}
+.master__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.master__state--on {
+  background: var(--win-soft);
+  color: var(--win);
+}
+.master__state--off {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+.master__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.master__btn {
+  margin-right: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.master__btn:hover {
+  border-color: var(--blade);
+  color: var(--text-primary);
 }
 .master__label {
   flex: none;

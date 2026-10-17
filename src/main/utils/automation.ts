@@ -119,6 +119,58 @@ export function setRuleEnabled(rule: RuleId, enabled: boolean): AutomationSettin
   })
 }
 
+/* ------------------------------------------------------------ 导出 / 导入 */
+/*
+ * 配置导入导出（设计稿 MasterCard 右上角的「导入配置」）。
+ * 不走系统文件对话框：固定写到 `userData/automation-export.json`，
+ * 这样没有原生弹窗、可脚本化、也能在运行日志里留下可核查的记录。
+ */
+export function exportPath(): string {
+  return join(app.getPath('userData'), 'automation-export.json')
+}
+
+export function exportAutomation(): { path: string; value: AutomationSettings } {
+  const value = loadAutomation()
+  const path = exportPath()
+  try {
+    writeFileSync(path, JSON.stringify(value, null, 2), 'utf8')
+    pushLog('engine', `已导出规则配置到 ${path}`, 'win')
+  } catch (error) {
+    pushLog('engine', `导出配置失败：${(error as Error).message}`, 'loss')
+  }
+  return { path, value }
+}
+
+export function importAutomation(): { ok: boolean; settings: AutomationSettings; error?: string } {
+  const path = exportPath()
+  try {
+    const raw = readFileSync(path, 'utf8')
+    const parsed = JSON.parse(raw) as Partial<AutomationSettings>
+    if (!parsed || typeof parsed !== 'object' || !parsed.rules) {
+      pushLog('engine', '导入配置失败：文件里没有 rules', 'loss')
+      return { ok: false, settings: loadAutomation(), error: '文件里没有 rules' }
+    }
+    // 只接受已知规则 id，避免把脏数据写进状态
+    const rules = { ...loadAutomation().rules }
+    for (const id of RULE_IDS) {
+      const incoming = parsed.rules[id]
+      if (incoming && typeof incoming.enabled === 'boolean') {
+        rules[id] = {
+          enabled: incoming.enabled,
+          params: (incoming.params as RuleConfig['params']) ?? rules[id].params
+        }
+      }
+    }
+    const settings = saveAutomation({ master: parsed.master ?? true, rules })
+    pushLog('engine', `已从 ${path} 导入规则配置`, 'win')
+    return { ok: true, settings }
+  } catch (error) {
+    const message = (error as Error).message
+    pushLog('engine', `导入配置失败：${message}`, 'loss')
+    return { ok: false, settings: loadAutomation(), error: message }
+  }
+}
+
 /* ---------------------------------------------------------------- 运行日志 */
 
 const LOG_LIMIT = 60

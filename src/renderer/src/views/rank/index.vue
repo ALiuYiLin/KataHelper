@@ -653,7 +653,8 @@ async function onStatusAction(key: string): Promise<void> {
 
           <footer v-if="rows.length" class="board__foot">
             <span class="board__info">
-              王者 · 宗师 · 大师 按 LP 合并 · 共 {{ groupNumber(rows.length) }} 人
+              榜单数据 · 王者 / 宗师 / 大师 按 LP 合并 · 共
+              {{ groupNumber(rows.length) }} 人 · 客户端实时
             </span>
             <span class="board__grow" />
             <button

@@ -66,6 +66,13 @@ const api = {
   automationLogs: (): Promise<AutomationLogEntry[]> => ipcRenderer.invoke('automation:logs'),
   automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
     ipcRenderer.invoke('automation:clearLogs'),
+  automationExport: (): Promise<{ path: string; value: AutomationSettings }> =>
+    ipcRenderer.invoke('automation:export'),
+  automationImport: (): Promise<{
+    ok: boolean
+    settings: AutomationSettings
+    error?: string
+  }> => ipcRenderer.invoke('automation:import'),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
   requestRaw: (
     config: AxiosRequestConfig
