@@ -42,7 +42,7 @@ export interface PlayerSummary {
   akari: number
   /** 归一到 0~100 的 Akari（卡片上按设计稿显示成 0~100 的整数） */
   akariPercent: number
-  /** 最近 3 局明细（最新在前） */
+  /** 最近对局明细（最新在前，最多 20 局；卡片里滚动查看） */
   recentMatches: RecentMatch[]
   /** 最近 5 局的胜负，最新的在前 */
   recent: ('W' | 'L')[]
@@ -142,15 +142,13 @@ export function summarizePlayer(games: Game[], puuid: string): PlayerSummary {
       (game.participants ?? []).find((item) => item.participantId === me.participantId)
         ?.championId ?? 0
     )
-    // 设计稿卡片底部是「最近 3 局明细」，所以要留每局的英雄/队列/胜负/KDA
-    if (recentMatches.length < 3) {
-      recentMatches.push({
-        championId,
-        queueId: Number(game.queueId ?? 0),
-        win,
-        kda: `${numberOf(stats, 'kills')} / ${numberOf(stats, 'deaths')} / ${numberOf(stats, 'assists')}`
-      })
-    }
+    // 卡片里的「最近对局」要能滚动看完全部 20 局，所以这里不截断
+    recentMatches.push({
+      championId,
+      queueId: Number(game.queueId ?? 0),
+      win,
+      kda: `${numberOf(stats, 'kills')} / ${numberOf(stats, 'deaths')} / ${numberOf(stats, 'assists')}`
+    })
     if (championId) {
       const usage = pool.get(championId) ?? { championId, games: 0, wins: 0, winRate: 0 }
       usage.games += 1

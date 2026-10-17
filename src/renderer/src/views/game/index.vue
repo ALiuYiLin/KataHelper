@@ -26,8 +26,6 @@ const {
   activeStep,
   queueLabel,
   queueSub,
-  composition,
-  prediction,
   blueTeam,
   redTeam,
   banTotal,
@@ -97,13 +95,6 @@ const emptySub = computed(() => {
   if (status.value === 'offline') return '请先启动英雄联盟客户端，并在「连接」页完成连接'
   return '进入禁用/选用英雄阶段后，这里会显示双方阵容、我的选择、推荐符文与常用出装'
 })
-
-/** 阵容分析里三项能力的配色 */
-const metricTone: Record<string, string> = {
-  win: 'metric__value--win',
-  blade: 'metric__value--blade',
-  gold: 'metric__value--gold'
-}
 </script>
 
 <template>
@@ -193,58 +184,6 @@ const metricTone: Record<string, string> = {
       <section class="teams">
         <TeamColumn :team="blueTeam" :ban-total="banTotal" />
         <TeamColumn :team="redTeam" :ban-total="banTotal" />
-      </section>
-
-      <!-- BottomRow -->
-      <section class="bottom">
-        <section class="compose">
-          <header class="compose__head">
-            <span class="compose__title">阵容分析</span>
-            <span class="compose__flex" />
-            <span class="compose__sub">{{ composition.sub }}</span>
-          </header>
-          <div class="compose__damage">
-            <div v-for="row in composition.damage" :key="row.label" class="damage">
-              <div class="damage__top">
-                <span class="damage__pct" :style="{ color: row.color }">{{ row.pct }}</span>
-                <span class="damage__label">{{ row.label }}</span>
-              </div>
-              <span class="damage__bar">
-                <span
-                  class="damage__fill"
-                  :style="{ width: `${row.width}px`, background: row.color }" />
-              </span>
-            </div>
-          </div>
-          <div class="compose__metrics">
-            <div v-for="metric in composition.metrics" :key="metric.label" class="metric">
-              <span class="metric__label">{{ metric.label }}</span>
-              <span class="metric__flex" />
-              <span class="metric__value" :class="metricTone[metric.tone]">{{ metric.value }}</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="predict">
-          <header class="predict__head">
-            <span class="predict__title">段位对比</span>
-            <span class="predict__flex" />
-            <span class="predict__sub">{{ prediction.sub }}</span>
-          </header>
-          <div class="predict__bar">
-            <div class="predict__share predict__share--blue" :style="{ flex: prediction.blue }">
-              <span>{{ prediction.blue }}%</span>
-            </div>
-            <div class="predict__share predict__share--red" :style="{ flex: prediction.red }">
-              <span>{{ prediction.red }}%</span>
-            </div>
-          </div>
-          <div class="predict__labels">
-            <span class="predict__left">{{ prediction.left }}</span>
-            <span class="predict__flex" />
-            <span class="predict__right">{{ prediction.right }}</span>
-          </div>
-        </section>
       </section>
     </template>
   </div>

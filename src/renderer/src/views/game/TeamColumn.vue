@@ -181,13 +181,20 @@ async function copyName(player: PlayerView): Promise<void> {
         <div class="card__stats">
           <span class="stat">
             <span class="stat__label">胜率</span>
-            <span class="stat__value" :class="{ 'stat__value--low': lowWinRate(player) }">
+            <span
+              class="stat__value"
+              :class="{
+                'stat__value--win': Boolean(player.summary) && !lowWinRate(player),
+                'stat__value--low': lowWinRate(player)
+              }">
               {{ winRateText(player) }}
             </span>
           </span>
           <span class="stat">
             <span class="stat__label">KDA</span>
-            <span class="stat__value">{{ kdaText(player) }}</span>
+            <span class="stat__value" :class="{ 'stat__value--win': Boolean(player.summary) }">
+              {{ kdaText(player) }}
+            </span>
           </span>
           <span class="stat">
             <span class="stat__label">位置</span>
@@ -195,7 +202,9 @@ async function copyName(player: PlayerView): Promise<void> {
           </span>
           <span class="stat">
             <span class="stat__label">Akari</span>
-            <span class="stat__value">{{ akariText(player) }}</span>
+            <span class="stat__value" :class="{ 'stat__value--blade': Boolean(player.summary) }">
+              {{ akariText(player) }}
+            </span>
           </span>
         </div>
 
@@ -435,14 +444,15 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 
 /* CStats */
+/* 设计稿 CStats：bg-panel 圆角面板（radius 9）+ 4 等分，无上下描边 */
 .card__stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   height: 40px;
   padding: 5px 0;
-  border-top: 1px solid var(--border-glass-soft, var(--border));
-  border-bottom: 1px solid var(--border-glass-soft, var(--border));
+  border-radius: 9px;
+  background: var(--bg-panel);
 }
 .stat {
   display: flex;
@@ -456,11 +466,18 @@ async function copyName(player: PlayerView): Promise<void> {
   font-size: 9px;
   color: var(--text-muted);
 }
+/* 设计稿：数值 13px bold，胜率/KDA 用 win 色、位置用主文本色、Akari 用赤刃强调色 */
 .stat__value {
   font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text-primary);
+}
+.stat__value--win {
+  color: var(--win);
+}
+.stat__value--blade {
+  color: var(--blade-strong);
 }
 .stat__value--low {
   color: var(--loss);
@@ -513,11 +530,25 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 
 /* CMatchHistory：3 行 × 28 */
+/* 历史：设计稿这块只有 88 高，但要能滚动看完最近 20 局 */
 .card__history {
   display: flex;
   flex-direction: column;
   gap: 2px;
   height: 88px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+.card__history::-webkit-scrollbar {
+  width: 4px;
+}
+.card__history::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.hist {
+  flex: none;
 }
 .hist {
   display: flex;
