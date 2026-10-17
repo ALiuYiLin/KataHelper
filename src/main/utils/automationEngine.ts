@@ -137,6 +137,9 @@ interface ChampSelectSession {
     championPickIntent: number
     assignedPosition: string
   }[]
+  /** 选人房间的聊天室 id（LCU schema 里有；有了它才能安全地只往这个房间发消息） */
+  chatRoomName?: string
+  gameId?: number
 }
 
 /** 我的、正在进行的那个动作 */
@@ -330,6 +333,58 @@ async function tickAutoHonor(): Promise<void> {
   )
 }
 
+/**
+ * 自动发送游戏内文案（**只往选人房间**发，找不到房间就跳过）。
+ *
+ * 端点都已实证：
+ * - `GET /lol-champ-select/v1/session` → 带 `chatRoomName`（选人房间的聊天室 id）
+ * - `POST /lol-chat/v1/conversations/{id}/messages` → 存在（空 body 时 400，说明路由到了 chat/v5）
+ *   body 形状沿用 LeagueAkari 的 `chatSend`：{ body, fromId, fromPid, fromSummonerId, id, isHistorical, timestamp, type }
+ *
+ * 安全性：**只按 session 里的 chatRoomName 精确匹配会话**，不猜会话、不往好友私聊发；
+ * 每个房间只发一次（`handled` 去重），避免刷屏。
+ */
+async function tickAutoChat(): Promise<void> {
+  if (!ruleOn('autoChat')) return
+  const session = await lcu<ChampSelectSession>('/lol-champ-select/v1/session')
+  if (session.status !== 200 || !session.data) return
+  const room = session.data.chatRoomName
+  if (!room) {
+    const key = 'chat:no-room'
+    if (!handled.has(key)) {
+      handled.add(key)
+      pushLog('autoChat', '选人会话里没有 chatRoomName，跳过（不往其它会话发消息）', 'muted')
+    }
+    return
+  }
+  const key = `chat:${room}`
+  if (handled.has(key)) return
+  handled.add(key)
+
+  const params = loadAutomation().rules.autoChat.params
+  const messages = Array.isArray(params.messages) ? (params.messages as unknown[]).map(String) : []
+  const text = messages[0] || 'GLHF'
+  const result = await lcu(`/lol-chat/v1/conversations/${encodeURIComponent(room)}/messages`, {
+    method: 'POST',
+    body: {
+      body: text,
+      fromId: '',
+      fromPid: '',
+      fromSummonerId: 0,
+      id: room,
+      isHistorical: false,
+      timestamp: '',
+      type: 'chat'
+    }
+  })
+  const ok = result.status >= 200 && result.status < 300
+  pushLog(
+    'autoChat',
+    ok ? `已在选人房间发送「${text}」` : `发送失败（HTTP ${result.status}）`,
+    ok ? 'win' : 'loss'
+  )
+}
+
 /* --------------------------------------------------------------- 主循环 */
 
 async function tick(): Promise<void> {
@@ -347,6 +402,7 @@ async function tick(): Promise<void> {
   if (phase === 'ChampSelect') {
     await tickChampSelectActions()
     await tickAutoRunes()
+    await tickAutoChat()
   }
   // 结算阶段：自动点赞
   if (phase === 'EndOfGame' || phase === 'PreEndOfGame') await tickAutoHonor()

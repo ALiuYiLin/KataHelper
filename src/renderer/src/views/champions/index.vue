@@ -322,8 +322,23 @@ const tierRows = computed<TierRow[]>(() => {
   })
 })
 
-/** 位置筛选由接口的 lane 参数完成，这里不再二次过滤 */
-const filteredRows = computed<TierRow[]>(() => tierRows.value)
+/**
+ * 搜索框（设计稿 FilterBar 里的「搜索英雄名称」）：按英雄名/称号做前端过滤。
+ * 位置筛选由接口的 lane 参数完成，这里只做名字搜索 + 二次过滤。
+ */
+const query = ref('')
+
+/** 位置筛选由接口的 lane 参数完成，这里只叠加搜索词 */
+const filteredRows = computed<TierRow[]>(() => {
+  const keyword = query.value.trim().toLowerCase()
+  if (!keyword) return tierRows.value
+  return tierRows.value.filter(
+    (row) =>
+      row.name.toLowerCase().includes(keyword) ||
+      row.title.toLowerCase().includes(keyword) ||
+      row.key === keyword
+  )
+})
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filteredRows.value.length / PAGE_SIZE)))
 
@@ -478,6 +493,13 @@ async function onStatusAction(key: string): Promise<void> {
 
       <!-- FilterBar -->
       <div class="filters">
+        <label class="search">
+          <AppIcon name="search" :size="14" class="search__icon" />
+          <input v-model="query" class="search__input" type="search" placeholder="搜索英雄名称" />
+          <button v-if="query" class="search__clear" type="button" title="清空" @click="query = ''">
+            <AppIcon name="x" :size="12" />
+          </button>
+        </label>
         <div class="filters__roles">
           <Segmented v-model="role" :options="ROLE_FILTERS" />
         </div>
@@ -727,6 +749,50 @@ async function onStatusAction(key: string): Promise<void> {
 }
 
 /* ---------- FilterBar ---------- */
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  min-width: 190px;
+}
+.search:focus-within {
+  border-color: var(--blade);
+}
+.search__icon {
+  flex: none;
+  color: var(--text-muted);
+}
+.search__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+}
+.search__input::placeholder {
+  color: var(--text-muted);
+}
+.search__clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  cursor: pointer;
+}
 .filters {
   flex: none;
   display: flex;
