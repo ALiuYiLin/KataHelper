@@ -28,6 +28,23 @@ export interface MatchRowData {
    * 会画在头像左下角的角标上（设计稿 `DuoBadge`）。
    */
   party?: { id: number; size?: number }
+
+  /* ---- 设计稿 MatchRow（L08CcY）三段式里新增的几块 ---- */
+  /** L1 的 Config：两个召唤师技能图标 */
+  spells?: (string | null | undefined)[]
+  /** L1 的 Config：基石 + 主系 + 副系 图标 */
+  runes?: { keystone?: string; primary?: string; secondary?: string }
+  /** L1 的 DmgCol：队伍伤害占比（0~100）+ 已格式化的伤害值（如 32.4K） */
+  damage?: { pct?: number; value?: string }
+  /** L3 的地图名（中文） */
+  map?: string
+  /** 右侧 Roster：整局 10 人（蓝 5 + 红 5） */
+  roster?: MatchRowRoster
+}
+
+export interface MatchRowRoster {
+  blue: { icon?: string; name: string }[]
+  red: { icon?: string; name: string }[]
 }
 
 export interface SegmentOption {

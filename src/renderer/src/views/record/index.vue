@@ -11,7 +11,6 @@ import MatchDetail from './MatchDetail.vue'
 import MiniBarChart from '@renderer/components/ui/MiniBarChart.vue'
 import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
-import Segmented from '@renderer/components/ui/Segmented.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import WinRateDonut from '@renderer/components/ui/WinRateDonut.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
@@ -27,7 +26,8 @@ import {
   sgpGetMatchHistorySummary
 } from '@renderer/api'
 import { getQueue } from '@renderer/constant'
-import { getItemIconUrl, getProfileIconUrl } from '@renderer/store'
+import { useRuneIndex } from '@renderer/utils/runes'
+import { getItemIconUrl, getProfileIconUrl, getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
@@ -45,6 +45,7 @@ import { getChampionIconUrl, lcuGet, lcuVector } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
 import {
   formatDuration,
+  groupNumber,
   kdaRatio,
   kdaText,
   laneName,
@@ -64,6 +65,8 @@ type LpChange = RankedLpNotification & { division?: string }
 
 const recordStore = useRecordStore()
 const championStore = useChampionStore()
+/** 符文 id/系 id → 图标（列表行 L1 的 Config 要用） */
+const runeIndex = useRuneIndex()
 const summoner = useSummonerStore()
 /** 我的召唤师头像（DDragon profileicon）；拿不到就空串，`Avatar` 会退回首字占位 */
 const myAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
@@ -377,6 +380,22 @@ function openGamePreview(gameId?: number): void {
  * 我自己的对局走 recordStore 的 page / pageRange（`updateRecentMatches()` 用它们算 begIndex/endIndex），
  * 他人模式走页面自己的 otherPage / otherPageRange。这里只做 UI 与两边分发。
  */
+/* Header 的两个下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
+const queueOpen = ref(false)
+const sizeOpen = ref(false)
+const queueLabel = computed(() => {
+  const hit = FILTERS.find((option) => option.value === filter.value)
+  return hit && hit.value === 'all' ? '全部队列' : (hit?.label ?? '全部队列')
+})
+function pickQueue(value: string | number): void {
+  filter.value = value
+  queueOpen.value = false
+}
+function pickPageSize(value: string | number): void {
+  sizeOpen.value = false
+  void changePageSize(value)
+}
+
 const PAGE_SIZE_OPTIONS: SegmentOption[] = [
   { label: '20', value: 20 },
   { label: '50', value: 50 },
@@ -717,6 +736,44 @@ function championEntry(championId?: number): { name: string; icon: string } | nu
   return { name: hit.name, icon: getChampionIconUrl(championId) }
 }
 
+/** 地图英文名 → 设计稿里的中文名（L3 那一行） */
+const MAP_LABELS: Record<string, string> = {
+  "Summoner's Rift": '召唤师峡谷',
+  'Howling Abyss': '嚎哭深渊',
+  'Twisted Treeline': '扭曲丛林',
+  'Crystal Scar': '水晶之痕',
+  'The Crystal Scar': '水晶之痕',
+  "Butcher's Bridge": '屠夫之桥',
+  'Cosmic Ruins': '宇宙遗迹',
+  'Valoran City Park': '瓦罗兰城市公园',
+  Substructure: '地下实验室',
+  'Crash Site': '坠机现场'
+}
+
+function mapLabel(map?: string): string {
+  if (!map) return ''
+  return MAP_LABELS[map] ?? map
+}
+
+/** 伤害数值 → 设计稿那种 `32.4K` */
+function formatDamage(value: number): string {
+  if (value >= 1000) return `${(value / 1000).toFixed(1)}K`
+  return String(Math.round(value))
+}
+
+/** 详情 → Roster 一列（按 teamId 过滤，名字取 gameName/summonerName） */
+function rosterOf(detail: Game, teamId: number): { icon?: string; name: string }[] {
+  return (detail.participants ?? [])
+    .filter((item) => Number(item.teamId) === teamId)
+    .map((item) => {
+      const identity = (detail.participantIdentities ?? []).find(
+        (entry) => entry.participantId === item.participantId
+      )
+      const name = identity?.player?.gameName || identity?.player?.summonerName || '未知玩家'
+      return { icon: getChampionIconUrl(item.championId), name }
+    })
+}
+
 const matchRows = computed<MatchRowData[]>(() => {
   // 显式读一下版本号，详情缓存变化后这个 computed 一定会重算
   void detailVersion.value
@@ -739,6 +796,28 @@ const matchRows = computed<MatchRowData[]>(() => {
     ].map((id) => (id ? getItemIconUrl(id) : undefined))
     // 详情还没拉到时 badgesOf 只给「自身」标签（多杀 / 完美KDA），不编全场类标签
     const detail = game.gameId ? gameDetailCache.value.get(game.gameId) : undefined
+    // 双招 + 符文（列表接口本身就带 spell1Id/spell2Id 与 perk0/perkPrimaryStyle/perkSubStyle）
+    const spellIcons = [
+      getSpellIconUrl(participant?.spell1Id ?? 0),
+      getSpellIconUrl(participant?.spell2Id ?? 0)
+    ]
+    const runeIcons = {
+      keystone: stats?.perk0 ? runeIndex.iconOf(stats.perk0) : undefined,
+      primary: stats?.perkPrimaryStyle ? runeIndex.styleIconUrl(stats.perkPrimaryStyle) : undefined,
+      secondary: stats?.perkSubStyle ? runeIndex.styleIconUrl(stats.perkSubStyle) : undefined
+    }
+    // 伤害占比 = 我的伤害 ÷ 全队伤害；队伍总和只有详情里有（列表只回我自己）
+    const myDamage = stats?.totalDamageDealtToChampions ?? 0
+    const myTeamId = participant?.teamId ?? 0
+    const teamDamage = (detail?.participants ?? [])
+      .filter((item) => Number(item.teamId) === Number(myTeamId))
+      .reduce((sum, item) => sum + (item.stats?.totalDamageDealtToChampions ?? 0), 0)
+    const damage = {
+      pct: teamDamage > 0 ? Math.round((myDamage / teamDamage) * 100) : undefined,
+      value: myDamage > 0 ? formatDamage(myDamage) : undefined
+    }
+    // 整局 10 人名单（详情里的 participantIdentities 带 gameName）
+    const roster = detail ? { blue: rosterOf(detail, 100), red: rosterOf(detail, 200) } : undefined
     return {
       win: Boolean(stats?.win),
       championName: champion?.name ?? '未知英雄',
@@ -754,7 +833,12 @@ const matchRows = computed<MatchRowData[]>(() => {
       timeAgo: timeAgo(
         game.gameCreationDate ? Date.parse(game.gameCreationDate) : game.gameCreation
       ),
-      badges: stats ? badgesOf(detail, stats) : []
+      badges: stats ? badgesOf(detail, stats) : [],
+      spells: spellIcons,
+      runes: runeIcons,
+      damage,
+      map: mapLabel(queue?.map),
+      roster
     }
   })
 })
@@ -1395,9 +1479,30 @@ const rankCards = computed<RankCard[]>(() => {
       <!-- MatchSection -->
       <section class="matches">
         <span ref="listSentinel" class="matches__sentinel" aria-hidden="true" />
-        <SectionHeader title="对局记录" :sub="`最近 ${matchRows.length} 场 · 单双排 / 灵活组排`">
+        <SectionHeader
+          title="对局记录"
+          :sub="`已加载 ${matchRows.length} 条 · 共 ${groupNumber(totalGames)} 场`">
           <!-- 采集模式里筛选是禁用的（设计稿 zRdg0 的 DisabledToolbar） -->
-          <Segmented v-if="!collecting" v-model="filter" :options="FILTERS" />
+          <!-- 队列筛选（设计稿 MatchHeader 的 QueueSel：下拉） -->
+          <div v-if="!collecting" class="hd-select">
+            <button class="hd-btn" type="button" @click="queueOpen = !queueOpen">
+              <AppIcon name="chevron-down" :size="11" class="hd-btn__lead" />
+              <span class="hd-btn__label">{{ queueLabel }}</span>
+              <AppIcon name="chevron-down" :size="11" />
+            </button>
+            <div v-if="queueOpen" class="hd-backdrop" @click="queueOpen = false" />
+            <div v-if="queueOpen" class="hd-menu">
+              <button
+                v-for="option in FILTERS"
+                :key="String(option.value)"
+                class="hd-menu__item"
+                :class="{ 'hd-menu__item--active': option.value === filter }"
+                type="button"
+                @click="pickQueue(option.value)">
+                {{ option.value === 'all' ? '全部队列' : option.label }}
+              </button>
+            </div>
+          </div>
           <span v-else class="collect__locked">
             <AppIcon name="lock" :size="11" />
             <span>采集中，筛选已禁用</span>
@@ -1471,12 +1576,24 @@ const rankCards = computed<RankCard[]>(() => {
 
           <!-- 每页条数与翻页（设计稿 MatchHeader 的 PageSize / Pager）；采集模式用客户端分页，这里不出现 -->
           <template v-if="!collectedGames">
-            <Segmented
-              class="pager__size"
-              :model-value="pageSize"
-              :options="PAGE_SIZE_OPTIONS"
-              @update:model-value="changePageSize" />
-            <span class="pager__unit">/ 页</span>
+            <div class="hd-select">
+              <button class="hd-btn" type="button" @click="sizeOpen = !sizeOpen">
+                <span class="hd-btn__label">{{ pageSize }} / 页</span>
+                <AppIcon name="chevron-down" :size="11" />
+              </button>
+              <div v-if="sizeOpen" class="hd-backdrop" @click="sizeOpen = false" />
+              <div v-if="sizeOpen" class="hd-menu hd-menu--right">
+                <button
+                  v-for="option in PAGE_SIZE_OPTIONS"
+                  :key="String(option.value)"
+                  class="hd-menu__item"
+                  :class="{ 'hd-menu__item--active': option.value === pageSize }"
+                  type="button"
+                  @click="pickPageSize(option.value)">
+                  {{ option.label }} / 页
+                </button>
+              </div>
+            </div>
             <div class="pager">
               <button
                 class="pager__btn"
@@ -1942,15 +2059,87 @@ const rankCards = computed<RankCard[]>(() => {
   gap: 10px;
 }
 
+/* Header 下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
+.hd-select {
+  position: relative;
+}
+.hd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  cursor: pointer;
+}
+.hd-btn:hover {
+  border-color: var(--blade);
+  color: var(--text-primary);
+}
+.hd-btn__lead {
+  color: var(--text-muted);
+}
+.hd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.hd-menu {
+  position: absolute;
+  left: 0;
+  top: 30px;
+  z-index: 41;
+  min-width: 110px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px #00000073;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hd-menu--right {
+  left: auto;
+  right: 0;
+}
+.hd-menu__item {
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.hd-menu__item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.hd-menu__item--active {
+  background: var(--blade-soft);
+  color: var(--blade-strong);
+  font-weight: 600;
+}
+
 /* DEV 预览按钮（KATA_DEV_PREVIEW=1 才出现） */
 .row-wrap {
   position: relative;
 }
+/* 只在 hover 时出现，避免压住右侧的 10 人名单（DEV 专用） */
 .row-dev {
   position: absolute;
   right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 8px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1964,6 +2153,9 @@ const rankCards = computed<RankCard[]>(() => {
   font-size: 10px;
   cursor: pointer;
   z-index: 5;
+}
+.row-wrap:hover .row-dev {
+  opacity: 1;
 }
 .row-dev:hover {
   background: var(--blade);
