@@ -6,6 +6,11 @@ import TeamColumn from './TeamColumn.vue'
 import { PHASE_STEPS } from './mock'
 import { useChampSelect } from './useChampSelect'
 
+/** 悬浮小窗（设计稿 cffUE / Nnhun）：窗口由主进程建，这里只管开关 */
+async function openOverlay(): Promise<void> {
+  await window.api.overlayToggle()
+}
+
 /**
  * 选人会话 / 双方玩家 / 我的选择 / 推荐符文 / 常用出装 / 自动接受
  * 全部来自真实 LCU 数据，见 ./useChampSelect.ts。
@@ -74,6 +79,15 @@ const metricTone: Record<string, string> = {
         <span class="topline__phase-text">{{ phaseChip }}</span>
       </div>
       <span class="topline__flex" />
+      <!-- 悬浮小窗（设计稿 cffUE / Nnhun）：440 宽、置顶、盖在客户端上 -->
+      <button
+        class="topline__overlay"
+        type="button"
+        title="打开悬浮小窗（符文推荐 / 推荐出装）"
+        @click="openOverlay">
+        <AppIcon name="external-link" :size="12" />
+        <span>悬浮小窗</span>
+      </button>
       <div class="topline__auto" :title="AUTO_ACCEPT_HINT">
         <span class="topline__auto-label">自动接受对局</span>
         <span class="topline__auto-hint">{{ AUTO_ACCEPT_HINT }}</span>
@@ -253,6 +267,26 @@ const metricTone: Record<string, string> = {
 .topline__flex {
   flex: 1;
 }
+.topline__overlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  margin-right: 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  cursor: pointer;
+}
+.topline__overlay:hover {
+  border-color: var(--blade);
+  color: var(--text-primary);
+}
+
 .topline__auto {
   display: flex;
   align-items: center;

@@ -9,6 +9,12 @@ import type {
   StatsSort
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
+
+/** 悬浮小窗的状态：是否显示、是否置顶 */
+export interface OverlayState {
+  open: boolean
+  pinned: boolean
+}
 // Custom APIs for renderer
 const api = {
   gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
@@ -16,6 +22,13 @@ const api = {
   relaunchAsAdmin: (): Promise<boolean> => ipcRenderer.invoke('relaunchAsAdmin'),
   windowControl: (action: 'minimize' | 'toggle-maximize' | 'close'): void =>
     ipcRenderer.send('window:control', action),
+  /* ---- 悬浮小窗（设计稿 cffUE / Nnhun） ---- */
+  overlayToggle: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:toggle'),
+  overlayClose: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:close'),
+  overlayMinimize: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:minimize'),
+  overlaySetPin: (pinned: boolean): Promise<OverlayState> =>
+    ipcRenderer.invoke('overlay:setPin', pinned),
+  overlayState: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:state'),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
   requestRaw: (
     config: AxiosRequestConfig

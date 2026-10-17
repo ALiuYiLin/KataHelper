@@ -19,6 +19,71 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 // 段位徽章的自定义协议（kata-emblem://）必须在 app ready 之前登记权限
 registerEmblemScheme()
 
+/**
+ * 悬浮小窗（设计稿 `cffUE` / `Nnhun` / `ScWKM`）：440 宽、无边框、默认置顶、不占任务栏。
+ *
+ * 和主窗口**共用一个渲染层入口**，靠 `?overlay=1` 区分（见 `src/renderer/src/main.ts`）：
+ * 这样不用为它单开一套 vite 产物，生产环境 `loadFile` 也能用（hash 路由在 file:// 下不可靠）。
+ */
+const OVERLAY_WIDTH = 440
+const OVERLAY_HEIGHT = 600
+let overlayWindow: BrowserWindow | null = null
+
+function loadRenderer(target: BrowserWindow, query?: Record<string, string>): void {
+  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+    const url = new URL(process.env['ELECTRON_RENDERER_URL'])
+    for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value)
+    target.loadURL(url.toString())
+  } else {
+    target.loadFile(join(__dirname, '../renderer/index.html'), query ? { query } : undefined)
+  }
+}
+
+function createOverlayWindow(): BrowserWindow {
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.show()
+    overlayWindow.focus()
+    return overlayWindow
+  }
+
+  overlayWindow = new BrowserWindow({
+    width: OVERLAY_WIDTH,
+    height: OVERLAY_HEIGHT,
+    minWidth: OVERLAY_WIDTH,
+    maxWidth: OVERLAY_WIDTH,
+    minHeight: 420,
+    resizable: false,
+    frame: false,
+    show: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    backgroundColor: '#0A0D13',
+    autoHideMenuBar: true,
+    ...(process.platform === 'linux' ? { icon } : {}),
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false
+    }
+  })
+
+  // 'screen-saver' 这一层能盖住无边框全屏的游戏客户端（默认层会被压在下面）
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver')
+  overlayWindow.on('ready-to-show', () => overlayWindow?.show())
+  overlayWindow.on('closed', () => {
+    overlayWindow = null
+  })
+
+  // 默认贴右下角，离屏幕边 24px
+  const { workArea } = screen.getPrimaryDisplay()
+  overlayWindow.setPosition(
+    Math.round(workArea.x + workArea.width - OVERLAY_WIDTH - 24),
+    Math.round(workArea.y + workArea.height - OVERLAY_HEIGHT - 24)
+  )
+
+  loadRenderer(overlayWindow, { overlay: '1' })
+  return overlayWindow
+}
+
 function createWindow(): void {
   /*
    * 窗口尺寸对齐设计稿：设计稿是 1440x900 的固定画布（侧栏 216 + 内容区 1224）。
@@ -143,6 +208,40 @@ app.whenReady().then(() => {
 
   // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
   ipcMain.handle('sgp:request', (_event, options) => sgpRequest(options))
+
+  /* --------------------------------------------------------- 悬浮小窗 */
+  ipcMain.handle('overlay:toggle', () => {
+    const existing = overlayWindow && !overlayWindow.isDestroyed() ? overlayWindow : null
+    if (existing && existing.isVisible()) {
+      existing.hide()
+      return { open: false, pinned: existing.isAlwaysOnTop() }
+    }
+    const window = createOverlayWindow()
+    window.show()
+    return { open: true, pinned: window.isAlwaysOnTop() }
+  })
+
+  ipcMain.handle('overlay:close', () => {
+    overlayWindow?.close()
+    return { open: false, pinned: false }
+  })
+
+  ipcMain.handle('overlay:minimize', () => {
+    overlayWindow?.minimize()
+    return { open: true, pinned: overlayWindow?.isAlwaysOnTop() ?? false }
+  })
+
+  /** 置顶开关：设计稿 TitleBar 上的 PinBtn */
+  ipcMain.handle('overlay:setPin', (_event, pinned: boolean) => {
+    if (!overlayWindow || overlayWindow.isDestroyed()) return { open: false, pinned: false }
+    overlayWindow.setAlwaysOnTop(Boolean(pinned), 'screen-saver')
+    return { open: overlayWindow.isVisible(), pinned: overlayWindow.isAlwaysOnTop() }
+  })
+
+  ipcMain.handle('overlay:state', () => {
+    const open = Boolean(overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible())
+    return { open, pinned: overlayWindow?.isAlwaysOnTop() ?? false }
+  })
 
   // 设置页要用的真实信息：版本号 + 缓存占用 + 清缓存
   ipcMain.handle('app:version', () => app.getVersion())

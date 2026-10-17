@@ -8,6 +8,7 @@ import type {
   StatsSort
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
+import type { OverlayState } from './index'
 
 declare global {
   interface Window {
@@ -17,6 +18,12 @@ declare global {
       isElevated: () => Promise<boolean>
       relaunchAsAdmin: () => Promise<boolean>
       windowControl: (action: 'minimize' | 'toggle-maximize' | 'close') => void
+      /* ---- 悬浮小窗（设计稿 cffUE / Nnhun） ---- */
+      overlayToggle: () => Promise<OverlayState>
+      overlayClose: () => Promise<OverlayState>
+      overlayMinimize: () => Promise<OverlayState>
+      overlaySetPin: (pinned: boolean) => Promise<OverlayState>
+      overlayState: () => Promise<OverlayState>
       request: (config: AxiosRequestConfig) => Promise<any>
       requestRaw: (
         config: AxiosRequestConfig
