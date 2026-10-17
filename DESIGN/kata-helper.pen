@@ -2703,6 +2703,1902 @@
               "height": 40
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "wHOf5",
+          "x": 24,
+          "y": 1400,
+          "name": "PlayerHeader",
+          "reusable": true,
+          "width": 240,
+          "height": 61,
+          "gap": "$space-3",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "CxPgo",
+              "name": "Av",
+              "width": 44.4,
+              "height": 44.4,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "kata-helper-assets/champions/Aatrox.png",
+                "mode": "cover"
+              },
+              "cornerRadius": "$radius-11",
+              "stroke": "$highlight-lime",
+              "strokeWidth": 2.2,
+              "strokeAlignment": "inner",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "bHK9E",
+                  "layoutPosition": "absolute",
+                  "x": 1.1,
+                  "y": 24.4,
+                  "name": "LvBadge",
+                  "width": 22.2,
+                  "height": 16,
+                  "fill": "$bg-app",
+                  "cornerRadius": "$radius-md",
+                  "stroke": "$border-strong",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fn31m",
+                      "name": "T",
+                      "fill": "$text-secondary",
+                      "content": "15",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "L9rZ9",
+              "name": "NameCol",
+              "width": "fill_container",
+              "height": 61,
+              "layout": "vertical",
+              "gap": "$space-0-5",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "z948h",
+                  "name": "NameRow",
+                  "width": "fill_container",
+                  "height": 17.8,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xNord",
+                      "name": "N",
+                      "fill": "$highlight-lime",
+                      "content": "DarkPhoenix #KR1",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-sm",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e3Avy",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "icon",
+                      "id": "M10F7",
+                      "name": "More",
+                      "width": 13.3,
+                      "height": 13.3,
+                      "icon": "ellipsis-vertical",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RlHwX",
+                  "name": "RankRow",
+                  "width": "fill_container",
+                  "height": 19,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Vuzhv",
+                      "name": "I",
+                      "width": 11.1,
+                      "height": 11.1,
+                      "icon": "swords",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hAYN4",
+                      "name": "R",
+                      "fill": "$text-secondary",
+                      "content": "钻石 I",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g5U1e",
+                  "name": "RankRow",
+                  "width": "fill_container",
+                  "height": 19,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "jgHWW",
+                      "name": "I",
+                      "width": 11.1,
+                      "height": 11.1,
+                      "icon": "shield",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Mcsey",
+                      "name": "R",
+                      "fill": "$text-secondary",
+                      "content": "钻石 II",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "y6KgTM",
+          "x": 24,
+          "y": 1660,
+          "name": "StatGrid",
+          "reusable": true,
+          "width": 240,
+          "height": 44.4,
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-md2",
+          "padding": [
+            "$space-1",
+            0
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "xSiYa",
+              "name": "St",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-0",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "G7OBk",
+                  "name": "L",
+                  "fill": "$text-muted",
+                  "content": "胜率",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "z7QC0g",
+                  "name": "V",
+                  "fill": "$win",
+                  "content": "61%",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IbjCr",
+              "name": "St",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-0",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "c9OpZi",
+                  "name": "L",
+                  "fill": "$text-muted",
+                  "content": "KDA",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "GYLxM",
+                  "name": "V",
+                  "fill": "$win",
+                  "content": "3.28",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "h7a69",
+              "name": "St",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-0",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "kqY9Y",
+                  "name": "L",
+                  "fill": "$text-muted",
+                  "content": "位置",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "FHx2T",
+                  "name": "V",
+                  "fill": "$text-primary",
+                  "content": "上路",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pkSxT",
+              "name": "St",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-0",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lZZPJ",
+                  "name": "L",
+                  "fill": "$text-muted",
+                  "content": "场均单杀",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "ZRZpv",
+                  "name": "V",
+                  "fill": "$accent-blade",
+                  "content": "1.6",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Ikjgl",
+          "x": 24,
+          "y": 1920,
+          "name": "TagStrip",
+          "reusable": true,
+          "width": 240,
+          "height": 24.4,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "i3IZ0a",
+              "name": "TagRow",
+              "width": "fill_container",
+              "height": 24,
+              "gap": "$space-1-5",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "PUNIt",
+                  "type": "ref",
+                  "ref": "cglxw",
+                  "name": "Tag",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "fill": "$highlight-lime",
+                  "descendants": {
+                    "mnlIV": {
+                      "content": "小队 C"
+                    }
+                  }
+                },
+                {
+                  "id": "jUpgI",
+                  "type": "ref",
+                  "ref": "cglxw",
+                  "name": "Tag",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "fill": "#8B5CF6",
+                  "descendants": {
+                    "mnlIV": {
+                      "content": "已标记"
+                    }
+                  }
+                },
+                {
+                  "id": "Jhe3V",
+                  "type": "ref",
+                  "ref": "cglxw",
+                  "name": "Tag",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "fill": "#38BDF8",
+                  "descendants": {
+                    "mnlIV": {
+                      "content": "承伤 31%"
+                    }
+                  }
+                },
+                {
+                  "id": "Rt3iL",
+                  "type": "ref",
+                  "ref": "cglxw",
+                  "name": "Tag",
+                  "width": "fit_content",
+                  "height": "fit_content",
+                  "fill": "$bg-panel",
+                  "descendants": {
+                    "mnlIV": {
+                      "content": "…"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "hs7fm",
+          "x": 24,
+          "y": 2180,
+          "name": "HistoryList",
+          "reusable": true,
+          "width": 240,
+          "height": "fill_container(144.6)",
+          "gap": "$space-1-5",
+          "children": [
+            {
+              "type": "frame",
+              "id": "yaa29",
+              "name": "HistList",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-0-5",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "xPSD3",
+                  "name": "Match 1",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rWYD9",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Aatrox.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I0LgBn",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "iN1Y6",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gZ9N8",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "DFp5f",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "5 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m4Qpj",
+                  "name": "Match 2",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RaFvY",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Darius.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NeMXP",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VK8Nj",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hEdWJ",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "kzST9",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "8 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "reEVN",
+                  "name": "Match 3",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Zqde2",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Jax.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oOX20",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OnKcB",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Svcpj",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "E9Fx5",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "11 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RwXx7",
+                  "name": "Match 4",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JQNIT",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Camille.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H6aGH4",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "灵活组排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QUkks",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R4sWs",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "bjQ0U",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "2 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zGYbU",
+                  "name": "Match 5",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "upKak",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Fiora.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qsBCs",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "S1c72O",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LR7T5",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "as4sL",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "5 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fmTDT",
+                  "name": "Match 6",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BRXU9",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Sett.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vxXCf",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z2yyTL",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R63eH",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "v3ALX",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "8 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "p8bHO9",
+                  "name": "Match 7",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vgzzY",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Gwen.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SGDDL",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qmp0z",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D0NZr",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "kEJE6",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "11 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HreDA",
+                  "name": "Match 8",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oN7AP",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Renekton.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r8Y41",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "V8eIG",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GyHPr",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "NTyZ6",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "2 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u1Jzd",
+                  "name": "Match 9",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "E0pHK",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Ambessa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lp3wk",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SGj9c",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kFp5a",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "zSJLX",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "5 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h2Xb9",
+                  "name": "Match 10",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Q3MnBG",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Aurora.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EnKiZ",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "aZ0pK",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q2J7No",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "XXF1C",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "8 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tS2OD",
+                  "name": "Match 11",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wImhY",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Briar.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RL53o",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "灵活组排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nHdZ1",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fT4vv",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "yRXJS",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "11 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jy5yU",
+                  "name": "Match 12",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rkqdL",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/DrMundo.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fRNy0",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "q4nZH",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jFUTp",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "SwFye",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "2 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "s5vvX",
+                  "name": "Match 13",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ru0a3",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Draven.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "g4pv3U",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "InQbe",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u8xWvG",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "CTupo",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "5 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N0ZSfW",
+                  "name": "Match 14",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tR74r",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Ekko.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "o1OPS",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "up8pl",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "li8Ab",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "M4qowL",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "8 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lq71a",
+                  "name": "Match 15",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EcG2h",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Ahri.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NNc2R",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QZyU0",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ArjeD",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "QhimU",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "11 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o6uZSj",
+                  "name": "Match 16",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "b6bdL0",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Akali.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "biwdq",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "uTTrB",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FBK1R",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "oLcsH",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "2 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VG2NA",
+                  "name": "Match 17",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Yi3Fn",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Aatrox.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NzXwy",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "j6KrI",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Untb5",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ui81m",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "5 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CORxs",
+                  "name": "Match 18",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DHuTG",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Camille.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dikOD",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "灵活组排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "U1MxXN",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "irJUs",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "hfBrx",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "8 / 5 / 13",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "P8lpX",
+                  "name": "Match 19",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$win-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$win",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "K85mt",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Darius.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xRN0D",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SOsBb",
+                      "name": "S",
+                      "fill": "$win",
+                      "content": "胜",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xSlSd",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "uq1WR",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "11 / 1 / 3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ckrrz",
+                  "name": "Match 20",
+                  "width": "fill_container",
+                  "height": 31.1,
+                  "fill": "$loss-soft",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": "$loss",
+                  "strokeWidth": {
+                    "left": 2.2
+                  },
+                  "strokeAlignment": "inner",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-1"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FtbNm",
+                      "name": "Ch",
+                      "width": 20,
+                      "height": 20,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "kata-helper-assets/champions/Jax.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tcYk4",
+                      "name": "Q",
+                      "fill": "$text-secondary",
+                      "content": "单双排",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z0ApOB",
+                      "name": "S",
+                      "fill": "$loss",
+                      "content": "负",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J6M8ld",
+                      "name": "Sp",
+                      "width": "fill_container",
+                      "height": 1.1
+                    },
+                    {
+                      "type": "text",
+                      "id": "hPhze",
+                      "name": "K",
+                      "fill": "$text-primary",
+                      "content": "2 / 3 / 8",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "XmgnT",
+              "type": "ref",
+              "ref": "X7Qvm",
+              "name": "ScrollBar",
+              "width": 3.3,
+              "height": "fill_container",
+              "descendants": {
+                "G7LXJ": {
+                  "height": 35.6
+                }
+              }
+            }
+          ]
         }
       ]
     },
