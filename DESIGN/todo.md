@@ -1,117 +1,68 @@
 # kata-helper — 当前设计稿变更说明
 
-> 画布：`DESIGN/kata-helper.pen`
-> 顶层 frame：**21 个**（6 赤刃屏 + 5 展开页 + 1 长页 + 3 小窗 + 3 设计说明板 + 1 战绩列表板 + 1 组件页）
-> 屏尺寸：**1600×1000**（16:10）· 组件/说明板按内容自适应
+> 画布 `DESIGN/kata-helper.pen` · 21 个顶层 frame · 屏幕 1600×1000 · 一套赤刃版面
+> 组件库 11 个 · 变量 141 个 · token 引用 5353 处
 
 ---
 
-## 一、本轮：系统化重构 · 步骤 1（主题收敛）✅
+## 一、系统化重构进度
 
-### 1.1 删除主题 fork 屏（14 屏 + 1 草稿）
-
-| 类型 | 删除内容 | 原因 |
+| 步骤 | 内容 | 状态 |
 | --- | --- | --- |
-| 深色屏 | 战绩查询 · 个人主页 / 对局助手 / 英雄数据 / 排行榜 / 自动化 / 设置 | 与赤刃版式完全一致（节点数 264/264、411/411），只是配色不同 |
-| 浅色屏 | 同上 6 屏 | 同上 |
-| Skin fork | 战绩查询 · 红刃壁纸、战绩查询 · 暗金 | 同一版式的 ember / gold 皮肤 |
-| 草稿 | `Frame 800×600` | 历史遗留 |
+| 1 | 主题收敛：删 14 个主题 fork 屏，只留赤刃；颜色变量三值 `blade / dark / light` | ✅ |
+| 2 | Shell + 原子组件：`Sidebar`(12 实例) / `ScrollBar`(16) / `WindowControls`(11) / `Tag`(33) / `Badge`(4) / `SectionHead`(21) | ✅ |
+| 3 | 度量 token：`space-* / radius-* / stroke-* / icon-*` + 说明板专用 `doc-*`，gap 与圆角 100% token 化 | ✅ |
+| 4 | 业务组件：`PlayerCard` 拆分、`TeamBlock`、表格三件套 | 待做（见第五节） |
+| 5 | `TopBar` 外壳 + 3 变体 | 待做（见第五节） |
 
-结果：顶层 frame **35 → 21**，只保留一套赤刃版面。
+## 二、主题与颜色
 
-### 1.2 主题轴重建：`mode = blade | dark | light`
+- 主题轴 `mode = blade | dark | light`，赤刃为默认；70 个颜色变量三值齐备（表面 / 描边 / 文字 / accent / 状态 / 玻璃 / on-accent / 标签 / 队伍）。
+- 说明板 `主题色板 · THEME TOKENS`（`DidRR`）= 唯一配色依据。
+- 字面量颜色从 1026 次降到 677 次（剩余为装饰白、透明、壁纸渐变、色板展示）。
 
-原来只有 `dark | light` 两轴，且赤刃靠散落的 `accent-blade*` 字面量。现在统一成一个轴三套值，赤刃为默认：
+## 三、字号与度量
 
-```json
-"accent": [
-  { "value": "#FF3B2F", "theme": { "mode": "blade" } },
-  { "value": "#4C8DFF", "theme": { "mode": "dark"  } },
-  { "value": "#2E6FE0", "theme": { "mode": "light" } }
-]
-```
+- 字号 6 档：`$fs-xs 13 / sm 14 / base 16 / md 17 / lg 18 / xl 20`，全站引用。
+- 度量：`space-0…17`（1.1–26.7）、`radius-xs…14`（2.2–28.9）、`stroke-1..3`、`icon-xs…lg`。
+- 说明板用独立刻度 `doc-space-* / doc-radius-*`（1.0 比例），与产品 UI 的 1.11 比例分开。
+- 本轮 token 值是「当前实际值」，替换零视觉位移；将来要统一到整数刻度，改 token 值即可全站生效。
 
-变量总数 **69 → 78**，其中 70 个颜色变量全部三值齐备，分组：
+## 四、组件库（11 个）
 
-| 分组 | 变量 | blade / dark / light |
+| 组件 | 实例数 | 说明 |
 | --- | --- | --- |
-| 表面 | `bg-app` `bg-sidebar` `bg-panel` `bg-elevated` `bg-hover` | 深/深/浅 |
-| 描边 | `border` `border-strong` `border-glass` `border-glass-soft` | 深/深/浅 |
-| 文字 | `text-primary` `text-secondary` `text-muted` `on-accent` | 深/深/浅（`on-accent` 在 light 下反白） |
-| 强调 | `accent` `accent-soft` `accent-strong` `gold` | 赤红 / 蓝 / 蓝 |
-| 状态 | `win` `win-soft` `loss` `loss-soft` | 同深色 / 同深色 / 浅色版 |
-| 玻璃 | `glass-1` `glass-2` `glass-3` `glass-opaque` `panel-glass` `panel-glass-2` | 新增 4 档 |
-| 其它 | `chip-dark` `highlight-lime` `slot` `showcase-*` `watermark` | — |
-| 标签/队伍 | `badge-blue/green/red/purple/gold-*`、`party-1..4-*` | 5 组 + 4 组 |
-| 字号 | `fs-xs 13` `fs-sm 14` `fs-base 16` `fs-md 17` `fs-lg 18` `fs-xl 20` | 与主题无关 |
+| `Sidebar` | 12 | 当前页高亮用实例路径覆盖（`<navRef>/ZQjDH`、`<navRef>/HdEkn`） |
+| `ScrollBar` | 16 | 10 张卡的历史列表 + 6 个页面级列表视口；thumb 按 视口²/内容高 覆盖 |
+| `WindowControls` | 11 | 最小化 / 最大化 / 关闭 |
+| `Tag` | 33 | 卡片标签，fill 与文案逐实例覆盖 |
+| `Badge` | 4 | 队伍 Head 徽标 |
+| `SectionHead` | 21 | 标题 + 弹性间隔 + 右侧动作 |
+| `ChampionAvatar` `NavItem` `StatCard` `PlayerCard` `MatchRow` | — | 既有组件 |
 
-### 1.3 写死颜色收敛
+所有对局列表已统一为 `ListScroll`（内容 `clip` + `ScrollBar`）；长页保持不裁剪。
 
-- 把 **7900+ 个节点**的颜色从字面量替换为变量引用：
-  `#E05568→$loss`、`#35C08A→$win`、`#4C8DFF→$accent`、`#0B0E14*→$glass-*`、`#0A0D13→$on-accent / $chip-dark`、`#A3E635→$highlight-lime`、`#E8A93C→$gold-blade` 等。
-- 字面量使用：**1026 → 677 次**（统计含说明板展示色块）。
-- 剩余字面量主要是装饰性白色/透明（`#FFFFFF` 237、`#00000000` 41）、壁纸渐变、以及色板板里用于展示 HEX 的色块。
+## 五、下一步
 
-### 1.4 新增说明板 `主题色板 · THEME TOKENS`（`DidRR`）
+1. `TopBar`：三种结构（搜索栏 / 阶段条 / 标题+保存）→ 外壳 + 3 变体，或外壳 + 左右 slot 用 `Replace` 换内容。
+2. `PlayerCard` 拆分：`PlayerHeader / StatGrid / TagStrip / HistoryList`，10 张卡改为实例（20 条历史改为数据覆盖）。
+3. `TeamBlock`：蓝 / 红两队同一组件两套 props。
+4. 表格三件套：`TableHead / TableRow / TableFoot`，顺带给排行榜与英雄数据的表体加滚动条（当前表体比卡片高约 100px，末行被裁、脚注不可见）。
+5. 组件页整理：按 Shell / 原子 / 数据单元 / 业务 分区（现在 1400×3100 内散布）。
+6. 命名治理：`V / L / S / R / I / Bar / T` 等缩写在替换时同步改语义名。
 
-26 个核心变量的三列对照：变量名 / blade 色块 + HEX / dark / light。以后切肤或交给开发时，这张板就是唯一依据。
+## 六、已知问题
 
-### 1.5 画布重排
+- 排行榜 / 英雄数据：表体超出卡片约 100px，需滚动条（见上）。
+- 少数 1–5px 级偏差：`对局助手 TeamsRow` 5px、个别 `Tag` 1px、`Plot` 曲线超出绘图区（刻意）。
 
-8 行：6 赤刃屏 → 5 展开页 → 长页 → 小窗 + 状态板 → 3 块说明板 → 战绩列表板 / 组件页；列间距 160、行间距 180。
-
----
-
-## 二、字号系统（上一轮，保留）
-
-6 档数字变量，全站 6600+ 文本节点引用 `$fs-*`；最小 13px；行高 1.45 / 1.3；半像素字号已清除。
-
-## 三、对局助手 · 玩家卡（10 张：蓝方 5 + 红方 5）
-
-- 卡片 244×321：头部（54）/ 四格数据（40）/ 标签行（22）/ 对局列表视口。
-- 已删英雄池行；第 4 格统计为**场均单杀**。
-- 对局列表 = `clip` + 3px 滚动条（`$bg-panel` 槽 + `$text-muted` thumb，按视口/内容比例），内置 20 条记录。
-- 页面结构：对局状态条 + 蓝色方 + 红色方；原「阵容分析 / 对局预测」两卡已删除。
-
-## 四、标签系统 · TAGS（说明板 `g1RSF`）
-
-17 个标签（身份 5 / 表现 8 / 队伍级 4）：软标签（色相 14% 底 + 30% 描边 + 提亮文字）用于卡片内，硬标签（实色 + `$on-accent` 文字）只用于队伍 Head；一行最多 4 个，其余折叠 `+n`。
-
-## 五、战绩查询 · 对局列表
-
-5 个页面使用 `ListScroll` 视口（`clip` + 3px 滚动条）；「对局展开」系列整页滚动（LeftColumn `clip` + ScrollTrack）。
-
-## 六、说明板一览
-
-| 板 | id | 内容 |
-| --- | --- | --- |
-| 标签系统 · TAGS | `g1RSF` | 17 个标签样张 + id + 判定条件 + 色相 |
-| 排版尺度 · TYPE SCALE | `o71Kh` | 6 档刻度、映射、规则、旧/新对照 |
-| 主题色板 · THEME TOKENS | `DidRR` | 26 个颜色变量的 blade / dark / light 三值 |
-| 状态设计 · 加载/空/错误/未连接 | `D6h8C` | 四态 |
-| 战绩列表 · 状态与采集模式 | `zRdg0` | 列表状态与采集口径 |
-
-## 七、重构路线（4 步）
-
-| 步 | 内容 | 状态 |
-| --- | --- | --- |
-| 1 | 主题收敛：删 14 屏 + 语义色板 + 三值变量 | ✅ 完成 |
-| 2 | Shell + 原子组件：`AppShell`（Sidebar/TopBar）、`SectionHead`、`Tag`、`Badge`、`Button`、`ScrollArea`；把 `PlayerCard` 拆成 `PlayerHeader / StatGrid / TagStrip / HistoryList` | 待做 |
-| 3 | Token 化：间距 4/6/8/12/16/24、圆角 4/6/8/12/16、描边 1/1.5/2、图标 12/14/16/18（当前 gap 20 种、padding 70 种、圆角 25 种，多为 1.11 缩放残值） | 待做 |
-| 4 | 业务组件：`TeamBlock`、`HistoryList`、`MatchRow` 密度变体、`BanStrip`、`CompositionBar` | 待做 |
-
-## 八、已知问题
-
-1. **排行榜 / 英雄数据**：表格内容比卡片高约 100px，最后一行切一半、分页脚注被裁 → 建议表格行区加 `clip` + 滚动条（和列表同一套）。
-2. 大量重复命名（`V`×2617、`L`×453、`S`×439、`R`×387…）在步骤 2/3 里一并改成语义名，否则组件化与后续交接都难读。
-
-## 九、提交记录
+## 七、提交记录
 
 | commit | 内容 |
 | --- | --- |
-| `650e8fd` | 基线：卡片滚动列表 + 标签系统 TAGS 板 |
-| `716abb4` | 字号收敛为 6 档变量（1440 版） |
-| `9c14c66` | 画布改 1600 宽、列表改滚动视口 |
-| `572b586` / `2bc9c55` | 变更说明文档 |
-| `76e2fef` | 画布定稿 1600×1000，删除阵容分析/对局预测 |
-| 本次 | 只保留赤刃版面；颜色变量三值（blade/dark/light）+ 主题色板 |
+| `650e8fd` | 基线：卡片滚动列表 + TAGS 板 |
+| `716abb4` | 字号 6 档变量 |
+| `9c14c66` | 画布 1600 宽、列表滚动视口 |
+| `76e2fef` | 定稿 1600×1000，删阵容分析/对局预测 |
+| `496dbe9` | 主题收敛（只留赤刃、变量三值） |
+| `45e495c` | Shell 原子组件化 + 度量 token 化 + 卡片标签实例化 |
