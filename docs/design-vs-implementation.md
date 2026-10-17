@@ -320,3 +320,47 @@ Body
 **踩到的坑（记下来免得再踩）**：图标版本号不能用 LCU 的 `/lol-patch/v1/game-version`
 （国服给 `16.20.1`，ddragon 上没有这个版本 → 全部 champion 图标 403/404），
 必须用 ddragon 自己的 `/api/versions.json[0]`。预览里一开始就是被这个坑住，图标全空。
+---
+
+## 15. 对局助手（赤刃 FdsFG）重排 + DEV 预览通道
+
+### 设计稿几何（`DESIGN/kata-helper.pen` 直接量出来的）
+
+```
+Content = MatchStatus(QueueCol + Steps×4 + Timer)
+        + TeamsRow(蓝色方 + 红色方，各 Head + Wall)
+        + BottomRow(CompositionCard 120 + PredictionCard 400×120)
+TopBar  = PhaseChip + Spacer + AutoToggle
+```
+
+**关键结论：这一屏没有中间「我的选择」列** —— 赤刃把符文/出装搬到了悬浮小窗（`cffUE`）。
+我们之前做成了三列（蓝 | 我的选择 | 红），这就是「完全不一致」的根源。
+
+### 改成两列后
+
+- `.teams` 用 `grid-template-columns: 1fr 1fr`，一列 5 张卡放不下 → 两列各自滚动
+- 卡片变宽，五段（CHeader/CStats/CTags/CChamps/CMatchHistory）才放得开
+- `views/game/ChampionPanel.vue` 删除（页面不再用，等价内容在小窗里）
+
+### 顺带修掉的真 bug
+
+`1d6e32f` 加玩家卡时，`PlayerView` 的 `summary` / `flexRank` **没有真正写进映射**
+（当时的批量替换静默失败，只验证了类型没报错）。后果是真实页面上卡片永远
+「胜率 — / KDA — / Akari —」、只有一行段位、没有英雄池和近 5 局 ——
+**只有临时预览能显示**，因为预览自己拼了 PlayerView。这轮补上并加断言。
+
+### DEV 预览通道（不需要真排队）
+
+| 项 | 做法 |
+| --- | --- |
+| 开关 | 主进程读 `KATA_DEV_PREVIEW=1`，IPC `dev:flags` 暴露 |
+| 入口 | 战绩页每条对局右侧出现「看对局助手」→ `/game?preview=<gameId>` |
+| 会话 | `views/game/devSession.ts` 用对局记录造选人会话（真实 puuid/召唤师 id/分路/禁用），注入 `useSessionPreview()` |
+| 真实度 | 页面其余逻辑全走真实路径：批量段位 + 每人 SGP 近 20 局 + 阵容/预测计算 |
+| 生产影响 | 没设环境变量时按钮不渲染、预览分支直接 return |
+
+启动方式：`KATA_DEV_PREVIEW=1 npm run dev -- --remoteDebuggingPort 9333`
+
+实测（gameId `11381206798`）：四步条停在「选用英雄」、计时 18 秒、双方禁用 5/10、
+10 张卡五段齐全（首卡 铂金 II/翡翠 I · 60% · KDA 3.69 · 打野 · Akari 6.57 · 1 连胜 · 20 场 12W）·
+底部阵容分析 + 段位对比正常。
