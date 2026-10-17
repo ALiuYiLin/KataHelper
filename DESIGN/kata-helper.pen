@@ -122312,6 +122312,3707 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "OdKLm",
+      "x": 160,
+      "y": 19898.7,
+      "name": "战绩列表项标签 · MATCH TAGS",
+      "width": 1622,
+      "fill": "$bg-app",
+      "layout": "vertical",
+      "gap": "$space-13",
+      "padding": "$doc-space-8",
+      "children": [
+        {
+          "type": "frame",
+          "id": "Yh17f",
+          "name": "Header",
+          "width": "fill_container",
+          "gap": "$space-6",
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "frame",
+              "id": "j0ygQ",
+              "name": "Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-1",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "BoFwU",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "战绩列表项标签 · MATCH TAGS",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xl",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "text",
+                  "id": "WjAyV",
+                  "name": "Sub",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": 900,
+                  "content": "对局行（ManyTags.vue）标签：多杀 4、越塔 2、全场/队内第一 26、单值 5，共 37 个 · 按 priority 降序 · 溢出折叠 +n",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Ya1Ra",
+              "name": "Chip",
+              "fill": "$bg-panel",
+              "cornerRadius": "$radius-lg",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "padding": [
+                "$space-2",
+                "$space-4"
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "P6b9TV",
+                  "name": "T",
+                  "fill": "$text-secondary",
+                  "content": "赤刃主题 · Dark",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "semibold"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xRjRd",
+          "name": "Section 一 · 多杀",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "f4I4i",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "WtYzR",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "qB1c3",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "一 · 多杀",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "bzjpN",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "VMvxu",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "4 个 · 一局最多 1 个 · Akari 已按高连杀剥除低档",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Cr8rZ",
+              "name": "Row penta",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ty4O4",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "r0LvK",
+                      "name": "Tag 五杀",
+                      "fill": "#F43F5E24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#F43F5E4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LRExy",
+                          "name": "L",
+                          "fill": "#FDA4AF",
+                          "content": "五杀",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KT1MJ",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lZsE5",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "penta-kills · 五杀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b4PJY",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "pentaKills ≥ 1；Akari 的 quadra/triple/double 已扣掉被五杀包含的场次",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h1Wd06",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "H1oT2e",
+                      "name": "Dot",
+                      "fill": "#F43F5E",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "U0ZmMr",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "rose · priority 20000",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "KEQAQ",
+              "name": "Row quadra",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dFPQH",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AguWe",
+                      "name": "Tag 四杀 ×n",
+                      "fill": "#F43F5E24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#F43F5E4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NnF8O",
+                          "name": "L",
+                          "fill": "#FDA4AF",
+                          "content": "四杀 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yLq3A",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ik3Kr",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "quadra-kills · 四杀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rnA7z",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "quadraKills（已扣五杀部分）",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r9pAKr",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "G3daF",
+                      "name": "Dot",
+                      "fill": "#F43F5E",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "x3VA4",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "rose · priority 1300",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "D8qOO",
+              "name": "Row triple",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "fZ4ux",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GJKYz",
+                      "name": "Tag 三杀 ×n",
+                      "fill": "#F43F5E24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#F43F5E4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m8o8v",
+                          "name": "L",
+                          "fill": "#FDA4AF",
+                          "content": "三杀 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e2YFB",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cTXm5",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "triple-kills · 三杀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lze9t",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "tripleKills（已扣四杀 + 五杀）",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DS4ly",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "DQoZI",
+                      "name": "Dot",
+                      "fill": "#F43F5E",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "hMH7c",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "rose · 300 + n × 15",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nAQ0S",
+              "name": "Row double",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OHtkc",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NKPVg",
+                      "name": "Tag 双杀 ×n",
+                      "fill": "#F43F5E24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#F43F5E4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Sg9NK",
+                          "name": "L",
+                          "fill": "#FDA4AF",
+                          "content": "双杀 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yj2t1",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nJOMq",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "double-kills · 双杀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EAcTj",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "doubleKills（已扣以上全部）",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Xb8R6",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "uhsqd",
+                      "name": "Dot",
+                      "fill": "#F43F5E",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "MrALS",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "rose · 100 + n × 10",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FkeVN",
+          "name": "Section 二 · 越塔",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "qpM3n",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "a4OEdh",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "HKmCG",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "二 · 越塔",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "PYq7G",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "A2kAv",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "2 个 · 按对局时长折算阈值，短局更容易触发",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aPlhv",
+              "name": "Row dive",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "go8oo",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rjSzU",
+                      "name": "Tag 越塔 ×n",
+                      "fill": "#F9731624",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#F973164D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W3ecE",
+                          "name": "L",
+                          "fill": "#FDBA74",
+                          "content": "越塔 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "P61S7",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TSGk3",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "turret-dive · 越塔 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GNk7Q",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "敌方塔下击杀 ≥ 时长(分) / 16",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SD7AC",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "p9z9pt",
+                      "name": "Dot",
+                      "fill": "#F97316",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "EOBya",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "orange · priority 1660",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tw7Ut",
+              "name": "Row turret-child",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WdNbT",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mHTCk",
+                      "name": "Tag 塔之子 ×n",
+                      "fill": "#38BDF824",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#38BDF84D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jdUzW",
+                          "name": "L",
+                          "fill": "#7DD3FC",
+                          "content": "塔之子 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rRp3D",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "daL5D",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "tower-child · 塔之子 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qKDjx",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "己方塔下击杀 ≥ 时长(分) / 16",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Myde2",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "buim8",
+                      "name": "Dot",
+                      "fill": "#38BDF8",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "L8O90b",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "sky · priority 1640",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ExSRv",
+          "name": "Section 三 · 全场第一 / 队内第一",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "u1cqW",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "u5KT1",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "mMc0h",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "三 · 全场第一 / 队内第一",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "Vo85I",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "e8FKtH",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "11 组 → 21 个 · ★ = 全场第一（每局仅 1 人） · 无 ★ = 队内第一 · 补兵只有全场档",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "dZZBp",
+              "name": "Row 伤害",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "saJAP",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ktXUD",
+                      "name": "Tag ★ 伤害",
+                      "fill": "#991B1B24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#991B1B4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T2UJr",
+                          "name": "L",
+                          "fill": "#FCA5A5",
+                          "content": "★ 伤害",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dOogw",
+                      "name": "Tag 伤害",
+                      "fill": "#B91C1C24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#B91C1C4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vcta0",
+                          "name": "L",
+                          "fill": "#FCA5A5",
+                          "content": "伤害",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IUevm",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "I5g5v",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "伤害 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Xa1ar",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1800 / 1750 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LQbd8",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "hIMGh",
+                      "name": "Dot",
+                      "fill": "#991B1B",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "nco3i",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#991B1B / #B91C1C",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "f8grPB",
+              "name": "Row 承伤",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IuD6Y",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n9Uvup",
+                      "name": "Tag ★ 承伤",
+                      "fill": "#33415524",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#3341554D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dcqcG",
+                          "name": "L",
+                          "fill": "#CBD5E1",
+                          "content": "★ 承伤",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FvarS",
+                      "name": "Tag 承伤",
+                      "fill": "#47556924",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#4755694D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LNtNC",
+                          "name": "L",
+                          "fill": "#CBD5E1",
+                          "content": "承伤",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M006y",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KFGUY",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "承伤 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "i2Ec7",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1400 / 1350 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HStIi",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "s3kKd",
+                      "name": "Dot",
+                      "fill": "#334155",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "LvaDd",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#334155 / #475569",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hQG2m",
+              "name": "Row 治疗",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZF4dP",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VPtW7",
+                      "name": "Tag ★ 治疗",
+                      "fill": "#04785724",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0478574D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MgNoy",
+                          "name": "L",
+                          "fill": "#6EE7B7",
+                          "content": "★ 治疗",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J8bsU",
+                      "name": "Tag 治疗",
+                      "fill": "#05966924",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0596694D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GxqRI",
+                          "name": "L",
+                          "fill": "#6EE7B7",
+                          "content": "治疗",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yGKHD",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OJJDv",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "治疗 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hMl3W",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1600 / 1550 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GDCRy",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "JJQIg",
+                      "name": "Dot",
+                      "fill": "#047857",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "GLSeX",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#047857 / #059669",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "bgd6g",
+              "name": "Row 拆塔",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "HapJy",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QnPrL",
+                      "name": "Tag ★ 拆塔",
+                      "fill": "#44403C24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#44403C4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "D2bwKo",
+                          "name": "L",
+                          "fill": "#D6D3D1",
+                          "content": "★ 拆塔",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V2fjq1",
+                      "name": "Tag 拆塔",
+                      "fill": "#57534E24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#57534E4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zMaQm",
+                          "name": "L",
+                          "fill": "#D6D3D1",
+                          "content": "拆塔",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oefBO",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lE10M",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "拆塔 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jO3GM",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 900 / 850 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ntgaw",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "WP9Tk",
+                      "name": "Dot",
+                      "fill": "#44403C",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "N46M5H",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#44403C / #57534E",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "BYmmc",
+              "name": "Row 护盾",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gQBUk",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "O5CfE",
+                      "name": "Tag ★ 护盾",
+                      "fill": "#0369A124",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0369A14D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BODvM",
+                          "name": "L",
+                          "fill": "#7DD3FC",
+                          "content": "★ 护盾",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FuNcu",
+                      "name": "Tag 护盾",
+                      "fill": "#0284C724",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0284C74D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EcbeY",
+                          "name": "L",
+                          "fill": "#7DD3FC",
+                          "content": "护盾",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RlXzA",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IlzbZ",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "护盾 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "teUKM",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1500 / 1450 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CpHWc",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "s4V8uD",
+                      "name": "Dot",
+                      "fill": "#0369A1",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "rWWWE",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#0369A1 / #0284C7",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pTsHu",
+              "name": "Row 金币",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DGmUk",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AJKSx",
+                      "name": "Tag ★ 金币",
+                      "fill": "#B4530924",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#B453094D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W1UOr",
+                          "name": "L",
+                          "fill": "#FCD34D",
+                          "content": "★ 金币",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C8Pfp",
+                      "name": "Tag 金币",
+                      "fill": "#D9770624",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#D977064D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ziqEp",
+                          "name": "L",
+                          "fill": "#FCD34D",
+                          "content": "金币",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qpajf",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wkNps",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "金币 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PY9My",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 700 / 650 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vFPnY",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "wFM7X",
+                      "name": "Dot",
+                      "fill": "#B45309",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "R2mEh",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#B45309 / #D97706",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZSNES",
+              "name": "Row 伤转率",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "E8mGly",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Hx1hQ",
+                      "name": "Tag ★ 伤转率",
+                      "fill": "#4D7C0F24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#4D7C0F4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "J0cIF",
+                          "name": "L",
+                          "fill": "#BEF264",
+                          "content": "★ 伤转率",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pOEtk",
+                      "name": "Tag 伤转率",
+                      "fill": "#65A30D24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#65A30D4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kzNAE",
+                          "name": "L",
+                          "fill": "#BEF264",
+                          "content": "伤转率",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v6rOc",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "K3IaNR",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "伤转率 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ECvsl",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1800 / 930 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gg2Qm",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "n1jcUH",
+                      "name": "Dot",
+                      "fill": "#4D7C0F",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "LKpP4",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#4D7C0F / #65A30D",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "cgYad",
+              "name": "Row 击杀",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IUelU",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aaNGu",
+                      "name": "Tag ★ 击杀",
+                      "fill": "#6D28D924",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#6D28D94D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cXoPs",
+                          "name": "L",
+                          "fill": "#C4B5FD",
+                          "content": "★ 击杀",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yVifk",
+                      "name": "Tag 击杀",
+                      "fill": "#7C3AED24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#7C3AED4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XMF7h",
+                          "name": "L",
+                          "fill": "#C4B5FD",
+                          "content": "击杀",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wo1nO",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QeGqg",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "击杀 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NzNwj",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1200 / 1150 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SGO4W",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "RQ0Po",
+                      "name": "Dot",
+                      "fill": "#6D28D9",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "dpQ0x",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#6D28D9 / #7C3AED",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HcDY9",
+              "name": "Row 参团",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "o0glDq",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qLikR",
+                      "name": "Tag ★ 参团",
+                      "fill": "#0E749024",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0E74904D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g3rFn",
+                          "name": "L",
+                          "fill": "#67E8F9",
+                          "content": "★ 参团",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Bf8le",
+                      "name": "Tag 参团",
+                      "fill": "#0891B224",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#0891B24D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "pXPlj",
+                          "name": "L",
+                          "fill": "#67E8F9",
+                          "content": "参团",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kB3nK",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OWUX7",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "参团 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "W3FVrz",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1100 / 1050 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zSyT3",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "WmvGd",
+                      "name": "Dot",
+                      "fill": "#0E7490",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "KDSW4",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#0E7490 / #0891B2",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Hgq8C",
+              "name": "Row 控制",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KaV2A",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YBC5h",
+                      "name": "Tag ★ 控制",
+                      "fill": "#A21CAF24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#A21CAF4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NLQ4K",
+                          "name": "L",
+                          "fill": "#F0ABFC",
+                          "content": "★ 控制",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NSlnG",
+                      "name": "Tag 控制",
+                      "fill": "#C026D324",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#C026D34D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lmcMw",
+                          "name": "L",
+                          "fill": "#F0ABFC",
+                          "content": "控制",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ifSwr",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xYCuJ",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "控制 · 全场 / 队内",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "o6VvlK",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 1750 / 1700 · ★ 同组只出一档，队内档在无人拿全场时补位",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CsulQ",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "rKbny",
+                      "name": "Dot",
+                      "fill": "#A21CAF",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "n9PL2",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "#A21CAF / #C026D3",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "T2v0d",
+              "name": "Row cs",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zG5xT",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uP437",
+                      "name": "Tag ★ 补兵",
+                      "fill": "#C2410C24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#C2410C4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V8KpLb",
+                          "name": "L",
+                          "fill": "#FDBA74",
+                          "content": "★ 补兵",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HC1cg",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r9Jj4",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "cs · 补兵",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b3d1f",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "priority 600 · 只有全场档，无队内档",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zOeDp",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "ODoNn",
+                      "name": "Dot",
+                      "fill": "#C2410C",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "S7Jpm",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "orange-700 · 600",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "N3dS3",
+          "name": "Section 四 · 单值类",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "q6dOfW",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "LC1nW",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "x1R1uw",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "四 · 单值类",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "bwDgg",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "eIULH",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "3 个已列 · 规格写 5 个 · 「单杀 ×N」是我们自算，不是 Akari 字段",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "l08aq",
+              "name": "Row solo",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UNl1d",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Td7ri",
+                      "name": "Tag 单杀 ×n",
+                      "fill": "#4338CA24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#4338CA4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kZtDs",
+                          "name": "L",
+                          "fill": "#A5B4FC",
+                          "content": "单杀 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q5YBt",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sojmP",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "solo-kills · 单杀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ex2dU",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "soloKills ≥ 2（真单杀，1v1）· Akari 无 soloKills 字段：按 kills − 多杀自算",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mHNPl",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "uF4LW",
+                      "name": "Dot",
+                      "fill": "#4338CA",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "bI9zB",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "indigo-700 · priority 1700",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "AqCvJ",
+              "name": "Row cs-diff",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "p2myPx",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WaYuG",
+                      "name": "Tag 压刀 ×n",
+                      "fill": "#D9770624",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#D977064D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "TRwBO",
+                          "name": "L",
+                          "fill": "#FCD34D",
+                          "content": "压刀 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cUW72",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DoySN",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "cs-diff · 压刀 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zski2",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "对线补刀压制 ≥ 40",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xjNjo",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "BdSQi",
+                      "name": "Dot",
+                      "fill": "#D97706",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "zeHjm",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "amber-600 · 750 + n × 10",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lWLAl",
+              "name": "Row hook",
+              "width": "fill_container",
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1.1
+              },
+              "gap": "$space-5",
+              "padding": [
+                "$doc-space-3",
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BTWn4",
+                  "name": "Sample",
+                  "width": 300,
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tZBBb",
+                      "name": "Tag 好钩 ×n",
+                      "fill": "#7E22CE24",
+                      "cornerRadius": "$radius-lg",
+                      "stroke": "#7E22CE4D",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        "$space-1",
+                        "$doc-space-3"
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SLT8o",
+                          "name": "L",
+                          "fill": "#D8B4FE",
+                          "content": "好钩 ×n",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xkRgz",
+                  "name": "Main",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-0",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l31luF",
+                      "name": "Id",
+                      "fill": "$text-secondary",
+                      "content": "team-hook · 好钩 ×n",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "h4Cxnn",
+                      "name": "Cond",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "knockEnemyIntoTeamAndKill ≥ 6",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Jl5Rq",
+                  "name": "Hue",
+                  "width": 250,
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "AFkgj",
+                      "name": "Dot",
+                      "fill": "#7E22CE",
+                      "width": 8.9,
+                      "height": 8.9
+                    },
+                    {
+                      "type": "text",
+                      "id": "N2ja4L",
+                      "name": "Hex",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "purple-700 · priority 660",
+                      "fontFamily": "$font-body",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "c1fTq7",
+          "name": "Section 五 · 展示规则",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Ms6q5",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "LrXHG",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "o3k0n",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "五 · 展示规则",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "CInVG",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "fjS6K",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "ManyTags.vue：排序 / 溢出 / hover 文案 / 与卡片标签的分工",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "NmRtQ",
+              "name": "Rule 排序",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "jWIrZ",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "Pnt9C",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IHyfR",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "排序",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "pnGIg",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "按 priority 降序渲染：五杀 20000 → 越塔 1660 / 塔之子 1640 → 全场档 1800~650 → 单值 1700 / 750 / 660 → 队内档。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lZDbN",
+              "name": "Rule 溢出",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "Fc4Mx",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "CZhCw",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ztEnL",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "溢出",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Kh7v9",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "用真实容器宽度测量，放不下的折叠成中性「+n」（上限 99）；这 44px 是预留宽度，不参与测量。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Pmbak",
+              "name": "Rule hover",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "Q9Azc",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "VQ17r",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n4fdoy",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "hover",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "MHLM4",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "每个标签带说明文案，例如「全场最高伤害：32.4K，占队伍伤害的 27%」「同路补刀压制对手最多 12 个」。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "N8dXFk",
+              "name": "Rule 结构",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "z3vij",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "yAF5i",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "B37HRI",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "结构",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Vj1x9",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "沿用卡片软标签规范：高 20 · 圆角 6 · 内边距 3 / 7 · 字号 9；★ 档底色 14% + 1px 30% 描边。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jTy1Z",
+              "name": "Rule 撞色",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "jmLuZ",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "s2NscC",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XDxEn",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "撞色",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "o7SSy",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "多杀用 rose 与「伤害」的 red-800/700 色相过近，同屏出现时靠 ★ 前缀与 priority 位置区分，必要时把多杀改为实心底。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "V4f9b",
+              "name": "Rule 缺口",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "padding": [
+                "$space-2",
+                0
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "zPigz",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 9,
+                  "name": "Dot",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 4.4
+                },
+                {
+                  "type": "frame",
+                  "id": "smB8o",
+                  "name": "K",
+                  "width": 88,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    "$space-4"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "flOyb",
+                      "name": "K",
+                      "fill": "$text-secondary",
+                      "content": "缺口",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "uADXe",
+                  "name": "V",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "规格写「13 组 × 2 = 26」，表里只列 11 组（补兵只有全场档）= 21 个；单值类写 5 个只列 3 个；实际总数 30，与 37 差 7 个待补。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "r3787k",
+          "name": "Section 六 · 示例",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "kl1k7",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "Z87jhp",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "Wjq0N",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "六 · 示例",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "SVyEj",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "syOzm",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "对局行里的实际位置：「胜/队列/时长」二级信息之下，右侧留 +n",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "VJ71P",
+              "name": "ExRow",
+              "width": "fill_container",
+              "fill": "$bg-elevated",
+              "cornerRadius": "$radius-3xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "gap": "$space-5",
+              "padding": [
+                "$space-5",
+                "$space-6"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "mG1nX",
+                  "name": "Bar",
+                  "fill": "$win",
+                  "width": 3.3,
+                  "height": 52
+                },
+                {
+                  "type": "frame",
+                  "id": "W9whe",
+                  "name": "Left",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ezuei",
+                      "name": "L1",
+                      "gap": "$space-3",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "J64gH",
+                          "name": "Res",
+                          "fill": "$win",
+                          "cornerRadius": "$radius-md",
+                          "padding": [
+                            "$space-0-5",
+                            "$space-2"
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B1Qhw",
+                              "name": "T",
+                              "fill": "$on-accent",
+                              "content": "胜",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "G3mc04",
+                          "name": "Queue",
+                          "fill": "$text-secondary",
+                          "content": "单双排 · 32:14",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "moJNY",
+                          "name": "Kda",
+                          "fill": "$text-primary",
+                          "content": "12 / 3 / 9",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "kt8Ob",
+                          "name": "Stage",
+                          "fill": "$text-muted",
+                          "content": "MVP · 评分 13.4",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DaZfO",
+                      "name": "ManyTags",
+                      "gap": "$space-1-5",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l0cvWI",
+                          "name": "Tag 五杀",
+                          "fill": "#F43F5E24",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "#F43F5E4D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-3"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "J3MNSj",
+                              "name": "L",
+                              "fill": "#FDA4AF",
+                              "content": "五杀",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TTVcb",
+                          "name": "Tag ★ 伤害",
+                          "fill": "#991B1B24",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "#991B1B4D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-3"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ul3dA",
+                              "name": "L",
+                              "fill": "#FCA5A5",
+                              "content": "★ 伤害",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h5uXS",
+                          "name": "Tag 治疗",
+                          "fill": "#05966924",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "#0596694D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-3"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bMxBp",
+                              "name": "L",
+                              "fill": "#6EE7B7",
+                              "content": "治疗",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZRgo7",
+                          "name": "Tag 越塔 ×2",
+                          "fill": "#F9731624",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "#F973164D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-3"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zgqJU",
+                              "name": "L",
+                              "fill": "#FDBA74",
+                              "content": "越塔 ×2",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "B5pBW",
+                          "name": "More",
+                          "width": 44,
+                          "height": 20,
+                          "fill": "$bg-panel",
+                          "cornerRadius": "$radius-lg",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f1cWxj",
+                              "name": "T",
+                              "fill": "$text-muted",
+                              "content": "+2",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "aeRLe",
+                  "name": "Chevron",
+                  "width": 17.8,
+                  "height": 17.8,
+                  "icon": "chevron-right",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {
