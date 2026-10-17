@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
@@ -179,6 +179,41 @@ const games = computed<Game[]>(() => {
   return viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
 })
 
+/* -------------------------------- 滚动到顶部浮标（设计稿 zRdg0 最后一行） */
+/*
+ * 列表顶部放一个哨兵，滚出视口就浮出「回到顶部」按钮。
+ * 滚动容器是布局层的 `.shell__content`（overflow: auto），
+ * 所以用 root: null 按视口判定即可 —— 被内层滚动裁掉时也算不可见。
+ */
+const listSentinel = ref<HTMLElement | null>(null)
+const showBackToTop = ref(false)
+let sentinelObserver: IntersectionObserver | null = null
+
+function scrollToTop(): void {
+  const scroller = document.querySelector('.shell__content')
+  if (scroller) {
+    scroller.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+onMounted(() => {
+  if (!listSentinel.value || typeof IntersectionObserver === 'undefined') return
+  sentinelObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0]
+      showBackToTop.value = Boolean(entry) && !entry.isIntersecting
+    },
+    { threshold: 0 }
+  )
+  sentinelObserver.observe(listSentinel.value)
+})
+
+onBeforeUnmount(() => {
+  sentinelObserver?.disconnect()
+  sentinelObserver = null
+})
 /* ---------------------------------------------------- 采集模式（设计稿 zRdg0） */
 /*
  * 常规页走 LCU（一页 20 场）；**采集模式用 SGP**，一次 100 场、连拉几页，
@@ -1225,6 +1260,7 @@ const rankCards = computed<RankCard[]>(() => {
 
       <!-- MatchSection -->
       <section class="matches">
+        <span ref="listSentinel" class="matches__sentinel" aria-hidden="true" />
         <SectionHeader title="对局记录" :sub="`最近 ${matchRows.length} 场 · 单双排 / 灵活组排`">
           <!-- 采集模式里筛选是禁用的（设计稿 zRdg0 的 DisabledToolbar） -->
           <Segmented v-if="!collecting" v-model="filter" :options="FILTERS" />
@@ -1311,6 +1347,17 @@ const rankCards = computed<RankCard[]>(() => {
         </div>
       </section>
     </div>
+
+    <!-- 滚动到顶部浮标（设计稿 zRdg0）：列表顶部哨兵滚出视口才出现 -->
+    <button
+      v-if="showBackToTop"
+      class="back-to-top"
+      type="button"
+      title="回到顶部"
+      @click="scrollToTop">
+      <AppIcon name="arrow-up" :size="14" />
+      <span>回到顶部</span>
+    </button>
 
     <!-- RightRail；未连接时不渲染（避免在拿不到数据时报错） -->
     <aside v-if="!disconnected" class="page__rail">
@@ -1658,6 +1705,38 @@ const rankCards = computed<RankCard[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.matches__sentinel {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-bottom: -1px;
+}
+.back-to-top {
+  position: fixed;
+  right: 300px;
+  bottom: 28px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--blade) 40%, var(--border));
+  background: var(--glass-strong, var(--bg-elevated));
+  color: var(--text-primary);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px #00000059;
+  backdrop-filter: blur(10px);
+}
+.back-to-top:hover {
+  border-color: var(--blade);
+  color: var(--blade-strong);
 }
 
 /* ---------------------------------------------------- 采集模式（zRdg0） */

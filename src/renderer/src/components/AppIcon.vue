@@ -2,6 +2,7 @@
 import { computed, markRaw, type Component } from 'vue'
 import {
   ArrowDownWideNarrow,
+  ArrowUp,
   ArrowLeftRight,
   Ban,
   BarChart3,
@@ -66,6 +67,7 @@ import {
 /** 设计稿里用 kebab-case 的 Lucide 图标名 */
 const REGISTRY: Record<string, Component> = {
   'arrow-down-wide-narrow': markRaw(ArrowDownWideNarrow),
+  'arrow-up': markRaw(ArrowUp),
   'arrow-left-right': markRaw(ArrowLeftRight),
   ban: markRaw(Ban),
   'bar-chart-3': markRaw(BarChart3),
