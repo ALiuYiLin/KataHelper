@@ -474,3 +474,24 @@ TopBar  = PhaseChip + Spacer + AutoToggle
 ### 验证
 
 `node scripts/verify-player-tags.mjs` —— 用真实 20 局跑纯函数，打印每个指标与最终标签。
+---
+
+## 20. 战绩列表按设计稿重做（`xEBSa` 的 `MatchRow` / 组件 `L08CcY`）
+
+### 行：三段式（98 高）
+
+| 段 | 内容 |
+| --- | --- |
+| L1 44 | 头像 44（2px 胜/负描边 + 开黑角标）· Config 40（双招 17×17 ×2 + 基石 17 / 副系 14）· ChampCol 104（名字 14 + 位置 11）· KdaCol 104（KDA 13 + 比值 11）· DmgCol 84（占比 12 + 数值 9.5）· CsCol 70（补刀 13 + 每分钟 11） |
+| L2 26 | 胜负 12 · 6 装备 20×20 · 徽标（实底 + 9 图标 + 9 字，≤4 个） |
+| L3 18 | 队列 12 · 时长 12 · 相对时间 11 · 地图 9.5（中文） |
+| Roster 190×88 | 10 人名单：蓝 5 + 分隔线 + 红 5（16 行，头像 16 + 名字 9） |
+
+### Header
+
+队列改下拉「全部队列」、每页条数改下拉「20 / 页」、副标题「已加载 N 条 · 共 M 场」（都按设计稿）。
+
+### 数据来源
+
+双招/符文来自列表接口本身（`spell1Id/spell2Id`、`stats.perk0/perkPrimaryStyle/perkSubStyle`）；
+伤害占比与 10 人名单来自详情缓存（`gameDetailCache`）；地图名走 `queue.map` → 中文映射。
