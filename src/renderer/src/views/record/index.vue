@@ -358,9 +358,9 @@ const viewedAvatarUrl = computed(() =>
  * 他人模式走页面自己的 otherPage / otherPageRange。这里只做 UI 与两边分发。
  */
 const PAGE_SIZE_OPTIONS: SegmentOption[] = [
-  { label: '20 / 页', value: 20 },
-  { label: '50 / 页', value: 50 },
-  { label: '100 / 页', value: 100 }
+  { label: '20', value: 20 },
+  { label: '50', value: 50 },
+  { label: '100', value: 100 }
 ]
 
 /** 当前页码（两种模式各自一份） */
@@ -1456,6 +1456,7 @@ const rankCards = computed<RankCard[]>(() => {
               :model-value="pageSize"
               :options="PAGE_SIZE_OPTIONS"
               @update:model-value="changePageSize" />
+            <span class="pager__unit">/ 页</span>
             <div class="pager">
               <button
                 class="pager__btn"
@@ -2007,8 +2008,23 @@ const rankCards = computed<RankCard[]>(() => {
 }
 
 /* 分页（设计稿 MatchHeader 的 PageSize / Pager） */
+/* 顶部工具条控件多，这里统一收紧，避免挤成两行把标题压扁 */
 .pager__size {
-  margin-left: 8px;
+  margin-left: 6px;
+}
+.pager__size :deep(.segmented__item) {
+  padding: 4px 7px;
+  font-size: 11px;
+}
+.pager__unit {
+  margin-left: 4px;
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.matches :deep(.segmented__item) {
+  padding: 4px 8px;
+  font-size: 11px;
 }
 .pager {
   display: inline-flex;
