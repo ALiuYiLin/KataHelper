@@ -735,14 +735,14 @@
                           "name": "Tag ★ 伤害",
                           "width": "fit_content",
                           "height": "fit_content",
-                          "fill": "$tag-first-soft",
-                          "stroke": "$tag-first-line",
+                          "fill": "#991B1B24",
+                          "stroke": "#991B1B4D",
                           "strokeWidth": 1.1,
                           "strokeAlignment": "inner",
                           "descendants": {
                             "mnlIV": {
                               "content": "★ 伤害",
-                              "fill": "$tag-first-fg"
+                              "fill": "#FCA5A5"
                             }
                           }
                         },
@@ -121717,9 +121717,9 @@
                       "type": "frame",
                       "id": "ktXUD",
                       "name": "Tag ★ 伤害",
-                      "fill": "#991B1B24",
+                      "fill": "$tag-dmg-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#991B1B4D",
+                      "stroke": "$tag-dmg-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121733,7 +121733,7 @@
                           "type": "text",
                           "id": "T2UJr",
                           "name": "L",
-                          "fill": "#FCA5A5",
+                          "fill": "$tag-dmg-first-fg",
                           "content": "★ 伤害",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121745,9 +121745,9 @@
                       "type": "frame",
                       "id": "dOogw",
                       "name": "Tag 伤害",
-                      "fill": "#B91C1C24",
+                      "fill": "$tag-dmg-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#B91C1C4D",
+                      "stroke": "$tag-dmg-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121761,7 +121761,7 @@
                           "type": "text",
                           "id": "vcta0",
                           "name": "L",
-                          "fill": "#FCA5A5",
+                          "fill": "$tag-dmg-team-fg",
                           "content": "伤害",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121863,9 +121863,9 @@
                       "type": "frame",
                       "id": "n9Uvup",
                       "name": "Tag ★ 承伤",
-                      "fill": "#33415524",
+                      "fill": "$tag-taken-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#3341554D",
+                      "stroke": "$tag-taken-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121879,7 +121879,7 @@
                           "type": "text",
                           "id": "dcqcG",
                           "name": "L",
-                          "fill": "#CBD5E1",
+                          "fill": "$tag-taken-first-fg",
                           "content": "★ 承伤",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121891,9 +121891,9 @@
                       "type": "frame",
                       "id": "FvarS",
                       "name": "Tag 承伤",
-                      "fill": "#47556924",
+                      "fill": "$tag-taken-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#4755694D",
+                      "stroke": "$tag-taken-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121907,7 +121907,7 @@
                           "type": "text",
                           "id": "LNtNC",
                           "name": "L",
-                          "fill": "#CBD5E1",
+                          "fill": "$tag-taken-team-fg",
                           "content": "承伤",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122009,9 +122009,9 @@
                       "type": "frame",
                       "id": "VPtW7",
                       "name": "Tag ★ 治疗",
-                      "fill": "#04785724",
+                      "fill": "$tag-heal-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0478574D",
+                      "stroke": "$tag-heal-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122025,7 +122025,7 @@
                           "type": "text",
                           "id": "MgNoy",
                           "name": "L",
-                          "fill": "#6EE7B7",
+                          "fill": "$tag-heal-first-fg",
                           "content": "★ 治疗",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122037,9 +122037,9 @@
                       "type": "frame",
                       "id": "J8bsU",
                       "name": "Tag 治疗",
-                      "fill": "#05966924",
+                      "fill": "$tag-heal-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0596694D",
+                      "stroke": "$tag-heal-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122053,7 +122053,7 @@
                           "type": "text",
                           "id": "GxqRI",
                           "name": "L",
-                          "fill": "#6EE7B7",
+                          "fill": "$tag-heal-team-fg",
                           "content": "治疗",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122155,9 +122155,9 @@
                       "type": "frame",
                       "id": "QnPrL",
                       "name": "Tag ★ 拆塔",
-                      "fill": "#44403C24",
+                      "fill": "$tag-struct-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#44403C4D",
+                      "stroke": "$tag-struct-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122171,7 +122171,7 @@
                           "type": "text",
                           "id": "D2bwKo",
                           "name": "L",
-                          "fill": "#D6D3D1",
+                          "fill": "$tag-struct-first-fg",
                           "content": "★ 拆塔",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122183,9 +122183,9 @@
                       "type": "frame",
                       "id": "V2fjq1",
                       "name": "Tag 拆塔",
-                      "fill": "#57534E24",
+                      "fill": "$tag-struct-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#57534E4D",
+                      "stroke": "$tag-struct-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122199,7 +122199,7 @@
                           "type": "text",
                           "id": "zMaQm",
                           "name": "L",
-                          "fill": "#D6D3D1",
+                          "fill": "$tag-struct-team-fg",
                           "content": "拆塔",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122301,9 +122301,9 @@
                       "type": "frame",
                       "id": "O5CfE",
                       "name": "Tag ★ 护盾",
-                      "fill": "#0369A124",
+                      "fill": "$tag-shield-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0369A14D",
+                      "stroke": "$tag-shield-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122317,7 +122317,7 @@
                           "type": "text",
                           "id": "BODvM",
                           "name": "L",
-                          "fill": "#7DD3FC",
+                          "fill": "$tag-shield-first-fg",
                           "content": "★ 护盾",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122329,9 +122329,9 @@
                       "type": "frame",
                       "id": "FuNcu",
                       "name": "Tag 护盾",
-                      "fill": "#0284C724",
+                      "fill": "$tag-shield-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0284C74D",
+                      "stroke": "$tag-shield-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122345,7 +122345,7 @@
                           "type": "text",
                           "id": "EcbeY",
                           "name": "L",
-                          "fill": "#7DD3FC",
+                          "fill": "$tag-shield-team-fg",
                           "content": "护盾",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122447,9 +122447,9 @@
                       "type": "frame",
                       "id": "AJKSx",
                       "name": "Tag ★ 金币",
-                      "fill": "#B4530924",
+                      "fill": "$tag-gold-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#B453094D",
+                      "stroke": "$tag-gold-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122463,7 +122463,7 @@
                           "type": "text",
                           "id": "W1UOr",
                           "name": "L",
-                          "fill": "#FCD34D",
+                          "fill": "$tag-gold-first-fg",
                           "content": "★ 金币",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122475,9 +122475,9 @@
                       "type": "frame",
                       "id": "C8Pfp",
                       "name": "Tag 金币",
-                      "fill": "#D9770624",
+                      "fill": "$tag-gold-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#D977064D",
+                      "stroke": "$tag-gold-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122491,7 +122491,7 @@
                           "type": "text",
                           "id": "ziqEp",
                           "name": "L",
-                          "fill": "#FCD34D",
+                          "fill": "$tag-gold-team-fg",
                           "content": "金币",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122593,9 +122593,9 @@
                       "type": "frame",
                       "id": "Hx1hQ",
                       "name": "Tag ★ 伤转率",
-                      "fill": "#4D7C0F24",
+                      "fill": "$tag-eff-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#4D7C0F4D",
+                      "stroke": "$tag-eff-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122609,7 +122609,7 @@
                           "type": "text",
                           "id": "J0cIF",
                           "name": "L",
-                          "fill": "#BEF264",
+                          "fill": "$tag-eff-first-fg",
                           "content": "★ 伤转率",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122621,9 +122621,9 @@
                       "type": "frame",
                       "id": "pOEtk",
                       "name": "Tag 伤转率",
-                      "fill": "#65A30D24",
+                      "fill": "$tag-eff-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#65A30D4D",
+                      "stroke": "$tag-eff-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122637,7 +122637,7 @@
                           "type": "text",
                           "id": "kzNAE",
                           "name": "L",
-                          "fill": "#BEF264",
+                          "fill": "$tag-eff-team-fg",
                           "content": "伤转率",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122739,9 +122739,9 @@
                       "type": "frame",
                       "id": "aaNGu",
                       "name": "Tag ★ 击杀",
-                      "fill": "#6D28D924",
+                      "fill": "$tag-kills-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#6D28D94D",
+                      "stroke": "$tag-kills-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122755,7 +122755,7 @@
                           "type": "text",
                           "id": "cXoPs",
                           "name": "L",
-                          "fill": "#C4B5FD",
+                          "fill": "$tag-kills-first-fg",
                           "content": "★ 击杀",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122767,9 +122767,9 @@
                       "type": "frame",
                       "id": "yVifk",
                       "name": "Tag 击杀",
-                      "fill": "#7C3AED24",
+                      "fill": "$tag-kills-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#7C3AED4D",
+                      "stroke": "$tag-kills-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122783,7 +122783,7 @@
                           "type": "text",
                           "id": "XMF7h",
                           "name": "L",
-                          "fill": "#C4B5FD",
+                          "fill": "$tag-kills-team-fg",
                           "content": "击杀",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122885,9 +122885,9 @@
                       "type": "frame",
                       "id": "qLikR",
                       "name": "Tag ★ 参团",
-                      "fill": "#0E749024",
+                      "fill": "$tag-kp-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0E74904D",
+                      "stroke": "$tag-kp-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122901,7 +122901,7 @@
                           "type": "text",
                           "id": "g3rFn",
                           "name": "L",
-                          "fill": "#67E8F9",
+                          "fill": "$tag-kp-first-fg",
                           "content": "★ 参团",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122913,9 +122913,9 @@
                       "type": "frame",
                       "id": "Bf8le",
                       "name": "Tag 参团",
-                      "fill": "#0891B224",
+                      "fill": "$tag-kp-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#0891B24D",
+                      "stroke": "$tag-kp-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -122929,7 +122929,7 @@
                           "type": "text",
                           "id": "pXPlj",
                           "name": "L",
-                          "fill": "#67E8F9",
+                          "fill": "$tag-kp-team-fg",
                           "content": "参团",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123031,9 +123031,9 @@
                       "type": "frame",
                       "id": "YBC5h",
                       "name": "Tag ★ 控制",
-                      "fill": "#A21CAF24",
+                      "fill": "$tag-cc-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#A21CAF4D",
+                      "stroke": "$tag-cc-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123047,7 +123047,7 @@
                           "type": "text",
                           "id": "NLQ4K",
                           "name": "L",
-                          "fill": "#F0ABFC",
+                          "fill": "$tag-cc-first-fg",
                           "content": "★ 控制",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123059,9 +123059,9 @@
                       "type": "frame",
                       "id": "NSlnG",
                       "name": "Tag 控制",
-                      "fill": "#C026D324",
+                      "fill": "$tag-cc-team-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#C026D34D",
+                      "stroke": "$tag-cc-team-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123075,7 +123075,7 @@
                           "type": "text",
                           "id": "lmcMw",
                           "name": "L",
-                          "fill": "#F0ABFC",
+                          "fill": "$tag-cc-team-fg",
                           "content": "控制",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123177,9 +123177,9 @@
                       "type": "frame",
                       "id": "uP437",
                       "name": "Tag ★ 补兵",
-                      "fill": "#C2410C24",
+                      "fill": "$tag-cs-first-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#C2410C4D",
+                      "stroke": "$tag-cs-first-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123193,7 +123193,7 @@
                           "type": "text",
                           "id": "V8KpLb",
                           "name": "L",
-                          "fill": "#FDBA74",
+                          "fill": "$tag-cs-first-fg",
                           "content": "★ 补兵",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123356,9 +123356,9 @@
                       "type": "frame",
                       "id": "Td7ri",
                       "name": "Tag 单杀 ×n",
-                      "fill": "#4338CA24",
+                      "fill": "$tag-solo-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#4338CA4D",
+                      "stroke": "$tag-solo-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123372,7 +123372,7 @@
                           "type": "text",
                           "id": "kZtDs",
                           "name": "L",
-                          "fill": "#A5B4FC",
+                          "fill": "$tag-solo-fg",
                           "content": "单杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123474,9 +123474,9 @@
                       "type": "frame",
                       "id": "WaYuG",
                       "name": "Tag 压刀 ×n",
-                      "fill": "#D9770624",
+                      "fill": "$tag-csdiff-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#D977064D",
+                      "stroke": "$tag-csdiff-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123490,7 +123490,7 @@
                           "type": "text",
                           "id": "TRwBO",
                           "name": "L",
-                          "fill": "#FCD34D",
+                          "fill": "$tag-csdiff-fg",
                           "content": "压刀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -123592,9 +123592,9 @@
                       "type": "frame",
                       "id": "tZBBb",
                       "name": "Tag 好钩 ×n",
-                      "fill": "#7E22CE24",
+                      "fill": "$tag-hook-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#7E22CE4D",
+                      "stroke": "$tag-hook-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -123608,7 +123608,7 @@
                           "type": "text",
                           "id": "SLT8o",
                           "name": "L",
-                          "fill": "#D8B4FE",
+                          "fill": "$tag-hook-fg",
                           "content": "好钩 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -126385,7 +126385,26 @@
     },
     "tag-multikill-fg": {
       "type": "color",
-      "value": "#FDA4AF"
+      "value": [
+        {
+          "value": "#FDA4AF",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FDA4AF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#9F1239",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
     },
     "tag-multikill-on": {
       "type": "color",
@@ -126405,7 +126424,26 @@
     },
     "tag-dive-fg": {
       "type": "color",
-      "value": "#FDBA74"
+      "value": [
+        {
+          "value": "#FDBA74",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FDBA74",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#7C2D12",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
     },
     "tag-tower": {
       "type": "color",
@@ -126421,39 +126459,866 @@
     },
     "tag-tower-fg": {
       "type": "color",
-      "value": "#7DD3FC"
+      "value": [
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#075985",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
     },
-    "tag-first": {
+    "tag-dmg-first": {
       "type": "color",
       "value": "#991B1B"
     },
-    "tag-first-soft": {
+    "tag-dmg-first-soft": {
       "type": "color",
       "value": "#991B1B24"
     },
-    "tag-first-line": {
+    "tag-dmg-first-line": {
       "type": "color",
       "value": "#991B1B4D"
     },
-    "tag-first-fg": {
+    "tag-dmg-first-fg": {
       "type": "color",
-      "value": "#FCA5A5"
+      "value": [
+        {
+          "value": "#FCA5A5",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FCA5A5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#7F1D1D",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
     },
-    "tag-first-team": {
+    "tag-dmg-team": {
       "type": "color",
       "value": "#B91C1C"
     },
-    "tag-first-team-soft": {
+    "tag-dmg-team-soft": {
       "type": "color",
       "value": "#B91C1C24"
     },
-    "tag-first-team-line": {
+    "tag-dmg-team-line": {
       "type": "color",
       "value": "#B91C1C4D"
     },
-    "tag-first-team-fg": {
+    "tag-dmg-team-fg": {
       "type": "color",
-      "value": "#FCA5A5"
+      "value": [
+        {
+          "value": "#FCA5A5",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FCA5A5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#7F1D1D",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-taken-first": {
+      "type": "color",
+      "value": "#334155"
+    },
+    "tag-taken-first-soft": {
+      "type": "color",
+      "value": "#33415524"
+    },
+    "tag-taken-first-line": {
+      "type": "color",
+      "value": "#3341554D"
+    },
+    "tag-taken-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBD5E1",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#CBD5E1",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#1E293B",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-taken-team": {
+      "type": "color",
+      "value": "#475569"
+    },
+    "tag-taken-team-soft": {
+      "type": "color",
+      "value": "#47556924"
+    },
+    "tag-taken-team-line": {
+      "type": "color",
+      "value": "#4755694D"
+    },
+    "tag-taken-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBD5E1",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#CBD5E1",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#1E293B",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-heal-first": {
+      "type": "color",
+      "value": "#047857"
+    },
+    "tag-heal-first-soft": {
+      "type": "color",
+      "value": "#04785724"
+    },
+    "tag-heal-first-line": {
+      "type": "color",
+      "value": "#0478574D"
+    },
+    "tag-heal-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#6EE7B7",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#6EE7B7",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#065F46",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-heal-team": {
+      "type": "color",
+      "value": "#059669"
+    },
+    "tag-heal-team-soft": {
+      "type": "color",
+      "value": "#05966924"
+    },
+    "tag-heal-team-line": {
+      "type": "color",
+      "value": "#0596694D"
+    },
+    "tag-heal-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#6EE7B7",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#6EE7B7",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#065F46",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-struct-first": {
+      "type": "color",
+      "value": "#44403C"
+    },
+    "tag-struct-first-soft": {
+      "type": "color",
+      "value": "#44403C24"
+    },
+    "tag-struct-first-line": {
+      "type": "color",
+      "value": "#44403C4D"
+    },
+    "tag-struct-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D6D3D1",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#D6D3D1",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#292524",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-struct-team": {
+      "type": "color",
+      "value": "#57534E"
+    },
+    "tag-struct-team-soft": {
+      "type": "color",
+      "value": "#57534E24"
+    },
+    "tag-struct-team-line": {
+      "type": "color",
+      "value": "#57534E4D"
+    },
+    "tag-struct-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D6D3D1",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#D6D3D1",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#292524",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-shield-first": {
+      "type": "color",
+      "value": "#0369A1"
+    },
+    "tag-shield-first-soft": {
+      "type": "color",
+      "value": "#0369A124"
+    },
+    "tag-shield-first-line": {
+      "type": "color",
+      "value": "#0369A14D"
+    },
+    "tag-shield-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#0C4A6E",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-shield-team": {
+      "type": "color",
+      "value": "#0284C7"
+    },
+    "tag-shield-team-soft": {
+      "type": "color",
+      "value": "#0284C724"
+    },
+    "tag-shield-team-line": {
+      "type": "color",
+      "value": "#0284C74D"
+    },
+    "tag-shield-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#7DD3FC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#0C4A6E",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-gold-first": {
+      "type": "color",
+      "value": "#B45309"
+    },
+    "tag-gold-first-soft": {
+      "type": "color",
+      "value": "#B4530924"
+    },
+    "tag-gold-first-line": {
+      "type": "color",
+      "value": "#B453094D"
+    },
+    "tag-gold-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#78350F",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-gold-team": {
+      "type": "color",
+      "value": "#D97706"
+    },
+    "tag-gold-team-soft": {
+      "type": "color",
+      "value": "#D9770624"
+    },
+    "tag-gold-team-line": {
+      "type": "color",
+      "value": "#D977064D"
+    },
+    "tag-gold-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#78350F",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-eff-first": {
+      "type": "color",
+      "value": "#4D7C0F"
+    },
+    "tag-eff-first-soft": {
+      "type": "color",
+      "value": "#4D7C0F24"
+    },
+    "tag-eff-first-line": {
+      "type": "color",
+      "value": "#4D7C0F4D"
+    },
+    "tag-eff-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#BEF264",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#BEF264",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#365314",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-eff-team": {
+      "type": "color",
+      "value": "#65A30D"
+    },
+    "tag-eff-team-soft": {
+      "type": "color",
+      "value": "#65A30D24"
+    },
+    "tag-eff-team-line": {
+      "type": "color",
+      "value": "#65A30D4D"
+    },
+    "tag-eff-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#BEF264",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#BEF264",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#365314",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-kills-first": {
+      "type": "color",
+      "value": "#6D28D9"
+    },
+    "tag-kills-first-soft": {
+      "type": "color",
+      "value": "#6D28D924"
+    },
+    "tag-kills-first-line": {
+      "type": "color",
+      "value": "#6D28D94D"
+    },
+    "tag-kills-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C4B5FD",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#C4B5FD",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#4C1D95",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-kills-team": {
+      "type": "color",
+      "value": "#7C3AED"
+    },
+    "tag-kills-team-soft": {
+      "type": "color",
+      "value": "#7C3AED24"
+    },
+    "tag-kills-team-line": {
+      "type": "color",
+      "value": "#7C3AED4D"
+    },
+    "tag-kills-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C4B5FD",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#C4B5FD",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#4C1D95",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-kp-first": {
+      "type": "color",
+      "value": "#0E7490"
+    },
+    "tag-kp-first-soft": {
+      "type": "color",
+      "value": "#0E749024"
+    },
+    "tag-kp-first-line": {
+      "type": "color",
+      "value": "#0E74904D"
+    },
+    "tag-kp-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#67E8F9",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#67E8F9",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#164E63",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-kp-team": {
+      "type": "color",
+      "value": "#0891B2"
+    },
+    "tag-kp-team-soft": {
+      "type": "color",
+      "value": "#0891B224"
+    },
+    "tag-kp-team-line": {
+      "type": "color",
+      "value": "#0891B24D"
+    },
+    "tag-kp-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#67E8F9",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#67E8F9",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#164E63",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-cc-first": {
+      "type": "color",
+      "value": "#A21CAF"
+    },
+    "tag-cc-first-soft": {
+      "type": "color",
+      "value": "#A21CAF24"
+    },
+    "tag-cc-first-line": {
+      "type": "color",
+      "value": "#A21CAF4D"
+    },
+    "tag-cc-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F0ABFC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#F0ABFC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#701A75",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-cc-team": {
+      "type": "color",
+      "value": "#C026D3"
+    },
+    "tag-cc-team-soft": {
+      "type": "color",
+      "value": "#C026D324"
+    },
+    "tag-cc-team-line": {
+      "type": "color",
+      "value": "#C026D34D"
+    },
+    "tag-cc-team-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F0ABFC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#F0ABFC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#701A75",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-cs-first": {
+      "type": "color",
+      "value": "#C2410C"
+    },
+    "tag-cs-first-soft": {
+      "type": "color",
+      "value": "#C2410C24"
+    },
+    "tag-cs-first-line": {
+      "type": "color",
+      "value": "#C2410C4D"
+    },
+    "tag-cs-first-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FDBA74",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FDBA74",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#7C2D12",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-solo": {
+      "type": "color",
+      "value": "#4338CA"
+    },
+    "tag-solo-soft": {
+      "type": "color",
+      "value": "#4338CA24"
+    },
+    "tag-solo-line": {
+      "type": "color",
+      "value": "#4338CA4D"
+    },
+    "tag-solo-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#A5B4FC",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#A5B4FC",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#312E81",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-csdiff": {
+      "type": "color",
+      "value": "#D97706"
+    },
+    "tag-csdiff-soft": {
+      "type": "color",
+      "value": "#D9770624"
+    },
+    "tag-csdiff-line": {
+      "type": "color",
+      "value": "#D977064D"
+    },
+    "tag-csdiff-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#FCD34D",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#78350F",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-hook": {
+      "type": "color",
+      "value": "#7E22CE"
+    },
+    "tag-hook-soft": {
+      "type": "color",
+      "value": "#7E22CE24"
+    },
+    "tag-hook-line": {
+      "type": "color",
+      "value": "#7E22CE4D"
+    },
+    "tag-hook-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D8B4FE",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#D8B4FE",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#581C87",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
     }
   },
   "fileToken": "af910992-2407-4db6-82a3-e4f570aba053"

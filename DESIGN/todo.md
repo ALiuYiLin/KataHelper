@@ -1,7 +1,7 @@
 # kata-helper — 当前设计稿变更说明
 
 > 画布 `DESIGN/kata-helper.pen` · 21 个顶层 frame · 屏幕 1600×1000 · 只保留赤刃版面
-> 组件库 **25 个** · 变量 252 个 · gap/圆角 100% token 化
+> 组件库 **25 个** · 变量 352 个 · gap/圆角 100% token 化
 
 ---
 
@@ -47,14 +47,15 @@
 
 ## 三、主题与颜色
 
-- 轴 `mode = blade（默认）| dark | light`，变量总数 **252**：颜色 181（主题三值 99 / 单值 82）、数值 69、字符串 2。
+- 轴 `mode = blade（默认）| dark | light`，变量总数 **352**：颜色 281（主题三值 124 / 单值 157）、数值 69、字符串 2。其中标签类 `tag-*` 209 个，其余 72 个是界面基础色。
 - 主题三值颜色：表面 5、描边 4、文字 4、accent 4、状态 4、玻璃 6、标签 5 组、队伍 4 组、对局行底色 2（`row-win` / `row-loss`）、标签文字色 27（标签订阅 `-fg` 反向：dark 用亮色相、light 用深色相）。
 - 单值颜色 82：标签色相的 `base` / `-soft`（14% 底）/ `-line`（30% 描边）——它们本质是同一个色相加 alpha，不需要跟着主题翻转。
 - 对局行底色 `row-win` / `row-loss`：实色混色（`win` / `loss` 18% 压 `bg-panel`）。原来的 `win-soft` / `loss-soft` 只有 8% alpha，整行发飘、胜负看不出来；小 chip（`KillChip` / `Tag` / `Cnt` 等）继续用它。
-- 标签调色共 109 个 token，命名 `tag-<家族>-<档次><角色>`：
-  - 家族：`multikill`（rose）/ `dive`（orange）/ `tower`（sky）/ `dmg` / `taken` / `heal` / `struct` / `shield` / `gold` / `eff` / `kills` / `kp` / `cc` / `cs` / `solo` / `csdiff` / `hook`。
-  - 档次：`-first`（★ 全场档，用 -800/-700 深一档）/ `-team`（队内档，用 -700/-600）；单值类无档次。
+- 标签调色共 209 个 token，命名 `tag-<家族>-<档次><角色>`：
+  - 家族（42）：对局表现 17 个 —— `multikill`（rose）/ `dive`（orange）/ `tower`（sky）/ `dmg` / `taken` / `heal` / `struct` / `shield` / `gold` / `eff` / `kills` / `kp` / `cc` / `cs` / `solo` / `csdiff` / `hook`；身份与表现 25 个 —— `squad-a…j`（10 个小队色）/ `self` / `tagged` / `met` / `privacy` / `streak-win` / `streak-loss` / `high-winrate` / `great-perf` / `hard-gank` / `easy-gank` / `gank-bait` / `solo-kills` / `flash-odd` / `ksteal` / `busywork`。
+  - 档次：对局表现分 `-first`（★ 全场档，-800/-700）与 `-team`（队内档，-700/-600）；其余家族单档。
   - 角色：根（实心底）/ `-soft` / `-line` / `-fg`；`tag-multikill-on` 是实心底上的深色文字。
+- 两块标签说明板（`g1RSF` / `OdKLm`）里 **61 个标签**已全部改为变量引用，`Tag` 类节点裸 hex 为 **0**。
 - 依据：说明板 `主题色板 · THEME TOKENS`（`DidRR`）。
 - 字面量颜色 1026 → 677 次（余量为装饰白/透明/壁纸渐变/色板展示）。
 
@@ -124,8 +125,8 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 - 撞色：多杀统一 `rose`，与「伤害」的 `red-800 / red-700` 色相过近，同屏靠 ★ 前缀与 priority 位置区分；必要时把多杀改成实心底（硬标签）。
 - 「单杀 ×N」是前端自算（`kills − 多杀`），**Akari 里不存在 soloKills**：文档与代码都需注明，避免被当成后端字段。
 - 说明板 `Header` 右侧 `Chip` 仍有 1px 类裁切标记（描边外沿），肉眼不可见。
-- **token 债已清**（原 12 个指标色相接入）：`dmg / taken / heal / struct / shield / gold / eff / kills / kp / cc / cs` + `solo / csdiff / hook` 已全部 token 化，`OdKLm` 说明板里 24 个标签已换成变量引用，全文档无悬空 `$` 引用。旧名 `tag-first*` 已改名为 `tag-dmg-first*`。
-- 还剩一类**独立调色板**：`g1RSF` 里身份/表现类标签（自己 / 小队 A–J / 连胜 / 高胜率 等）仍是字面量 hex，它属另一套色盘、与对局标签无关，需要时按同样命名模式再收一轮。
+- **token 债已全清**：对局表现标签 17 家族（73b38e3）+ 身份表现标签 25 家族（本次）已全部 token 化；全文档无悬空 `$` 引用，`Tag` 节点裸 hex 为 0。旧名 `tag-first*` 已改名为 `tag-dmg-first*`。
+- 卡片标签的**槽位色仍是占位**：`TagStrip` 四格固定用 `$highlight-lime` / `$tag-tagged` / `$tag-tower` / `$bg-panel`，实例只覆盖文案。真实产品应该按标签类型取色（小队 → `tag-squad-a…j`、连胜 → `tag-streak-win` …），需要逐卡给 4 个 Tag 实例加 `fill` 覆盖才能做对。
 - 旧的实例级字面量（如 `★ 最高伤害` 的 `#E05568` / `#FFFFFF`）还在，属历史遗留；不做全局替换，因为主题色板 `DidRR` 需要展示原始 hex。
 
 ## 七、提交记录
@@ -148,3 +149,4 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 | — | 两板头部交叉引用；`MatchRow` 的 `TagsRow` 改用战绩标签（五杀硬标签 + 软标签 + 「+2」） |
 | — | 对局行底色改实色 `row-win` / `row-loss`（42 个实例），补 `tag-*` 21 个黑色单值 token（变量 141 → 164） |
 | — | 清完标签色 token 债：新搏 96 个指标色（10 组×2 档 + 补兵 + 单值 3 组），`-fg` 改为主题三值；变量 164 → 252，说明板 24 个标签换变量 |
+| — | 收完身份/表现色盘：25 家族 × 4 角色 = 100 个 token，两块说明板 61 个标签全部变量化；变量 252 → 352，`Tag` 节点裸 hex 归 0 |
