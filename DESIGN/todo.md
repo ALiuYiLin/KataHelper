@@ -20,6 +20,7 @@
 | 9 | `TeamBlock` 合成（Head + 5×`PlayerCard` + `BanStrip`，蓝/红两套 props） | ✅ |
 | 10 | 表格三件套 `TableHead / TableRow / TableFoot` 组件已建，**屏内实例化未做** | 待做 |
 | 11 | 组件页分区（Shell / 原子 / 数据单元 / 业务）+ 命名治理（V/L/S/R → 语义名） | 待做 |
+| 12 | 战绩列表项标签说明板 `战绩列表项标签 · MATCH TAGS`（多杀 / 越塔 / 全场·队内第一 / 单值 / 展示规则 / 示例） | ✅ |
 
 ## 二、组件库（25 个）
 
@@ -55,6 +56,15 @@
 - 度量：`space-0…17`、`radius-xs…14`、`stroke-1..3`、`icon-xs…lg`；说明板用独立 `doc-space-* / doc-radius-*`（1.0 比例）。
 - token 值=当前实际值，替换零位移；统一到整数刻度时改 token 值即可全站生效。
 
+### 说明板（画布文档页）
+
+| 板 | 内容 | 尺寸 |
+| --- | --- | --- |
+| `g1RSF` 标签系统 · TAGS | 玩家卡 / 队伍头 17 个标签 | 1622 宽 |
+| `OdKLm` 战绩列表项标签 · MATCH TAGS | 对局行 30 个标签（已列部分，见第六节缺口）：多杀 4 · 越塔 2 · 全场/队内第一 21 · 单值 3；含排序 / 溢出 / hover 规则与对局行示例 | 1622×2107 |
+
+新板沿用 `g1RSF` 的视觉语言：`$bg-app` 底板 · `$bg-panel` 分区 · 软标签（`base+24` 底 / `base+4D` 描边 / 提亮文字）· 行底边 1.1 描边。
+
 ## 五、嵌套实例的数据覆盖（后续复用照此做）
 
 两层以上嵌套实例有硬约束，踩过一次要注意：
@@ -84,6 +94,13 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 - 硬约束：嵌套实例内部节点不可用路径读写（见第五节），`TeamBlock` 的 props 只能走外层 descendants 斜杠键。
 - 组件页 `pyCjm` 里 `TeamBlock`（1312×410, y4700）与 `BanStrip`（192×23, y4600）尚无分区图注，`pyCjm` 高度已由 4871 加到 5250。
 
+### 战绩列表项标签的规格缺口
+
+- 规格写「13 组 × 2 = 26」，但表里只列了 11 组（补兵只有全场档）= **21 个**；单值类写「5 个」只列了 3 个。合计实际 30 个，与宣称的 37 差 7 个，待补：2 组全场/队内指标 + 2 个单值标签。
+- 撞色：多杀统一 `rose`，与「伤害」的 `red-800 / red-700` 色相过近，同屏靠 ★ 前缀与 priority 位置区分；必要时把多杀改成实心底（硬标签）。
+- 「单杀 ×N」是前端自算（`kills − 多杀`），**Akari 里不存在 soloKills**：文档与代码都需注明，避免被当成后端字段。
+- 说明板 `Header` 右侧 `Chip` 仍有 1px 类裁切标记（描边外沿），肉眼不可见。
+
 ## 七、提交记录
 
 | commit | 内容 |
@@ -100,3 +117,4 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 | `ebdb014` | PlayerCard 子组件 |
 | `c68f0e5` | PlayerCard 重组 |
 | — | `BanStrip` + `TeamBlock` 组件；选人屏 10 张手建卡 → 10 个 `PlayerCard` 实例（2×`TeamBlock`，蓝/红两套 props） |
+| — | 说明板 `战绩列表项标签 · MATCH TAGS`：对局行标签四组 + 展示规则 + 示例 |
