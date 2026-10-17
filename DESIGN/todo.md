@@ -21,6 +21,7 @@
 | 10 | 表格三件套 `TableHead / TableRow / TableFoot` 组件已建，**屏内实例化未做** | 待做 |
 | 11 | 组件页分区（Shell / 原子 / 数据单元 / 业务）+ 命名治理（V/L/S/R → 语义名） | 待做 |
 | 12 | 战绩列表项标签说明板 `战绩列表项标签 · MATCH TAGS`（多杀 / 越塔 / 全场·队内第一 / 单值 / 展示规则 / 示例） | ✅ |
+| 13 | 对局行 `MatchRow` 的 `TagsRow` 改用战绩列表项标签（五杀实心硬标签 + ★全场/队内软标签 + 越塔 + 「+2」），删除 3 个旧禁用占位 chip | ✅ |
 
 ## 二、组件库（25 个）
 
@@ -56,7 +57,20 @@
 - 度量：`space-0…17`、`radius-xs…14`、`stroke-1..3`、`icon-xs…lg`；说明板用独立 `doc-space-* / doc-radius-*`（1.0 比例）。
 - token 值=当前实际值，替换零位移；统一到整数刻度时改 token 值即可全站生效。
 
-### 说明板（画布文档页）
+### 对局行标签（`MatchRow` → `TagsRow`）
+
+`L08CcY` 组件里的 `TagsRow`（实例路径 `wdsy6/kyIk9`）已改为真实战绩标签，一屏 42 个实例同步：
+
+| 位置 | 内容 | 做法 |
+| --- | --- | --- |
+| Badge1 | MVP | 保留，文字/图标改为 `$badge-gold-fg`（原来是裸白 + 裸深褐） |
+| Tag 五杀 | 五杀 | `Tag` 实例，**实心硬标签** `#F43F5E` + 深色文字，与 priority 20000 的层级匹配 |
+| Tag ★ 伤害 / 治疗 / 越塔 ×2 | 全场档 / 队内档 / 越塔 | `Tag` 实例改为软标签：`base+24` 底 + `base+4D` 描边 + 提亮文字（描边由实例覆盖加上，不改组件本体） |
+| More | `+2` | 44 × 23 中性 chip（`$bg-panel` + `$text-muted`），对应「44px 预留宽度」 |
+
+几何不变：高 23、圆角 `$radius-lg`、内边距 `$space-0-5 / $space-9`、字号 `$fs-xs`；整行宽 317 / 461，不挤压 L2 的 Result 与 Items。
+
+颜色决定：多杀用**实心底**、全场/队内用**软底**。两者同为 rose/red 色系，只用色调区分不够，靠「实心 vs 软」+ priority 位置拉开层级（说明板「撞色」规则已同步成这个结论）。
 
 | 板 | 内容 | 尺寸 |
 | --- | --- | --- |
@@ -102,6 +116,7 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 - 撞色：多杀统一 `rose`，与「伤害」的 `red-800 / red-700` 色相过近，同屏靠 ★ 前缀与 priority 位置区分；必要时把多杀改成实心底（硬标签）。
 - 「单杀 ×N」是前端自算（`kills − 多杀`），**Akari 里不存在 soloKills**：文档与代码都需注明，避免被当成后端字段。
 - 说明板 `Header` 右侧 `Chip` 仍有 1px 类裁切标记（描边外沿），肉眼不可见。
+- **token 债**：对局行标签的 4 个色相仍是字面量（`#F43F5E` / `#991B1B` / `#059669` / `#F97316`），现有变量只有 `win / loss / accent-* / badge-*` 几支，没有 rose / red-800 / emerald / orange 这几档；待补 `tag-multikill` / `tag-first` / `tag-first-team` / `tag-dive` 四组 token 后统一替换。
 
 ## 七、提交记录
 
@@ -120,3 +135,4 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 | `c68f0e5` | PlayerCard 重组 |
 | — | `BanStrip` + `TeamBlock` 组件；选人屏 10 张手建卡 → 10 个 `PlayerCard` 实例（2×`TeamBlock`，蓝/红两套 props） |
 | — | 说明板 `战绩列表项标签 · MATCH TAGS`：对局行标签四组 + 展示规则 + 示例 |
+| — | 两板头部交叉引用；`MatchRow` 的 `TagsRow` 改用战绩标签（五杀硬标签 + 软标签 + 「+2」） |

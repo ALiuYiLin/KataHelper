@@ -114166,6 +114166,45 @@
                   "fontFamily": "$font-cn",
                   "fontSize": "$fs-sm",
                   "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "CghJn",
+                  "name": "Cross",
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "G4b2f",
+                      "name": "Icon",
+                      "width": 14.7,
+                      "height": 14.7,
+                      "icon": "arrow-up-right",
+                      "library": "lucide",
+                      "fill": "$accent-blade"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FmEVC",
+                      "name": "Label",
+                      "fill": "$text-muted",
+                      "content": "跨对局维度 · 卡片 / 队伍头 17 个标签在本板；单局表现（多杀 / 越塔 / 全场第一 / 单值）见",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-sm",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "l1kaO",
+                      "name": "Target",
+                      "fill": "$accent-blade",
+                      "content": "「战绩列表项标签 · MATCH TAGS」",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-sm",
+                      "fontWeight": "semibold"
+                    }
+                  ]
                 }
               ]
             },
@@ -122362,6 +122401,45 @@
                   "fontFamily": "$font-cn",
                   "fontSize": "$fs-xs",
                   "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "S937oX",
+                  "name": "Cross",
+                  "gap": "$space-1-5",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "VbF9t",
+                      "name": "Icon",
+                      "width": 14.7,
+                      "height": 14.7,
+                      "icon": "arrow-up-right",
+                      "library": "lucide",
+                      "fill": "$accent-blade"
+                    },
+                    {
+                      "type": "text",
+                      "id": "g9VCg",
+                      "name": "Label",
+                      "fill": "$text-muted",
+                      "content": "单局表现维度 · 对局行标签在本板；跨对局的身份 / 关系 / 表现 17 个见",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-sm",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OYUOT",
+                      "name": "Target",
+                      "fill": "$accent-blade",
+                      "content": "「标签系统 · TAGS」",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-sm",
+                      "fontWeight": "semibold"
+                    }
+                  ]
                 }
               ]
             },
