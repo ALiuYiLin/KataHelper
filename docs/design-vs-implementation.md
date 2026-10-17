@@ -427,3 +427,15 @@ TopBar  = PhaseChip + Spacer + AutoToggle
 | 对局行 | `bg-panel`、无描边 | 胜负底色（`$win-soft`/`$loss-soft`）+ **左侧 2px 描边**（`$win`/`$loss`）+ radius 6；KDA 主文本色 semibold |
 
 实测：每卡 20 行，`hist-list` `135 / 598` 可滚到底；行样式 `rgba(53,192,138,.08)` + 左边框 2px 绿（负则红）。
+### 第 18 节：队伍 Head 对齐（2026-10-17）
+
+| 元素 | 设计稿 | 实现 |
+| --- | --- | --- |
+| Bar 4×18 | 蓝方 `$win` / 红方 `$loss` | ✓ `--win` / `--loss` |
+| 队名 | 13 bold | ✓ |
+| 胜率 | 标签 9.5 muted；数值 **13 bold**，按档位配色（62% 绿 / 56% 琥珀 `#E8A93C`） | ✓ ≥60 绿 / 45~59 琥珀 / <45 红 |
+| 队均 KDA | **13 bold** `$text-primary` | ✓ |
+| 徽标 ×2 | **实底色块** + 深色字 `#0A0D13`，radius 6，pad 3/8，10 semibold | ✓ `TeamView.tags` 改成 `{ text, color, soft? }` |
+| 已禁用 | 10 muted | ✓ |
+
+徽标颜色由数据决定：开黑人数用分组实底色、胜率队 `#3fa76e`、败率队 `#e05568`、均势队弱化（无实底）。
