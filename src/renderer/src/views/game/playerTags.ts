@@ -44,15 +44,7 @@ export const TAG_COLORS = {
   soloKills: '#D96BFF',
   suspiciousFlash: '#7C6BFF',
   killDamageHigh: '#FF9E4F',
-  killDamageLow: '#9AA6B8',
-  /** 场均数据类（设计稿 TAGS 没有逐个给色，这里取同族色相，保持与面板 4.5:1 对比） */
-  teamDamage: '#E0715F',
-  teamDamageTaken: '#5FB98A',
-  teamGold: '#D9A441',
-  csPerMinute: '#A8B86A',
-  damageGoldEfficiency: '#C98545',
-  enemyMissingPings: '#D9C93C',
-  visionScore: '#5B8FE0'
+  killDamageLow: '#9AA6B8'
 } as const
 
 /** 队伍级（硬标签）色 */
@@ -84,15 +76,7 @@ const ORDER: string[] = [
   'easy-gank',
   'solo-kills',
   'suspicious-flash-position',
-  'avg-kill-damage-eff',
-  // 以下 7 个是「场均数据」类，设计稿排在表现类之后
-  'avg-team-damage',
-  'avg-team-damage-taken',
-  'avg-team-gold',
-  'avg-cs-per-minute',
-  'avg-damage-gold-efficiency',
-  'avg-enemy-missing-pings',
-  'avg-vision-score'
+  'avg-kill-damage-eff'
 ]
 
 /** 一行最多显示几个；其余折叠为 +n */
@@ -171,54 +155,6 @@ export function buildPlayerTags(player: PlayerView): PlayerTag[] {
       } else if (kdEff < 0.65) {
         tags.push({ id: 'avg-kill-damage-eff', text: '打工', color: TAG_COLORS.killDamageLow })
       }
-    }
-  }
-
-  /* ---- 场均数据类（设计稿说「全部默认开启」，7 个都给） ---- */
-  if (summary) {
-    const push = (id: string, text: string, color: string): void => {
-      tags.push({ id, text, color })
-    }
-    if (summary.teamDamageShare !== null) {
-      push(
-        'avg-team-damage',
-        `伤害 ${Math.round(summary.teamDamageShare * 100)}%`,
-        TAG_COLORS.teamDamage
-      )
-    }
-    if (summary.teamDamageTakenShare !== null) {
-      push(
-        'avg-team-damage-taken',
-        `承伤 ${Math.round(summary.teamDamageTakenShare * 100)}%`,
-        TAG_COLORS.teamDamageTaken
-      )
-    }
-    if (summary.teamGoldShare !== null) {
-      push('avg-team-gold', `经济 ${Math.round(summary.teamGoldShare * 100)}%`, TAG_COLORS.teamGold)
-    }
-    if (summary.csPerMinute !== null) {
-      push(
-        'avg-cs-per-minute',
-        `${summary.csPerMinute.toFixed(1)} 补兵 / 分`,
-        TAG_COLORS.csPerMinute
-      )
-    }
-    if (summary.damageGoldEfficiency !== null) {
-      push(
-        'avg-damage-gold-efficiency',
-        `伤转率 ${summary.damageGoldEfficiency}%`,
-        TAG_COLORS.damageGoldEfficiency
-      )
-    }
-    if (summary.enemyMissingPings !== null) {
-      push(
-        'avg-enemy-missing-pings',
-        `问号 ${summary.enemyMissingPings.toFixed(1)} 次`,
-        TAG_COLORS.enemyMissingPings
-      )
-    }
-    if (summary.visionScore !== null) {
-      push('avg-vision-score', `视野分 ${summary.visionScore}`, TAG_COLORS.visionScore)
     }
   }
 
