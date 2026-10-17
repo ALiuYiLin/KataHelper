@@ -12,6 +12,7 @@ import {
   type StatsSort
 } from './stats/tencent101'
 import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
+import { sgpRequest } from './utils/sgp'
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
@@ -139,6 +140,9 @@ app.whenReady().then(() => {
       return { status: 0, data: null, error: (error as Error).message }
     }
   })
+
+  // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
+  ipcMain.handle('sgp:request', (_event, options) => sgpRequest(options))
 
   // 设置页要用的真实信息：版本号 + 缓存占用 + 清缓存
   ipcMain.handle('app:version', () => app.getVersion())

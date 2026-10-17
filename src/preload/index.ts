@@ -8,6 +8,7 @@ import type {
   StatsLane,
   StatsSort
 } from '../main/stats/tencent101'
+import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
 // Custom APIs for renderer
 const api = {
   gameInfo: (): Promise<LcuDiscoveryResult> => ipcRenderer.invoke('getGameInfo'),
@@ -20,6 +21,9 @@ const api = {
     config: AxiosRequestConfig
   ): Promise<{ status: number; data: unknown; error?: string }> =>
     ipcRenderer.invoke('requestRaw', config),
+  /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
+  sgpRequest: (options: SgpRequestOptions): Promise<SgpResponse> =>
+    ipcRenderer.invoke('sgp:request', options),
   appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
   cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
   clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache'),

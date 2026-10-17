@@ -7,6 +7,7 @@ import type {
   StatsLane,
   StatsSort
 } from '../main/stats/tencent101'
+import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
 
 declare global {
   interface Window {
@@ -20,6 +21,8 @@ declare global {
       requestRaw: (
         config: AxiosRequestConfig
       ) => Promise<{ status: number; data: any; error?: string }>
+      /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
+      sgpRequest: (options: SgpRequestOptions) => Promise<SgpResponse>
       /** 应用版本号（app.getVersion()） */
       appVersion: () => Promise<string>
       /** 真实缓存占用 */
