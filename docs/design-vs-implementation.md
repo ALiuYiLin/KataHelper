@@ -415,3 +415,15 @@ TopBar  = PhaseChip + Spacer + AutoToggle
 4. **卡内对局列表可滚动看满 20 局**：设计稿这块只有 88 高，所以做成 88 高的内滚动区
    （细滚动条），和 Akari 的对局列表一致。
    实测每卡 20 行、`clientHeight 87 / scrollHeight 598`。
+### 第 17 节：设计稿再次更新后的同步（2026-10-17 16:10）
+
+`DESIGN/kata-helper.pen` 的 FdsFG 从 821 → 1771 个节点，卡片结构变了：
+
+| 项 | 旧 | 新（已同步） |
+| --- | --- | --- |
+| Card 段 | CHeader / CStats / CTags / **CChamps 44** / CMatchHistory 88 | CHeader / CStats / CTags / CMatchHistory **fill** |
+| 常用英雄 | 3 个 22×22 图标行 | **删除**（`playerSummary.championPool` 仍计算，暂无 UI 使用） |
+| 对局记录 | 88 高 3 行 | 占满剩余高度：`HistList` 20 行 clip+滚动 + 3px `ScrollTrack` |
+| 对局行 | `bg-panel`、无描边 | 胜负底色（`$win-soft`/`$loss-soft`）+ **左侧 2px 描边**（`$win`/`$loss`）+ radius 6；KDA 主文本色 semibold |
+
+实测：每卡 20 行，`hist-list` `135 / 598` 可滚到底；行样式 `rgba(53,192,138,.08)` + 左边框 2px 绿（负则红）。
