@@ -228,9 +228,29 @@ export function useMatchDetail(gameId: Ref<number>) {
 
   function teamStat(
     teamId: number,
-    key: 'dragonKills' | 'baronKills' | 'towerKills' | 'riftHeraldKills' | 'inhibitorKills'
+    key:
+      | 'dragonKills'
+      | 'baronKills'
+      | 'towerKills'
+      | 'riftHeraldKills'
+      | 'inhibitorKills'
+      | 'hordeKills'
   ): number {
     return (game.value?.teams ?? []).find((item) => item.teamId === teamId)?.[key] ?? 0
+  }
+
+  /** 首条战略点文案（设计稿概览的「先拿：防御塔 · 巨龙」）；没记录时是空串 */
+  function firstObjectivesText(teamId: number): string {
+    const team = (game.value?.teams ?? []).find((item) => item.teamId === teamId)
+    if (!team) return ''
+    const names: string[] = []
+    if (team.firstBlood) names.push('一血')
+    if (team.firstTower) names.push('防御塔')
+    if (team.firstInhibitor) names.push('水晶')
+    if (team.firstBaron) names.push('大龙')
+    // 接口里就是拼错的 `firstDargon`
+    if (team.firstDargon) names.push('巨龙')
+    return names.length ? `先拿：${names.join(' · ')}` : ''
   }
 
   function teamGold(teamId: number): number {
@@ -381,12 +401,19 @@ export function useMatchDetail(gameId: Ref<number>) {
 
   /* ------------------------------------------------------------- 记分板 */
 
-  function toScoreboardPlayer(participant: Participant, maxDamage: number): ScoreboardPlayer {
+  function toScoreboardPlayer(
+    participant: Participant,
+    maxDamage: number,
+    maxDamageTaken: number
+  ): ScoreboardPlayer {
     const stats = participant.stats
     const identity = identityOf(participant.participantId)
     const champion = championOf(participant.championId)
     const damage = stats?.totalDamageDealtToChampions ?? 0
+    const damageTaken = stats?.totalDamageTaken ?? 0
     const cs = csOf(participant)
+    const gold = stats?.goldEarned ?? 0
+    const duration = game.value?.gameDuration ?? 0
     const badges = badgeLabels.value.get(participant.participantId) ?? []
     return {
       participantId: participant.participantId,
@@ -419,6 +446,12 @@ export function useMatchDetail(gameId: Ref<number>) {
       damage,
       damageText: formatDamage(damage),
       damagePercent: maxDamage ? (damage / maxDamage) * 100 : 0,
+      damageTaken,
+      damageTakenText: formatDamage(damageTaken),
+      damageTakenPercent: maxDamageTaken ? (damageTaken / maxDamageTaken) * 100 : 0,
+      gold,
+      goldText: formatDamage(gold),
+      goldPerMin: `${perMinute(gold, duration).toFixed(0)}/分`,
       cs,
       csPerMin: `${perMinute(cs, game.value?.gameDuration ?? 0).toFixed(1)}/分`,
       vision: stats?.visionScore ?? 0,
@@ -441,18 +474,42 @@ export function useMatchDetail(gameId: Ref<number>) {
       0,
       ...list.map((item) => item.stats?.totalDamageDealtToChampions ?? 0)
     )
+    const maxDamageTaken = Math.max(0, ...list.map((item) => item.stats?.totalDamageTaken ?? 0))
     return [TEAM_BLUE, TEAM_RED].map((teamId) => {
       const members = teamMembers(teamId)
       const gold = members.reduce((sum, item) => sum + (item.stats?.goldEarned ?? 0), 0)
+      const team = (game.value?.teams ?? []).find((item) => item.teamId === teamId)
+      const deaths = members.reduce((sum, item) => sum + (item.stats?.deaths ?? 0), 0)
+      const assists = members.reduce((sum, item) => sum + (item.stats?.assists ?? 0), 0)
       return {
         teamId,
         name: teamId === TEAM_BLUE ? '蓝色方' : '红色方',
         win: teamWin(teamId),
         kills: teamKills(teamId),
+        deaths,
+        assists,
         gold,
         goldText: formatDamage(gold),
         towerKills: teamStat(teamId, 'towerKills'),
-        players: members.map((item) => toScoreboardPlayer(item, maxDamage))
+        // 顺序对齐设计稿：塔 / 水晶 / 小龙 / 大龙 / 巢虫 / 先锋
+        objectives: [
+          { icon: 'castle', label: '防御塔', count: teamStat(teamId, 'towerKills') },
+          { icon: 'gem', label: '水晶', count: teamStat(teamId, 'inhibitorKills') },
+          { icon: 'flame', label: '小龙', count: teamStat(teamId, 'dragonKills') },
+          { icon: 'crown', label: '大龙', count: teamStat(teamId, 'baronKills') },
+          { icon: 'bug', label: '虚空巢虫', count: teamStat(teamId, 'hordeKills') },
+          { icon: 'shield', label: '峡谷先锋', count: teamStat(teamId, 'riftHeraldKills') }
+        ],
+        firstText: firstObjectivesText(teamId),
+        bans: (team?.bans ?? []).map((ban) => {
+          const hit = championOf(ban.championId)
+          return {
+            championId: ban.championId,
+            name: hit?.name ?? '',
+            icon: hit?.icon ?? ''
+          }
+        }),
+        players: members.map((item) => toScoreboardPlayer(item, maxDamage, maxDamageTaken))
       }
     })
   })

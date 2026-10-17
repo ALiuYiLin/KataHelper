@@ -112,6 +112,14 @@ export interface ScoreboardPlayer {
   damageText: string
   /** 相对全场最高伤害的百分比，用来画对比条 */
   damagePercent: number
+  /** 承受伤害（设计稿概览的伤害第二条） */
+  damageTaken: number
+  damageTakenText: string
+  damageTakenPercent: number
+  /** 经济与分均（设计稿概览的 GoldCell） */
+  gold: number
+  goldText: string
+  goldPerMin: string
   cs: number
   csPerMin: string
   vision: number
@@ -120,14 +128,35 @@ export interface ScoreboardPlayer {
   trinket: string | null
 }
 
+/** 战略点（设计稿概览的 Objectives 行）：图标 + 数量 */
+export interface ObjectiveCell {
+  /** AppIcon 的名字（castle / gem / flame / crown / bug / shield） */
+  icon: string
+  label: string
+  count: number
+}
+
+export interface TeamBan {
+  championId: number
+  name: string
+  icon: string
+}
+
 export interface TeamBlock {
   teamId: number
   name: string
   win: boolean
   kills: number
+  deaths: number
+  assists: number
   gold: number
   goldText: string
   towerKills: number
+  /** 六个战略点（塔 / 水晶 / 小龙 / 大龙 / 巢虫 / 先锋），顺序对齐设计稿 */
+  objectives: ObjectiveCell[]
+  /** "先拿：防御塔 · 巨龙"；没有先拿记录时是空串 */
+  firstText: string
+  bans: TeamBan[]
   players: ScoreboardPlayer[]
 }
 

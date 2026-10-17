@@ -1,396 +1,335 @@
 <script setup lang="ts">
 /**
- * 对局展开态（设计稿帧 i7WJ81 的 MatchDetail 面板）。
+ * 对局展开面板 —— 设计稿 5 屏共用这一个壳：
+ *   概览 `i7WJ81` / 构建 `d0Ve37` / 事件 `z56QY8` / 时间线 `gSxRz` / 详尽 `ILtsw`
  *
- * 数据全部来自真实接口：`GET /lol-match-history/v1/games/{gameId}`
- * （实测返回**全部 10 人** + 双方 team 统计；注意列表接口只返回自己那一份）。
+ * 数据全部复用 [`views/match/useMatchDetail`](../match/useMatchDetail.ts)
+ * （LCU `games/{gameId}` 的 118 个字段 + `game-timelines` 的每分钟帧）。
  *
- * 坑：`game.teams[].win` 是字符串 `"Win"` / `"Fail"`，不是布尔。
+ * 现状（切片进度见 `docs/design-vs-implementation.md`）：
+ * - 概览：按新设计重排（TeamHead + 战略点 + 46px PlayerRow 双伤害条）✅
+ * - 事件 / 时间线：复用已有组件 ✅
+ * - 构建：需要 SGP 的 `SKILL_LEVEL_UP` / `ITEM_PURCHASED` → S3
+ * - 详尽：17 组 230 项统计 + Akari Score → S5
  */
-import { computed, onMounted, ref } from 'vue'
-import { getGameDetails } from '@renderer/api'
+import { computed, ref } from 'vue'
+import AppIcon from '@renderer/components/AppIcon.vue'
+import Segmented from '@renderer/components/ui/Segmented.vue'
+import type { SegmentOption } from '@renderer/components/ui/types'
 import { routerPush } from '@renderer/router'
-import { getItemIconUrl } from '@renderer/store'
-import { useChampionStore } from '@renderer/store/champion'
-import type { Game, Participant, ParticipantIdentity } from '@renderer/types/match'
-import { getChampionIconUrl } from '@renderer/utils'
-import { kdaText } from '@renderer/utils/format'
+import { useConnectedEffect } from '@renderer/utils/connection'
+import { kdaRatio } from '@renderer/utils/format'
+import EventFeed from '@renderer/views/match/EventFeed.vue'
+import TimelineTab from '@renderer/views/match/TimelineTab.vue'
+import type { ScoreboardPlayer, TeamBlock } from '@renderer/views/match/types'
+import { useMatchDetail } from '@renderer/views/match/useMatchDetail'
 
 const props = defineProps<{
   gameId: number
   myPuuid: string
 }>()
 
-const championStore = useChampionStore()
+type TabKey = 'overview' | 'builds' | 'events' | 'timeline' | 'detail'
 
-const game = ref<Game | null>(null)
-const loading = ref(true)
+const TABS: SegmentOption[] = [
+  { value: 'overview', label: '概览' },
+  { value: 'builds', label: '构建' },
+  { value: 'events', label: '事件' },
+  { value: 'timeline', label: '时间线' },
+  { value: 'detail', label: '详尽' }
+]
 
-const ITEM_SLOTS = 6
-const TEAM_BLUE = 100
-
-onMounted(async () => {
-  try {
-    game.value = await getGameDetails<Game>(props.gameId)
-  } catch {
-    game.value = null
-  } finally {
-    loading.value = false
-  }
-})
-
-/** DDragon 里查英雄；查不到返回空（不要拼出 undefined.png） */
-function champion(championId?: number): { name: string; icon: string } | null {
-  if (!championId) return null
-  const champions = (championStore.champions ?? {}) as Record<string, { key: string; name: string }>
-  const hit = Object.values(champions).find((item) => String(item.key) === String(championId))
-  if (!hit) return null
-  return { name: hit.name, icon: getChampionIconUrl(championId) }
-}
-
-function playerOf(participant: Participant): ParticipantIdentity['player'] | undefined {
-  return game.value?.participantIdentities?.find(
-    (item) => item.participantId === participant.participantId
-  )?.player
-}
+const activeTab = ref<TabKey>('overview')
 
 /**
- * 点记分板里的某一行 → 看那个人的战绩，用和入口同一套路由契约
- * `/record?puuid=<puuid>&name=<gameName>`（认不出 puuid 就不跳，不猜）。
+ * `useMatchDetail` 要一个 `Ref<number>`，而 props 是响应式的 ——
+ * 用 computed 包一层，路由切换（同一行展开另一局）时它会自己重新 load。
  */
-function openPlayerRecord(participant: Participant): void {
-  const player = playerOf(participant)
-  if (!player?.puuid) return
+const gameIdRef = computed(() => props.gameId)
+const detail = useMatchDetail(gameIdRef as unknown as Parameters<typeof useMatchDetail>[0])
+
+const {
+  loading,
+  error,
+  header,
+  teams,
+  goldCurve,
+  hasTimeline,
+  eventRows,
+  eventCount,
+  replayBusy,
+  replayMessage,
+  playReplay,
+  reload
+} = detail
+
+// 首屏拉取交给「已连接」信号（和独立详情页同一套约定，见 useMatchDetail 末尾的注释）
+useConnectedEffect(() => reload())
+
+/** TabBar 右侧那行元信息：单双排位 · 32 分 14 秒 · 3 小时前 · 补丁 16.20 */
+const metaText = computed(() =>
+  [header.value.queueLabel, header.value.durationText, header.value.timeAgoText, header.value.versionText]
+    .filter(Boolean)
+    .join(' · ')
+)
+
+function isMeOf(player: ScoreboardPlayer): boolean {
+  return Boolean(props.myPuuid) && player.puuid === props.myPuuid
+}
+
+/** `kda` 是 "8 / 2 / 12" 这种格式，拆开才能给三个数字分别上色 */
+function kdaParts(player: ScoreboardPlayer): [string, string, string] {
+  const parts = String(player.kda ?? '')
+    .split('/')
+    .map((item) => item.trim())
+  return [parts[0] ?? '0', parts[1] ?? '0', parts[2] ?? '0']
+}
+
+function ratioOf(player: ScoreboardPlayer): string {
+  const [kills, deaths, assists] = kdaParts(player).map((item) => Number(item) || 0)
+  return kdaRatio(kills, deaths, assists).toFixed(1)
+}
+
+function teamKdaText(team: TeamBlock): string {
+  return `${team.kills} / ${team.deaths} / ${team.assists}`
+}
+
+/** 禁用只展示前 5 个，剩下的用 "+N"（设计稿的 More 胶囊） */
+const MAX_BANS = 5
+function visibleBans(team: TeamBlock): TeamBlock['bans'] {
+  return team.bans.slice(0, MAX_BANS)
+}
+function extraBans(team: TeamBlock): number {
+  return Math.max(0, team.bans.length - MAX_BANS)
+}
+
+/** 点某一行 → 看那个人的战绩（和入口同一套路由契约） */
+function openPlayerRecord(player: ScoreboardPlayer): void {
+  if (!player.puuid) return
   routerPush({
     path: '/record',
-    query: { puuid: player.puuid, name: player.gameName || player.summonerName || '' }
+    query: { puuid: player.puuid, name: player.name }
   })
 }
-
-/** 记分板行的 hover 提示（和「查看 TA 的战绩」文案一致） */
-function playerTitle(participant: Participant): string {
-  const name = playerOf(participant)?.gameName || playerOf(participant)?.summonerName
-  return `查看 ${name || '该玩家'} 的对局记录`
-}
-
-function cs(participant: Participant): number {
-  return (
-    (participant.stats?.totalMinionsKilled ?? 0) + (participant.stats?.neutralMinionsKilled ?? 0)
-  )
-}
-
-function items(participant: Participant): (string | null)[] {
-  const stats = participant.stats
-  const ids = [
-    stats?.item0,
-    stats?.item1,
-    stats?.item2,
-    stats?.item3,
-    stats?.item4,
-    stats?.item5,
-    stats?.item6
-  ]
-  const slots: (string | null)[] = ids
-    .slice(0, ITEM_SLOTS)
-    .map((id) => (id ? getItemIconUrl(id) || null : null))
-  while (slots.length < ITEM_SLOTS) slots.push(null)
-  return slots
-}
-
-/** 我的那一份 */
-const me = computed<Participant | undefined>(() =>
-  game.value?.participants?.find((item) => playerOf(item)?.puuid === props.myPuuid)
-)
-
-const myTeamId = computed(() => me.value?.teamId ?? TEAM_BLUE)
-const enemyTeamId = computed(() => (myTeamId.value === TEAM_BLUE ? 200 : TEAM_BLUE))
-
-function teamParticipants(teamId: number): Participant[] {
-  return (game.value?.participants ?? []).filter((item) => item.teamId === teamId)
-}
-
-function teamDamage(teamId: number): number {
-  return teamParticipants(teamId).reduce(
-    (sum, item) => sum + (item.stats?.totalDamageDealtToChampions ?? 0),
-    0
-  )
-}
-
-function teamKills(teamId: number): number {
-  return teamParticipants(teamId).reduce((sum, item) => sum + (item.stats?.kills ?? 0), 0)
-}
-
-function teamWin(teamId: number): boolean {
-  const team = game.value?.teams?.find((item) => item.teamId === teamId)
-  if (team) return String(team.win).toLowerCase() === 'win'
-  return Boolean(teamParticipants(teamId)[0]?.stats?.win)
-}
-
-function teamStat(teamId: number, key: 'dragonKills' | 'baronKills'): number {
-  return game.value?.teams?.find((item) => item.teamId === teamId)?.[key] ?? 0
-}
-
-/** 32400 -> "32.4K"（设计稿里伤害都用一位小数的 K） */
-function formatDamage(value: number): string {
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}K`
-  return String(value)
-}
-
-/** 概要 6 项 */
-const summary = computed(() => {
-  const stats = me.value?.stats
-  const kills = stats?.kills ?? 0
-  const assists = stats?.assists ?? 0
-  const totalKills = teamKills(myTeamId.value)
-  const participation = totalKills ? Math.round(((kills + assists) / totalKills) * 100) : 0
-  return [
-    { label: '输出伤害', value: formatDamage(stats?.totalDamageDealtToChampions ?? 0) },
-    { label: '承受伤害', value: formatDamage(stats?.totalDamageTaken ?? 0) },
-    { label: '参团率', value: `${participation}%` },
-    { label: '视野得分', value: String(stats?.visionScore ?? 0) },
-    { label: '小龙', value: String(teamStat(myTeamId.value, 'dragonKills')) },
-    { label: '大龙', value: String(teamStat(myTeamId.value, 'baronKills')) }
-  ]
-})
-
-/** 伤害对比条 */
-const damageBar = computed(() => {
-  const mine = teamDamage(myTeamId.value)
-  const theirs = teamDamage(enemyTeamId.value)
-  const total = mine + theirs || 1
-  return {
-    mine,
-    theirs,
-    minePercent: (mine / total) * 100,
-    theirsPercent: (theirs / total) * 100
-  }
-})
-
-/** 双方队伍（蓝方恒为 teamId 100，和设计稿顺序一致） */
-const teamColumns = computed(() =>
-  [TEAM_BLUE, 200].map((teamId) => ({
-    teamId,
-    name: teamId === TEAM_BLUE ? '蓝色方' : '红色方',
-    win: teamWin(teamId),
-    players: teamParticipants(teamId)
-  }))
-)
 </script>
 
 <template>
   <div class="detail">
-    <div v-if="loading" class="detail__loading">载入对局详情…</div>
-    <template v-else-if="game">
-      <!-- Summary -->
-      <div class="summary">
-        <template v-for="(item, index) in summary" :key="item.label">
-          <span v-if="index > 0" class="summary__sep" />
-          <div class="summary__stat">
-            <span class="summary__label">{{ item.label }}</span>
-            <span class="summary__value tnum">{{ item.value }}</span>
-          </div>
-        </template>
-      </div>
+    <!-- TabBar：5 个 tab + 元信息 + 重播 -->
+    <div class="detail__bar">
+      <Segmented v-model="activeTab" :options="TABS" />
+      <span class="detail__meta">{{ metaText }}</span>
+      <button
+        class="detail__replay"
+        type="button"
+        :disabled="replayBusy"
+        :title="replayMessage || '在客户端里播放这一局的回放'"
+        @click="playReplay">
+        <AppIcon name="play" :size="11" />
+        <span>重播</span>
+      </button>
+    </div>
 
-      <!-- DamageBlock -->
-      <div class="damage">
-        <div class="damage__head">
-          <span class="damage__title">伤害输出对比</span>
-          <span class="damage__spacer" />
-          <span class="damage__mine tnum">己方 {{ formatDamage(damageBar.mine) }}</span>
-          <span class="damage__theirs tnum">对方 {{ formatDamage(damageBar.theirs) }}</span>
-        </div>
-        <div class="damage__bar">
-          <div
-            class="damage__seg damage__seg--mine"
-            :style="{ width: `${damageBar.minePercent}%` }">
-            <span>己方 {{ formatDamage(damageBar.mine) }}</span>
-          </div>
-          <div
-            class="damage__seg damage__seg--theirs"
-            :style="{ width: `${damageBar.theirsPercent}%` }">
-            <span>对方 {{ formatDamage(damageBar.theirs) }}</span>
-          </div>
-        </div>
-      </div>
+    <div v-if="replayMessage" class="detail__replay-msg">{{ replayMessage }}</div>
 
-      <!-- TeamsBlock -->
-      <div class="teams">
-        <div v-for="team in teamColumns" :key="team.teamId" class="team">
-          <div class="team__head">
-            <span class="team__dot" :class="team.win ? 'team__dot--win' : 'team__dot--loss'" />
+    <!-- 概览 -->
+    <div v-if="activeTab === 'overview'" class="overview">
+      <template v-if="teams.length">
+        <section v-for="team in teams" :key="team.teamId" class="team">
+          <header class="team__head" :class="team.win ? 'team__head--win' : 'team__head--loss'">
             <span class="team__name">{{ team.name }}</span>
-            <span class="team__spacer" />
-            <span
-              class="team__result"
-              :class="team.win ? 'team__result--win' : 'team__result--loss'">
+            <span class="team__result" :class="team.win ? 'is-win' : 'is-loss'">
               {{ team.win ? '胜利' : '失败' }}
             </span>
+            <span class="team__kda">团队 {{ teamKdaText(team) }}</span>
+            <span class="team__gold">总经济 {{ team.goldText }}</span>
+            <span v-if="team.bans.length" class="team__bans">
+              <span class="team__bans-label">禁用</span>
+              <i v-for="ban in visibleBans(team)" :key="ban.championId" class="ban" :title="ban.name">
+                <img v-if="ban.icon" :src="ban.icon" alt="" />
+              </i>
+              <span v-if="extraBans(team)" class="ban ban--more">+{{ extraBans(team) }}</span>
+            </span>
+          </header>
+
+          <div class="team__objectives">
+            <span class="objectives__label">战略点</span>
+            <span v-for="cell in team.objectives" :key="cell.label" class="obj" :title="cell.label">
+              <AppIcon :name="cell.icon" :size="12" />
+              <b>{{ cell.count }}</b>
+            </span>
+            <span v-if="team.firstText" class="objectives__first">{{ team.firstText }}</span>
           </div>
+
           <div
-            v-for="participant in team.players"
-            :key="participant.participantId"
+            v-for="player in team.players"
+            :key="player.participantId"
             class="player"
-            :class="{ 'player--me': playerOf(participant)?.puuid === myPuuid }"
-            role="button"
-            tabindex="0"
-            :title="playerTitle(participant)"
-            @click.stop="openPlayerRecord(participant)">
-            <span class="player__avatar">
-              <img
-                v-if="champion(participant.championId)?.icon"
-                :src="champion(participant.championId)?.icon"
-                alt="" />
-              <template v-else>
-                {{ (champion(participant.championId)?.name ?? '?').slice(0, 1) }}
-              </template>
-            </span>
-            <span class="player__name">{{ playerOf(participant)?.gameName || '未知玩家' }}</span>
-            <span class="player__kda tnum">
-              {{
-                kdaText(
-                  participant.stats?.kills,
-                  participant.stats?.deaths,
-                  participant.stats?.assists
-                )
-              }}
-            </span>
-            <span class="player__cs tnum">{{ cs(participant) }}</span>
-            <span class="player__items">
-              <span v-for="(item, index) in items(participant)" :key="index" class="player__item">
-                <img v-if="item" :src="item" alt="" />
+            :class="{ 'player--me': isMeOf(player) }"
+            :title="`查看 ${player.name} 的对局记录`"
+            @click="openPlayerRecord(player)">
+            <div class="player__id">
+              <span class="avatar">
+                <img v-if="player.championIcon" :src="player.championIcon" alt="" />
+                <span v-else class="avatar__initial">{{ player.initial }}</span>
+                <i class="avatar__lv">{{ player.level }}</i>
               </span>
-            </span>
+              <span class="cfg">
+                <i v-for="(icon, index) in player.spellIcons" :key="index" class="cfg__spell">
+                  <img v-if="icon" :src="icon" alt="" />
+                </i>
+                <i class="cfg__rune cfg__rune--k">
+                  <img v-if="player.keystoneRune?.icon" :src="player.keystoneRune.icon" alt="" />
+                </i>
+                <i class="cfg__rune">
+                  <img v-if="player.subRune?.icon" :src="player.subRune.icon" alt="" />
+                </i>
+              </span>
+              <span class="names">
+                <span class="names__name">{{ player.name }}</span>
+                <span class="names__rank">{{ player.rank }}</span>
+              </span>
+            </div>
+
+            <div class="cell cell--kda">
+              <span class="kda-row">
+                <b>{{ kdaParts(player)[0] }}</b>
+                <span class="kda-sep">/</span>
+                <b class="kda-death">{{ kdaParts(player)[1] }}</b>
+                <span class="kda-sep">/</span>
+                <b>{{ kdaParts(player)[2] }}</b>
+              </span>
+              <span class="kda-sub">KDA {{ ratioOf(player) }} · 参团 {{ player.participation }}%</span>
+            </div>
+
+            <div class="cell cell--dmg">
+              <div class="dmg">
+                <span class="dmg__num">{{ player.damageText }}</span>
+                <i class="dmg__bar"><b :style="{ width: `${player.damagePercent}%` }" /></i>
+              </div>
+              <div class="dmg dmg--taken">
+                <span class="dmg__num">{{ player.damageTakenText }}</span>
+                <i class="dmg__bar"><b :style="{ width: `${player.damageTakenPercent}%` }" /></i>
+              </div>
+            </div>
+
+            <div class="cell cell--cs">
+              <span class="cell__main">{{ player.cs }}</span>
+              <span class="cell__sub">{{ player.csPerMin }}</span>
+            </div>
+
+            <div class="cell cell--gold">
+              <span class="cell__main">{{ player.goldText }}</span>
+              <span class="cell__sub">{{ player.goldPerMin }}</span>
+            </div>
+
+            <div class="items">
+              <i v-for="(icon, index) in player.items" :key="index" class="item">
+                <img v-if="icon" :src="icon" alt="" />
+              </i>
+              <i class="item item--trinket">
+                <img v-if="player.trinket" :src="player.trinket" alt="" />
+              </i>
+            </div>
           </div>
-        </div>
+        </section>
+      </template>
+      <div v-else class="hint">
+        <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
+        <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
       </div>
-    </template>
-    <div v-else class="detail__loading">没有拿到这一局的详情</div>
+    </div>
+
+    <!-- 事件 -->
+    <div v-else-if="activeTab === 'events'" class="pane">
+      <EventFeed :events="eventRows" scroll />
+    </div>
+
+    <!-- 时间线 -->
+    <div v-else-if="activeTab === 'timeline'" class="pane">
+      <TimelineTab
+        :gold-curve="goldCurve"
+        :all-events="eventRows"
+        :event-count="eventCount"
+        :has-timeline="hasTimeline"
+        @reload="reload" />
+    </div>
+
+    <!-- 构建 / 详尽：等 SGP 数据接入 -->
+    <div v-else class="pane pane--todo">
+      <AppIcon :name="activeTab === 'builds' ? 'swords' : 'scroll-text'" :size="18" />
+      <p v-if="activeTab === 'builds'">
+        技能加点顺序与出装顺序需要 SGP 的 SKILL_LEVEL_UP / ITEM_PURCHASED 事件（切片 S3）
+      </p>
+      <p v-else>详尽统计（17 组 · 230 项）与 Akari Score 随切片 S5 接入</p>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* 对应设计稿 MatchDetail：fill #0B0E14F2 + border + radius 14 + clip */
 .detail {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 8px;
+  padding: 10px 12px 12px;
   border-radius: var(--r-lg);
-  background: var(--glass-deep);
+  background: var(--bg-panel);
   border: 1px solid var(--border);
-  overflow: hidden;
-}
-.detail__loading {
-  font-family: var(--font-cn);
-  font-size: 12px;
-  color: var(--text-muted);
-  padding: 6px 0;
 }
 
-/* ---------- Summary ---------- */
-.summary {
+/* ---------------------------------------------------------------- TabBar */
+.detail__bar {
   display: flex;
   align-items: center;
+  gap: 10px;
+  height: 32px;
 }
-.summary__sep {
-  flex: none;
-  width: 1px;
-  height: 30px;
-  background: var(--border);
-}
-.summary__stat {
+.detail__meta {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 14px 0 0;
-}
-.summary__stat:first-child {
-  padding-left: 0;
-}
-.summary__label {
-  font-family: var(--font-cn);
-  font-size: 10px;
-  color: var(--text-muted);
-}
-.summary__value {
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-/* ---------- DamageBlock ---------- */
-.damage {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.damage__head {
-  display: flex;
-  align-items: center;
-}
-.damage__title {
-  font-family: var(--font-cn);
-  font-size: 10px;
-  color: var(--text-muted);
-}
-.damage__spacer {
-  flex: 1;
-}
-.damage__mine {
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--win);
-}
-.damage__theirs {
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--loss);
-  margin-left: 10px;
-}
-.damage__bar {
-  display: flex;
-  width: 100%;
-  height: 20px;
-  border-radius: 6px;
   overflow: hidden;
-}
-.damage__seg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  overflow: hidden;
-}
-.damage__seg span {
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 600;
-  color: #fff;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
 }
-.damage__seg--mine {
-  background: var(--win);
-  opacity: 0.9;
+.detail__replay {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-hover);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
-.damage__seg--theirs {
-  background: var(--loss);
-  opacity: 0.72;
+.detail__replay:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--blade);
+}
+.detail__replay:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.detail__replay-msg {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
-/* ---------- TeamsBlock ---------- */
-.teams {
+/* ----------------------------------------------------------------- 概览 */
+.overview {
   display: flex;
-  gap: 14px;
+  flex-direction: column;
+  gap: 8px;
 }
 .team {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -398,122 +337,364 @@ const teamColumns = computed(() =>
 .team__head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 6px 4px 6px;
-}
-.team__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.team__dot--win {
-  background: var(--win);
-}
-.team__dot--loss {
-  background: var(--loss);
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--bg-elevated);
 }
 .team__name {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-primary);
 }
-.team__spacer {
-  flex: 1;
-}
 .team__result {
+  padding: 1px 7px;
+  border-radius: 999px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
 }
-.team__result--win {
+.team__result.is-win {
+  background: var(--win-soft, #35c08a1f);
   color: var(--win);
 }
-.team__result--loss {
+.team__result.is-loss {
+  background: var(--loss-soft, #e055681f);
   color: var(--loss);
 }
+.team__kda,
+.team__gold {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.team__gold {
+  color: var(--accent-gold);
+}
+.team__bans {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+.team__bans-label {
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.ban {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ban img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.ban--more {
+  width: auto;
+  padding: 0 5px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.team__objectives {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-top: none;
+}
+.objectives__label {
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.obj {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-secondary);
+}
+.obj b {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--text-primary);
+}
+.objectives__first {
+  margin-left: auto;
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------- PlayerRow */
 .player {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: var(--r-sm);
-  min-width: 0;
+  gap: 8px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
   cursor: pointer;
   transition: background 0.15s ease;
 }
-/* 点任意一行 → 看那个人的战绩（对局详情页记分板的同一个入口） */
 .player:hover {
   background: var(--bg-hover);
 }
 .player--me {
   background: var(--blade-soft);
 }
-.player__avatar {
+.player__id {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+.avatar {
+  position: relative;
   flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: #4a3b63;
-  color: #fff;
-  font-family: var(--font-cn);
-  font-size: 11px;
-  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--slot);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
 }
-.player__avatar img {
+.avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.player__name {
-  flex: 1;
-  min-width: 0;
+.avatar__initial {
+  font-family: var(--font-cn);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.avatar__lv {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 18px;
+  height: 14px;
+  padding: 0 2px;
+  border-radius: 4px 0 0 0;
+  background: #0a0d13cc;
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 9px;
+  font-style: normal;
+  color: #fff;
+  text-align: center;
+  line-height: 14px;
+}
+.cfg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+}
+.cfg__spell,
+.cfg__rune {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cfg__spell img,
+.cfg__rune img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cfg__rune {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+.cfg__rune--k {
+  background: var(--slot-strong, var(--slot));
+}
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.names__name {
+  font-family: var(--font-cn);
+  font-size: 12px;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.player--me .player__name {
+.player--me .names__name {
   color: var(--blade-strong);
   font-weight: 600;
 }
-.player__kda {
+.names__rank {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cell {
   flex: none;
-  width: 52px;
-  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+.cell--kda {
+  width: 104px;
+}
+.kda-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.kda-sep {
+  color: var(--text-muted);
+}
+.kda-death {
+  color: var(--loss);
+}
+.kda-sub {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.cell--dmg {
+  width: 188px;
+  gap: 3px;
+}
+.dmg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dmg__num {
+  flex: none;
+  width: 34px;
   font-family: var(--font-body);
   font-size: 10.5px;
   color: var(--text-secondary);
-}
-.player__cs {
-  flex: none;
-  width: 32px;
   text-align: right;
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  color: var(--text-muted);
 }
-.player__items {
-  display: flex;
-  gap: 2px;
-  flex: none;
-}
-.player__item {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
+.dmg__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
   background: var(--slot);
   overflow: hidden;
 }
-.player__item img {
+.dmg__bar b {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--blade);
+}
+.dmg--taken .dmg__bar b {
+  background: var(--text-muted);
+}
+.cell--cs {
+  width: 64px;
+  align-items: flex-end;
+}
+.cell--gold {
+  width: 74px;
+  align-items: flex-end;
+}
+.cell__main {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.cell__sub {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.items {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.item {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.item--trinket {
+  margin-left: 2px;
+  outline: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------- 其它 tab */
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pane--todo {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 26px 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.pane--todo p {
+  max-width: 420px;
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 26px 16px;
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 </style>
