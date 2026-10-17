@@ -1,7 +1,7 @@
 # kata-helper — 当前设计稿变更说明
 
 > 画布 `DESIGN/kata-helper.pen` · 21 个顶层 frame · 屏幕 1600×1000 · 只保留赤刃版面
-> 组件库 **19 个** · 变量 141 个 · gap/圆角 100% token 化
+> 组件库 **25 个** · 变量 141 个 · gap/圆角 100% token 化
 
 ---
 
@@ -15,12 +15,15 @@
 | 4 | 列表与表格滚动视口统一；排行榜/英雄数据分页脚注恢复 | ✅ |
 | 5 | 顶栏组件化（TopBar + 4 变体，12 屏全部实例） | ✅ |
 | 6 | PlayerCard 拆 4 子组件并重组（PlayerHeader / StatGrid / TagStrip / HistoryList） | ✅ |
-| 7 | 10 张卡改为 `PlayerCard` 实例 + 数据覆盖 | 待做 |
-| 8 | `TeamBlock`（蓝/红两队同组件两套 props） | 待做 |
-| 9 | 表格三件套 `TableHead / TableRow / TableFoot` | 待做 |
-| 10 | 组件页分区（Shell / 原子 / 数据单元 / 业务）+ 命名治理（V/L/S/R → 语义名） | 待做 |
+| 7 | 10 张卡改为 `PlayerCard` 实例 + 数据覆盖（每卡 13 组 descendants） | ✅ |
+| 8 | `BanStrip` 原子（禁用 + 5 格 + 中性「+2」折叠） | ✅ |
+| 9 | `TeamBlock` 合成（Head + 5×`PlayerCard` + `BanStrip`，蓝/红两套 props） | ✅ |
+| 10 | 表格三件套 `TableHead / TableRow / TableFoot` 组件已建，**屏内实例化未做** | 待做 |
+| 11 | 组件页分区（Shell / 原子 / 数据单元 / 业务）+ 命名治理（V/L/S/R → 语义名） | 待做 |
 
-## 二、组件库（19 个）
+## 二、组件库（25 个）
+
+> 实例数为**渲染数**（展开嵌套实例后可见的实例个数），不是文档里的 ref 节点数——组件写在别的组件里以后，节点数会漏计。
 
 | 类别 | 组件 | 实例 |
 | --- | --- | --- |
@@ -29,9 +32,16 @@
 | Shell | `ScrollBar` | 18 |
 | Shell | `WindowControls` | 11 |
 | 原子 | `Tag` / `Badge` / `SectionHead` | 33 / 4 / 21 |
+| 原子 | `BanStrip` | 2（两队各一） |
 | 数据单元 | `ChampionAvatar` / `StatCard` / `NavItem` | — |
-| 业务 | `PlayerCard` → `PlayerHeader` / `StatGrid` / `TagStrip` / `HistoryList` | 待铺开 |
+| 数据单元 | `TableHead` / `TableRow` / `TableFoot` | 0（待实例化） |
+| 业务 | `PlayerCard` → `PlayerHeader` / `StatGrid` / `TagStrip` / `HistoryList` | 10 / 10 / 10 / 10 / 10 |
+| 业务 | `TeamBlock`（Head + 5×PlayerCard + BanStrip） | 2 |
 | 业务 | `MatchRow` | 66 |
+
+选人屏 `对局助手` 现状：2×`TeamBlock` 实例（`cTx0d` 蓝色方 / `bMmYY` 红色方），每队 5 张 `PlayerCard`，共 10 张；10 张手建卡已全部删除，该屏真实节点从约 1200 降到 33。
+
+`Tag` 槽位 40（10 卡 × 4），其中 7 个 3 标签卡的末位 `Rt3iL` 以 `enabled:false` 占位，实际可见仍是 33 个。
 
 ## 三、主题与颜色
 
@@ -45,14 +55,34 @@
 - 度量：`space-0…17`、`radius-xs…14`、`stroke-1..3`、`icon-xs…lg`；说明板用独立 `doc-space-* / doc-radius-*`（1.0 比例）。
 - token 值=当前实际值，替换零位移；统一到整数刻度时改 token 值即可全站生效。
 
-## 五、下一步说明（为什么 10 张卡要单独一轮）
+## 五、嵌套实例的数据覆盖（后续复用照此做）
 
-10 张卡改为 `PlayerCard` 实例需要对每张卡覆盖约 15 组 descendants（名字 / 两级段位 / 4 格统计的标签与数值 / 3-4 个标签 / 前 10 条历史），且必须逐卡截图核对，属单轮工作量；目前画布保持可用状态，未做半成品替换。
+两层以上嵌套实例有硬约束，踩过一次要注意：
+
+- `Get(实例/cardId/xNord)` 读不到（报 can't find node），`Update(实例/cardId, {descendants})` 报 `Node not found for override path`。
+- 唯一可行路径：在**外层实例**的 `descendants` 里用斜杠键 `[cardId + "/xNord"]` 写入，例如 `TeamBlock` 实例覆盖 5 张卡的 13 组数据：
+
+```js
+const desc = {"n3xLS":{fill:"$loss"}, "kn8tz":{content:"红色方"}, [vTextId]:{content:"56%"}, "g72hq":{content:"3.07"}};
+newCardIds.forEach((cid,i)=>{
+  base.forEach(([k,p])=>desc[cid+"/"+k]={content:red[i][p]});        // fn31m 等级 / xNord 名字#TAG / hAYN4+Mcsey 段位 / z7QC0g+GYLxM+FHx2T+ZRZpv 统计
+  desc[cid+"/CxPgo"]={fill:{type:"image",url:"…"+av+".png",mode:"cover"}};
+  tagKeys.forEach((k,j)=>desc[cid+"/"+k]={content:tags[j]});          // PUNIt/jUpgI/Jhe3V/Rt3iL + "/mnlIV"
+  if(tags.length<4)desc[cid+"/Rt3iL"]={enabled:false};
+});
+Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:desc});
+```
+
+- 历史行按 A 方案：10 张卡共用 `PlayerCard` 组件内的 20 行默认序列（Q/S/K 三列循环），靠 `clip + ScrollBar` 只露前约 5 行，不做逐卡覆盖。
+- 校验方式：`Get(实例id, n=>n.type==="text"?n.content:undefined, {depth:10, resolveInstances:true})` 读展开后的文案，比逐条 Get 路径可靠。
 
 ## 六、已知问题
 
 - 排行榜 / 英雄数据表体已可滚动，脚注可见。
-- 残留 1–5px 偏差：`对局助手 TeamsRow` 5px、个别 `Tag` 1px、`Plot` 曲线刻意超出绘图区。
+- 残留 1–5px 偏差：`对局助手 TeamsRow` 底部 4.5px、个别 `Tag` 1px、`Plot` 曲线刻意超出绘图区。
+- `TeamBlock` 子树溢出为 0；曾出现的 `BanStrip` 1px 裁切（「+2」右缘）已通过把 gap 从 `$space-2` 收到 `$space-1-5` 修掉。
+- 硬约束：嵌套实例内部节点不可用路径读写（见第五节），`TeamBlock` 的 props 只能走外层 descendants 斜杠键。
+- 组件页 `pyCjm` 里 `TeamBlock`（1312×410, y4700）与 `BanStrip`（192×23, y4600）尚无分区图注，`pyCjm` 高度已由 4871 加到 5250。
 
 ## 七、提交记录
 
@@ -69,3 +99,4 @@
 | `a952ee2` | 顶栏组件化 |
 | `ebdb014` | PlayerCard 子组件 |
 | `c68f0e5` | PlayerCard 重组 |
+| — | `BanStrip` + `TeamBlock` 组件；选人屏 10 张手建卡 → 10 个 `PlayerCard` 实例（2×`TeamBlock`，蓝/红两套 props） |
