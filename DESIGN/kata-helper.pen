@@ -696,13 +696,13 @@
                               "height": 10,
                               "icon": "crown",
                               "library": "lucide",
-                              "fill": "#FFFFFF"
+                              "fill": "$badge-gold-fg"
                             },
                             {
                               "type": "text",
                               "id": "ByYqy",
                               "name": "Label",
-                              "fill": "#241B06",
+                              "fill": "$badge-gold-fg",
                               "content": "MVP",
                               "fontFamily": "$font-cn",
                               "fontSize": "$fs-xs",
@@ -711,57 +711,84 @@
                           ]
                         },
                         {
-                          "type": "frame",
-                          "id": "vwZgz",
-                          "x": 0,
-                          "y": 0,
-                          "name": "Badge2",
-                          "enabled": false,
-                          "fill": "#5B6EF5",
-                          "cornerRadius": "$radius-md",
-                          "gap": "$space-0-5",
-                          "padding": [
-                            "$space-0-5",
-                            "$space-1-5"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "v8HTK",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Icon",
-                              "enabled": false,
-                              "width": 10,
-                              "height": 10,
-                              "icon": "swords",
-                              "library": "lucide",
-                              "fill": "#FFFFFF"
-                            },
-                            {
-                              "type": "text",
-                              "id": "D2sxr",
-                              "name": "Label",
-                              "fill": "#FFFFFF",
-                              "content": "双杀",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-xs",
-                              "fontWeight": "semibold"
+                          "id": "E4xlQm",
+                          "type": "ref",
+                          "ref": "cglxw",
+                          "name": "Tag 五杀",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "fill": "#F43F5E",
+                          "stroke": "#F43F5E59",
+                          "strokeWidth": 0,
+                          "strokeAlignment": "inner",
+                          "descendants": {
+                            "mnlIV": {
+                              "content": "五杀",
+                              "fill": "#1B0710"
                             }
-                          ]
+                          }
+                        },
+                        {
+                          "id": "UvQzV",
+                          "type": "ref",
+                          "ref": "cglxw",
+                          "name": "Tag ★ 伤害",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "fill": "#991B1B24",
+                          "stroke": "#991B1B4D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "descendants": {
+                            "mnlIV": {
+                              "content": "★ 伤害",
+                              "fill": "#FCA5A5"
+                            }
+                          }
+                        },
+                        {
+                          "id": "zaFs1",
+                          "type": "ref",
+                          "ref": "cglxw",
+                          "name": "Tag 治疗",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "fill": "#05966924",
+                          "stroke": "#0596694D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "descendants": {
+                            "mnlIV": {
+                              "content": "治疗",
+                              "fill": "#6EE7B7"
+                            }
+                          }
+                        },
+                        {
+                          "id": "iQRgJ",
+                          "type": "ref",
+                          "ref": "cglxw",
+                          "name": "Tag 越塔 ×2",
+                          "width": "fit_content",
+                          "height": "fit_content",
+                          "fill": "#F9731624",
+                          "stroke": "#F973164D",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "descendants": {
+                            "mnlIV": {
+                              "content": "越塔 ×2",
+                              "fill": "#FDBA74"
+                            }
+                          }
                         },
                         {
                           "type": "frame",
-                          "id": "nsKtV",
-                          "x": 0,
-                          "y": 0,
-                          "name": "Badge3",
-                          "enabled": false,
-                          "fill": "#8B45D9",
-                          "cornerRadius": "$radius-md",
-                          "gap": "$space-0-5",
+                          "id": "zdpcM",
+                          "name": "More",
+                          "width": 44,
+                          "fill": "$bg-panel",
+                          "cornerRadius": "$radius-lg",
                           "padding": [
                             "$space-0-5",
                             "$space-1-5"
@@ -770,67 +797,12 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "WZ7Gu",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Icon",
-                              "enabled": false,
-                              "width": 10,
-                              "height": 10,
-                              "icon": "swords",
-                              "library": "lucide",
-                              "fill": "#FFFFFF"
-                            },
-                            {
                               "type": "text",
-                              "id": "BIGQD",
-                              "name": "Label",
-                              "fill": "#FFFFFF",
-                              "content": "三杀",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-xs",
-                              "fontWeight": "semibold"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "EKfnc",
-                          "x": 0,
-                          "y": 0,
-                          "name": "Badge4",
-                          "enabled": false,
-                          "fill": "$badge-blue-bg",
-                          "cornerRadius": "$radius-md",
-                          "gap": "$space-0-5",
-                          "padding": [
-                            "$space-0-5",
-                            "$space-1-5"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "L6RiS",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Icon",
-                              "enabled": false,
-                              "width": 10,
-                              "height": 10,
-                              "icon": "swords",
-                              "library": "lucide",
-                              "fill": "#FFFFFF"
-                            },
-                            {
-                              "type": "text",
-                              "id": "F1exa",
-                              "name": "Label",
-                              "fill": "$badge-blue-fg",
-                              "content": "单杀",
-                              "fontFamily": "$font-cn",
+                              "id": "vyqf4",
+                              "name": "T",
+                              "fill": "$text-muted",
+                              "content": "+2",
+                              "fontFamily": "$font-body",
                               "fontSize": "$fs-xs",
                               "fontWeight": "semibold"
                             }
@@ -6492,45 +6464,6 @@
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -6837,45 +6770,6 @@
                                 "ByYqy": {
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -7184,45 +7078,6 @@
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -7529,45 +7384,6 @@
                                 "ByYqy": {
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "灵活组排"
@@ -7876,45 +7692,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -8221,45 +7998,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -22993,45 +22731,6 @@
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -30620,45 +30319,6 @@
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -30965,45 +30625,6 @@
                                 "ByYqy": {
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -31312,45 +30933,6 @@
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "灵活组排"
                                 },
@@ -31658,45 +31240,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "fill": "#0A0D13",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -32003,45 +31546,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "fill": "#FFFFFF",
-                                  "enabled": true
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "fill": "$text-muted",
-                                  "enabled": true
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -42368,45 +41872,6 @@
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -45161,45 +44626,6 @@
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -45506,45 +44932,6 @@
                                 "ByYqy": {
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -45853,45 +45240,6 @@
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "灵活组排"
                                 },
@@ -46199,45 +45547,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -46544,45 +45853,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -49227,45 +48497,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -53822,45 +53053,6 @@
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -54167,45 +53359,6 @@
                                 "ByYqy": {
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -54514,45 +53667,6 @@
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "灵活组排"
                                 },
@@ -54860,45 +53974,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -55205,45 +54280,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -57889,45 +56925,6 @@
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -59469,45 +58466,6 @@
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -59814,45 +58772,6 @@
                                 "ByYqy": {
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -60161,45 +59080,6 @@
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "灵活组排"
                                 },
@@ -60507,45 +59387,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -60852,45 +59693,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -63535,45 +62337,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高伤害",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#59636F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "shield",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "队内承伤",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#C9B79C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "hammer",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高推塔",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -66924,45 +65687,6 @@
                                   "content": "单杀×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -67269,45 +65993,6 @@
                                 "ByYqy": {
                                   "content": "五杀",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#8B5CF6",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crosshair",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高击杀",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#7E1E32",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "swords",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "三杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -67616,45 +66301,6 @@
                                   "content": "队内治疗",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#06B6D4",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "★ 最高参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#5232A0",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wind",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "好钩×3",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+2",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "灵活组排"
                                 },
@@ -67962,45 +66608,6 @@
                                   "content": "越塔×2",
                                   "fill": "#FFFFFF"
                                 },
-                                "vwZgz": {
-                                  "fill": "#5F8A1F",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "repeat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "D2sxr": {
-                                  "content": "队内伤转",
-                                  "fill": "#0A0D13"
-                                },
-                                "nsKtV": {
-                                  "fill": "#FB923C",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "wheat",
-                                  "enabled": true,
-                                  "fill": "#0A0D13"
-                                },
-                                "BIGQD": {
-                                  "content": "★ 最高补兵",
-                                  "fill": "#0A0D13"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
-                                },
                                 "k0LLI0": {
                                   "content": "单双排位"
                                 },
@@ -68307,45 +66914,6 @@
                                 "ByYqy": {
                                   "content": "★ 最高控制",
                                   "fill": "#FFFFFF"
-                                },
-                                "vwZgz": {
-                                  "fill": "#F43F5E",
-                                  "enabled": true
-                                },
-                                "v8HTK": {
-                                  "icon": "crown",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "D2sxr": {
-                                  "content": "四杀×1",
-                                  "fill": "#FFFFFF"
-                                },
-                                "nsKtV": {
-                                  "fill": "#0A6C80",
-                                  "enabled": true
-                                },
-                                "WZ7Gu": {
-                                  "icon": "users",
-                                  "enabled": true,
-                                  "fill": "#FFFFFF"
-                                },
-                                "BIGQD": {
-                                  "content": "队内参团",
-                                  "fill": "#FFFFFF"
-                                },
-                                "EKfnc": {
-                                  "fill": "$bg-panel",
-                                  "enabled": true
-                                },
-                                "L6RiS": {
-                                  "icon": "ellipsis",
-                                  "enabled": true,
-                                  "fill": "$text-muted"
-                                },
-                                "F1exa": {
-                                  "content": "+1",
-                                  "fill": "$text-muted"
                                 },
                                 "k0LLI0": {
                                   "content": "单双排位"
@@ -70990,45 +69558,6 @@
                             "ByYqy": {
                               "content": "★ 最高伤害",
                               "fill": "#FFFFFF"
-                            },
-                            "vwZgz": {
-                              "fill": "#59636F",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "shield",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "D2sxr": {
-                              "content": "队内承伤",
-                              "fill": "#FFFFFF"
-                            },
-                            "nsKtV": {
-                              "fill": "#C9B79C",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "hammer",
-                              "enabled": true,
-                              "fill": "#0A0D13"
-                            },
-                            "BIGQD": {
-                              "content": "★ 最高推塔",
-                              "fill": "#0A0D13"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+2",
-                              "fill": "$text-muted"
                             },
                             "k0LLI0": {
                               "content": "单双排位"
@@ -110505,45 +109034,6 @@
                               "content": "单杀×2",
                               "fill": "#FFFFFF"
                             },
-                            "vwZgz": {
-                              "fill": "#5F8A1F",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "repeat",
-                              "enabled": true,
-                              "fill": "#0A0D13"
-                            },
-                            "D2sxr": {
-                              "content": "队内伤转",
-                              "fill": "#0A0D13"
-                            },
-                            "nsKtV": {
-                              "fill": "#FB923C",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "wheat",
-                              "enabled": true,
-                              "fill": "#0A0D13"
-                            },
-                            "BIGQD": {
-                              "content": "★ 最高补兵",
-                              "fill": "#0A0D13"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+1",
-                              "fill": "$text-muted"
-                            },
                             "k0LLI0": {
                               "content": "单双排位"
                             },
@@ -110850,45 +109340,6 @@
                             "ByYqy": {
                               "content": "五杀",
                               "fill": "#FFFFFF"
-                            },
-                            "vwZgz": {
-                              "fill": "#8B5CF6",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "crosshair",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "D2sxr": {
-                              "content": "★ 最高击杀",
-                              "fill": "#FFFFFF"
-                            },
-                            "nsKtV": {
-                              "fill": "#7E1E32",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "swords",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "BIGQD": {
-                              "content": "三杀×1",
-                              "fill": "#FFFFFF"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+2",
-                              "fill": "$text-muted"
                             },
                             "k0LLI0": {
                               "content": "单双排位"
@@ -111197,45 +109648,6 @@
                               "content": "队内治疗",
                               "fill": "#FFFFFF"
                             },
-                            "vwZgz": {
-                              "fill": "#06B6D4",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "users",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "D2sxr": {
-                              "content": "★ 最高参团",
-                              "fill": "#FFFFFF"
-                            },
-                            "nsKtV": {
-                              "fill": "#5232A0",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "wind",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "BIGQD": {
-                              "content": "好钩×3",
-                              "fill": "#FFFFFF"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+2",
-                              "fill": "$text-muted"
-                            },
                             "k0LLI0": {
                               "content": "灵活组排"
                             },
@@ -111543,45 +109955,6 @@
                               "content": "越塔×2",
                               "fill": "#FFFFFF"
                             },
-                            "vwZgz": {
-                              "fill": "#5F8A1F",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "repeat",
-                              "enabled": true,
-                              "fill": "#0A0D13"
-                            },
-                            "D2sxr": {
-                              "content": "队内伤转",
-                              "fill": "#0A0D13"
-                            },
-                            "nsKtV": {
-                              "fill": "#FB923C",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "wheat",
-                              "enabled": true,
-                              "fill": "#0A0D13"
-                            },
-                            "BIGQD": {
-                              "content": "★ 最高补兵",
-                              "fill": "#0A0D13"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+1",
-                              "fill": "$text-muted"
-                            },
                             "k0LLI0": {
                               "content": "单双排位"
                             },
@@ -111888,45 +110261,6 @@
                             "ByYqy": {
                               "content": "★ 最高控制",
                               "fill": "#FFFFFF"
-                            },
-                            "vwZgz": {
-                              "fill": "#F43F5E",
-                              "enabled": true
-                            },
-                            "v8HTK": {
-                              "icon": "crown",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "D2sxr": {
-                              "content": "四杀×1",
-                              "fill": "#FFFFFF"
-                            },
-                            "nsKtV": {
-                              "fill": "#0A6C80",
-                              "enabled": true
-                            },
-                            "WZ7Gu": {
-                              "icon": "users",
-                              "enabled": true,
-                              "fill": "#FFFFFF"
-                            },
-                            "BIGQD": {
-                              "content": "队内参团",
-                              "fill": "#FFFFFF"
-                            },
-                            "EKfnc": {
-                              "fill": "$bg-panel",
-                              "enabled": true
-                            },
-                            "L6RiS": {
-                              "icon": "ellipsis",
-                              "enabled": true,
-                              "fill": "$text-muted"
-                            },
-                            "F1exa": {
-                              "content": "+1",
-                              "fill": "$text-muted"
                             },
                             "k0LLI0": {
                               "content": "单双排位"
@@ -122557,10 +120891,9 @@
                       "type": "frame",
                       "id": "r0LvK",
                       "name": "Tag 五杀",
-                      "fill": "#F43F5E24",
+                      "fill": "#F43F5E",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
-                      "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
                         "$space-1",
@@ -122573,7 +120906,7 @@
                           "type": "text",
                           "id": "LRExy",
                           "name": "L",
-                          "fill": "#FDA4AF",
+                          "fill": "#1B0710",
                           "content": "五杀",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122675,10 +121008,9 @@
                       "type": "frame",
                       "id": "AguWe",
                       "name": "Tag 四杀 ×n",
-                      "fill": "#F43F5E24",
+                      "fill": "#F43F5E",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
-                      "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
                         "$space-1",
@@ -122691,7 +121023,7 @@
                           "type": "text",
                           "id": "NnF8O",
                           "name": "L",
-                          "fill": "#FDA4AF",
+                          "fill": "#1B0710",
                           "content": "四杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122793,10 +121125,9 @@
                       "type": "frame",
                       "id": "GJKYz",
                       "name": "Tag 三杀 ×n",
-                      "fill": "#F43F5E24",
+                      "fill": "#F43F5E",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
-                      "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
                         "$space-1",
@@ -122809,7 +121140,7 @@
                           "type": "text",
                           "id": "m8o8v",
                           "name": "L",
-                          "fill": "#FDA4AF",
+                          "fill": "#1B0710",
                           "content": "三杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -122911,10 +121242,9 @@
                       "type": "frame",
                       "id": "NKPVg",
                       "name": "Tag 双杀 ×n",
-                      "fill": "#F43F5E24",
+                      "fill": "#F43F5E",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
-                      "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
                         "$space-1",
@@ -122927,7 +121257,7 @@
                           "type": "text",
                           "id": "Sg9NK",
                           "name": "L",
-                          "fill": "#FDA4AF",
+                          "fill": "#1B0710",
                           "content": "双杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -125706,7 +124036,7 @@
                   "fill": "$text-muted",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "多杀用 rose 与「伤害」的 red-800/700 色相过近，同屏出现时靠 ★ 前缀与 priority 位置区分，必要时把多杀改为实心底。",
+                  "content": "多杀用 rose 实心底 + 深色文字（硬标签），与全场 / 队内的软标签拉开层级；同屏时五杀永远靠 priority 站最前。",
                   "fontFamily": "$font-cn",
                   "fontSize": "$fs-xs",
                   "fontWeight": "normal"
