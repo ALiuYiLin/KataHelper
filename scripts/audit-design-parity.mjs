@@ -131,7 +131,19 @@ async function main() {
       await sleep(2500)
       // 概览 tab 是默认，展开即可
     }
-    const rendered = await cdp.evaluate(`(document.body.innerText || '').replace(/\\s+/g, ' ')`)
+    // 除了可见文本，把 placeholder / title / aria-label 也算进来（输入框提示语不在 innerText 里）
+    const rendered = await cdp.evaluate(`
+      (() => {
+        const attrs = [...document.querySelectorAll('[placeholder],[title],[aria-label]')]
+          .map((el) =>
+            [el.getAttribute('placeholder'), el.getAttribute('title'), el.getAttribute('aria-label')]
+              .filter(Boolean)
+              .join(' ')
+          )
+          .join(' ')
+        return ((document.body.innerText || '') + ' ' + attrs).replace(/\\s+/g, ' ')
+      })()
+    `)
 
     const missing = candidates.filter((text) => !rendered.includes(text))
     const hit = candidates.length - missing.length

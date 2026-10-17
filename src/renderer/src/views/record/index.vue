@@ -38,7 +38,7 @@ import type {
   RecentlyPlayedSummoner,
   SummonerProfile
 } from '@renderer/types/lcu'
-import type { Game, Matches, Stat } from '@renderer/types/match'
+import type { Game, Matches, Participant, Stat } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { getChampionIconUrl, lcuGet, lcuVector } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
@@ -352,6 +352,59 @@ const viewedAvatarUrl = computed(() =>
   viewingOther.value ? getProfileIconUrl(otherProfile.value?.profileIconId) : myAvatarUrl.value
 )
 
+/* -------------------------------------------------- 分页（设计稿 MatchHeader 的 PageSize / Pager） */
+/*
+ * 我自己的对局走 recordStore 的 page / pageRange（`updateRecentMatches()` 用它们算 begIndex/endIndex），
+ * 他人模式走页面自己的 otherPage / otherPageRange。这里只做 UI 与两边分发。
+ */
+const PAGE_SIZE_OPTIONS: SegmentOption[] = [
+  { label: '20 / 页', value: 20 },
+  { label: '50 / 页', value: 50 },
+  { label: '100 / 页', value: 100 }
+]
+
+/** 当前页码（两种模式各自一份） */
+const currentPage = computed(() => (viewingOther.value ? otherPage.value : recordStore.page))
+/** 每页条数 */
+const pageSize = computed(() =>
+  viewingOther.value ? otherPageRange.value : recordStore.pageRange || 20
+)
+/** 总页数：LCU 的 product 里带 gameCount（该账号近期的总场次） */
+const totalGames = computed(() => {
+  const games = viewingOther.value
+    ? otherMatches.value.length
+    : (recordStore.recentMatches?.games?.gameCount ?? 0)
+  return Math.max(games, matchRows.value.length)
+})
+const totalPages = computed(() => Math.max(1, Math.ceil(totalGames.value / pageSize.value)))
+
+async function goPage(next: number): Promise<void> {
+  const target = Math.min(Math.max(1, next), totalPages.value)
+  if (target === currentPage.value) return
+  expandedGameId.value = null
+  if (viewingOther.value) {
+    otherPage.value = target
+    await loadOtherMatches()
+  } else {
+    recordStore.page = target
+    await recordStore.updateRecentMatches()
+  }
+}
+
+async function changePageSize(value: string | number): Promise<void> {
+  const size = Number(value) || 20
+  expandedGameId.value = null
+  if (viewingOther.value) {
+    otherPageRange.value = size
+    otherPage.value = 1
+    await loadOtherMatches()
+  } else {
+    recordStore.pageRange = size
+    recordStore.page = 1
+    await recordStore.updateRecentMatches()
+  }
+}
+
 /** 展开中的对局：点某一行展开设计稿 i7WJ81 的「对局展开态」 */
 const expandedGameId = ref<number | null>(null)
 
@@ -360,9 +413,70 @@ function toggleDetail(gameId?: number): void {
   expandedGameId.value = expandedGameId.value === gameId ? null : gameId
 }
 
+/*
+ * 筛选（设计稿 MatchHeader 的「筛选」按钮）：队列（Segmented）+ 结果 + 英雄，全部前端过滤。
+ * 队列走 `filter`，结果/英雄走下面的两项，二者可叠加。
+ */
+const resultFilter = ref<'all' | 'win' | 'lose'>('all')
+const championFilter = ref<number>(0)
+const filterOpen = ref(false)
+
+/** 当前列表里出现过的英雄（用来做英雄筛选的下拉） */
+const championOptions = computed(() => {
+  const seen = new Map<number, string>()
+  for (const game of games.value) {
+    const me = myParticipantOf(game)
+    if (!me?.championId || seen.has(me.championId)) continue
+    const champions = (championStore.champions ?? {}) as Record<
+      string,
+      { key: string; name: string }
+    >
+    const hit = Object.values(champions).find((item) => String(item.key) === String(me.championId))
+    seen.set(me.championId, hit?.name ?? `英雄 ${me.championId}`)
+  }
+  return [...seen.entries()].map(([id, name]) => ({ id, name }))
+})
+
+const activeFilterCount = computed(
+  () => (resultFilter.value === 'all' ? 0 : 1) + (championFilter.value ? 1 : 0)
+)
+
+function clearFilters(): void {
+  resultFilter.value = 'all'
+  championFilter.value = 0
+}
+
+/** 某一局里「被查看的那个人」对应的 participant（列表接口只返回他自己那一份） */
+function myParticipantOf(game: Game): Participant | undefined {
+  const puuid = viewerPuuid.value
+  const identity = (game.participantIdentities ?? []).find((item) => item.player?.puuid === puuid)
+  if (!identity) {
+    // 兜底：列表接口通常只给一条 participant，直接用它
+    return (game.participants ?? [])[0]
+  }
+  return (game.participants ?? []).find((item) => item.participantId === identity.participantId)
+}
+
+/** 某一局里我自己的胜负与英雄 */
+function myResultOf(game: Game): { win: boolean; championId: number } | null {
+  const me = myParticipantOf(game)
+  if (!me) return null
+  return { win: Boolean(me.stats?.win), championId: Number(me.championId ?? 0) }
+}
+
 const filteredGames = computed<Game[]>(() => {
-  if (filter.value === 'all') return games.value
-  return games.value.filter((game) => game.queueId === filter.value)
+  let list = games.value
+  if (filter.value !== 'all') list = list.filter((game) => game.queueId === filter.value)
+  if (resultFilter.value !== 'all') {
+    list = list.filter((game) => {
+      const mine = myResultOf(game)
+      return mine ? mine.win === (resultFilter.value === 'win') : false
+    })
+  }
+  if (championFilter.value) {
+    list = list.filter((game) => myResultOf(game)?.championId === championFilter.value)
+  }
+  return list
 })
 
 /* ------------------------------------------------------------------ *
@@ -1278,6 +1392,94 @@ const rankCards = computed<RankCard[]>(() => {
             <AppIcon name="download" :size="12" />
             <span>采集</span>
           </button>
+
+          <!-- 筛选（设计稿 MatchHeader 的 FilterBtn）：结果 + 英雄，和队列筛选叠加 -->
+          <div v-if="!collecting" class="filter-box">
+            <button
+              class="filter-btn"
+              :class="{ 'filter-btn--on': activeFilterCount > 0 }"
+              type="button"
+              @click="filterOpen = !filterOpen">
+              <AppIcon name="filter" :size="12" />
+              <span>筛选</span>
+              <span v-if="activeFilterCount" class="filter-btn__count">
+                {{ activeFilterCount }}
+              </span>
+            </button>
+            <div v-if="filterOpen" class="filter-backdrop" @click="filterOpen = false" />
+            <div v-if="filterOpen" class="filter-panel">
+              <span class="filter-panel__label">结果</span>
+              <div class="filter-panel__row">
+                <button
+                  v-for="item in [
+                    { value: 'all', label: '全部' },
+                    { value: 'win', label: '胜' },
+                    { value: 'lose', label: '负' }
+                  ]"
+                  :key="item.value"
+                  class="filter-panel__chip"
+                  :class="{ 'filter-panel__chip--on': resultFilter === item.value }"
+                  type="button"
+                  @click="resultFilter = item.value as 'all' | 'win' | 'lose'">
+                  {{ item.label }}
+                </button>
+              </div>
+              <span class="filter-panel__label">英雄</span>
+              <div class="filter-panel__row filter-panel__row--wrap">
+                <button
+                  class="filter-panel__chip"
+                  :class="{ 'filter-panel__chip--on': championFilter === 0 }"
+                  type="button"
+                  @click="championFilter = 0">
+                  全部
+                </button>
+                <button
+                  v-for="option in championOptions"
+                  :key="option.id"
+                  class="filter-panel__chip"
+                  :class="{ 'filter-panel__chip--on': championFilter === option.id }"
+                  type="button"
+                  @click="championFilter = option.id">
+                  {{ option.name }}
+                </button>
+              </div>
+              <button class="filter-panel__clear" type="button" @click="clearFilters">
+                清除筛选
+              </button>
+            </div>
+          </div>
+
+          <!-- 每页条数与翻页（设计稿 MatchHeader 的 PageSize / Pager）；采集模式用客户端分页，这里不出现 -->
+          <template v-if="!collectedGames">
+            <Segmented
+              class="pager__size"
+              :model-value="pageSize"
+              :options="PAGE_SIZE_OPTIONS"
+              @update:model-value="changePageSize" />
+            <div class="pager">
+              <button
+                class="pager__btn"
+                type="button"
+                :title="`上一页（LCU 只保留最近约 ${totalGames} 局；要看更多历史请用「采集」）`"
+                :disabled="currentPage <= 1"
+                @click="goPage(currentPage - 1)">
+                <AppIcon name="chevron-left" :size="12" />
+              </button>
+              <span
+                class="pager__text tnum"
+                :title="`LCU 的近期对局只到 ${totalGames} 局；更多历史用「采集」`">
+                {{ currentPage }} / {{ totalPages }}
+              </span>
+              <button
+                class="pager__btn"
+                type="button"
+                title="下一页"
+                :disabled="currentPage >= totalPages"
+                @click="goPage(currentPage + 1)">
+                <AppIcon name="chevron-right" :size="12" />
+              </button>
+            </div>
+          </template>
         </SectionHeader>
 
         <!-- 采集模式横幅（设计稿 zRdg0 的 CollectBanner） -->
@@ -1705,6 +1907,141 @@ const rankCards = computed<RankCard[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* 筛选（设计稿 MatchHeader 的 FilterBtn） */
+.filter-box {
+  position: relative;
+  margin-left: 8px;
+}
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  cursor: pointer;
+}
+.filter-btn--on {
+  border-color: var(--blade);
+  color: var(--blade-strong);
+}
+.filter-btn__count {
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--blade);
+  color: #fff;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+.filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.filter-panel {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  z-index: 41;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px #00000073;
+}
+.filter-panel__label {
+  font-family: var(--font-cn);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.filter-panel__row {
+  display: flex;
+  gap: 6px;
+}
+.filter-panel__row--wrap {
+  flex-wrap: wrap;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.filter-panel__chip {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.filter-panel__chip--on {
+  border-color: var(--blade);
+  background: var(--blade-soft);
+  color: var(--blade-strong);
+  font-weight: 600;
+}
+.filter-panel__clear {
+  margin-top: 4px;
+  align-self: flex-end;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.filter-panel__clear:hover {
+  color: var(--text-primary);
+}
+
+/* 分页（设计稿 MatchHeader 的 PageSize / Pager） */
+.pager__size {
+  margin-left: 8px;
+}
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.pager__btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.pager__btn:hover:not(:disabled) {
+  border-color: var(--blade);
+  color: var(--text-primary);
+}
+.pager__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pager__text {
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 .matches__sentinel {
