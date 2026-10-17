@@ -3,6 +3,23 @@ import { AxiosRequestConfig } from 'axios'
 
 const configStore = useConfigStore()
 
+/**
+ * 把请求配置变成「可结构化克隆」的纯对象。
+ *
+ * 为什么必须有这一步：渲染进程 → 主进程的 IPC（`ipcRenderer.invoke`）用的是**结构化克隆**，
+ * 它**不接受 Proxy** —— 而 Vue 的 `ref`/`reactive` 包出来的数组/对象正是 Proxy。
+ * 表现是 `An object could not be cloned.`，而且只在传了响应式数据时才炸
+ * （例如小窗「应用这套符文」把 `option.perkIds` 直接塞进 body）。
+ * 这里统一做一次 JSON 往返把 Proxy 摊平；LCU 的请求体本来就是 JSON，不会丢信息。
+ */
+function toCloneable<T>(value: T): T {
+  try {
+    return JSON.parse(JSON.stringify(value)) as T
+  } catch {
+    return value
+  }
+}
+
 /** LCU 请求的公共部分：baseURL + basic auth + 禁缓存 */
 function lcuConfig(config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>): AxiosRequestConfig {
   const appPort = configStore.appPort.value
@@ -11,7 +28,7 @@ function lcuConfig(config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>): AxiosR
     // 别真的去发 `https://127.0.0.1:null/...`（主进程会报 Invalid URL）
     throw new Error('未连接英雄联盟客户端')
   }
-  return {
+  return toCloneable({
     ...config,
     baseURL: `https://127.0.0.1:${appPort}`,
     auth: {
@@ -23,7 +40,7 @@ function lcuConfig(config: Omit<AxiosRequestConfig, 'auth' | 'baseURL'>): AxiosR
       Pragma: 'no-cache',
       Expires: '0'
     }
-  }
+  })
 }
 
 /**

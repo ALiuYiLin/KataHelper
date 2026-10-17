@@ -502,8 +502,37 @@ const strategyCache = new Map<
   { at: number; build?: ChampionBuildResult; runes?: ChampionRunesResult }
 >()
 
+/**
+ * LCU 的 `assignedPosition` 是 `top/jungle/middle/bottom/utility`，
+ * 而 101 站点只认 `TOP/JUNGLE/MIDDLE/BOTTOM/SUPPORT`（**`UTILITY`/`ADC`/`MID` 都会返回空**，
+ * 本机实测：MIDDLE 12 套 / TOP 12 / BOTTOM 12 / SUPPORT 11 / JUNGLE 4，而 MID/ADC/UTILITY/ALL 全部空）。
+ * 这里做一次别名归一，避免把 LCU 的叫法直接丢给站点。
+ */
+const LANE_ALIASES: Record<string, string> = {
+  TOP: 'TOP',
+  JUNGLE: 'JUNGLE',
+  MID: 'MIDDLE',
+  MIDDLE: 'MIDDLE',
+  BOTTOM: 'BOTTOM',
+  BOT: 'BOTTOM',
+  ADC: 'BOTTOM',
+  UTILITY: 'SUPPORT',
+  SUP: 'SUPPORT',
+  SUPPORT: 'SUPPORT'
+}
+
+/** 站点支持的 5 个分路（按推荐顺序，用于「分路没给」或「给了但不认」时的兜底） */
+const LANE_FALLBACK: string[] = ['MIDDLE', 'TOP', 'JUNGLE', 'BOTTOM', 'SUPPORT']
+
 function laneKey(lane?: string): string {
-  return (lane ?? 'ALL').toUpperCase()
+  const raw = (lane ?? '').toUpperCase()
+  return LANE_ALIASES[raw] ?? ''
+}
+
+/** 本次要试的分路序列：给了合法分路就只试它，否则按兜底顺序试 */
+function laneCandidates(lane?: string): string[] {
+  const key = laneKey(lane)
+  return key ? [key] : [...LANE_FALLBACK]
 }
 
 /** 推荐出装（国服 · 站点段位档） */
@@ -512,47 +541,66 @@ export async function getChampionBuild(options: {
   lane?: string
   itier?: number
 }): Promise<ChampionBuildResult> {
-  const lane = laneKey(options.lane)
   const itier = options.itier ?? DEFAULT_ITIER
-  const key = `${options.championId}|${lane}|${itier}|build`
+  const candidates = laneCandidates(options.lane)
+  const key = `${options.championId}|${candidates.join(',')}|${itier}|build`
   const cached = strategyCache.get(key)
   if (cached && Date.now() - cached.at < CACHE_TTL_MS && cached.build) return cached.build
 
-  const base = { ok: false, championId: options.championId, lane, version: '', statDate: '' }
+  const base = {
+    ok: false,
+    championId: options.championId,
+    lane: candidates[0],
+    version: '',
+    statDate: ''
+  }
+  let lastError = ''
+  let version = ''
   try {
-    const version = await fetchVersionName()
-    const raw = await fetchStrategy('/lol_101strategy_build', {
-      itier,
-      version_id: version,
-      lane,
-      championid: options.championId
-    })
-    const parsed = JSON.parse(raw) as Record<string, string>
-    const result: ChampionBuildResult = {
-      ok: true,
-      championId: options.championId,
-      lane,
-      version,
-      statDate: String(parsed.dtstatdate ?? ''),
-      starting: parseBuildPhases(parsed.starting_details)[0],
-      shoes: parseBuildPhases(parsed.shoes_details),
-      core: parseBuildPhases(parsed.core_details),
-      fourth: parseBuildPhases(parsed.forth_details),
-      fifth: parseBuildPhases(parsed.fifth_details),
-      sixth: parseBuildPhases(parsed.sixth_details)
-    }
-    strategyCache.set(key, { at: Date.now(), build: result })
-    return result
+    version = await fetchVersionName()
   } catch (error) {
-    return {
-      ...base,
-      shoes: [],
-      core: [],
-      fourth: [],
-      fifth: [],
-      sixth: [],
-      error: (error as Error).message
+    lastError = (error as Error).message
+  }
+  // 逐个分路试：站点对不认的分路返回「空数据」而不是报错，所以要换下一个
+  if (version) {
+    for (const lane of candidates) {
+      try {
+        const raw = await fetchStrategy('/lol_101strategy_build', {
+          itier,
+          version_id: version,
+          lane,
+          championid: options.championId
+        })
+        const parsed = JSON.parse(raw) as Record<string, string>
+        const result: ChampionBuildResult = {
+          ok: true,
+          championId: options.championId,
+          lane,
+          version,
+          statDate: String(parsed.dtstatdate ?? ''),
+          starting: parseBuildPhases(parsed.starting_details)[0],
+          shoes: parseBuildPhases(parsed.shoes_details),
+          core: parseBuildPhases(parsed.core_details),
+          fourth: parseBuildPhases(parsed.forth_details),
+          fifth: parseBuildPhases(parsed.fifth_details),
+          sixth: parseBuildPhases(parsed.sixth_details)
+        }
+        strategyCache.set(key, { at: Date.now(), build: result })
+        return result
+      } catch (error) {
+        lastError = (error as Error).message
+      }
     }
+  }
+  return {
+    ...base,
+    version,
+    shoes: [],
+    core: [],
+    fourth: [],
+    fifth: [],
+    sixth: [],
+    error: lastError || '国服策略接口返回空数据'
   }
 }
 
@@ -562,40 +610,52 @@ export async function getChampionRunes(options: {
   lane?: string
   itier?: number
 }): Promise<ChampionRunesResult> {
-  const lane = laneKey(options.lane)
   const itier = options.itier ?? DEFAULT_ITIER
-  const key = `${options.championId}|${lane}|${itier}|runes`
+  const candidates = laneCandidates(options.lane)
+  const key = `${options.championId}|${candidates.join(',')}|${itier}|runes`
   const cached = strategyCache.get(key)
   if (cached && Date.now() - cached.at < CACHE_TTL_MS && cached.runes) return cached.runes
 
   const base = {
     ok: false,
     championId: options.championId,
-    lane,
+    lane: candidates[0],
     version: '',
     statDate: '',
     runes: []
   }
+  let lastError = ''
+  let version = ''
   try {
-    const version = await fetchVersionName()
-    const raw = await fetchStrategy('/lol_101strategy_runeinfo', {
-      itier,
-      version_id: version,
-      lane,
-      championid: options.championId
-    })
-    const parsed = JSON.parse(raw) as Record<string, string>
-    const result: ChampionRunesResult = {
-      ok: true,
-      championId: options.championId,
-      lane,
-      version,
-      statDate: String(parsed.dtstatdate ?? ''),
-      runes: parseRuneRows(parsed.rune_top_details)
-    }
-    strategyCache.set(key, { at: Date.now(), runes: result })
-    return result
+    version = await fetchVersionName()
   } catch (error) {
-    return { ...base, error: (error as Error).message }
+    lastError = (error as Error).message
   }
+  // 同 build：不认的分路返回空数据，换下一个
+  if (version) {
+    for (const lane of candidates) {
+      try {
+        const raw = await fetchStrategy('/lol_101strategy_runeinfo', {
+          itier,
+          version_id: version,
+          lane,
+          championid: options.championId
+        })
+        const parsed = JSON.parse(raw) as Record<string, string>
+        const result: ChampionRunesResult = {
+          ok: true,
+          championId: options.championId,
+          lane,
+          version,
+          statDate: String(parsed.dtstatdate ?? ''),
+          runes: parseRuneRows(parsed.rune_top_details)
+        }
+        strategyCache.set(key, { at: Date.now(), runes: result })
+        return result
+      } catch (error) {
+        lastError = (error as Error).message
+      }
+    }
+  }
+  return { ...base, version, error: lastError || '国服策略接口返回空数据' }
 }

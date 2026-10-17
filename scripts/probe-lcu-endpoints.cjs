@@ -84,6 +84,28 @@ app.whenReady().then(async () => {
     return
   }
 
+  // 通用调用：--call <METHOD> <path> [jsonBody]，用来核对/清理（例如符文页 DELETE）
+  const callIndex = argv.indexOf('--call')
+  if (callIndex >= 0) {
+    const method = (argv[callIndex + 1] || 'GET').toUpperCase()
+    const target = argv[callIndex + 2]
+    const bodyArg = argv[callIndex + 3]
+    const response = await client.request({
+      url: target,
+      method,
+      data: bodyArg ? JSON.parse(bodyArg) : undefined
+    })
+    console.log(
+      JSON.stringify(
+        { call: `${method} ${target}`, status: response.status, data: response.data ?? null },
+        null,
+        2
+      )
+    )
+    app.exit(0)
+    return
+  }
+
   // 批量 POST 探候选路径：路径不存在 → 404 "Invalid URI format"；
   // 路径存在但当前无上下文 → 404 "No active delegate" / 400 其它。靠这个区分。
   const postIndex = argv.indexOf('--post')
