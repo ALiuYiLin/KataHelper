@@ -19,7 +19,7 @@ import Avatar from '@renderer/components/ui/Avatar.vue'
 import { getQueue } from '@renderer/constant'
 import { useChampionStore } from '@renderer/store/champion'
 import { getChampionIconUrl } from '@renderer/utils'
-import type { ChampionUsage, RecentMatch } from './playerSummary'
+import type { RecentMatch } from './playerSummary'
 import type { PlayerView, TeamView } from './types'
 
 defineProps<{
@@ -81,11 +81,6 @@ function tags(player: PlayerView): string[] {
   if (streak !== 0) list.push(`${Math.abs(streak)} 连${streak > 0 ? '胜' : '败'}`)
   if (player.summary) list.push(`Akari ${player.summary.akariPercent}`)
   return list
-}
-
-/** CChamps：英雄池前 3 */
-function championPool(player: PlayerView): ChampionUsage[] {
-  return (player.summary?.championPool ?? []).slice(0, 3)
 }
 
 /** CMatchHistory：最近 3 局明细 */
@@ -213,38 +208,31 @@ async function copyName(player: PlayerView): Promise<void> {
           <span v-for="tag in tags(player)" :key="tag" class="ptag">{{ tag }}</span>
         </div>
 
-        <!-- CChamps -->
-        <div class="card__champs">
-          <span
-            v-for="champ in championPool(player)"
-            :key="champ.championId"
-            class="champ"
-            :title="`${champ.games} 场 · 胜率 ${champ.winRate}%`">
-            <img
-              v-if="championIcon(champ.championId)"
-              :src="championIcon(champ.championId)"
-              alt="" />
-            <span v-else class="champ__initial">
-              {{ championName(champ.championId).slice(0, 1) || '?' }}
-            </span>
-          </span>
-        </div>
-
-        <!-- CMatchHistory：最近 3 局 -->
+        <!-- CMatchHistory（设计稿新版：占满剩余高度，20 局可滚动 + 3px 滚动条） -->
         <div class="card__history">
-          <div v-for="(row, index) in recentRows(player)" :key="index" class="hist">
-            <span class="hist__champ">
-              <img v-if="championIcon(row.championId)" :src="championIcon(row.championId)" alt="" />
-            </span>
-            <span class="hist__queue">{{ queueName(row.queueId) }}</span>
-            <span
-              class="hist__result"
-              :class="row.win ? 'hist__result--win' : 'hist__result--loss'">
-              {{ row.win ? '胜' : '负' }}
-            </span>
-            <span class="hist__sp" />
-            <span class="hist__kda tnum">{{ row.kda }}</span>
+          <div class="hist-list">
+            <div
+              v-for="(row, index) in recentRows(player)"
+              :key="index"
+              class="hist"
+              :class="row.win ? 'hist--win' : 'hist--loss'">
+              <span class="hist__champ">
+                <img
+                  v-if="championIcon(row.championId)"
+                  :src="championIcon(row.championId)"
+                  alt="" />
+              </span>
+              <span class="hist__queue">{{ queueName(row.queueId) }}</span>
+              <span
+                class="hist__result"
+                :class="row.win ? 'hist__result--win' : 'hist__result--loss'">
+                {{ row.win ? '胜' : '负' }}
+              </span>
+              <span class="hist__sp" />
+              <span class="hist__kda tnum">{{ row.kda }}</span>
+            </div>
           </div>
+          <span class="hist-track" />
         </div>
       </article>
     </div>
@@ -501,64 +489,54 @@ async function copyName(player: PlayerView): Promise<void> {
   white-space: nowrap;
 }
 
-/* CChamps */
-.card__champs {
-  display: flex;
-  gap: 3px;
-  height: 44px;
-  align-items: center;
-}
-.champ {
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.champ img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.champ__initial {
-  font-family: var(--font-cn);
-  font-size: 9px;
-  color: #fff;
-}
-
 /* CMatchHistory：3 行 × 28 */
-/* 历史：设计稿这块只有 88 高，但要能滚动看完最近 20 局 */
+/*
+ * 历史（设计稿新版）：CMatchHistory 是 fill_container —— 吃掉卡片剩余高度，
+ * 里面 HistList 竖排 20 行、clip + 滚动，右侧另有一条 3px 的 ScrollTrack。
+ */
 .card__history {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4px;
+}
+.hist-list {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  height: 88px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  padding-right: 2px;
+  scrollbar-width: none;
 }
-.card__history::-webkit-scrollbar {
-  width: 4px;
+.hist-list::-webkit-scrollbar {
+  width: 0;
 }
-.card__history::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: var(--border-strong);
-}
-.hist {
+.hist-track {
   flex: none;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--bg-panel);
 }
+/* 设计稿：整行按胜负上底色 + 左侧 2px 描边（win-soft / loss-soft，radius 6） */
 .hist {
   display: flex;
   align-items: center;
   gap: 5px;
   height: 28px;
   padding: 0 5px;
-  border-radius: 5px;
-  background: var(--bg-panel);
+  border-radius: 6px;
   min-width: 0;
+  flex: none;
+  border-left: 2px solid transparent;
+}
+.hist--win {
+  background: var(--win-soft);
+  border-left-color: var(--win);
+}
+.hist--loss {
+  background: var(--loss-soft);
+  border-left-color: var(--loss);
 }
 .hist__champ {
   width: 18px;
@@ -598,7 +576,8 @@ async function copyName(player: PlayerView): Promise<void> {
 .hist__kda {
   font-family: var(--font-body);
   font-size: 9.5px;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 </style>
