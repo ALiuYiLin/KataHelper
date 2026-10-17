@@ -80,3 +80,82 @@ Copy-Item "$snap\input.ini" "$cfg\input.ini" -Force
 - 应用时**不要在游戏进行中**（下次进游戏才生效）
 - 应用后**不要立刻登出**，否则客户端可能用服务端旧设置覆盖回来
 - 国服 WeGame 侧有 `pallas_*.ini` 之类的额外注入，实测若发现画质被重置，我会记录到方案里
+
+---
+
+# 实验结果（2026-10-17 21:25，已换号 犀利哥#56399 实测）
+
+## 一、换号确实覆盖了全部三个文件
+
+| 文件 | 快照（夏福涛） | 换号后（犀利哥） | 变化 |
+| --- | --- | --- | --- |
+| `game.cfg` | 5,579 B | 5,589 B | **14 处设置不同** |
+| `input.ini` | 7,741 B | 7,489 B | 空绑定写法从 `null`/`<Unbound>` 变成 `[ ]` |
+| `PersistedSettings.json` | 59,743 B | 67,579 B | 客户端从新号服务端拉取后重写 |
+
+`game.cfg` 的 14 处差异（正是换号丢的东西）：
+
+```
+[General] Width/Height        2560×1440 → 1920×1080
+[General] CursorScale         0.72 → 1.04
+[General] ThemeMusic          1 → 0
+[HUD]     GlobalScale         0.47 → 1.00
+[HUD]     ShowSummonerNames   1 → 2
+[HUD]     ShowTimestamps      1 → 0
+[HUD]     ShowAllChannelChat  0 → 1
+[HUD]     NumericCooldownFormat 2 → 1
+[Volume]  MasterVolume        0.39 → 1.00
+[Volume]  MusicVolume         0.75 → 0.40
+[Volume]  AnnouncerVolume     0.50 → 0.75
+（另有 3 处纯格式：1 vs 1.0000）
+```
+
+## 二、纯文件替换不够（关键结论）
+
+1. 覆盖 `game.cfg` + `input.ini` 后，`POST /save` **没有**立刻改回文件（哈希仍等于快照）。
+2. 但接着用 LCU 改了内存态里的几个键 → 客户端 save 时**用内存态重写了 `game.cfg`**，
+   把文件替换里「LCU 未覆盖」的键改了回去：
+   - `ShowAllChannelChat` 0 → **1**（被改回）
+   - `NumericCooldownFormat` 2 → **1**（被改回）
+3. 结论：**客户端内存是权威**。只替换文件，下一次客户端写盘就会把「它内存里没有的键」冲掉。
+
+## 三、LCU PATCH 能写「响应里没有」的键和分区（推翻之前的判断）
+
+`GET /lol-game-settings/v1/game-settings` 只返回 7 个分区，但 **PATCH 接受任意分区/键**：
+
+| 测试 | 结果 |
+| --- | --- |
+| PATCH 未暴露的 HUD 键（`ShowAllChannelChat` / `NumericCooldownFormat`） | 200，**回显正确 + 落盘到 game.cfg** |
+| PATCH 完全没出现过的分区 `Replay` | 7/7 键生效 |
+| `ItemShop` | 7/7 键生效 |
+| `Accessibility` | 4/4 键生效 |
+| `ColorPalette` / `TFTHUD` | 1/1 键生效 |
+| `Chat` / `TFTChat` | 全部生效（初次比对误报是正则匹配到同名键） |
+| PATCH `input-settings` 全量 221 键 | **220/221 生效** |
+
+唯一被拒的：`GameEvents.evtPushToTalk`（`[x]`），PATCH 后回到 `<Unbound>`；`evtPushToTalkTeam`（`[0]`）也回了 `null`。
+
+## 四、最终还原结果（实测）
+
+| 项 | 结果 |
+| --- | --- |
+| `game.cfg` 语义比对 | **只剩 2 处纯格式差异**（`1` vs `1.0000`）→ 内容 100% 一致 |
+| `input.ini` 语义比对 | 221 键里 **220 一致**，差 `evtPushToTalk`（PATCH 被拒） |
+| 客户端内存态（LCU） | 已是快照值：`MasterVolume 0.39` / `GlobalScale 0.47` / `CursorScale 0.72` / `ShowSummonerNames 1` / `ShowTimestamps true` / `ThemeMusic true` |
+| 服务端持久化 | `PersistedSettings.json` 已写入 `0.39` / `0.47` / `0.72` → 新号从此记住 |
+
+## 五、修正后的方案（比文件替换更简单）
+
+```
+快照：解析 game.cfg + input.ini 成「分区 → 键值」（14 + 6 个分区）
+     可选再存 LCU GET 的两份 JSON 作为「客户端 schema 视图」
+应用：PATCH /lol-game-settings/v1/game-settings   ← 全部分区键值
+      PATCH /lol-game-settings/v1/input-settings  ← 全部按键
+      POST  /lol-game-settings/v1/save            ← 落盘 + 同步到该账号服务端
+兜底：PATCH 被拒的个别键（如 push-to-talk）→ 可选写文件 + 提示重启客户端
+```
+
+好处：**不碰文件**、客户端内存/服务端/文件三者自动一致、可逆（应用前先快照）。
+
+坑：`game-settings` 的 PATCH 是**合并**语义，所以「快照里有、当前没有」的键不会自动清空 ——
+如果用户中途删过某个键，需要显式写空值；对比差异时按「键值对」比较即可。
