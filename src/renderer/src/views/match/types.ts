@@ -168,6 +168,22 @@ export interface GoldCurvePoint {
   diff: number
 }
 
+/**
+ * 时间线的 5 种数据类型（设计稿 `gSxRz` 的 Side「数据类型」）。
+ * 前 3 种 LCU 的每分钟帧就有；后 2 种只有 SGP 的 `damageStats` 有。
+ */
+export type MetricKey = 'gold' | 'cs' | 'xp' | 'damageDealt' | 'damageTaken'
+
+/** 某一种数据类型在某一分钟的双方数值（团队合计） */
+export interface MetricPoint {
+  minute: number
+  blue: number
+  red: number
+  diff: number
+}
+
+export type MetricCurves = Record<MetricKey, MetricPoint[]>
+
 export interface DamagePart {
   label: string
   percent: number

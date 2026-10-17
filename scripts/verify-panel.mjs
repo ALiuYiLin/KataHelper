@@ -53,8 +53,14 @@ async function main() {
   }
 
   await send('Runtime.enable')
+  await send('Page.enable')
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-  await sleep(1500)
+
+  // 先整页重载：HMR 在多轮改动后经常会留下坏模块，重载才能测到真实状态
+  await send('Page.reload', { ignoreCache: true })
+  await sleep(4500)
+  // 重载前的旧报错与本次无关，清掉
+  logs.length = 0
 
   // 1) 发现战绩行的 class
   const classNames = await evaluate(`
@@ -146,6 +152,63 @@ async function main() {
     `)
     console.log(`[tab:${label}]`, switched, JSON.stringify(body))
   }
+
+  // 4.5) 时间线的图表与数据类型切换（金币 → 已造成英雄伤害会触发 SGP）
+  await evaluate(`
+    (() => {
+      const btn = [...document.querySelectorAll('.detail__bar .segmented__item')]
+        .find((e) => e.textContent.trim() === '时间线')
+      if (btn) btn.click()
+    })()
+  `)
+  await sleep(1200)
+  const timeline = await evaluate(`
+    (() => {
+      const pane = document.querySelector('.detail .pane')
+      if (!pane) return { found: false }
+      const lines = [...pane.querySelectorAll('.chart__svg .line')]
+      return {
+        found: true,
+        title: pane.querySelector('.chart__title')?.textContent?.trim() ?? '',
+        legends: [...pane.querySelectorAll('.chart__legend')].map((e) => e.textContent.trim()),
+        diff: pane.querySelector('.chart__diff')?.textContent?.trim() ?? '',
+        lineCount: lines.length,
+        linePointCount: (lines[0]?.getAttribute('d') ?? '').split('L').length,
+        areaCount: pane.querySelectorAll('.chart__svg .area').length,
+        ticks: [...pane.querySelectorAll('.chart__axis .tnum')].map((e) => e.textContent.trim()),
+        sideRows: [...pane.querySelectorAll('.side__row')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim()),
+        activeMetric: pane.querySelector('.side__row--active .side__text')?.textContent?.trim() ?? '',
+        sgpTags: pane.querySelectorAll('.side__tag').length
+      }
+    })()
+  `)
+  console.log('[tab:时间线]', JSON.stringify(timeline, null, 2))
+
+  // 切到「已造成英雄伤害」→ 应该触发 need-sgp，拉完就有曲线
+  await evaluate(`
+    (() => {
+      const row = [...document.querySelectorAll('.detail .side__row')]
+        .find((e) => e.innerText.includes('已造成英雄伤害'))
+      if (row) row.click()
+    })()
+  `)
+  await sleep(4000)
+  const damage = await evaluate(`
+    (() => {
+      const pane = document.querySelector('.detail .pane')
+      if (!pane) return { found: false }
+      const lines = [...pane.querySelectorAll('.chart__svg .line')]
+      return {
+        found: true,
+        title: pane.querySelector('.chart__title')?.textContent?.trim() ?? '',
+        diff: pane.querySelector('.chart__diff')?.textContent?.trim() ?? '',
+        lineCount: lines.length,
+        linePointCount: (lines[0]?.getAttribute('d') ?? '').split('L').length,
+        sgpTags: pane.querySelectorAll('.side__tag').length
+      }
+    })()
+  `)
+  console.log('[时间线·伤害]', JSON.stringify(damage, null, 2))
 
   // 5) 构建 tab：SGP 按需加载 → 玩家切换 / 技能格 / 购买时间
   await evaluate(`

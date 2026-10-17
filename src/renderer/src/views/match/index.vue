@@ -53,7 +53,6 @@ const {
   myPerformance,
   teamCompare,
   objectiveEvents,
-  eventRows,
   eventCount,
   laneRows,
   buildRows,
@@ -63,7 +62,10 @@ const {
   replayMessage,
   replayTone,
   playReplay,
-  reload
+  reload,
+  metricCurves,
+  sgpReady,
+  loadSgp
 } = useMatchDetail(gameId)
 
 const activeTab = ref<TabKey>('overview')
@@ -212,11 +214,12 @@ function back(): void {
 
       <TimelineTab
         v-else
-        :gold-curve="goldCurve"
-        :all-events="eventRows"
-        :event-count="eventCount"
+        :metric-curves="metricCurves"
         :has-timeline="hasTimeline"
-        @reload="reload" />
+        :event-count="eventCount"
+        :damage-ready="sgpReady"
+        @reload="reload"
+        @need-sgp="loadSgp" />
     </template>
   </div>
 </template>

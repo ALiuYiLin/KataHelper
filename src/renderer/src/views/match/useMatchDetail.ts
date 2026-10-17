@@ -46,6 +46,8 @@ import type {
   GoldCurvePoint,
   LaneRow,
   LaneSide,
+  MetricCurves,
+  MetricPoint,
   MyPerformance,
   ReplayConfiguration,
   ReplayMetadata,
@@ -839,6 +841,8 @@ export function useMatchDetail(gameId: Ref<number>) {
   const sgpDetail = ref<SgpGameDetails | null>(null)
   const sgpLoading = ref(false)
   const sgpError = ref('')
+  /** 拉到没有（构建 tab / 时间线的伤害曲线都看这个） */
+  const sgpReady = computed(() => Boolean(sgpDetail.value))
 
   async function loadSgp(): Promise<void> {
     if (sgpDetail.value || sgpLoading.value) return
@@ -961,6 +965,78 @@ export function useMatchDetail(gameId: Ref<number>) {
       map.set(participant.participantId, steps)
     }
     return map
+  })
+
+  /* ------------------------------------------------- 时间线的 5 种数据类型 */
+  /*
+   * 设计稿 `gSxRz` 的右侧「数据类型」：金币 / 补刀 / 经验 / 已造成英雄伤害 / 已承受伤害。
+   * 前三种来自 LCU `game-timelines` 的每分钟帧；后两种**只有 SGP 的 `damageStats` 有**
+   * （LCU 的帧里根本没有伤害字段），所以 SGP 没拉到之前这两条是空数组。
+   */
+
+  const metricCurves = computed<MetricCurves>(() => {
+    const result: MetricCurves = {
+      gold: [],
+      cs: [],
+      xp: [],
+      damageDealt: [],
+      damageTaken: []
+    }
+
+    const teamOf = new Map<number, number>()
+    for (const participant of participants.value) {
+      teamOf.set(participant.participantId, participant.teamId)
+    }
+    const indexOf = (participantId: number): number =>
+      teamOf.get(participantId) === TEAM_BLUE ? 0 : 1
+
+    const push = (target: MetricPoint[], minute: number, sums: number[]): void => {
+      target.push({
+        minute,
+        blue: Math.round(sums[0]),
+        red: Math.round(sums[1]),
+        diff: Math.round(sums[0] - sums[1])
+      })
+    }
+
+    // 1) LCU 帧：金币 / 补刀 / 经验
+    for (const frame of timeline.value?.frames ?? []) {
+      const gold = [0, 0]
+      const cs = [0, 0]
+      const xp = [0, 0]
+      for (const key of Object.keys(frame.participantFrames ?? {})) {
+        const snapshot = frame.participantFrames[key]
+        if (!snapshot) continue
+        const index = indexOf(snapshot.participantId)
+        gold[index] += snapshot.totalGold ?? 0
+        cs[index] += (snapshot.minionsKilled ?? 0) + (snapshot.jungleMinionsKilled ?? 0)
+        xp[index] += snapshot.xp ?? 0
+      }
+      const minute = Math.round((frame.timestamp ?? 0) / 60000)
+      push(result.gold, minute, gold)
+      push(result.cs, minute, cs)
+      push(result.xp, minute, xp)
+    }
+
+    // 2) SGP 帧：每分钟伤害（累计值，所以曲线是单调上升的）
+    for (const frame of sgpDetail.value?.json?.frames ?? []) {
+      const dealt = [0, 0]
+      const taken = [0, 0]
+      for (const [key, value] of Object.entries(frame.participantFrames ?? {})) {
+        const participantId = Number(key)
+        if (!participantId) continue
+        const stats = (value as { damageStats?: Record<string, number> })?.damageStats
+        if (!stats) continue
+        const index = indexOf(participantId)
+        dealt[index] += stats.totalDamageDoneToChampions ?? 0
+        taken[index] += stats.totalDamageTaken ?? 0
+      }
+      const minute = Math.round((frame.timestamp ?? 0) / 60000)
+      push(result.damageDealt, minute, dealt)
+      push(result.damageTaken, minute, taken)
+    }
+
+    return result
   })
 
   /* ------------------------------------------------------- 出装顺序（真 + mock 时间） */
@@ -1215,10 +1291,14 @@ export function useMatchDetail(gameId: Ref<number>) {
     /** 构建 tab：SGP 详情（按需加载）+ 加点顺序 + 出装顺序 */
     sgpLoading,
     sgpError,
+    /** SGP 详情是否已就绪（时间线的伤害两项依赖它） */
+    sgpReady,
     loadSgp,
     skillOrders,
     skillMaxOrder,
     buildSteps,
+    /** 时间线 tab 的 5 种数据类型（伤害两种要 SGP） */
+    metricCurves,
     eventRows,
     objectiveEvents,
     eventCount,

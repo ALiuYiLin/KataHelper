@@ -54,7 +54,6 @@ const {
   error,
   header,
   teams,
-  goldCurve,
   hasTimeline,
   eventRows,
   eventCount,
@@ -64,10 +63,12 @@ const {
   reload,
   sgpLoading,
   sgpError,
+  sgpReady,
   loadSgp,
   skillOrders,
   skillMaxOrder,
-  buildSteps
+  buildSteps,
+  metricCurves
 } = detail
 
 /** 构建 tab 的玩家列表（双方 10 人，蓝方在前） */
@@ -262,11 +263,12 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
     <!-- 时间线 -->
     <div v-else-if="activeTab === 'timeline'" class="pane">
       <TimelineTab
-        :gold-curve="goldCurve"
-        :all-events="eventRows"
-        :event-count="eventCount"
+        :metric-curves="metricCurves"
         :has-timeline="hasTimeline"
-        @reload="reload" />
+        :event-count="eventCount"
+        :damage-ready="sgpReady"
+        @reload="reload"
+        @need-sgp="loadSgp" />
     </div>
 
     <!-- 构建 -->
