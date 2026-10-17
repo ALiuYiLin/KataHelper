@@ -9,6 +9,17 @@ import type {
   StatsSort
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
+import type { AppSettings, Density } from '../main/utils/appSettings'
+
+/** 系统集成设置的主进程真实状态 */
+export interface AppSettingsState {
+  settings: AppSettings
+  trayActive: boolean
+  launchAtLoginSupported: boolean
+  windowEffectSupported: boolean
+}
+
+export type { AppSettings, Density }
 
 /** 悬浮小窗的状态：是否显示、是否置顶 */
 export interface OverlayState {
@@ -29,6 +40,10 @@ const api = {
   overlaySetPin: (pinned: boolean): Promise<OverlayState> =>
     ipcRenderer.invoke('overlay:setPin', pinned),
   overlayState: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:state'),
+  /* ---- 系统集成设置（设置页的开关） ---- */
+  appSettingsGet: (): Promise<AppSettingsState> => ipcRenderer.invoke('app:settings:get'),
+  appSettingsSet: (patch: Partial<AppSettings>): Promise<AppSettingsState> =>
+    ipcRenderer.invoke('app:settings:set', patch),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
   requestRaw: (
     config: AxiosRequestConfig

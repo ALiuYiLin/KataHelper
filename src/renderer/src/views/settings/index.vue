@@ -57,34 +57,57 @@ const { choice: theme, setTheme, options: THEME_OPTIONS } = useTheme()
 const accent = ref<'blade' | 'blade-strong' | 'win' | 'loss' | 'gold'>('blade')
 // TODO(功能): 设计稿只有「紧凑/标准/宽松」这个控件，没有给出三档各自的版式 → 未实现
 // TODO(持久化): 目前只存在内存里，重启会丢
-const density = ref<string | number>('standard')
-// TODO(功能): 亚克力模糊 / 圆角边框属于 BrowserWindow 参数，main 进程暂未暴露开关
-// TODO(持久化): 目前只存在内存里，重启会丢
-const windowEffect = ref(true)
+/*
+ * 界面密度 / 窗口效果 / 开机自启 / 托盘 / 关闭行为：**全部落到主进程**
+ * （见 src/main/utils/appSettings.ts），这里只是显示主进程返回的真实状态。
+ */
+const {
+  appSettings,
+  trayActive,
+  launchAtLoginSupported,
+  windowEffectSupported,
+  syncAppSettings,
+  patchAppSettings
+} = useSettingsStore()
+
+const density = computed<string | number>({
+  get: () => appSettings.value.density,
+  set: (value) => void patchAppSettings({ density: value as 'compact' | 'standard' | 'cozy' })
+})
+
+const windowEffect = computed<boolean>({
+  get: () => appSettings.value.windowEffect,
+  set: (value) => void patchAppSettings({ windowEffect: value })
+})
+
+const launchAtLogin = computed<boolean>({
+  get: () => appSettings.value.launchAtLogin,
+  set: (value) => void patchAppSettings({ launchAtLogin: value })
+})
+
+const minimizeToTray = computed<boolean>({
+  get: () => appSettings.value.minimizeToTray,
+  set: (value) => void patchAppSettings({ minimizeToTray: value })
+})
+
+const quitOnClose = computed<boolean>({
+  get: () => appSettings.value.quitOnClose,
+  set: (value) => void patchAppSettings({ quitOnClose: value })
+})
+
+onMounted(() => {
+  void syncAppSettings()
+})
 
 const DENSITY_OPTIONS: SegmentOption[] = [
   { label: '紧凑', value: 'compact' },
   { label: '标准', value: 'standard' },
-  { label: '宽松', value: 'relaxed' }
+  { label: '宽松', value: 'cozy' }
 ]
 
-// TODO(功能): 开机自启动需要 main 进程的 app.setLoginItemSettings，preload 暂未暴露
-// TODO(持久化): 目前只存在内存里，重启会丢
-const launchAtLogin = ref(true)
-// TODO(功能): 托盘驻留需要 Tray 实现，main 进程暂未实现
-// TODO(持久化): 目前只存在内存里，重启会丢
-const minimizeToTray = ref(true)
-// TODO(功能): 关闭即退出需要 main 进程 close 事件策略，暂未实现
-// TODO(持久化): 目前只存在内存里，重启会丢
-const quitOnClose = ref(false)
-
-// TODO(持久化): 目前只存在内存里，重启会丢
+// TODO(功能): 界面语言需要整套 i18n，项目目前只有中文，所以先保留 UI 但不假装生效
 const language = ref('zh-CN')
-const LANGUAGE_OPTIONS = [
-  { value: 'zh-CN', label: '简体中文' },
-  { value: 'zh-TW', label: '繁體中文' },
-  { value: 'en-US', label: 'English' }
-]
+const LANGUAGE_OPTIONS = [{ value: 'zh-CN', label: '简体中文' }]
 
 /** 设计稿右侧的强调色色板（颜色都走 tokens.css 的变量） */
 // TODO(功能): 只有 --blade / --blade-strong / --win / --loss / --blade-gold 五个令牌，暂不能改全局强调色
@@ -357,7 +380,13 @@ async function onStatusAction(key: string): Promise<void> {
           <div class="row row--last">
             <div class="row__text">
               <h3 class="row__title">窗口效果</h3>
-              <p class="row__desc">启用亚克力模糊与圆角边框</p>
+              <p class="row__desc">
+                {{
+                  windowEffectSupported
+                    ? '启用亚克力模糊（Win11 22H2+）'
+                    : '当前系统不支持亚克力材质'
+                }}
+              </p>
             </div>
             <span class="row__flex" />
             <button
@@ -386,7 +415,13 @@ async function onStatusAction(key: string): Promise<void> {
           <div class="row">
             <div class="row__text">
               <h3 class="row__title">开机自动启动</h3>
-              <p class="row__desc">登录系统后自动在后台运行</p>
+              <p class="row__desc">
+                {{
+                  launchAtLoginSupported
+                    ? '登录系统后自动在后台运行'
+                    : '打包安装后才生效（开发模式下不能登记登录项）'
+                }}
+              </p>
             </div>
             <span class="row__flex" />
             <button
@@ -403,7 +438,9 @@ async function onStatusAction(key: string): Promise<void> {
           <div class="row">
             <div class="row__text">
               <h3 class="row__title">最小化到系统托盘</h3>
-              <p class="row__desc">关闭窗口时保留在托盘区，随时唤出</p>
+              <p class="row__desc">
+                关闭窗口时保留在托盘区，随时唤出（{{ trayActive ? '托盘已就绪' : '托盘未启用' }}）
+              </p>
             </div>
             <span class="row__flex" />
             <button
@@ -437,7 +474,7 @@ async function onStatusAction(key: string): Promise<void> {
           <div class="row">
             <div class="row__text">
               <h3 class="row__title">界面语言</h3>
-              <p class="row__desc">切换后需重启应用生效</p>
+              <p class="row__desc">当前只支持简体中文（多语言需要整套 i18n，尚未接入）</p>
             </div>
             <span class="row__flex" />
             <label class="select">

@@ -76,7 +76,7 @@ const { hasWallpaper } = useTheme()
 .shell__content {
   flex: 1;
   min-height: 0;
-  padding: 24px;
+  padding: var(--density-page-pad, 24px);
   display: flex;
   overflow: auto;
 }

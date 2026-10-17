@@ -1,4 +1,15 @@
-import { app, shell, BrowserWindow, ipcMain, session, dialog, screen } from 'electron'
+import {
+  app,
+  shell,
+  BrowserWindow,
+  ipcMain,
+  session,
+  dialog,
+  screen,
+  Tray,
+  Menu,
+  nativeImage
+} from 'electron'
 import { join } from 'path'
 import { readdir, stat, writeFile } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -13,6 +24,14 @@ import {
 } from './stats/tencent101'
 import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
 import { sgpRequest } from './utils/sgp'
+import {
+  applyLaunchAtLogin,
+  getAppSettings,
+  loadAppSettings,
+  readLaunchAtLogin,
+  saveAppSettings,
+  type AppSettings
+} from './utils/appSettings'
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
@@ -84,6 +103,93 @@ function createOverlayWindow(): BrowserWindow {
   return overlayWindow
 }
 
+/* ------------------------------------------------ 系统集成：托盘 / 材质 / 自启 */
+/*
+ * 这几个都跟「设计稿设置页的开关」一一对应，且必须由主进程做：
+ * 托盘是进程级资源、窗口材质是 BrowserWindow 的方法、登录项是 OS 的。
+ */
+
+let mainWindowRef: BrowserWindow | null = null
+let tray: Tray | null = null
+/** 真的在退出（区分「关窗口」和「退出程序」） */
+let quitting = false
+
+/** 亚克力材质：只有 Win11 22H2+ 才有，失败就当没这个能力 */
+function applyWindowEffect(target: BrowserWindow, enabled: boolean): boolean {
+  try {
+    target.setBackgroundMaterial(enabled ? 'acrylic' : 'none')
+    return true
+  } catch {
+    return false
+  }
+}
+
+function ensureTray(): void {
+  if (tray && !tray.isDestroyed()) {
+    return
+  }
+  try {
+    // 用应用图标当托盘图标；打包后 resources/icon.png 一定在
+    const image = nativeImage.createFromPath(icon).resize({ width: 16, height: 16 })
+    tray = new Tray(image)
+    tray.setToolTip('卡特助手')
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        {
+          label: '显示主界面',
+          click: () => {
+            mainWindowRef?.show()
+            mainWindowRef?.focus()
+          }
+        },
+        { label: '悬浮小窗', click: () => createOverlayWindow() },
+        { type: 'separator' },
+        {
+          label: '退出',
+          click: () => {
+            quitting = true
+            app.quit()
+          }
+        }
+      ])
+    )
+    tray.on('click', () => {
+      mainWindowRef?.show()
+      mainWindowRef?.focus()
+    })
+  } catch {
+    tray = null
+  }
+}
+
+function destroyTray(): void {
+  if (tray && !tray.isDestroyed()) tray.destroy()
+  tray = null
+}
+
+/**
+ * 把设置落地到系统：登录项 + 托盘。
+ * 返回主进程这边的**真实**状态（不是渲染层以为的状态）。
+ */
+function applySystemSettings(settings: AppSettings): {
+  settings: AppSettings
+  trayActive: boolean
+  launchAtLoginSupported: boolean
+} {
+  const packaged = app.isPackaged
+  applyLaunchAtLogin(settings.launchAtLogin, packaged)
+  if (settings.minimizeToTray) ensureTray()
+  else destroyTray()
+  if (mainWindowRef && !mainWindowRef.isDestroyed()) {
+    applyWindowEffect(mainWindowRef, settings.windowEffect)
+  }
+  return {
+    settings: { ...settings, launchAtLogin: readLaunchAtLogin(packaged) },
+    trayActive: Boolean(tray && !tray.isDestroyed()),
+    launchAtLoginSupported: packaged
+  }
+}
+
 function createWindow(): void {
   /*
    * 窗口尺寸对齐设计稿：设计稿是 1440x900 的固定画布（侧栏 216 + 内容区 1224）。
@@ -117,6 +223,31 @@ function createWindow(): void {
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
   })
+
+  mainWindowRef = mainWindow
+
+  /*
+   * 关闭行为由设置决定（设计稿设置页的两行开关）：
+   * - 「关闭窗口时退出程序」开着 → 直接退出
+   * - 否则「最小化到系统托盘」开着 → 隐藏到托盘，进程继续跑
+   * `quitting` 用来区分「用户真的点了退出」和「只是关窗口」，避免退不掉。
+   */
+  mainWindow.on('close', (event) => {
+    if (quitting) return
+    const settings = getAppSettings()
+    if (settings.quitOnClose) return
+    if (!settings.minimizeToTray) return
+    event.preventDefault()
+    mainWindow.hide()
+    ensureTray()
+  })
+
+  mainWindow.on('closed', () => {
+    mainWindowRef = null
+  })
+
+  // 亚克力材质（Win11 22H2+）：失败不影响窗口本身
+  applyWindowEffect(mainWindow, getAppSettings().windowEffect)
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url)
@@ -243,6 +374,31 @@ app.whenReady().then(() => {
     return { open, pinned: overlayWindow?.isAlwaysOnTop() ?? false }
   })
 
+  /* --------------------------------------------- 系统集成设置（设置页的开关） */
+  /*
+   * 这些开关必须由主进程落实：登录项是 OS 的、托盘是进程级资源、
+   * 窗口材质是 BrowserWindow 的方法、关闭行为是窗口事件。
+   * 返回值一律是**主进程这边的真实状态**，界面按它显示，不信本地缓存。
+   */
+  ipcMain.handle('app:settings:get', () => {
+    const settings = getAppSettings()
+    return {
+      settings: {
+        ...settings,
+        launchAtLogin: readLaunchAtLogin(app.isPackaged)
+      },
+      trayActive: Boolean(tray && !tray.isDestroyed()),
+      launchAtLoginSupported: app.isPackaged,
+      windowEffectSupported: process.platform === 'win32'
+    }
+  })
+
+  ipcMain.handle('app:settings:set', (_event, patch: Partial<AppSettings>) => {
+    const saved = saveAppSettings(patch ?? {})
+    const applied = applySystemSettings(saved)
+    return { ...applied, windowEffectSupported: process.platform === 'win32' }
+  })
+
   // 设置页要用的真实信息：版本号 + 缓存占用 + 清缓存
   ipcMain.handle('app:version', () => app.getVersion())
 
@@ -326,6 +482,10 @@ app.whenReady().then(() => {
       getChampionStrategy(options ?? { championId: 0 })
   )
 
+  // 设置：先读盘再应用，然后建窗口（托盘/登录项要在窗口出现前就位）
+  const bootSettings = loadAppSettings()
+  applySystemSettings(bootSettings)
+
   createWindow()
 
   app.on('activate', function () {
@@ -338,6 +498,10 @@ app.whenReady().then(() => {
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
+app.on('before-quit', () => {
+  quitting = true
+})
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()

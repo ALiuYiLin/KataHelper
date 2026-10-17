@@ -9,6 +9,7 @@ import App from './App.vue'
 import OverlayPanel from './views/overlay/index.vue'
 import router from './router'
 import { initTheme } from './store/theme'
+import { initAppSettings } from './store/settings'
 
 /**
  * 悬浮小窗（设计稿 `cffUE` / `Nnhun`）和主窗口**共用这一个入口**，
@@ -27,3 +28,6 @@ app.use(createPinia())
 if (!isOverlay) app.use(router)
 
 app.mount('#app')
+
+// 系统集成设置（密度等）要等挂载后读一次主进程；失败就用默认值
+void initAppSettings()

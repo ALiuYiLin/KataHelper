@@ -294,3 +294,25 @@
 }
 
 
+
+/* ------------------------------------------------------------- 界面密度
+ * 设置页「界面密度」写入 <html data-density="compact|standard|cozy">。
+ * 组件里的间距是用 px 写死的，所以这里只给**几处最影响观感**的地方提供变量：
+ * 列表行间距、卡片内边距、页面外边距。要在更多地方生效就把对应样式换成这些变量。
+ */
+:root,
+[data-density='standard'] {
+  --density-row-gap: 8px;
+  --density-card-pad: 16px;
+  --density-page-pad: 24px;
+}
+[data-density='compact'] {
+  --density-row-gap: 4px;
+  --density-card-pad: 12px;
+  --density-page-pad: 16px;
+}
+[data-density='cozy'] {
+  --density-row-gap: 14px;
+  --density-card-pad: 22px;
+  --density-page-pad: 32px;
+}

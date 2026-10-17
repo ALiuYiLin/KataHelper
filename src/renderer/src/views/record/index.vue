@@ -1873,7 +1873,7 @@ const rankCards = computed<RankCard[]>(() => {
 .matches__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--density-row-gap, 8px);
 }
 .matches__empty,
 .rail__empty {

@@ -8,7 +8,7 @@ import type {
   StatsSort
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
-import type { OverlayState } from './index'
+import type { AppSettings, AppSettingsState, OverlayState } from './index'
 
 declare global {
   interface Window {
@@ -24,6 +24,9 @@ declare global {
       overlayMinimize: () => Promise<OverlayState>
       overlaySetPin: (pinned: boolean) => Promise<OverlayState>
       overlayState: () => Promise<OverlayState>
+      /* ---- 系统集成设置（设置页的开关） ---- */
+      appSettingsGet: () => Promise<AppSettingsState>
+      appSettingsSet: (patch: Partial<AppSettings>) => Promise<AppSettingsState>
       request: (config: AxiosRequestConfig) => Promise<any>
       requestRaw: (
         config: AxiosRequestConfig
