@@ -39,11 +39,6 @@ const routes = [
     path: '/settings',
     name: 'settings',
     component: () => import('@renderer/views/settings/index.vue')
-  },
-  {
-    path: '/match/:gameId',
-    name: 'match-detail',
-    component: () => import('@renderer/views/match/index.vue')
   }
 ]
 

@@ -663,12 +663,6 @@ async function retryLoad(): Promise<void> {
   await refresh()
 }
 
-/** 状态卡里开的对局详情页入口（展开态右上角那个「查看完整对局」按钮也走它） */
-function openMatchDetail(gameId?: number): void {
-  if (!gameId) return
-  routerPush({ name: 'match-detail', params: { gameId } })
-}
-
 /** 「← 返回我的战绩」：清掉 query（没有 puuid 就是「我的战绩」模式） */
 function backToMine(): void {
   routerPush({ path: '/record' })
@@ -1311,16 +1305,6 @@ const rankCards = computed<RankCard[]>(() => {
             <div
               v-if="visibleGames[index]?.gameId && expandedGameId === visibleGames[index].gameId"
               class="detail">
-              <div class="detail__head">
-                <span class="detail__spacer" />
-                <button
-                  class="detail__more"
-                  type="button"
-                  @click="openMatchDetail(visibleGames[index]?.gameId)">
-                  <AppIcon name="chevron-right" :size="13" />
-                  <span>查看完整对局</span>
-                </button>
-              </div>
               <MatchDetail :game-id="visibleGames[index].gameId" :my-puuid="viewerPuuid" />
             </div>
           </template>
