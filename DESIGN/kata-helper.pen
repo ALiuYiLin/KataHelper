@@ -173,99 +173,45 @@
           "y": 57.8,
           "name": "PlayerCard",
           "reusable": true,
-          "width": 377.8,
+          "width": 240,
           "fill": "$bg-panel",
           "cornerRadius": "$radius-xl2",
           "stroke": "$border",
           "strokeWidth": 1.1,
           "strokeAlignment": "inner",
-          "gap": "$space-5",
-          "padding": "$space-5",
+          "layout": "vertical",
+          "gap": 6,
+          "padding": 12,
           "alignItems": "center",
           "children": [
             {
-              "type": "frame",
-              "id": "uzS9y",
-              "name": "Avatar",
-              "clip": true,
-              "width": 44.4,
-              "height": 44.4,
-              "fill": "#2E3B57",
-              "cornerRadius": "$radius-lg2",
-              "justifyContent": "center",
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "Y3Fed",
-                  "name": "Initial",
-                  "fill": "#FFFFFF",
-                  "content": "李",
-                  "fontFamily": "$font-cn",
-                  "fontSize": "$fs-xl",
-                  "fontWeight": "bold"
-                }
-              ]
+              "id": "Eqj4y",
+              "type": "ref",
+              "ref": "wHOf5",
+              "name": "PlayerHeader",
+              "width": "fill_container"
             },
             {
-              "type": "frame",
-              "id": "rrM1R",
-              "name": "Info",
+              "id": "TX5ro",
+              "type": "ref",
+              "ref": "y6KgTM",
+              "name": "StatGrid",
+              "width": "fill_container"
+            },
+            {
+              "id": "wJ9uz",
+              "type": "ref",
+              "ref": "Ikjgl",
+              "name": "TagStrip",
+              "width": "fill_container"
+            },
+            {
+              "id": "WHaXS",
+              "type": "ref",
+              "ref": "hs7fm",
+              "name": "HistoryList",
               "width": "fill_container",
-              "layout": "vertical",
-              "gap": "$space-1",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "RkwjM",
-                  "name": "Name",
-                  "fill": "$text-primary",
-                  "content": "Hide on bush",
-                  "fontFamily": "$font-body",
-                  "fontSize": "$fs-lg",
-                  "fontWeight": "semibold"
-                },
-                {
-                  "type": "text",
-                  "id": "omSJ9",
-                  "name": "Rank",
-                  "fill": "$text-secondary",
-                  "content": "钻石 II · 47 LP",
-                  "fontFamily": "$font-cn",
-                  "fontSize": "$fs-base",
-                  "fontWeight": "normal"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "d2U3Fu",
-              "name": "Tags",
-              "layout": "vertical",
-              "gap": "$space-1",
-              "alignItems": "end",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "L536N",
-                  "name": "WinRate",
-                  "fill": "$win",
-                  "content": "62% 胜率",
-                  "fontFamily": "$font-cn",
-                  "fontSize": "$fs-base",
-                  "fontWeight": "semibold"
-                },
-                {
-                  "type": "text",
-                  "id": "T4ATzG",
-                  "name": "Recent",
-                  "fill": "$text-muted",
-                  "content": "近5场 4胜1负",
-                  "fontFamily": "$font-cn",
-                  "fontSize": "$fs-sm",
-                  "fontWeight": "normal"
-                }
-              ]
+              "height": 200
             }
           ]
         },
