@@ -475,12 +475,32 @@ export function useChampSelect(): ChampSelectState {
      * 2) 队伍成色（胜率队绿 / 败率队红 / 均势队中性）
      * 徽标是**实底色块 + 深色字**，所以这里只给颜色，文字色由组件统一。
      */
-    const partySize = players.filter((player) => player.party).length
+    /*
+     * 阈值照 Akari（设计稿 TAGS·Section 三 也写了同一套）：
+     * - `{n} 黑`：预组队人数 ≥ 2
+     * - 胜率队：预组队人数 ≥ 3、每人 ≥ 13 场、胜率 ≥ 90%
+     * - 败率队：预组队人数 ≥ 2、胜率 ≤ 25%
+     * 都不满足就不出徽标（不再有我自己造的「均势队」）。
+     */
+    const partyMembers = players.filter((player) => player.party)
+    const partySize = partyMembers.length
+    const partyWithData = partyMembers.filter((player) => (player.summary?.games ?? 0) > 0)
+    const partyWinRate = partyWithData.length
+      ? Math.round(
+          partyWithData.reduce((sum, player) => sum + (player.summary?.winRate ?? 0), 0) /
+            partyWithData.length
+        )
+      : 0
+    const partySamplesEnough =
+      partyWithData.length >= 3 &&
+      partyWithData.every((player) => (player.summary?.games ?? 0) >= 13)
+
     const tags: { text: string; color: string; soft?: boolean }[] = []
-    if (partySize >= 2) tags.push({ text: `${partySize} 黑`, color: 'var(--party-1-solid)' })
-    if (winRate >= 55) tags.push({ text: '胜率队', color: '#3fa76e' })
-    else if (winRate <= 45) tags.push({ text: '败率队', color: '#e05568' })
-    else tags.push({ text: '均势队', color: 'var(--bg-hover)', soft: true })
+    if (partySize >= 2) tags.push({ text: `${partySize} 黑`, color: '#e8a93c' })
+    if (partySamplesEnough && partyWinRate >= 90) tags.push({ text: '胜率队', color: '#35c08a' })
+    else if (partyMembers.length >= 2 && partyWinRate > 0 && partyWinRate <= 25) {
+      tags.push({ text: '败率队', color: '#e05568' })
+    }
 
     return { avgWinRate: `${winRate}%`, avgKda: kda.toFixed(2), tags }
   }

@@ -21,6 +21,7 @@ import { getQueue } from '@renderer/constant'
 import { useChampionStore } from '@renderer/store/champion'
 import { getChampionIconUrl } from '@renderer/utils'
 import type { RecentMatch } from './playerSummary'
+import { buildPlayerTags, softTagStyle, splitTags, type PlayerTag } from './playerTags'
 import type { PlayerView, TeamView } from './types'
 
 const props = defineProps<{
@@ -73,15 +74,15 @@ function akariText(player: PlayerView): string {
   return player.summary ? String(player.summary.akariPercent) : '—'
 }
 
-/** CTags：自己 / 小队 / 连胜连败 / Akari */
-function tags(player: PlayerView): string[] {
-  const list: string[] = []
-  if (player.me) list.push('自己')
-  if (player.party) list.push(`小队 ${player.party.id}`)
-  const streak = player.summary?.streak ?? 0
-  if (streak !== 0) list.push(`${Math.abs(streak)} 连${streak > 0 ? '胜' : '败'}`)
-  if (player.summary) list.push(`Akari ${player.summary.akariPercent}`)
-  return list
+/** CTags：按「标签系统 · TAGS」设计稿生成（排序 + 软样式 + 4 个上限） */
+function tagsOf(player: PlayerView): { visible: PlayerTag[]; overflow: number } {
+  return splitTags(buildPlayerTags(player))
+}
+
+function allTagText(player: PlayerView): string {
+  return buildPlayerTags(player)
+    .map((tag) => tag.text)
+    .join(' · ')
 }
 
 /** CMatchHistory：最近 3 局明细 */
@@ -224,9 +225,22 @@ async function copyName(player: PlayerView): Promise<void> {
           </span>
         </div>
 
-        <!-- CTags -->
+        <!-- CTags（标签系统 · TAGS 设计稿：软标签 + 最多 4 个 + 溢出折叠） -->
         <div class="card__tags">
-          <span v-for="tag in tags(player)" :key="tag" class="ptag">{{ tag }}</span>
+          <span
+            v-for="tag in tagsOf(player).visible"
+            :key="tag.id"
+            class="ptag"
+            :style="softTagStyle(tag.color)"
+            :title="tag.text">
+            {{ tag.text }}
+          </span>
+          <span
+            v-if="tagsOf(player).overflow > 0"
+            class="ptag ptag--more"
+            :title="allTagText(player)">
+            +{{ tagsOf(player).overflow }}
+          </span>
         </div>
 
         <!-- CMatchHistory（设计稿新版：占满剩余高度，20 局可滚动 + 3px 滚动条） -->
@@ -337,8 +351,12 @@ async function copyName(player: PlayerView): Promise<void> {
   color: var(--text-primary);
 }
 /* 设计稿：徽标是实底色块 + 深色字（#0A0D13） */
+/* 硬标签：实色底 + #0A0D13 文字（只给队伍 Head 用） */
 .team__badge {
-  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
   border-radius: 6px;
   font-family: var(--font-cn);
   font-size: 10px;
@@ -515,21 +533,39 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 
 /* CTags */
+/*
+ * 标签行：设计稿规范是「一行最多 4 个，余量不足时整块换行、不截断文字」，
+ * 所以这里允许换成两行（22 → 最多 44），历史区是 flex:1 会自动让位。
+ */
 .card__tags {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
-  height: 22px;
+  min-height: 22px;
+  max-height: 44px;
   overflow: hidden;
 }
+/* 软标签：底色 14% / 1px 描边 30% / 文字提亮（样式值由 softTagStyle() 给） */
 .ptag {
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
   font-family: var(--font-cn);
-  font-size: 9px;
-  color: var(--text-secondary);
+  font-size: 9.5px;
+  font-weight: 600;
   white-space: nowrap;
+}
+/* 溢出折叠：中性底 */
+.ptag--more {
+  background: #ffffff12;
+  border-color: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: default;
 }
 
 /* CMatchHistory：3 行 × 28 */
