@@ -64,6 +64,10 @@ if (args[0] === '--node') {
       console.log(`${pad}"${node.content.trim().replace(/\n/g, ' / ')}"`)
       return
     }
+    if (node.icon) {
+      console.log(`${pad}icon:${node.icon}${node.width ? ` ${node.width}×${node.height}` : ''}`)
+      return
+    }
     const leaf = !(node.children && node.children.length)
     if (leaf) return
     const size = node.width !== undefined ? ` ${node.width}×${node.height}` : ''
