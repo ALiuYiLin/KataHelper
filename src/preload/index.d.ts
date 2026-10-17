@@ -38,6 +38,8 @@ declare global {
         enabled: boolean
       ) => Promise<{ settings: AutomationSettings }>
       automationLogs: () => Promise<AutomationLogEntry[]>
+      /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
+      devFlags: () => Promise<{ preview: boolean }>
       automationClearLogs: () => Promise<{ logs: AutomationLogEntry[] }>
       automationExport: () => Promise<{ path: string; value: AutomationSettings }>
       automationImport: () => Promise<{ ok: boolean; settings: AutomationSettings; error?: string }>

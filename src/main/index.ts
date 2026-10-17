@@ -462,6 +462,12 @@ app.whenReady().then(() => {
   ipcMain.handle('automation:logs', () => readLogs(20))
 
   /** 导出/导入规则配置（固定写到 userData/automation-export.json，不走原生对话框） */
+  /**
+   * DEV 调试开关（只读环境变量，不改任何行为）：KATA_DEV_PREVIEW=1 时
+   * 战绩列表会出现「用这局数据看对局助手」，对局助手页会用一个真实对局造出选人会话。
+   */
+  ipcMain.handle('dev:flags', () => ({ preview: process.env.KATA_DEV_PREVIEW === '1' }))
+
   ipcMain.handle('automation:export', () => exportAutomation())
   ipcMain.handle('automation:import', () => {
     const result = importAutomation()

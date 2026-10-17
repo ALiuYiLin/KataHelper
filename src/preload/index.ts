@@ -64,6 +64,8 @@ const api = {
   ): Promise<{ settings: AutomationSettings }> =>
     ipcRenderer.invoke('automation:toggleRule', rule, enabled),
   automationLogs: (): Promise<AutomationLogEntry[]> => ipcRenderer.invoke('automation:logs'),
+  /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
+  devFlags: (): Promise<{ preview: boolean }> => ipcRenderer.invoke('dev:flags'),
   automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
     ipcRenderer.invoke('automation:clearLogs'),
   automationExport: (): Promise<{ path: string; value: AutomationSettings }> =>

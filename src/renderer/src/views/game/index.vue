@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import ChampionPanel from './ChampionPanel.vue'
+import type { Game } from '@renderer/types/match'
+import { useConfigStore } from '@renderer/store/config'
+import { useSummonerStore } from '@renderer/store/summoner'
 import TeamColumn from './TeamColumn.vue'
+import { devSessionFromGame } from './devSession'
 import { PHASE_STEPS } from './mock'
 import { useChampSelect } from './useChampSelect'
 
@@ -27,20 +31,50 @@ const {
   blueTeam,
   redTeam,
   banTotal,
-  myPick,
-  runeRows,
-  runeError,
-  build,
-  buildPriceText,
-  buildNote,
-  buildIcons,
-  importState,
-  canImport,
-  importRunes,
   autoAccept,
   autoAcceptMessage,
-  autoAcceptFailed
+  autoAcceptFailed,
+  useSessionPreview
 } = useChampSelect()
+
+/*
+ * DEV 预览通道（`KATA_DEV_PREVIEW=1` 时生效）：
+ * 战绩页每行会出现「用这局看对局助手」，跳过来时带 `?preview=<gameId>`；
+ * 这里把那一局的 10 个人当成「正在选人」注入，页面其余逻辑全部照真实路径跑。
+ * 生产环境（没开这个环境变量）整段是空操作。
+ */
+const route = useRoute()
+const configStore = useConfigStore()
+const summonerStore = useSummonerStore()
+const devPreviewId = ref(0)
+const devPreviewError = ref('')
+
+onMounted(async () => {
+  const flags = await window.api.devFlags().catch(() => ({ preview: false }))
+  if (!flags?.preview) return
+  const gameId = Number(route.query.preview ?? 0)
+  if (!gameId) return
+  devPreviewId.value = gameId
+  try {
+    const response = await window.api.requestRaw({
+      baseURL: `https://127.0.0.1:${configStore.appPort.value}`,
+      auth: { username: 'riot', password: configStore.remotingAuthToken.value as string },
+      url: `/lol-match-history/v1/games/${gameId}`,
+      method: 'get'
+    })
+    const game = response.data as Game | null
+    if (!game) {
+      devPreviewError.value = `拿不到对局 ${gameId}（HTTP ${response.status}）`
+      return
+    }
+    // SGP 要用平台（国服 HN1 等）才能选主机；对局记录里带 platformId，先写进 store
+    if (game.platformId) configStore.platformId.value = String(game.platformId)
+    const myPuuid = String(summonerStore.profile?.puuid ?? '')
+    await useSessionPreview(devSessionFromGame(game, myPuuid))
+  } catch (error) {
+    devPreviewError.value = (error as Error).message
+  }
+})
 
 /** 自动接受开关：只存本地状态（不落盘），打开后轮询 ready-check 并自动同意 */
 const AUTO_ACCEPT_HINT = '开启后会自动接受对局'
@@ -153,20 +187,9 @@ const metricTone: Record<string, string> = {
         </div>
       </section>
 
-      <!-- TeamsRow：蓝色方 → 我的选择 → 红色方 -->
+      <!-- TeamsRow：蓝色方 ｜ 红色方（设计稿 FdsFG 就两列；符文/出装在小窗里） -->
       <section class="teams">
         <TeamColumn :team="blueTeam" :ban-total="banTotal" />
-        <ChampionPanel
-          :pick="myPick"
-          :runes="runeRows"
-          :rune-error="runeError"
-          :build="build"
-          :build-price-text="buildPriceText"
-          :build-note="buildNote"
-          :build-icons="buildIcons"
-          :import-state="importState"
-          :can-import="canImport"
-          @import="importRunes" />
         <TeamColumn :team="redTeam" :ban-total="banTotal" />
       </section>
 
@@ -478,8 +501,23 @@ const metricTone: Record<string, string> = {
 .teams {
   flex: 1;
   min-height: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* 一列 5 张卡放不进可视高度，所以两列各自滚动（设计稿这屏也是这么处理的） */
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
+}
+.teams > :deep(.team) {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.teams > :deep(.team)::-webkit-scrollbar {
+  width: 4px;
+}
+.teams > :deep(.team)::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: var(--border-strong);
 }
 
 /* ---------- BottomRow ---------- */

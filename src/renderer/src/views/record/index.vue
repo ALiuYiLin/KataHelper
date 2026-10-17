@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
@@ -351,6 +352,25 @@ const viewedInitial = computed(() => viewedName.value.slice(0, 1))
 const viewedAvatarUrl = computed(() =>
   viewingOther.value ? getProfileIconUrl(otherProfile.value?.profileIconId) : myAvatarUrl.value
 )
+
+/* --------------------------------------------------------------- DEV 预览通道 */
+/*
+ * `KATA_DEV_PREVIEW=1` 时，每条对局右侧会出现「看对局助手」：
+ * 跳到 `/game?preview=<gameId>`，对局助手页会把这一局的 10 个人当成「正在选人」渲染。
+ * 没开这个环境变量时按钮根本不出现。
+ */
+const devPreview = ref(false)
+const router = useRouter()
+
+onMounted(async () => {
+  const flags = await window.api.devFlags().catch(() => ({ preview: false }))
+  devPreview.value = Boolean(flags?.preview)
+})
+
+function openGamePreview(gameId?: number): void {
+  if (!gameId) return
+  void router.push({ path: '/game', query: { preview: String(gameId) } })
+}
 
 /* -------------------------------------------------- 分页（设计稿 MatchHeader 的 PageSize / Pager） */
 /*
@@ -1537,10 +1557,22 @@ const rankCards = computed<RankCard[]>(() => {
         <!-- 出状态卡时列表让位（否则「未连接」下面还挂着上次缓存的对局，自相矛盾） -->
         <div v-if="!recordState" class="matches__list">
           <template v-for="(row, index) in visibleRows" :key="index">
-            <MatchRow
-              :match="row"
-              :expanded="expandedGameId === visibleGames[index]?.gameId"
-              @click="toggleDetail(visibleGames[index]?.gameId)" />
+            <div class="row-wrap">
+              <MatchRow
+                :match="row"
+                :expanded="expandedGameId === visibleGames[index]?.gameId"
+                @click="toggleDetail(visibleGames[index]?.gameId)" />
+              <!-- DEV：用这一局的数据看对局助手（KATA_DEV_PREVIEW=1 时才出现） -->
+              <button
+                v-if="devPreview"
+                class="row-dev"
+                type="button"
+                title="DEV：把这一局的 10 个人当成「正在选人」喂给对局助手页"
+                @click.stop="openGamePreview(visibleGames[index]?.gameId)">
+                <AppIcon name="swords" :size="11" />
+                <span>看对局助手</span>
+              </button>
+            </div>
             <div
               v-if="visibleGames[index]?.gameId && expandedGameId === visibleGames[index].gameId"
               class="detail">
@@ -1908,6 +1940,34 @@ const rankCards = computed<RankCard[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* DEV 预览按钮（KATA_DEV_PREVIEW=1 才出现） */
+.row-wrap {
+  position: relative;
+}
+.row-dev {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px dashed var(--blade);
+  background: #000000a6;
+  color: var(--blade-strong);
+  font-family: var(--font-cn);
+  font-size: 10px;
+  cursor: pointer;
+  z-index: 5;
+}
+.row-dev:hover {
+  background: var(--blade);
+  color: #fff;
 }
 
 /* 筛选（设计稿 MatchHeader 的 FilterBtn） */

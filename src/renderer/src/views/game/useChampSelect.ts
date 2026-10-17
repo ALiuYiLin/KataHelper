@@ -150,6 +150,8 @@ interface ChampionEntry {
  * - 推荐出装：`getCurrentSummonerMatches` 近 20 局里该英雄的 item0..item5 统计 + `getLcuItems()` 金币
  */
 export interface ChampSelectState {
+  /** DEV 预览：注入/清除一个「假的选人会话」（只在 KATA_DEV_PREVIEW=1 时被调用） */
+  useSessionPreview: (injected: ChampSelectSession | null) => Promise<void>
   status: Ref<PageStatus>
   phaseChip: Ref<string>
   timerText: Ref<string>
@@ -435,6 +437,10 @@ export function useChampSelect(): ChampSelectState {
         me: isMe,
         // 自己的段位优先用 summoner store（未定级时仍然用批量段位的真实结果）
         rank: (isMe && summoner.solo ? summoner.soloLabel : '') || realtimeRank || '未定级',
+        // 灵活组排段位（设计稿玩家卡第二行；批量段位没给就是「未定级」）
+        flexRank: flexText.value[summonerId] ?? '',
+        // 近期表现（胜率/KDA/Akari/英雄池/近 5 局）：来自这个人最近 20 局的 SGP 汇总
+        summary: puuid ? summaries.value[puuid] : undefined,
         // 胜率只有自己能算（summoner store 的单双排数据）
         winRate: isMe && summoner.solo ? `胜率 ${summoner.soloWinRate}%` : undefined,
         order: order[index] ?? index + 1,
@@ -1103,7 +1109,34 @@ export function useChampSelect(): ChampSelectState {
   /** 网格补拉只做一次（选人结束/新一局时复位） */
   let gridRetried = false
 
+  /**
+   * DEV 预览：外部注入一个「假的选人会话」（用真实对局造出来的，见 ./devSession.ts）。
+   * 设了之后轮询不再打 LCU，但**后续所有派生逻辑（玩家卡、阵容、预测）照原样跑** —— 这样看到的
+   * 就是真实页面 + 真实数据，只有「正在选人」这个上下文是造的。
+   */
+  const sessionOverride = ref<ChampSelectSession | null>(null)
+
+  async function applySession(current: ChampSelectSession): Promise<void> {
+    session.value = current
+    status.value = 'active'
+    if (!gridRetried && !Object.keys(grid.value).length) {
+      gridRetried = true
+      void loadStatic()
+    }
+    await ensureEnrichment(current)
+  }
+
+  /** 注入预览会话；传 null 恢复真实轮询 */
+  async function useSessionPreview(injected: ChampSelectSession | null): Promise<void> {
+    sessionOverride.value = injected
+    if (injected) await applySession(injected)
+  }
+
   async function pollSession(): Promise<void> {
+    if (sessionOverride.value) {
+      await applySession(sessionOverride.value)
+      return
+    }
     const response = await getChampSelectSession()
     // status 0 = 请求本身失败（客户端没起来 / 连接断了）
     if (response.status === 0) {
@@ -1220,6 +1253,8 @@ export function useChampSelect(): ChampSelectState {
   })
 
   return {
+    // DEV 预览（用真实对局造一个选人会话，看真实页面）
+    useSessionPreview,
     // 页面状态
     status,
     phaseChip,
