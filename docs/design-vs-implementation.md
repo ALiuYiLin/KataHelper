@@ -1,10 +1,16 @@
-# 设计稿 vs 实现：差距与实施计划
+# 设计稿 vs 实现：逐屏状态与已知差异
 
 对照对象：`DESIGN/kata-helper.pen`（**33 个顶层节点 / 32 屏**，2026-10-16 工作区版本）
 与本项目 `src/renderer/src/views/**` 的当前实现。
 
+**当前状态：设计稿 32 屏里，30 屏已实现并对齐；2 屏是「示意/开发参照」不单独实现**
+（`ScWKM` 小窗悬浮示意 = 用真实小窗覆盖客户端的效果图；`Hx1Fl` 详尽全部展开长页 = 把 5 个 tab 摊平放一页的开发参照）。
+下面第 7 节是切片记录，第 9 节是已知差异与欠账。
+
 - 设计稿结构自查工具：[`DESIGN/pen-survey.cjs`](../DESIGN/pen-survey.cjs)
   （`node DESIGN/pen-survey.cjs` 列所有屏；`--content N` 看模块骨架；`--node 名字 N` 看某个组件的结构+文案）
+- 真实渲染回归：`scripts/verify-panel.mjs`（对局 5 tab）、`verify-overlay.mjs`（悬浮小窗）、
+  `verify-collect.mjs`（采集模式）、`verify-themes.mjs`（5 套主题）、`verify-pages.mjs`（6 个主页面截图）
 - 可借的实现：`E:\code3\LeagueAkari`（下面第 5 节列了具体文件）
 
 ---
@@ -145,7 +151,7 @@ Body
 
 ---
 
-## 7. 实施切片（建议顺序）
+## 7. 实施切片（已全部落地）
 
 | 切片 | 内容 | 验收 | 状态 |
 | --- | --- | --- | --- |
@@ -158,8 +164,10 @@ Body
 | **S7a** | 主题补齐（红刃壁纸 / 暗金） | 5 套配色都能切、计算值正确 | ✅ 已落地（`83fb910`，getComputedStyle 逐套实测 + 截图） |
 | **S7b** | 状态板 `D6h8C` + 采集模式 `zRdg0` | 4 种状态与采集横幅真实出现 | ✅ 状态四态早已在 `StatusCard`；采集模式 `1f07d8b`（SGP 扫 705 场 + 客户端分页） |
 
-> 回归方式：`npm run dev -- --remoteDebuggingPort 9333` + `node scripts/verify-panel.mjs`
-> （真实渲染断言：tab / 概览各行 / 构建的加点与购买时间 / 运行时错误）。
+| **S8** | 收尾：下线独立详情页 + 逐屏回归 + 本文档 | 6 页正常、无死路由 | ✅ `d02f53b`（删 1845 行；6 页截图回归） |
+
+> 回归方式：`npm run dev -- --remoteDebuggingPort 9333`，然后按需跑
+> `scripts/verify-panel.mjs` / `verify-overlay.mjs` / `verify-collect.mjs` / `verify-themes.mjs` / `verify-pages.mjs`。
 
 每个切片完成后：`npm run typecheck` + `npm run build` 必过；涉及数据的上机验证（客户端开着）。
 
@@ -171,3 +179,36 @@ Body
 - LCU 时间轴（事件 tab / 时间线 tab 的数据源）：[`docs/lcu-game-timeline-api.md`](lcu-game-timeline-api.md)
 - 图片资源与技能图标：[`docs/image-resources.md`](image-resources.md)
 - 设计变更历史（设计师视角）：[`DESIGN/todo.md`](../DESIGN/todo.md)
+
+---
+
+## 9. 已知差异与欠账
+
+### 9.1 有意不实现（设计稿里是示意 / 参照）
+
+| 项 | 原因 |
+| --- | --- |
+| `ScWKM` 小窗悬浮示意 | 它是「小窗盖在客户端上」的效果图，真实小窗已经实现，不需要再做一个静态屏 |
+| `Hx1Fl` 详尽·全部展开（1440×5916 长页） | 把 5 个 tab 摊平放一页的开发参照；真实交互是内联 5 tab |
+| `Components`（`pyCjm` 组件库） | 设计系统的组件总览，不是应用页面 |
+| 设置页里「界面密度 / 窗口效果 / 开关机自启 / 托盘」等 | 设计稿有，但**项目没有对应能力**（没有 tray、没有亚克力 API 调用、没有开机项写入）；保持了 UI + 本地状态，不假装生效 |
+
+### 9.2 已知功能欠账
+
+| 项 | 现状 | 影响 |
+| --- | --- | --- |
+| `zRdg0` 的「滚动到顶部浮标」 | 未做 | 战绩列表很长时要手动滚回去 |
+| 采集模式的「采集 300/页」 | 实际按 **100 场/页** 客户端分页 | SGP 单次上限 100，300 需要三次请求；页码语义一致，只是每页条数不同 |
+| 「选人自动弹窗」实机验证 | 判定逻辑 8/8 用例通过，但**没在真实选人阶段跑过**（要排队） | 逻辑正确性有保障，端到端仍未验证 |
+| 小窗的「应用符文」 | 已实现（LCU `/lol-perks/v1/pages`），但**没实际写入过客户端** | 可能踩到「自定义符文页已满」等边界 |
+| SGP 的 `timeEnemySpentControlled` | 语义未验证（值和游戏时长对不上），**没有用于任何计算** | 无 |
+
+### 9.3 代码层的欠账（不影响界面）
+
+| 项 | 说明 |
+| --- | --- |
+| `views/match/useMatchDetail.ts` 里还有一批旧独立详情页专用的 computed | `laneRows` / `runeRows` / `myPerformance` / `teamCompare` / `damageSummary` / `buildRows` / `goldCurve` 等，独立页下线（`d02f53b`）后**没有 UI 再用**，但仍在文件里 |
+| `views/match/mock.ts` 的 `RATING_MOCK` / `PERCENTILE_NOTE_MOCK` / `SKILL_ORDER_MOCK` / `SKILL_TONES` | 同上，都是给旧页用的假数据；现在不会渲染出来 |
+| `src/main/index.ts` 顶部的 `NODE_TLS_REJECT_UNAUTHORIZED = '0'` | 为了连 LCU 的自签证书；更干净的做法是只在 LCU 请求上挂 agent（遗留项） |
+
+> 这三项都属于「删掉更干净、但不影响任何界面」的清理，需要时再动（`useMatchDetail.ts` 有 56 KB，动它得连带回归 5 个 tab）。
