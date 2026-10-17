@@ -14,6 +14,7 @@
  *   CChamps  英雄池前 3（22×22）
  *   CMatchHistory  最近 3 局：英雄 + 队列 + 胜负 + KDA
  */
+import { computed } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import { getQueue } from '@renderer/constant'
@@ -22,7 +23,7 @@ import { getChampionIconUrl } from '@renderer/utils'
 import type { RecentMatch } from './playerSummary'
 import type { PlayerView, TeamView } from './types'
 
-defineProps<{
+const props = defineProps<{
   team: TeamView
   /** 双方禁选上限（session.bans.numBans；拿不到时用双方实际禁选数） */
   banTotal: number
@@ -94,6 +95,18 @@ function queueName(queueId: number): string {
   return queue?.tag || queue?.description || '对局'
 }
 
+/**
+ * 队伍胜率数值的配色（设计稿：62% 绿、56% 琥珀 #E8A93C）。
+ * 按档位来：≥60% 绿、45~59% 琥珀、<45% 红。
+ */
+const wrTone = computed(() => {
+  const value = Number.parseInt(String(props.team.avgWinRate ?? '').replace(/[^\d]/g, ''), 10)
+  if (!Number.isFinite(value)) return ''
+  if (value >= 60) return 'team__wr-value--win'
+  if (value >= 45) return 'team__wr-value--mid'
+  return 'team__wr-value--loss'
+})
+
 /** 卡片描边：设计稿按开黑分组上色（小队 A 青 / B 蓝 / C 绿 / 无组默认） */
 function cardStyle(player: PlayerView): Record<string, string> | undefined {
   return player.strokeColor ? { borderColor: player.strokeColor } : undefined
@@ -111,17 +124,25 @@ async function copyName(player: PlayerView): Promise<void> {
 
 <template>
   <section class="team" :class="`team--${team.side}`">
-    <!-- Head：Bar + 队名 + 胜率 + 竖线 + KDA + 标签 + 弹簧 + 已禁用 -->
+    <!-- Head：Bar + 队名 + 胜率 + 竖线 + KDA + 徽标 + 弹簧 + 已禁用 -->
     <header class="team__head">
-      <span class="team__bar" />
+      <!-- 设计稿：蓝方 Bar 用 $win、红方用 $loss -->
+      <span class="team__bar" :class="`team__bar--${team.side}`" />
       <span class="team__name">{{ team.name }}</span>
       <span class="team__wr">
         <span class="team__wr-label">胜率</span>
-        <span class="team__wr-value">{{ team.avgWinRate ?? '—' }}</span>
+        <span class="team__wr-value" :class="wrTone">{{ team.avgWinRate ?? '—' }}</span>
       </span>
       <span class="team__vdiv" />
       <span class="team__kda">{{ team.avgKda ?? '—' }}</span>
-      <span v-for="tag in team.tags ?? []" :key="tag" class="team__tag">{{ tag }}</span>
+      <span
+        v-for="tag in team.tags ?? []"
+        :key="tag.text"
+        class="team__badge"
+        :class="{ 'team__badge--soft': tag.soft }"
+        :style="{ background: tag.color }">
+        {{ tag.text }}
+      </span>
       <span class="team__flex" />
       <span class="team__bans">
         {{ team.bansText ?? `已禁用 ${team.bans.length} / ${banTotal}` }}
@@ -259,11 +280,17 @@ async function copyName(player: PlayerView): Promise<void> {
   height: 34px;
   min-width: 0;
 }
+/* 设计稿：蓝方 Bar = $win（绿），红方 Bar = $loss（红） */
 .team__bar {
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: var(--blade);
+}
+.team__bar--blue {
+  background: var(--win);
+}
+.team__bar--red {
+  background: var(--loss);
 }
 .team__name {
   font-family: var(--font-cn);
@@ -279,33 +306,49 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .team__wr-label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--text-muted);
 }
+/* 设计稿：队均胜率是 13px bold，颜色按档位（≥60 绿 / 45~59 琥珀 / <45 红） */
 .team__wr-value {
   font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+}
+.team__wr-value--win {
   color: var(--win);
+}
+.team__wr-value--mid {
+  color: #e8a93c;
+}
+.team__wr-value--loss {
+  color: var(--loss);
 }
 .team__vdiv {
   width: 1px;
   height: 14px;
   background: var(--border);
 }
+/* 设计稿：队均 KDA 13px bold 主文本色 */
 .team__kda {
   font-family: var(--font-body);
-  font-size: 11.5px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
-.team__tag {
+/* 设计稿：徽标是实底色块 + 深色字（#0A0D13） */
+.team__badge {
   padding: 3px 8px;
-  border-radius: 5px;
-  background: var(--bg-hover);
+  border-radius: 6px;
   font-family: var(--font-cn);
   font-size: 10px;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: #0a0d13;
   white-space: nowrap;
+}
+.team__badge--soft {
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 .team__flex {
   flex: 1;

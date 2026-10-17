@@ -469,13 +469,18 @@ export function useChampSelect(): ChampSelectState {
     const kda =
       withData.reduce((sum, player) => sum + (player.summary?.kda ?? 0), 0) / withData.length
 
-    // 设计稿的两个标签：开黑人数 + 队伍成色
+    /*
+     * 设计稿 Head 的两个徽标：
+     * 1) 开黑人数（「2 黑」）—— 用分组实底色
+     * 2) 队伍成色（胜率队绿 / 败率队红 / 均势队中性）
+     * 徽标是**实底色块 + 深色字**，所以这里只给颜色，文字色由组件统一。
+     */
     const partySize = players.filter((player) => player.party).length
-    const tags: string[] = []
-    if (partySize >= 2) tags.push(`${partySize} 黑`)
-    if (winRate >= 55) tags.push('胜率队')
-    else if (winRate <= 45) tags.push('败率队')
-    else tags.push('均势队')
+    const tags: { text: string; color: string; soft?: boolean }[] = []
+    if (partySize >= 2) tags.push({ text: `${partySize} 黑`, color: 'var(--party-1-solid)' })
+    if (winRate >= 55) tags.push({ text: '胜率队', color: '#3fa76e' })
+    else if (winRate <= 45) tags.push({ text: '败率队', color: '#e05568' })
+    else tags.push({ text: '均势队', color: 'var(--bg-hover)', soft: true })
 
     return { avgWinRate: `${winRate}%`, avgKda: kda.toFixed(2), tags }
   }

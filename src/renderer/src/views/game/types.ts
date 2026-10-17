@@ -63,8 +63,11 @@ export interface TeamView {
   avgWinRate?: string
   /** 队均 KDA */
   avgKda?: string
-  /** 队伍标签（设计稿是「2 黑」「胜率队 / 败率队」这种） */
-  tags?: string[]
+  /**
+   * 队伍徽标（设计稿 Head 里的两个实底色块：开黑人数 + 队伍成色）。
+   * `color` 是底色，深色文字（#0A0D13）由组件统一处理。
+   */
+  tags?: { text: string; color: string; soft?: boolean }[]
   /** 已禁用文案（设计稿 Head 右侧「已禁用 5 / 10」） */
   bansText?: string
 }
