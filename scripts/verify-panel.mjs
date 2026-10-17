@@ -69,9 +69,10 @@ async function main() {
   `)
   console.log('[discover] 疑似行的 class:', JSON.stringify(classNames))
 
-  // 2) 点开第一行
+  // 2) 点开第一行（已经展开就不要再点，否则会收起）
   const clicked = await evaluate(`
     (() => {
+      if (document.querySelector('.detail')) return 'already-open'
       const el = document.querySelector('.mrow')
       if (!el) return 'no-row'
       el.click()
@@ -145,6 +146,61 @@ async function main() {
     `)
     console.log(`[tab:${label}]`, switched, JSON.stringify(body))
   }
+
+  // 5) 构建 tab：SGP 按需加载 → 玩家切换 / 技能格 / 购买时间
+  await evaluate(`
+    (() => {
+      const btn = [...document.querySelectorAll('.detail__bar .segmented__item')]
+        .find((e) => e.textContent.trim() === '构建')
+      if (btn) btn.click()
+    })()
+  `)
+  await sleep(3500) // DETAILS 单局 0.8~1.2 MB
+  const builds = await evaluate(`
+    (() => {
+      const pane = document.querySelector('.detail .pane')
+      if (!pane) return { found: false }
+      const cells = [...pane.querySelectorAll('.skill__cell')]
+      const steps = [...pane.querySelectorAll('.buy__step')]
+      return {
+        found: true,
+        pickers: pane.querySelectorAll('.picker__item').length,
+        activePicker: pane.querySelector('.picker__item--active .picker__name')?.textContent?.trim() ?? '',
+        current: pane.querySelector('.picker__current')?.textContent?.replace(/\\s+/g, ' ').trim() ?? '',
+        skillHead: [...pane.querySelectorAll('.section__head')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim()),
+        skillCells: cells.length,
+        skillKeys: cells.slice(0, 8).map((e) => e.querySelector('.skill__key')?.textContent?.trim()),
+        skillEmpty: pane.querySelector('.section__empty')?.innerText?.replace(/\\s+/g, ' ').trim() ?? '',
+        buySteps: steps.length,
+        buyNames: steps.map((e) => e.querySelector('.buy__icon')?.getAttribute('title')),
+        buyTimes: steps.map((e) => e.querySelector('.buy__time')?.textContent?.trim())
+      }
+    })()
+  `)
+  console.log('[tab:构建]', JSON.stringify(builds, null, 2))
+
+  // 6) 切一个玩家，确认加点/出装跟着变
+  const switchedPlayer = await evaluate(`
+    (() => {
+      const items = [...document.querySelectorAll('.detail .picker__item')]
+      if (items.length < 2) return 'no-picker'
+      items[1].click()
+      return items[1].querySelector('.picker__name')?.textContent?.trim() ?? 'ok'
+    })()
+  `)
+  await sleep(800)
+  const afterSwitch = await evaluate(`
+    (() => {
+      const pane = document.querySelector('.detail .pane')
+      if (!pane) return null
+      return {
+        current: pane.querySelector('.picker__current')?.textContent?.replace(/\\s+/g, ' ').trim() ?? '',
+        skillCells: pane.querySelectorAll('.skill__cell').length,
+        buyTimes: [...pane.querySelectorAll('.buy__time')].map((e) => e.textContent.trim())
+      }
+    })()
+  `)
+  console.log('[切换玩家]', switchedPlayer, JSON.stringify(afterSwitch))
 
   console.log('[runtime errors]', logs.length ? JSON.stringify(logs.slice(0, 8), null, 2) : '无')
   ws.close()

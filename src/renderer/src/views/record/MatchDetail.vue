@@ -12,13 +12,14 @@
  * - 构建：需要 SGP 的 `SKILL_LEVEL_UP` / `ITEM_PURCHASED` → S3
  * - 详尽：17 组 230 项统计 + Akari Score → S5
  */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import { routerPush } from '@renderer/router'
 import { useConnectedEffect } from '@renderer/utils/connection'
 import { kdaRatio } from '@renderer/utils/format'
+import BuildsTab from '@renderer/views/match/BuildsTab.vue'
 import EventFeed from '@renderer/views/match/EventFeed.vue'
 import TimelineTab from '@renderer/views/match/TimelineTab.vue'
 import type { ScoreboardPlayer, TeamBlock } from '@renderer/views/match/types'
@@ -60,8 +61,21 @@ const {
   replayBusy,
   replayMessage,
   playReplay,
-  reload
+  reload,
+  sgpLoading,
+  sgpError,
+  loadSgp,
+  skillOrders,
+  skillMaxOrder,
+  buildSteps
 } = detail
+
+/** 构建 tab 的玩家列表（双方 10 人，蓝方在前） */
+const allPlayers = computed(() => teams.value.flatMap((team) => team.players))
+
+watch(activeTab, (tab) => {
+  if (tab === 'builds' || tab === 'detail') void loadSgp()
+})
 
 // 首屏拉取交给「已连接」信号（和独立详情页同一套约定，见 useMatchDetail 末尾的注释）
 useConnectedEffect(() => reload())
@@ -255,13 +269,27 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
         @reload="reload" />
     </div>
 
-    <!-- 构建 / 详尽：等 SGP 数据接入 -->
+    <!-- 构建 -->
+    <div v-else-if="activeTab === 'builds'" class="pane">
+      <BuildsTab
+        v-if="allPlayers.length"
+        :players="allPlayers"
+        :default-puuid="myPuuid"
+        :skill-orders="skillOrders"
+        :skill-max-order="skillMaxOrder"
+        :build-steps="buildSteps"
+        :loading="sgpLoading"
+        :error="sgpError" />
+      <div v-else class="hint">
+        <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
+        <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
+      </div>
+    </div>
+
+    <!-- 详尽：等 S5 -->
     <div v-else class="pane pane--todo">
-      <AppIcon :name="activeTab === 'builds' ? 'swords' : 'scroll-text'" :size="18" />
-      <p v-if="activeTab === 'builds'">
-        技能加点顺序与出装顺序需要 SGP 的 SKILL_LEVEL_UP / ITEM_PURCHASED 事件（切片 S3）
-      </p>
-      <p v-else>详尽统计（17 组 · 230 项）与 Akari Score 随切片 S5 接入</p>
+      <AppIcon name="scroll-text" :size="18" />
+      <p>详尽统计（17 组 · 230 项）与 Akari Score 随切片 S5 接入</p>
     </div>
   </div>
 </template>

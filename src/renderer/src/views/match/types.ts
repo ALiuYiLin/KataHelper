@@ -238,11 +238,25 @@ export interface LaneRow {
 
 export interface BuildRow {
   key: string
-  /** 购买时间：**拿不到**，见 mock.ts 的 TODO */
+  /** 购买时间：SGP 的 ITEM_PURCHASED；拿不到时是 '—' */
   time: string
   icon: string
   name: string
   gold: number
+  isTrinket: boolean
+}
+
+/** 构建 tab 的一步（一次「成品装」购买） */
+export interface BuildStep {
+  key: string
+  itemId: number
+  icon: string
+  name: string
+  gold: number
+  /** "12:34"；SGP 没给就是 '—' */
+  time: string
+  /** 排序用（毫秒）；没有时间的排在最后 */
+  order: number
   isTrinket: boolean
 }
 

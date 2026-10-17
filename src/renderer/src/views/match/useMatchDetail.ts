@@ -14,7 +14,7 @@
  * 拿不到的：技能加点 / 购买时间 / 评分与全服百分位 → 见 `mock.ts` 的 TODO(数据源)。
  */
 import { computed, ref, watch, type Ref } from 'vue'
-import { getBulkTiers, getGameDetails, getLcuItems } from '@renderer/api'
+import { getBulkTiers, getGameDetails, getLcuItems, sgpGetGameDetails } from '@renderer/api'
 import { MAX_BADGES, resolveBadge } from '@renderer/components/ui/badge'
 import { getQueue, platforms } from '@renderer/constant'
 import { getItemIconUrl, getSpellIconUrl, useGameStore } from '@renderer/store'
@@ -23,6 +23,7 @@ import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
 import type { LcuItem } from '@renderer/types/lcu'
 import type { Game, Participant, Player } from '@renderer/types/match'
+import type { SgpEvent, SgpGameDetails } from '@renderer/types/sgp'
 import { getChampionIconUrl, lcuGet, requestRaw } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
 import {
@@ -34,9 +35,10 @@ import {
   timeAgo
 } from '@renderer/utils/format'
 import { rankLabel } from '@renderer/utils/rank'
-import { BUILD_TIME_MOCK, PERCENTILE_NOTE_MOCK, RATING_MOCK } from './mock'
+import { PERCENTILE_NOTE_MOCK, RATING_MOCK } from './mock'
 import type {
   BuildRow,
+  BuildStep,
   CompareRow,
   DamageSummary,
   EventRow,
@@ -827,6 +829,140 @@ export function useMatchDetail(gameId: Ref<number>) {
     })
   })
 
+  /* ------------------------------------------------- SGP 详情（技能加点 / 出装） */
+  /*
+   * 技能加点顺序（SKILL_LEVEL_UP）与购买时间（ITEM_PURCHASED）**LCU 给不出来**，
+   * 只有 SGP 的 `DETAILS` 有。单局 DETAILS 约 0.8~1.2 MB，所以**按需加载**：
+   * 只有打开「构建」/「详尽」tab 时才拉（见 `loadSgp`）。
+   */
+
+  const sgpDetail = ref<SgpGameDetails | null>(null)
+  const sgpLoading = ref(false)
+  const sgpError = ref('')
+
+  async function loadSgp(): Promise<void> {
+    if (sgpDetail.value || sgpLoading.value) return
+    const id = gameId.value
+    if (!id) return
+    sgpLoading.value = true
+    sgpError.value = ''
+    try {
+      const result = await sgpGetGameDetails<SgpGameDetails>(id)
+      if (result.status === 200 && result.data?.json?.frames?.length) {
+        sgpDetail.value = result.data
+      } else {
+        sgpError.value =
+          result.error ||
+          `SGP 没有这一局的详情（HTTP ${result.status}）—— 老对局或跨区对局可能不在 SGP 里`
+      }
+    } catch (error) {
+      sgpError.value = (error as Error).message
+    } finally {
+      sgpLoading.value = false
+    }
+  }
+
+  /** 所有帧的事件按时间摊平（实测一局 1000+ 个） */
+  const sgpEvents = computed<SgpEvent[]>(() => {
+    const frames = sgpDetail.value?.json?.frames ?? []
+    const list: SgpEvent[] = []
+    for (const frame of frames) {
+      for (const event of frame.events ?? []) list.push(event)
+    }
+    return list.sort((a, b) => a.timestamp - b.timestamp)
+  })
+
+  const SKILL_KEYS = ['Q', 'W', 'E', 'R']
+
+  /** 每人 1 级到满级的技能顺序，如 `['Q','W','E','R',...]` */
+  const skillOrders = computed<Map<number, string[]>>(() => {
+    const map = new Map<number, string[]>()
+    for (const event of sgpEvents.value) {
+      if (event.type !== 'SKILL_LEVEL_UP') continue
+      const participantId = Number(event.participantId)
+      const slot = Number(event.skillSlot)
+      if (!participantId || slot < 1 || slot > 4) continue
+      const list = map.get(participantId) ?? []
+      list.push(SKILL_KEYS[slot - 1])
+      map.set(participantId, list)
+    }
+    return map
+  })
+
+  /**
+   * 「先满顺序」：按每个技能**最后一次加点**的时间排序，如 `Q › W › R › E`。
+   * 设计稿 head 上的 `R › Q › E › W · 15 级满` 就是这个（后面的「N 级满」= 技能点总数）。
+   */
+  const skillMaxOrder = computed<Map<number, string>>(() => {
+    const map = new Map<number, string>()
+    for (const [participantId, order] of skillOrders.value) {
+      const lastIndex = new Map<string, number>()
+      order.forEach((key, index) => lastIndex.set(key, index))
+      const keys = [...lastIndex.keys()].sort(
+        (a, b) => (lastIndex.get(a) ?? 0) - (lastIndex.get(b) ?? 0)
+      )
+      map.set(participantId, keys.join(' › '))
+    }
+    return map
+  })
+
+  /** `${participantId}:${itemId}` → 最后一次购买时间（毫秒） */
+  const purchaseTimes = computed<Map<string, number>>(() => {
+    const map = new Map<string, number>()
+    for (const event of sgpEvents.value) {
+      if (event.type !== 'ITEM_PURCHASED') continue
+      const participantId = Number(event.participantId)
+      const itemId = Number(event.itemId)
+      if (!participantId || !itemId) continue
+      // 同一个 id 可能买多次（卖掉再买），取最后一次
+      map.set(`${participantId}:${itemId}`, event.timestamp)
+    }
+    return map
+  })
+
+  /** 每人 6 件成品 + 饰品的购买顺序（构建 tab 的「装备购买顺序」） */
+  const buildSteps = computed<Map<number, BuildStep[]>>(() => {
+    const map = new Map<number, BuildStep[]>()
+    for (const participant of participants.value) {
+      const stats = participant.stats
+      if (!stats) continue
+      const steps: BuildStep[] = []
+      const ids = [stats.item0, stats.item1, stats.item2, stats.item3, stats.item4, stats.item5]
+      ids.forEach((id, index) => {
+        if (!id) return
+        const at = purchaseTimes.value.get(`${participant.participantId}:${id}`)
+        steps.push({
+          key: `${id}-${index}`,
+          itemId: id,
+          icon: getItemIconUrl(id),
+          name: itemById.value.get(id)?.name ?? `装备 #${id}`,
+          gold: itemById.value.get(id)?.priceTotal ?? 0,
+          time: at ? formatDuration(at / 1000) : '—',
+          order: at ?? Number.MAX_SAFE_INTEGER,
+          isTrinket: false
+        })
+      })
+      if (stats.item6) {
+        const at = purchaseTimes.value.get(`${participant.participantId}:${stats.item6}`)
+        steps.push({
+          key: `${stats.item6}-trinket`,
+          itemId: stats.item6,
+          icon: getItemIconUrl(stats.item6),
+          name: itemById.value.get(stats.item6)?.name ?? `装备 #${stats.item6}`,
+          gold: itemById.value.get(stats.item6)?.priceTotal ?? 0,
+          // 饰品是开局直接给的，通常没有 ITEM_PURCHASED 事件
+          time: at ? formatDuration(at / 1000) : '起始',
+          order: at ?? Number.MAX_SAFE_INTEGER,
+          isTrinket: true
+        })
+      }
+      // 按真实购买时间排；没有时间的（SGP 没拉到）保持原顺序放在最后
+      steps.sort((a, b) => a.order - b.order)
+      map.set(participant.participantId, steps)
+    }
+    return map
+  })
+
   /* ------------------------------------------------------- 出装顺序（真 + mock 时间） */
 
   const itemById = computed<Map<number, LcuItem>>(() => {
@@ -836,17 +972,19 @@ export function useMatchDetail(gameId: Ref<number>) {
   })
 
   const buildRows = computed<BuildRow[]>(() => {
-    const stats = me.value?.stats
-    if (!stats) return []
+    const participant = me.value
+    const stats = participant?.stats
+    if (!stats || !participant) return []
     const slots = [stats.item0, stats.item1, stats.item2, stats.item3, stats.item4, stats.item5]
     const rows: BuildRow[] = []
     slots.forEach((id, index) => {
       if (!id) return
       const item = itemById.value.get(id)
+      // 购买时间来自 SGP 的 ITEM_PURCHASED（LCU 时间轴里没有）；还没拉到就显示 —
+      const at = purchaseTimes.value.get(`${participant.participantId}:${id}`)
       rows.push({
         key: `${id}-${index}`,
-        // TODO(数据源): 购买时间拿不到（对局时间线里没有 ITEM_PURCHASED），见 mock.ts
-        time: BUILD_TIME_MOCK.times[index] ?? '—',
+        time: at ? formatDuration(at / 1000) : '—',
         icon: getItemIconUrl(id),
         // 装备名/金币是真的（LCU items.json）；拿不到就退回 id
         name: item?.name ?? `装备 #${id}`,
@@ -856,9 +994,10 @@ export function useMatchDetail(gameId: Ref<number>) {
     })
     if (stats.item6) {
       const trinket = itemById.value.get(stats.item6)
+      const at = purchaseTimes.value.get(`${participant.participantId}:${stats.item6}`)
       rows.push({
         key: `${stats.item6}-trinket`,
-        time: BUILD_TIME_MOCK.trinketTime,
+        time: at ? formatDuration(at / 1000) : '—',
         icon: getItemIconUrl(stats.item6),
         name: trinket?.name ?? `装备 #${stats.item6}`,
         gold: trinket?.priceTotal ?? 0,
@@ -1073,6 +1212,13 @@ export function useMatchDetail(gameId: Ref<number>) {
     damageSummary,
     myPerformance,
     teamCompare,
+    /** 构建 tab：SGP 详情（按需加载）+ 加点顺序 + 出装顺序 */
+    sgpLoading,
+    sgpError,
+    loadSgp,
+    skillOrders,
+    skillMaxOrder,
+    buildSteps,
     eventRows,
     objectiveEvents,
     eventCount,
