@@ -461,7 +461,7 @@ const close = (): void => window.api.windowControl('close')
   -webkit-user-select: text;
   cursor: text;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
 }
 .topbar__input::placeholder {
@@ -489,7 +489,7 @@ const close = (): void => window.api.windowControl('close')
   border-radius: 6px;
   background: var(--bg-elevated);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -535,7 +535,7 @@ const close = (): void => window.api.windowControl('close')
 }
 .topbar__item-name {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -545,7 +545,7 @@ const close = (): void => window.api.windowControl('close')
 .topbar__item-tag {
   flex: none;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .topbar__item-source {
@@ -553,7 +553,7 @@ const close = (): void => window.api.windowControl('close')
   padding: 2px 7px;
   border-radius: 6px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .topbar__item-source--friend {
@@ -571,7 +571,7 @@ const close = (): void => window.api.windowControl('close')
 .topbar__hint {
   padding: 10px;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -599,7 +599,7 @@ const close = (): void => window.api.windowControl('close')
 }
 .topbar__server-text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .topbar__server-caret {

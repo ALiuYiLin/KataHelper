@@ -79,7 +79,7 @@ function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
   width: 38px;
   text-align: right;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .events__dot {
@@ -101,7 +101,7 @@ function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
   flex: 1;
   min-width: 0;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -112,7 +112,7 @@ function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
   padding: 2px 6px;
   border-radius: 5px;
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .events__chip {
@@ -121,7 +121,7 @@ function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
   border-radius: 4px;
   border: 1px solid var(--border);
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -143,7 +143,7 @@ function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
 }
 .events__empty {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

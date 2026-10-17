@@ -144,7 +144,7 @@ function isHighlight(item: DetailItem): boolean {
   flex: 1;
   min-width: 0;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -169,7 +169,7 @@ function isHighlight(item: DetailItem): boolean {
   align-items: center;
   justify-content: center;
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: #fff;
 }
 .details__av img {
@@ -180,7 +180,7 @@ function isHighlight(item: DetailItem): boolean {
 .details__name {
   min-width: 0;
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -212,19 +212,19 @@ function isHighlight(item: DetailItem): boolean {
 }
 .group__label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .group__slug {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .group__count {
   margin-left: auto;
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .row {
@@ -245,7 +245,7 @@ function isHighlight(item: DetailItem): boolean {
   flex: 1;
   min-width: 0;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -257,7 +257,7 @@ function isHighlight(item: DetailItem): boolean {
   text-align: right;
   padding-right: 4px;
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -164,7 +164,7 @@ watch(
 }
 .side__label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   padding: 2px 6px;
 }
@@ -194,7 +194,7 @@ watch(
 .side__text {
   flex: 1;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -206,7 +206,7 @@ watch(
   background: var(--blade-soft);
   color: var(--blade-strong);
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-xs);
 }
 .side__box {
   flex: none;
@@ -227,7 +227,7 @@ watch(
   margin-top: 8px;
   padding: 0 6px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   line-height: 1.6;
   color: var(--text-muted);
 }

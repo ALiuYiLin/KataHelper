@@ -154,7 +154,7 @@ const ticks = computed(() => {
 }
 .chart__title {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -163,7 +163,7 @@ const ticks = computed(() => {
   align-items: center;
   gap: 4px;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .dot {
@@ -181,12 +181,12 @@ const ticks = computed(() => {
 .chart__team {
   margin-left: auto;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .chart__diff {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .chart__diff.is-blue {
@@ -238,7 +238,7 @@ const ticks = computed(() => {
   border: 1px dashed var(--border);
   border-radius: var(--r-md);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .chart__axis {
@@ -246,7 +246,7 @@ const ticks = computed(() => {
   justify-content: space-between;
   height: 12px;
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .chart__unit {

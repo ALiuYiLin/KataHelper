@@ -816,13 +816,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .card__title {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
 .card__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .card__flex {
@@ -830,7 +830,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .group-label {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -865,13 +865,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .row__title {
   font-family: var(--font-cn);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-primary);
 }
 .row__desc {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -881,7 +881,7 @@ async function onStatusAction(key: string): Promise<void> {
   padding: 3px 9px;
   border-radius: 6px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .tag--blade {
@@ -1002,7 +1002,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .theme__label {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .theme--active .theme__label {
@@ -1079,7 +1079,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .select__value {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
   white-space: nowrap;
 }
@@ -1113,7 +1113,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .account__name {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -1122,7 +1122,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .account__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .icon-btn {
@@ -1162,7 +1162,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .state__text {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--win);
 }
@@ -1179,7 +1179,7 @@ async function onStatusAction(key: string): Promise<void> {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   transition:
     background 0.15s ease,
@@ -1202,7 +1202,7 @@ async function onStatusAction(key: string): Promise<void> {
 .cache-note {
   flex: none;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .cache-note--ok {

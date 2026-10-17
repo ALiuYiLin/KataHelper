@@ -345,7 +345,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .detail__replay {
@@ -359,7 +359,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   border: 1px solid var(--border);
   background: var(--bg-hover);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -373,7 +373,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .detail__replay-msg {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -399,7 +399,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .team__name {
   font-family: var(--font-cn);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -407,7 +407,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   padding: 1px 7px;
   border-radius: 999px;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .team__result.is-win {
@@ -421,7 +421,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 .team__kda,
 .team__gold {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .team__gold {
@@ -435,7 +435,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .team__bans-label {
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .ban {
@@ -460,7 +460,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   padding: 0 5px;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -477,7 +477,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .objectives__label {
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .obj {
@@ -488,13 +488,13 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .obj b {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
 }
 .objectives__first {
   margin-left: auto;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -541,7 +541,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .avatar__initial {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: #fff;
 }
@@ -555,7 +555,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   border-radius: 4px 0 0 0;
   background: #0a0d13cc;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-style: normal;
   color: #fff;
   text-align: center;
@@ -600,7 +600,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .names__name {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -612,7 +612,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .names__rank {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -631,7 +631,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   align-items: baseline;
   gap: 2px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
 }
 .kda-sep {
@@ -642,7 +642,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .kda-sub {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .cell--dmg {
@@ -658,7 +658,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   flex: none;
   width: 34px;
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   text-align: right;
 }
@@ -688,12 +688,12 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 }
 .cell__main {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
 }
 .cell__sub {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .items {
@@ -738,7 +738,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
 .pane--todo p {
   max-width: 420px;
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   line-height: 1.6;
 }
 .pane__loading {
@@ -746,7 +746,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   align-items: center;
   gap: 6px;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .hint {
@@ -756,7 +756,7 @@ function openPlayerRecord(player: ScoreboardPlayer): void {
   gap: 8px;
   padding: 26px 16px;
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

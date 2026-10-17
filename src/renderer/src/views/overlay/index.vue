@@ -536,7 +536,7 @@ onBeforeUnmount(() => {
 }
 .titlebar__name {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
 }
 .titlebar__lane {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .titlebar__spacer {
@@ -593,7 +593,7 @@ onBeforeUnmount(() => {
   border: none;
   color: var(--text-muted);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .tabs__item--active {
@@ -646,7 +646,7 @@ onBeforeUnmount(() => {
 }
 .preview__title {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -655,7 +655,7 @@ onBeforeUnmount(() => {
 }
 .preview__rate {
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .preview__tree {
@@ -697,7 +697,7 @@ onBeforeUnmount(() => {
   border-radius: 4px;
   background: var(--slot);
   font-family: var(--font-cn);
-  font-size: 8px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
@@ -751,7 +751,7 @@ onBeforeUnmount(() => {
 }
 .option__name {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -789,7 +789,7 @@ onBeforeUnmount(() => {
 }
 .option__rate {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .option__rate--sub {
@@ -814,7 +814,7 @@ onBeforeUnmount(() => {
 }
 .phase__label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -823,7 +823,7 @@ onBeforeUnmount(() => {
 }
 .phase__rate {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .phase__rate--sub {
@@ -850,7 +850,7 @@ onBeforeUnmount(() => {
 }
 .item__fallback {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -860,7 +860,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   padding: 12px 2px;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -875,7 +875,7 @@ onBeforeUnmount(() => {
 }
 .footer__msg {
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .footer__msg--done {
@@ -895,7 +895,7 @@ onBeforeUnmount(() => {
   color: #fff;
   border: none;
   font-family: var(--font-cn);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }

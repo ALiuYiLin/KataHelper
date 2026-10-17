@@ -170,7 +170,7 @@ const totalText = computed(() => {
 .picker__label {
   flex: none;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .picker__list {
@@ -210,7 +210,7 @@ const totalText = computed(() => {
   align-items: center;
   justify-content: center;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: #fff;
 }
 .picker__av img {
@@ -224,7 +224,7 @@ const totalText = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .picker__item--active .picker__name {
@@ -234,7 +234,7 @@ const totalText = computed(() => {
 .picker__current {
   margin-left: auto;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -250,13 +250,13 @@ const totalText = computed(() => {
 }
 .section__title {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .section__note {
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .section__empty {
@@ -265,7 +265,7 @@ const totalText = computed(() => {
   gap: 6px;
   padding: 8px 0;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -298,12 +298,12 @@ const totalText = computed(() => {
 }
 .skill__key {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .skill__lv {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -347,11 +347,11 @@ const totalText = computed(() => {
 }
 .buy__time {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .buy__arrow {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 </style>

@@ -132,13 +132,13 @@ onMounted(async () => {
 }
 .sidebar__brand-cn {
   font-family: var(--font-cn);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
 .sidebar__brand-en {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -148,7 +148,7 @@ onMounted(async () => {
 }
 .sidebar__nav-label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   padding-left: 4px;
 }
@@ -188,13 +188,13 @@ onMounted(async () => {
 }
 .sidebar__status-text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .sidebar__meta {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .sidebar__user {
@@ -221,7 +221,7 @@ onMounted(async () => {
 }
 .sidebar__user-name {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -230,7 +230,7 @@ onMounted(async () => {
 }
 .sidebar__user-level {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .sidebar__caret {

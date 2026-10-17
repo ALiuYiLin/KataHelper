@@ -98,7 +98,7 @@ const ticks = computed(() => {
 <style scoped>
 .curve__title {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -123,12 +123,12 @@ const ticks = computed(() => {
 }
 .curve__legend-text {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .curve__final {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .curve__final--up {
@@ -177,12 +177,12 @@ const ticks = computed(() => {
 }
 .curve__tick {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .curve__empty {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

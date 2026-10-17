@@ -16,7 +16,7 @@ body {
   background: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;

@@ -564,13 +564,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .master__title {
   font-family: var(--font-cn);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
 .master__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -585,7 +585,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .master__elevate {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--blade-strong);
   text-decoration: underline;
 }
@@ -600,7 +600,7 @@ async function onStatusAction(key: string): Promise<void> {
   padding: 2px 8px;
   border-radius: 999px;
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .master__state--on {
@@ -626,7 +626,7 @@ async function onStatusAction(key: string): Promise<void> {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .master__btn:hover {
@@ -636,7 +636,7 @@ async function onStatusAction(key: string): Promise<void> {
 .master__label {
   flex: none;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
@@ -741,7 +741,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .rule__title {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -750,7 +750,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .rule__state {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .rule__state--off {
@@ -760,7 +760,7 @@ async function onStatusAction(key: string): Promise<void> {
   flex: 1;
   min-height: 0;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -776,7 +776,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .rule__config-text {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -792,7 +792,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .card-head__title {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -801,12 +801,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .card-head__sub {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .card-head__action {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--blade-strong);
 }
 .card-head__action:hover {
@@ -822,7 +822,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .hotkey__label {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .hotkey__spacer {
@@ -835,7 +835,7 @@ async function onStatusAction(key: string): Promise<void> {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -864,7 +864,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .status__text {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -873,7 +873,7 @@ async function onStatusAction(key: string): Promise<void> {
   min-width: 0;
   text-align: right;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -882,7 +882,7 @@ async function onStatusAction(key: string): Promise<void> {
 .status__error {
   flex: none;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--loss);
 }
@@ -915,7 +915,7 @@ async function onStatusAction(key: string): Promise<void> {
   flex: 1;
   min-width: 0;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -924,7 +924,7 @@ async function onStatusAction(key: string): Promise<void> {
 .log__time {
   flex: none;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>
