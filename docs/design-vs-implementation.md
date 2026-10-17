@@ -1,0 +1,169 @@
+# 设计稿 vs 实现：差距与实施计划
+
+对照对象：`DESIGN/kata-helper.pen`（**33 个顶层节点 / 32 屏**，2026-10-16 工作区版本）
+与本项目 `src/renderer/src/views/**` 的当前实现。
+
+- 设计稿结构自查工具：[`DESIGN/pen-survey.cjs`](../DESIGN/pen-survey.cjs)
+  （`node DESIGN/pen-survey.cjs` 列所有屏；`--content N` 看模块骨架；`--node 名字 N` 看某个组件的结构+文案）
+- 可借的实现：`E:\code3\LeagueAkari`（下面第 5 节列了具体文件）
+
+---
+
+## 0. 结论：四块新工作 + 一堆屏的细化
+
+| # | 变化 | 现状 | 影响 |
+| --- | --- | --- | --- |
+| **A** | **对局详情从独立页 → 战绩列表里的内联展开面板**，tab 从 3 个 → **5 个**（概览 / 构建 / 事件 / 时间线 / 详尽） | 内联面板=`views/record/MatchDetail.vue`（无 tab）；独立页 `/match/:gameId` 有 3 个 tab | 一次结构性重构，现有组件大半能复用 |
+| **B** | **「详尽」tab：230 项 / 17 组统计表 + Akari Score** | 完全没有 | 就是 LeagueAkari 的 details-table，可直接移植 |
+| **C** | **440 宽的悬浮小窗**（标题栏带置顶/最小化/关闭，两 tab：符文推荐 / 推荐出装），覆盖在客户端上 | 完全没有 | 新增一个 Electron 窗口 + 复用「对局助手」两个卡片 |
+| **D** | **数据层要接 SGP**：构建（加点/出装顺序）、详尽（156 字段）、时间线的伤害曲线 | 只有 LCU | 见 [docs/sgp-data-source.md](sgp-data-source.md) |
+
+另外：**状态/采集模式板**（`zRdg0`：采集横幅 + 禁用工具栏 + 加载中 + 暂无战绩）、**详尽长页**（`Hx1Fl`，1440×5916，把 5 个 tab 全展开）、主题多一档（设计里 战绩查询 有 **5 套**：默认 / 浅色 / 红刃壁纸 / 暗金 / 赤刃；项目现在只有 dark/light/blade）。
+
+---
+
+## 1. 屏对照表
+
+| 设计屏 | id | 尺寸 | 实现 | 状态 |
+| --- | --- | --- | --- | --- |
+| Components（组件库） | `pyCjm` | 1200×340 | — | 参考用 |
+| 战绩查询 · 个人主页（+浅色/红刃/暗金/赤刃） | `LxJCu` `PFQPi` `kFiGc` `MhlZM` `xEBSa` | 1440×900 | `views/record/index.vue` | ⚠️ 内联详情无 tab；缺红刃/暗金主题 |
+| 对局助手 · 选人阶段（+浅色/赤刃） | `t2SWjR` `srfor` `FdsFG` | 1440×900 | `views/game/*` | ✅ 基本齐 |
+| 英雄数据 · 版本梯队 | `xe5FS` `w84sxp` `QCDDF` | 1440×900 | `views/champions/index.vue` | ✅ |
+| 排行榜 · 巅峰榜单 | `BeeuC` `Gy2Mu` `VLaxp` | 1440×900 | `views/rank/index.vue` | ✅ |
+| 自动化 · 客户端助手 | `W5BT9` `VDFRj` `m7MIwd` | 1440×900 | `views/automation/*` | ✅ |
+| 设置 · 偏好与外观 | `GcLkK` `cFF9a` `YTpuS` | 1440×900 | `views/settings/index.vue` | ✅ |
+| 战绩查询 · 对局展开 · **概览** | `i7WJ81` | 1440×900 | 内联 `MatchDetail.vue` | ⚠️ 布局要按新设计重排 |
+| 战绩查询 · 对局展开 · **构建** | `d0Ve37` | 1440×900 | — | ❌ 新 |
+| 战绩查询 · 对局展开 · **事件** | `z56QY8` | 1440×900 | 独立页 `EventFeed.vue` | ⚠️ 要迁进内联 tab 并改样式 |
+| 战绩查询 · 对局展开 · **时间线** | `gSxRz` | 1440×900 | 独立页 `TimelineTab.vue`+`GoldCurve.vue` | ⚠️ 同上 + 多数据类型 |
+| 战绩查询 · 对局展开 · **详尽** | `ILtsw` | 1440×900 | — | ❌ 新 |
+| 详尽 · 全部展开（长页） | `Hx1Fl` | 1440×**5916** | — | ❌ 新（开发参照，可不单独路由） |
+| 状态设计 · 加载/空/错误/未连接 | `D6h8C` | 1460×654 | `components/ui/StatusCard.vue` | ⚠️ 设计板示例，未接进各页 |
+| 小窗 · 符文与出装 | `cffUE` | 440×? | — | ❌ 新 |
+| 小窗 · 推荐出装 | `Nnhun` | 440×? | — | ❌ 新 |
+| 小窗悬浮示意 · 覆盖在客户端上 | `ScWKM` | 440×? | — | 示意，不用实现 |
+| 战绩列表 · 状态与采集模式 | `zRdg0` | 1000×? | — | ❌ 新 |
+
+---
+
+## 2. A：内联 5-tab 详情
+
+设计稿里 `MatchDetail` 的结构（`i7WJ81`/`d0Ve37`/`z56QY8`/`gSxRz`/`ILtsw` 五屏只在 `TabBar` 下面不同）：
+
+```
+MatchSection
+├── MatchHeader（TitleCol / QueueSel / FilterBtn / PageSize / Pager）
+├── MatchRow 1（展开态）
+│   └── MatchDetail
+│       ├── TabBar（5 个 tab，高 32）
+│       └── 概览 Body | TabBuilds | TabEvents | TabTimeline | TabDetail
+├── MatchRow 2/3…（折叠态）
+```
+
+| tab | 内容（来自设计稿结构） | 数据 |
+| --- | --- | --- |
+| **概览** | 蓝/红双方各一组：`TeamHead`（胜负 / 团队 31-24-58 / 总经济 62.4K / 禁用 + More）→ `Objectives`（战略点 6 个数字 + "先拿：防御塔·巨龙"）→ 5×`PlayerRow`（头像 + 配置 + 名字 / KDA 104px + "参团 45%" / 伤害双条 188px / 补刀 64px / 经济 74px …） | LCU ✅ |
+| **构建** | `PlayerPicker`（"本人" + 选中玩家 "Hide on bush · 劫 · 中路"）→ `SkillSection`（"技能构建" + "R › Q › E › W · 15 级满" + 1..N 级 `Sq` 方块）→ 出装（同屏下半） | **SGP**（加点/购买顺序） |
+| **事件** | 时间轴：`Anchor`("00:00:000" 开始游戏) + `Event`（时间 / Rail / KillChip / 助攻头像 / 名字 / Tags） | LCU ✅（Tags 需推算） |
+| **时间线** | `Chart`（金币曲线，团队总金币 + 蓝红图例 + "+4,320" + 0~30 分轴）+ `Side` 200px 数据类型（金币/补刀/经验/**已造成英雄伤害**） | 前 3 种 LCU ✅；伤害需 **SGP** |
+| **详尽** | `TableHead`（"统计项（共 230 项 · 17 组）"+ 10 列玩家）+ `GroupHead`/`R` 行 | **SGP + LCU 合并** + Akari Score |
+
+---
+
+## 3. B：「详尽」= LeagueAkari 的 details-table（可直接移植）
+
+设计稿的分组名和 Akari 的分组**完全一致**，17 组（`ignored` 不计）：
+
+```
+combat-stats(18) · akari(1) · damage(19) · cc(8) · vision · buildings · economy
+healing · pings · combat-advanced · objectives · statistics · abilities
+survival-skills · teamfight · game-state · misc
+```
+
+要移植的东西（第 5 节有路径与体积）：
+
+1. `groups.ts`（19.5 KB）—— 17 组的字段定义（key、i18n、render 类型）
+2. `renderers.tsx`（8.4 KB）—— 数值/百分比/时长/图标等渲染器（我们是 Vue，要改写）
+3. `raw-details.ts`（3.3 KB）—— 把「LCU 或 SGP 的对局对象」摊平成表格行
+4. Akari Score：`analysis/akari.ts`（2~3 KB）+ 9 个分项权重（kda/winRate/damage/damageTaken/healing/cs/gold/participation/vision）
+
+> 注意：设计稿里 Akari Score 一行显示 10 个玩家的分数（7.87 / 15.04 / 10.94 …），
+> 说明它是**单局内跨玩家标准化**后的分数，不是固定上限。移植时要按 Akari 的口径算，别自己发明。
+
+---
+
+## 4. C：悬浮小窗（新窗口）
+
+```
+TitleBar 42px（英雄 chip + PinBtn 置顶 / MinBtn / CloseBtn）
+Body
+├── Tabs 34px（符文推荐 / 推荐出装）
+├── RunePanel（Preview: Head/Tree/Rates + RuneList: 6×RuneOption(48)）
+└──（推荐出装 tab 同构，对应 `Nnhun`）
+```
+
+实现要点：
+- 新 `BrowserWindow`（440 宽、无边框、`alwaysOnTop` 可切、无任务栏图标、`skipTaskbar`），路由 `/overlay`
+- 内容复用 `views/game/ChampionPanel.vue` 的「推荐符文 / 推荐出装」两块（数据源已经是 101 官方站）
+- 数据：LCU `champ-select/v1/session`（当前英雄）→ 101 站推荐（`tencent101.ts` 已有）
+- 触发：选人阶段自动弹 / 手动开（设置页给开关）
+
+---
+
+## 5. 可以借的 LeagueAkari 实现
+
+| 用途 | 文件 | 体积 |
+| --- | --- | --- |
+| 详尽表：分组定义（17 组 230 项） | `src/renderer-shared/components/match-card/utils/details-table/groups.ts` | 19.5 KB |
+| 详尽表：渲染器（数值/百分比/时长…） | `…/details-table/renderers.tsx` | 8.4 KB |
+| 详尽表：把对局摊平成行 | `…/details-table/raw-details.ts` | 3.3 KB |
+| Akari Score 算法 | `src/shared/data-adapter/analysis/akari.ts` | 2~3 KB |
+| Akari Score 分项与上限 | `src/renderer-shared/components/akari-score/score-breakdown.ts` | 2.5 KB |
+| SGP 客户端（token→host、Bearer、重试） | `src/main/shards/sgp/http-client-controller.ts` | 4.0 KB |
+| SGP 端点定义（9 个） | `src/shared/http-api-axios-helper/sgp/*.ts` | ~8 KB |
+| SGP 服务器表（国服 8 + 国际服） | `src/main/shards/akari-api/builtin.ts` | — |
+| SGP 响应类型（match-history 880 行） | `src/shared/types/sgp/*.ts` | 大，按需抄子集 |
+| 小窗/悬浮面板参考 | `src/renderer/src-ongoing-game-window/**`、`renderer-shared/components/ongoing-game-panel/**` | — |
+
+---
+
+## 6. 数据缺口
+
+| 功能 | 需要的数据 | LCU | SGP |
+| --- | --- | --- | --- |
+| 概览 tab | 双方统计 / 禁用 / 战略点 / 每人 KDA·伤害·补刀·经济 | ✅ `games/{gameId}`（118 字段） | ✅（156 字段，更全） |
+| 构建 tab · 技能加点顺序 | `SKILL_LEVEL_UP` 事件 | ❌ 没有 | ✅ 154 条/局 |
+| 构建 tab · 出装顺序与时间 | `ITEM_PURCHASED` 事件 | ❌ 没有 | ✅ 219 条/局（含 ITEM_SOLD/UNDO） |
+| 事件 tab | `CHAMPION_KILL`/`BUILDING_KILL`/`ELITE_MONSTER_KILL` | ✅ 3 种 | ✅ 17 种（多了镀层/视野/龙魂） |
+| 时间线 tab · 金币/补刀/经验 | 每分钟帧 | ✅ | ✅ |
+| 时间线 tab · 已造成英雄伤害 | 每分钟 `damageStats` | ❌ | ✅ |
+| 详尽 tab · 230 项 | LCU `stats`(118) + SGP participant(156) 合并 + Akari Score | 部分 | ✅ |
+| 详尽 tab · Akari Score | 算法移植（单局内跨玩家标准化） | 需要 stats | 需要 stats |
+
+结论：**A/C 可以先做（不依赖 SGP），B 和 构建 tab 必须先把 SGP 数据层接上。**
+
+---
+
+## 7. 实施切片（建议顺序）
+
+| 切片 | 内容 | 验收 | 依赖 |
+| --- | --- | --- | --- |
+| **S1** | SGP 数据层：主进程 client（token→host / Bearer / `net.fetch` / 重试）+ region 判定 + IPC + 渲染层 api | 能拉到任意玩家 SUMMARY 与一局 DETAILS 并打印关键字段 | 无 |
+| **S2** | 内联 MatchDetail 改 **5-tab 骨架** + 概览 tab 按新设计重排 | 战绩页点开一局能看到 5 个 tab，概览排版与设计一致 | 无 |
+| **S3** | 构建 tab（加点顺序 + 出装顺序 + PlayerPicker） | 10 个玩家可切换，加点 1–18 级方块与设计一致 | S1 |
+| **S4** | 事件 tab + 时间线 tab 迁移与增强（4 种数据类型） | 与设计一致，伤害曲线有数据 | S1（伤害） |
+| **S5** | 详尽 tab（17 组 230 项 + Akari Score） | 表格能滚动、分组正确、分数与 Akari 口径一致 | S1 |
+| **S6** | 悬浮小窗（新窗口 + 两 tab + 置顶/最小化/关闭 + 选人自动弹） | 选人时弹出 440 宽小窗，能切两 tab | 无 |
+| **S7** | 状态/采集模式板 + 各页状态态接入 + 主题补齐（红刃/暗金） | 4 种状态在战绩页/详情页真实出现 | 无 |
+
+每个切片完成后：`npm run typecheck` + `npm run build` 必过；涉及数据的上机验证（客户端开着）。
+
+---
+
+## 8. 相关文档
+
+- SGP 能不能用、怎么接：[`docs/sgp-data-source.md`](sgp-data-source.md)
+- LCU 时间轴（事件 tab / 时间线 tab 的数据源）：[`docs/lcu-game-timeline-api.md`](lcu-game-timeline-api.md)
+- 图片资源与技能图标：[`docs/image-resources.md`](image-resources.md)
+- 设计变更历史（设计师视角）：[`DESIGN/todo.md`](../DESIGN/todo.md)
