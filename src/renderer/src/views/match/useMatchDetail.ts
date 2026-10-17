@@ -725,8 +725,54 @@ export function useMatchDetail(gameId: Ref<number>) {
     const raw = rawEvents.value
     if (!raw.length) return []
     const firstBlood = raw.find((entry) => entry.event.type === 'CHAMPION_KILL')?.timestamp
+
+    // 多杀 / 团灭只能靠事件流自己数（LCU 的 CHAMPION_KILL 不带「这是第几个人头」）
+    const MULTI_KILL_MS = 10_000
+    const ACE_MS = 25_000
+    const MULTI_NAMES = ['', '', '双杀', '三杀', '四杀', '五杀']
+    const teamOfParticipant = new Map<number, number>()
+    for (const participant of participants.value) {
+      teamOfParticipant.set(participant.participantId, participant.teamId)
+    }
+    const killIndexes: number[] = []
+    raw.forEach((entry, index) => {
+      if (entry.event.type === 'CHAMPION_KILL') killIndexes.push(index)
+    })
+    const tagsByIndex = new Map<number, string[]>()
+    for (let i = 0; i < killIndexes.length; i++) {
+      const index = killIndexes[i]
+      const kill = raw[index]
+      const killerId = Number(kill.event.killerId ?? 0)
+      const victimId = Number(kill.event.victimId ?? 0)
+      const tags: string[] = []
+
+      // 连杀：同一个击杀者在 10 秒内的第 N 个人头
+      let streak = 1
+      for (let j = i - 1; j >= 0; j--) {
+        const previous = raw[killIndexes[j]]
+        if (kill.timestamp - previous.timestamp > MULTI_KILL_MS) break
+        if (Number(previous.event.killerId ?? 0) === killerId) streak += 1
+      }
+      if (streak >= 2) tags.push(MULTI_NAMES[Math.min(streak, 5)] ?? `连杀 ${streak}`)
+
+      // 团灭：25 秒窗口里把对面一队 5 个人全杀了一遍
+      const victimTeam = teamOfParticipant.get(victimId)
+      if (victimTeam) {
+        const victims = new Set<number>()
+        for (let j = i; j >= 0; j--) {
+          const previous = raw[killIndexes[j]]
+          if (kill.timestamp - previous.timestamp > ACE_MS) break
+          const previousVictim = Number(previous.event.victimId ?? 0)
+          if (teamOfParticipant.get(previousVictim) === victimTeam) victims.add(previousVictim)
+        }
+        if (victims.size >= 5) tags.push('团灭')
+      }
+
+      if (tags.length) tagsByIndex.set(index, tags)
+    }
+
     let dragonCount = 0
-    return raw.map((entry) => {
+    return raw.map((entry, index) => {
       const event = entry.event
       if (event.type === 'ELITE_MONSTER_KILL' && event.monsterType === 'DRAGON') dragonCount += 1
       const teamId = eventTeam(event)
@@ -736,7 +782,8 @@ export function useMatchDetail(gameId: Ref<number>) {
         text: eventText(event, isFirstBlood, dragonCount),
         teamId,
         tone: teamId === TEAM_BLUE ? 'win' : teamId === TEAM_RED ? 'loss' : 'muted',
-        objective: event.type !== 'CHAMPION_KILL' || isFirstBlood
+        objective: event.type !== 'CHAMPION_KILL' || isFirstBlood,
+        tags: [...(isFirstBlood ? ['一血'] : []), ...(tagsByIndex.get(index) ?? [])]
       }
     })
   })

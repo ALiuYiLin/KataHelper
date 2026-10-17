@@ -147,7 +147,13 @@ async function main() {
       (() => {
         const pane = document.querySelector('.detail .pane')
         if (!pane) return { found: false }
-        return { found: true, text: (pane.innerText || '').replace(/\\s+/g, ' ').slice(0, 160), nodes: pane.querySelectorAll('*').length }
+        return {
+          found: true,
+          text: (pane.innerText || '').replace(/\\s+/g, ' ').slice(0, 160),
+          nodes: pane.querySelectorAll('*').length,
+          chips: [...pane.querySelectorAll('.events__chip')].map((e) => e.textContent.trim()),
+          eventRows: pane.querySelectorAll('.events__row').length
+        }
       })()
     `)
     console.log(`[tab:${label}]`, switched, JSON.stringify(body))

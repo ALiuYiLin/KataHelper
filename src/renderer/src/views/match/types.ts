@@ -230,6 +230,11 @@ export interface EventRow {
   tone: 'win' | 'loss' | 'muted'
   /** 概览卡只列「一血 + 中立资源 + 推塔」这类目标事件 */
   objective: boolean
+  /**
+   * 事件标签（设计稿 `z56QY8` 每行右侧的 Tags）：
+   * 一血 / 双杀 / 三杀 / 四杀 / 五杀 / 团灭 —— 全部从时间线事件流推算
+   */
+  tags?: string[]
 }
 
 export interface LaneSide {

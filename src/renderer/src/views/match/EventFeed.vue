@@ -25,6 +25,13 @@ function tagText(teamId: number): string {
   if (teamId === 200) return '红'
   return ''
 }
+
+/** 标签配色：一血/团灭用金色，多杀用红色，其余中性 */
+function chipTone(tag: string): 'gold' | 'hot' | 'plain' {
+  if (tag === '一血' || tag === '团灭') return 'gold'
+  if (tag.includes('杀')) return 'hot'
+  return 'plain'
+}
 </script>
 
 <template>
@@ -36,6 +43,13 @@ function tagText(teamId: number): string {
       <span class="events__time tnum">{{ row.time }}</span>
       <span class="events__dot" :class="`events__dot--${row.tone}`" />
       <span class="events__text">{{ row.text }}</span>
+      <span
+        v-for="tag in row.tags ?? []"
+        :key="tag"
+        class="events__chip"
+        :class="`events__chip--${chipTone(tag)}`">
+        {{ tag }}
+      </span>
       <span v-if="tagText(row.teamId)" class="events__tag" :class="`events__tag--${row.tone}`">
         {{ tagText(row.teamId) }}
       </span>
@@ -100,6 +114,24 @@ function tagText(teamId: number): string {
   font-family: var(--font-cn);
   font-size: 9px;
   font-weight: 600;
+}
+.events__chip {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-family: var(--font-cn);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.events__chip--gold {
+  border-color: color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  color: var(--accent-gold);
+}
+.events__chip--hot {
+  border-color: color-mix(in srgb, var(--loss) 45%, transparent);
+  color: var(--loss);
 }
 .events__tag--win {
   background: var(--win-soft);
