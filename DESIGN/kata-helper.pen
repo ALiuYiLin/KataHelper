@@ -223,7 +223,7 @@
           "name": "MatchRow",
           "reusable": true,
           "width": 964.4,
-          "fill": "$win-soft",
+          "fill": "$row-win",
           "cornerRadius": "$radius-3xl",
           "stroke": "$border",
           "strokeWidth": 1.1,
@@ -717,14 +717,14 @@
                           "name": "Tag 五杀",
                           "width": "fit_content",
                           "height": "fit_content",
-                          "fill": "#F43F5E",
+                          "fill": "$tag-multikill",
                           "stroke": "#F43F5E59",
                           "strokeWidth": 0,
                           "strokeAlignment": "inner",
                           "descendants": {
                             "mnlIV": {
                               "content": "五杀",
-                              "fill": "#1B0710"
+                              "fill": "$tag-multikill-on"
                             }
                           }
                         },
@@ -735,14 +735,14 @@
                           "name": "Tag ★ 伤害",
                           "width": "fit_content",
                           "height": "fit_content",
-                          "fill": "#991B1B24",
-                          "stroke": "#991B1B4D",
+                          "fill": "$tag-first-soft",
+                          "stroke": "$tag-first-line",
                           "strokeWidth": 1.1,
                           "strokeAlignment": "inner",
                           "descendants": {
                             "mnlIV": {
                               "content": "★ 伤害",
-                              "fill": "#FCA5A5"
+                              "fill": "$tag-first-fg"
                             }
                           }
                         },
@@ -753,14 +753,14 @@
                           "name": "Tag 治疗",
                           "width": "fit_content",
                           "height": "fit_content",
-                          "fill": "#05966924",
-                          "stroke": "#0596694D",
+                          "fill": "$tag-dive-soft",
+                          "stroke": "$tag-dive-line",
                           "strokeWidth": 1.1,
                           "strokeAlignment": "inner",
                           "descendants": {
                             "mnlIV": {
-                              "content": "治疗",
-                              "fill": "#6EE7B7"
+                              "content": "越塔 ×2",
+                              "fill": "$tag-dive-fg"
                             }
                           }
                         },
@@ -771,14 +771,14 @@
                           "name": "Tag 越塔 ×2",
                           "width": "fit_content",
                           "height": "fit_content",
-                          "fill": "#F9731624",
-                          "stroke": "#F973164D",
+                          "fill": "$tag-tower-soft",
+                          "stroke": "$tag-tower-line",
                           "strokeWidth": 1.1,
                           "strokeAlignment": "inner",
                           "descendants": {
                             "mnlIV": {
-                              "content": "越塔 ×2",
-                              "fill": "#FDBA74"
+                              "content": "塔之子",
+                              "fill": "$tag-tower-fg"
                             }
                           }
                         },
@@ -6307,7 +6307,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -6614,7 +6614,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -6921,7 +6921,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -7228,7 +7228,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -7535,7 +7535,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -7842,7 +7842,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -22574,7 +22574,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -30162,7 +30162,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -30469,7 +30469,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -30776,7 +30776,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -31083,7 +31083,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -31390,7 +31390,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -41715,7 +41715,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -44469,7 +44469,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -44776,7 +44776,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -45083,7 +45083,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -45390,7 +45390,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -45697,7 +45697,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -48341,7 +48341,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -52896,7 +52896,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -53203,7 +53203,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -53510,7 +53510,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -53817,7 +53817,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -54124,7 +54124,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -56768,7 +56768,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -58309,7 +58309,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -58616,7 +58616,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -58923,7 +58923,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -59230,7 +59230,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -59537,7 +59537,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -62181,7 +62181,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 1",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -65530,7 +65530,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 2",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -65837,7 +65837,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 3",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -66144,7 +66144,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 4",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -66451,7 +66451,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 5",
                               "width": "fill_container",
-                              "fill": "$loss-soft",
+                              "fill": "$row-loss",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$loss"
@@ -66758,7 +66758,7 @@
                               "ref": "L08CcY",
                               "name": "MatchRow 6",
                               "width": "fill_container",
-                              "fill": "$win-soft",
+                              "fill": "$row-win",
                               "descendants": {
                                 "GqMJc": {
                                   "fill": "$win"
@@ -69402,7 +69402,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 1",
                           "width": "fill_container",
-                          "fill": "$win-soft",
+                          "fill": "$row-win",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$win"
@@ -108877,7 +108877,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 2",
                           "width": "fill_container",
-                          "fill": "$loss-soft",
+                          "fill": "$row-loss",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$loss"
@@ -109184,7 +109184,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 3",
                           "width": "fill_container",
-                          "fill": "$win-soft",
+                          "fill": "$row-win",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$win"
@@ -109491,7 +109491,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 4",
                           "width": "fill_container",
-                          "fill": "$win-soft",
+                          "fill": "$row-win",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$win"
@@ -109798,7 +109798,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 5",
                           "width": "fill_container",
-                          "fill": "$loss-soft",
+                          "fill": "$row-loss",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$loss"
@@ -110105,7 +110105,7 @@
                           "ref": "L08CcY",
                           "name": "MatchRow 6",
                           "width": "fill_container",
-                          "fill": "$win-soft",
+                          "fill": "$row-win",
                           "descendants": {
                             "GqMJc": {
                               "fill": "$win"
@@ -120891,7 +120891,7 @@
                       "type": "frame",
                       "id": "r0LvK",
                       "name": "Tag 五杀",
-                      "fill": "#F43F5E",
+                      "fill": "$tag-multikill",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
                       "strokeAlignment": "inner",
@@ -120906,7 +120906,7 @@
                           "type": "text",
                           "id": "LRExy",
                           "name": "L",
-                          "fill": "#1B0710",
+                          "fill": "$tag-multikill-on",
                           "content": "五杀",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121008,7 +121008,7 @@
                       "type": "frame",
                       "id": "AguWe",
                       "name": "Tag 四杀 ×n",
-                      "fill": "#F43F5E",
+                      "fill": "$tag-multikill",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
                       "strokeAlignment": "inner",
@@ -121023,7 +121023,7 @@
                           "type": "text",
                           "id": "NnF8O",
                           "name": "L",
-                          "fill": "#1B0710",
+                          "fill": "$tag-multikill-on",
                           "content": "四杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121125,7 +121125,7 @@
                       "type": "frame",
                       "id": "GJKYz",
                       "name": "Tag 三杀 ×n",
-                      "fill": "#F43F5E",
+                      "fill": "$tag-multikill",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
                       "strokeAlignment": "inner",
@@ -121140,7 +121140,7 @@
                           "type": "text",
                           "id": "m8o8v",
                           "name": "L",
-                          "fill": "#1B0710",
+                          "fill": "$tag-multikill-on",
                           "content": "三杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121242,7 +121242,7 @@
                       "type": "frame",
                       "id": "NKPVg",
                       "name": "Tag 双杀 ×n",
-                      "fill": "#F43F5E",
+                      "fill": "$tag-multikill",
                       "cornerRadius": "$radius-lg",
                       "stroke": "#F43F5E4D",
                       "strokeAlignment": "inner",
@@ -121257,7 +121257,7 @@
                           "type": "text",
                           "id": "Sg9NK",
                           "name": "L",
-                          "fill": "#1B0710",
+                          "fill": "$tag-multikill-on",
                           "content": "双杀 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121420,9 +121420,9 @@
                       "type": "frame",
                       "id": "rjSzU",
                       "name": "Tag 越塔 ×n",
-                      "fill": "#F9731624",
+                      "fill": "$tag-dive-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#F973164D",
+                      "stroke": "$tag-dive-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121436,7 +121436,7 @@
                           "type": "text",
                           "id": "W3ecE",
                           "name": "L",
-                          "fill": "#FDBA74",
+                          "fill": "$tag-dive-fg",
                           "content": "越塔 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -121538,9 +121538,9 @@
                       "type": "frame",
                       "id": "mHTCk",
                       "name": "Tag 塔之子 ×n",
-                      "fill": "#38BDF824",
+                      "fill": "$tag-tower-soft",
                       "cornerRadius": "$radius-lg",
-                      "stroke": "#38BDF84D",
+                      "stroke": "$tag-tower-line",
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -121554,7 +121554,7 @@
                           "type": "text",
                           "id": "jdUzW",
                           "name": "L",
-                          "fill": "#7DD3FC",
+                          "fill": "$tag-tower-fg",
                           "content": "塔之子 ×n",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
@@ -126324,6 +126324,136 @@
     "space-17": {
       "type": "number",
       "value": 4
+    },
+    "row-win": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1A3837",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#1A3837",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#D4E9E6",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "row-loss": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#392531",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#392531",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#EFDBE2",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "tag-multikill": {
+      "type": "color",
+      "value": "#F43F5E"
+    },
+    "tag-multikill-soft": {
+      "type": "color",
+      "value": "#F43F5E24"
+    },
+    "tag-multikill-line": {
+      "type": "color",
+      "value": "#F43F5E4D"
+    },
+    "tag-multikill-fg": {
+      "type": "color",
+      "value": "#FDA4AF"
+    },
+    "tag-multikill-on": {
+      "type": "color",
+      "value": "#1B0710"
+    },
+    "tag-dive": {
+      "type": "color",
+      "value": "#F97316"
+    },
+    "tag-dive-soft": {
+      "type": "color",
+      "value": "#F9731624"
+    },
+    "tag-dive-line": {
+      "type": "color",
+      "value": "#F973164D"
+    },
+    "tag-dive-fg": {
+      "type": "color",
+      "value": "#FDBA74"
+    },
+    "tag-tower": {
+      "type": "color",
+      "value": "#38BDF8"
+    },
+    "tag-tower-soft": {
+      "type": "color",
+      "value": "#38BDF824"
+    },
+    "tag-tower-line": {
+      "type": "color",
+      "value": "#38BDF84D"
+    },
+    "tag-tower-fg": {
+      "type": "color",
+      "value": "#7DD3FC"
+    },
+    "tag-first": {
+      "type": "color",
+      "value": "#991B1B"
+    },
+    "tag-first-soft": {
+      "type": "color",
+      "value": "#991B1B24"
+    },
+    "tag-first-line": {
+      "type": "color",
+      "value": "#991B1B4D"
+    },
+    "tag-first-fg": {
+      "type": "color",
+      "value": "#FCA5A5"
+    },
+    "tag-first-team": {
+      "type": "color",
+      "value": "#B91C1C"
+    },
+    "tag-first-team-soft": {
+      "type": "color",
+      "value": "#B91C1C24"
+    },
+    "tag-first-team-line": {
+      "type": "color",
+      "value": "#B91C1C4D"
+    },
+    "tag-first-team-fg": {
+      "type": "color",
+      "value": "#FCA5A5"
     }
   },
   "fileToken": "af910992-2407-4db6-82a3-e4f570aba053"
