@@ -1342,7 +1342,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -2028,8 +2028,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -5097,7 +5100,7 @@
                               "id": "qHu0x",
                               "name": "ScrollThumb",
                               "width": "fill_container",
-                              "height": 380,
+                              "height": 263,
                               "fill": "$text-muted",
                               "cornerRadius": 2
                             }
@@ -6374,7 +6377,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -6887,8 +6890,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 17.8,
-              "padding": 26.7,
+              "gap": 10,
+              "padding": [
+                16,
+                24
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -7126,7 +7132,7 @@
                   "name": "TeamsRow",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "gap": 17.8,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -11330,542 +11336,6 @@
                       ]
                     }
                   ]
-                },
-                {
-                  "type": "frame",
-                  "id": "R34I99",
-                  "name": "BottomRow",
-                  "width": "fill_container",
-                  "gap": 17.8,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "o7nc4i",
-                      "name": "CompositionCard",
-                      "width": "fill_container",
-                      "fill": "$bg-panel",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": [
-                        17.8,
-                        20
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "zt2T1",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "gIllp",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "阵容分析",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-lg",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "z2u2th",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "KxVsR",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "己方五人伤害构成",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "foxjB",
-                          "name": "DamageRow",
-                          "width": "fill_container",
-                          "gap": 17.8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "dGkPX",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "xNJzX",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "oanKw",
-                                      "name": "Pct",
-                                      "fill": "#E05568",
-                                      "content": "42%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "rxe76",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "物理伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "YwY6l",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "zI8od",
-                                      "name": "Fill",
-                                      "width": 30,
-                                      "height": 5.6,
-                                      "fill": "#E05568",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "eUrh6",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "qUKxl",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "HyNKH",
-                                      "name": "Pct",
-                                      "fill": "#7C5CFF",
-                                      "content": "38%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "XK0az",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "魔法伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "aeJg3",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "IcMak",
-                                      "name": "Fill",
-                                      "width": 26.7,
-                                      "height": 5.6,
-                                      "fill": "#7C5CFF",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "qV5Sm",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "VKZFX",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "M7igZ",
-                                      "name": "Pct",
-                                      "fill": "#C89B3E",
-                                      "content": "20%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "WXutc",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "真实伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "r0l3x",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "u0zDBI",
-                                      "name": "Fill",
-                                      "width": 14.4,
-                                      "height": 5.6,
-                                      "fill": "#C89B3E",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "UhLhK",
-                          "name": "Metrics",
-                          "width": "fill_container",
-                          "gap": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "T4nht",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "x1NQl",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "控制能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "WmuC3",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "WVCs1",
-                                  "name": "Value",
-                                  "fill": "$win",
-                                  "content": "强",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "sqaGb",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "prLWg",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "团战能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Vp7Rl",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "UWH2R",
-                                  "name": "Value",
-                                  "fill": "$accent-strong",
-                                  "content": "均衡",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "a2z2Bp",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Brec7",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "分推压力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "uJtZy",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "r5eaI0",
-                                  "name": "Value",
-                                  "fill": "$gold",
-                                  "content": "中等",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "S1MRj",
-                      "name": "PredictionCard",
-                      "width": 444.4,
-                      "fill": "$bg-panel",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": [
-                        17.8,
-                        20
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "egaGw",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "X4joi",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "对局预测",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-lg",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "OM2cl",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "vDxBB",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "基于近 30 日数据",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "pK69R",
-                          "name": "PredBar",
-                          "clip": true,
-                          "width": "fill_container",
-                          "height": 40,
-                          "cornerRadius": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "u1aQO",
-                              "name": "BlueShare",
-                              "width": 217.8,
-                              "height": 40,
-                              "fill": "$accent",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "S6LjV",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "54%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "g3D84q",
-                              "name": "RedShare",
-                              "width": 186.7,
-                              "height": 40,
-                              "fill": "#B03A4A",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "gjRni",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "46%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "X53Mpg",
-                          "name": "PredLabels",
-                          "width": "fill_container",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "b0PMO",
-                              "name": "L",
-                              "fill": "$accent-strong",
-                              "content": "蓝色方 略占优势",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "b0325",
-                              "name": "S",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "Mn3gy",
-                              "name": "R",
-                              "fill": "$loss",
-                              "content": "红色方 46%",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
                 }
               ]
             }
@@ -11884,7 +11354,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -16059,7 +15529,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -16691,8 +16161,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -20033,7 +19506,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -20616,8 +20089,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -22749,7 +22225,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -23324,8 +22800,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -23334,7 +22813,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -23347,7 +22826,7 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 17.8,
+                      "gap": 14,
                       "padding": 14,
                       "children": [
                         {
@@ -24135,7 +23614,7 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 4.4,
+                      "gap": 4,
                       "padding": 14,
                       "children": [
                         {
@@ -24495,7 +23974,7 @@
                   "width": 334,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -24508,8 +23987,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -24833,8 +24312,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -25156,8 +24635,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -25304,7 +24783,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -25990,8 +25469,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -29059,7 +28541,7 @@
                               "id": "DJCJi",
                               "name": "ScrollThumb",
                               "width": "fill_container",
-                              "height": 380,
+                              "height": 263,
                               "fill": "$text-muted",
                               "cornerRadius": 2
                             }
@@ -30336,7 +29818,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -30849,8 +30331,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 17.8,
-              "padding": 26.7,
+              "gap": 10,
+              "padding": [
+                16,
+                24
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -31088,7 +30573,7 @@
                   "name": "TeamsRow",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "gap": 17.8,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -35292,542 +34777,6 @@
                       ]
                     }
                   ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ZFw90",
-                  "name": "BottomRow",
-                  "width": "fill_container",
-                  "gap": 17.8,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "o51fg",
-                      "name": "CompositionCard",
-                      "width": "fill_container",
-                      "fill": "$bg-panel",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": [
-                        17.8,
-                        20
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "Y41mwh",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "r0ZSqE",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "阵容分析",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-lg",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "fDxXC",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "HvayB",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "己方五人伤害构成",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "DTaTF",
-                          "name": "DamageRow",
-                          "width": "fill_container",
-                          "gap": 17.8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "JRIar",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "IRnfe",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "D4Ecf",
-                                      "name": "Pct",
-                                      "fill": "#E05568",
-                                      "content": "42%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "GPTir",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "物理伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "MFql8",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "N8zM8",
-                                      "name": "Fill",
-                                      "width": 30,
-                                      "height": 5.6,
-                                      "fill": "#E05568",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "H9hzec",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "z7pyyJ",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "u7JVZ",
-                                      "name": "Pct",
-                                      "fill": "#7C5CFF",
-                                      "content": "38%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "ZgPYp",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "魔法伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "S3jv3",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "cQTZh",
-                                      "name": "Fill",
-                                      "width": 26.7,
-                                      "height": 5.6,
-                                      "fill": "#7C5CFF",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "DUVcv",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "E3o4c7",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Sbcve",
-                                      "name": "Pct",
-                                      "fill": "#C89B3E",
-                                      "content": "20%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 22.2,
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "eO6gq",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "真实伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "O4FL9",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "w22KfW",
-                                      "name": "Fill",
-                                      "width": 14.4,
-                                      "height": 5.6,
-                                      "fill": "#C89B3E",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "R3bXP",
-                          "name": "Metrics",
-                          "width": "fill_container",
-                          "gap": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "dF8QB",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "R6u8FY",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "控制能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "COlhE",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "l45Uaq",
-                                  "name": "Value",
-                                  "fill": "$win",
-                                  "content": "强",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "l3YHw",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "eoI0f",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "团战能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "I1uh3s",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "r3ACHS",
-                                  "name": "Value",
-                                  "fill": "$accent-strong",
-                                  "content": "均衡",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "F6TAf",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                7.8,
-                                13.3
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "DdWJM",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "分推压力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "AR3l7",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "z08odW",
-                                  "name": "Value",
-                                  "fill": "$gold",
-                                  "content": "中等",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "B7JETS",
-                      "name": "PredictionCard",
-                      "width": 444.4,
-                      "fill": "$bg-panel",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": [
-                        17.8,
-                        20
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "OR2z8",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "l8ymg2",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "对局预测",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-lg",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "mgqj4",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "w4rj0",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "基于近 30 日数据",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "m3Sf5",
-                          "name": "PredBar",
-                          "clip": true,
-                          "width": "fill_container",
-                          "height": 40,
-                          "cornerRadius": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "QDpKM",
-                              "name": "BlueShare",
-                              "width": 217.8,
-                              "height": 40,
-                              "fill": "$accent",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "NOOqN",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "54%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "W3td8",
-                              "name": "RedShare",
-                              "width": 186.7,
-                              "height": 40,
-                              "fill": "#B03A4A",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "mQaMM",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "46%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "h0cHn",
-                          "name": "PredLabels",
-                          "width": "fill_container",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "zyhmm",
-                              "name": "L",
-                              "fill": "$accent-strong",
-                              "content": "蓝色方 略占优势",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "wr07b",
-                              "name": "S",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "TS9uI",
-                              "name": "R",
-                              "fill": "$loss",
-                              "content": "红色方 46%",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
                 }
               ]
             }
@@ -35846,7 +34795,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -40021,7 +38970,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -40653,8 +39602,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -43995,7 +42947,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -44578,8 +43530,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -46711,7 +45666,7 @@
       },
       "clip": true,
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "fill": "$bg-app",
       "children": [
         {
@@ -47286,8 +46241,11 @@
               "name": "Content",
               "width": "fill_container",
               "height": "fill_container",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -47296,7 +46254,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -47309,7 +46267,7 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 17.8,
+                      "gap": 14,
                       "padding": 14,
                       "children": [
                         {
@@ -48097,7 +47055,7 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 4.4,
+                      "gap": 4,
                       "padding": 14,
                       "children": [
                         {
@@ -48457,7 +47415,7 @@
                   "width": 334,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -48470,8 +47428,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -48795,8 +47753,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -49118,8 +48076,8 @@
                       "strokeWidth": 1.1,
                       "strokeAlignment": "inner",
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -50005,8 +48963,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -53078,7 +52039,7 @@
                               "id": "N13tim",
                               "name": "ScrollThumb",
                               "width": "fill_container",
-                              "height": 380,
+                              "height": 263,
                               "fill": "$text-muted",
                               "cornerRadius": 2
                             }
@@ -55144,8 +54105,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -58217,7 +57181,7 @@
                               "id": "G7LXJ",
                               "name": "ScrollThumb",
                               "width": "fill_container",
-                              "height": 386,
+                              "height": 263,
                               "fill": "$text-muted",
                               "cornerRadius": 2
                             }
@@ -60283,8 +59247,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -63356,7 +62323,7 @@
                               "id": "ktZcj",
                               "name": "ScrollThumb",
                               "width": "fill_container",
-                              "height": 380,
+                              "height": 263,
                               "fill": "$text-muted",
                               "cornerRadius": 2
                             }
@@ -65248,8 +64215,11 @@
               "height": "fill_container",
               "fill": "#0A0D1300",
               "layout": "vertical",
-              "gap": 17.8,
-              "padding": 26.7,
+              "gap": 10,
+              "padding": [
+                16,
+                24
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -65491,7 +64461,7 @@
                   "name": "TeamsRow",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 17.8,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -85168,554 +84138,6 @@
                       ]
                     }
                   ]
-                },
-                {
-                  "type": "frame",
-                  "id": "R7oHoD",
-                  "name": "BottomRow",
-                  "width": "fill_container",
-                  "gap": 17.8,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "Ultnv",
-                      "name": "CompositionCard",
-                      "width": "fill_container",
-                      "height": 133.3,
-                      "fill": "#0B0E149E",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "effect": {
-                        "type": "background_blur",
-                        "radius": 20
-                      },
-                      "layout": "vertical",
-                      "gap": 6.7,
-                      "padding": [
-                        13.3,
-                        17.8
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "Ningf",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "sS1TZ",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "阵容分析",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-md",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "JKTjn",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "P8QTq4",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "己方五人伤害构成",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "ujVjo",
-                          "name": "DamageRow",
-                          "width": "fill_container",
-                          "height": 39,
-                          "gap": 6.7,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "onoIV",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "ZGwDB",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Xa2RK",
-                                      "name": "Pct",
-                                      "fill": "#E05568",
-                                      "content": "42%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": "$fs-xl",
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "tCJQW",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "物理伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "y7pDy",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "t2xz8k",
-                                      "name": "Fill",
-                                      "width": 30,
-                                      "height": 5.6,
-                                      "fill": "#E05568",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "z4M1B3",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "qWPmN",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "tqIkk",
-                                      "name": "Pct",
-                                      "fill": "#FF7E6B",
-                                      "content": "38%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": "$fs-xl",
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "t08x69",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "魔法伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "sjf2B",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "OFxOF",
-                                      "name": "Fill",
-                                      "width": 26.7,
-                                      "height": 5.6,
-                                      "fill": "#FF7E6B",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "pw071",
-                              "name": "DamageCol",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 8.9,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "CqN4r",
-                                  "name": "Top",
-                                  "width": "fill_container",
-                                  "gap": 4.4,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "S58hI",
-                                      "name": "Pct",
-                                      "fill": "#C89B3E",
-                                      "content": "20%",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": "$fs-xl",
-                                      "fontWeight": "bold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "DVzIm",
-                                      "name": "Label",
-                                      "fill": "$text-muted",
-                                      "content": "真实伤害",
-                                      "fontFamily": "$font-cn",
-                                      "fontSize": "$fs-sm",
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "K57BAw",
-                                  "name": "Bar",
-                                  "width": 71.1,
-                                  "height": 5.6,
-                                  "fill": "$bg-hover",
-                                  "cornerRadius": 3.3,
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "kRjTp",
-                                      "name": "Fill",
-                                      "width": 14.4,
-                                      "height": 5.6,
-                                      "fill": "#C89B3E",
-                                      "cornerRadius": 3.3
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "xOI0o",
-                          "name": "Metrics",
-                          "width": "fill_container",
-                          "height": 32.2,
-                          "gap": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "TTUlA",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                4.4,
-                                11.1
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "fKF5W",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "控制能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "TACNF",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "vshXd",
-                                  "name": "Value",
-                                  "fill": "$win",
-                                  "content": "强",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "NzEND",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                4.4,
-                                11.1
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "eocKg",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "团战能力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "U8DNj",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "K1I7o",
-                                  "name": "Value",
-                                  "fill": "$accent-blade-strong",
-                                  "content": "均衡",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "G9KIt8",
-                              "name": "Metric",
-                              "width": "fill_container",
-                              "fill": "$bg-elevated",
-                              "cornerRadius": 11.1,
-                              "gap": 8.9,
-                              "padding": [
-                                4.4,
-                                11.1
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "g9Zu8",
-                                  "name": "Label",
-                                  "fill": "$text-muted",
-                                  "content": "分推压力",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-sm",
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "BWk6T",
-                                  "name": "S",
-                                  "width": "fill_container",
-                                  "height": 1.1
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "S4Jfe",
-                                  "name": "Value",
-                                  "fill": "$gold-blade",
-                                  "content": "中等",
-                                  "fontFamily": "$font-cn",
-                                  "fontSize": "$fs-base",
-                                  "fontWeight": "semibold"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Lr9DI",
-                      "name": "PredictionCard",
-                      "width": 444.4,
-                      "height": 133.3,
-                      "fill": "#0B0E149E",
-                      "cornerRadius": 20,
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "effect": {
-                        "type": "background_blur",
-                        "radius": 20
-                      },
-                      "layout": "vertical",
-                      "gap": 6.7,
-                      "padding": [
-                        13.3,
-                        17.8
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "W7XigM",
-                          "name": "Head",
-                          "width": "fill_container",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "tmRzf",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "对局预测",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-md",
-                              "fontWeight": "bold"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "V9BVgO",
-                              "name": "HSpacer",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "O2172",
-                              "name": "Sub",
-                              "fill": "$text-muted",
-                              "content": "基于近 30 日数据",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "DW3Rk",
-                          "name": "PredBar",
-                          "clip": true,
-                          "width": "fill_container",
-                          "height": 33.3,
-                          "cornerRadius": 11.1,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "CU7rw",
-                              "name": "BlueShare",
-                              "width": 217.8,
-                              "height": 33.3,
-                              "fill": "$accent-blade",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "bqeDT",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "54%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "J7Evn",
-                              "name": "RedShare",
-                              "width": 186.7,
-                              "height": 33.3,
-                              "fill": "#B03A4A",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "PzDbQ",
-                                  "name": "T",
-                                  "fill": "#FFFFFF",
-                                  "content": "46%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-lg",
-                                  "fontWeight": "bold"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "wMXqH",
-                          "name": "PredLabels",
-                          "width": "fill_container",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "jyHKd",
-                              "name": "L",
-                              "fill": "$accent-blade-strong",
-                              "content": "蓝色方 略占优势",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Doiri",
-                              "name": "S",
-                              "width": "fill_container",
-                              "height": 1.1
-                            },
-                            {
-                              "type": "text",
-                              "id": "Cojan",
-                              "name": "R",
-                              "fill": "$loss",
-                              "content": "红色方 46%",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
                 }
               ]
             }
@@ -90729,8 +89151,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -94768,8 +93193,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -97610,8 +96038,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -97620,7 +96051,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -97637,7 +96068,7 @@
                         "radius": 20
                       },
                       "layout": "vertical",
-                      "gap": 17.8,
+                      "gap": 14,
                       "padding": 14,
                       "children": [
                         {
@@ -98429,7 +96860,7 @@
                         "radius": 20
                       },
                       "layout": "vertical",
-                      "gap": 4.4,
+                      "gap": 4,
                       "padding": 14,
                       "children": [
                         {
@@ -98789,7 +97220,7 @@
                   "width": 334,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -98806,8 +97237,8 @@
                         "radius": 20
                       },
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -99135,8 +97566,8 @@
                         "radius": 20
                       },
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -99462,8 +97893,8 @@
                         "radius": 20
                       },
                       "layout": "vertical",
-                      "gap": 13.3,
-                      "padding": 17.8,
+                      "gap": 12,
+                      "padding": 16,
                       "children": [
                         {
                           "type": "frame",
@@ -100379,8 +98810,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -120454,8 +118888,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -128031,8 +126468,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -137373,8 +135813,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -143701,8 +142144,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
@@ -151847,8 +150293,11 @@
               "width": "fill_container",
               "height": "fill_container",
               "fill": "#0A0D1300",
-              "gap": 22.2,
-              "padding": 26.7,
+              "gap": 16,
+              "padding": [
+                18,
+                26.7
+              ],
               "children": [
                 {
                   "type": "frame",
