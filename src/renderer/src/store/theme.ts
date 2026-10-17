@@ -13,7 +13,7 @@ import { computed, ref, watch } from 'vue'
  * 选择存在 localStorage（重启后还在）。设计稿的「主题」控件只有
  * 深色 / 浅色 / 跟随系统 三项，赤刃按需求作为第四项加进来。
  */
-export type ThemeName = 'dark' | 'light' | 'blade'
+export type ThemeName = 'dark' | 'light' | 'blade' | 'ember' | 'gold'
 export type ThemeChoice = ThemeName | 'system'
 
 export const STORAGE_KEY = 'kata.theme'
@@ -22,6 +22,8 @@ export const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
   { value: 'dark', label: '深色' },
   { value: 'light', label: '浅色' },
   { value: 'blade', label: '赤刃' },
+  { value: 'ember', label: '红刃壁纸' },
+  { value: 'gold', label: '暗金' },
   { value: 'system', label: '跟随系统' }
 ]
 
@@ -51,8 +53,12 @@ const resolved = computed<ThemeName>(() =>
   choice.value === 'system' ? (prefersDark.value ? 'dark' : 'light') : choice.value
 )
 
-/** 只有赤刃有壁纸/压暗层/红光，另外两套是纯色底 */
-const hasWallpaper = computed(() => resolved.value === 'blade')
+/**
+ * 壁纸 / 压暗层 / 红光：设计稿里 赤刃、红刃壁纸、暗金 三套都铺同一张 kata.webp
+ * （.pen 三个帧的 fill 都是 kata-helper-assets/kata.webp），深色与浅色是纯色底。
+ */
+const WALLPAPER_THEMES: ThemeName[] = ['blade', 'ember', 'gold']
+const hasWallpaper = computed(() => WALLPAPER_THEMES.includes(resolved.value))
 
 function applyTheme(name: ThemeName = resolved.value): void {
   document.documentElement.dataset.theme = name

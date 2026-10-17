@@ -890,6 +890,14 @@ async function onStatusAction(key: string): Promise<void> {
 .theme__preview--blade {
   background: linear-gradient(125deg, #3a1519 0%, #14090c 42%, #0a0d13 100%);
 }
+/* 红刃壁纸：同一张壁纸，红光比赤刃更深 */
+.theme__preview--ember {
+  background: linear-gradient(125deg, #331014 0%, #160b0d 44%, #0a0d13 100%);
+}
+/* 暗金：黑金，左上透一点暖光 */
+.theme__preview--gold {
+  background: linear-gradient(125deg, #2b2312 0%, #14110a 46%, #0a0d13 100%);
+}
 /* 跟随系统：左半深色 + 右半浅色 */
 .theme__preview--system {
   background: linear-gradient(270deg, #0a0d13 0%, #ffffff 100%);
@@ -940,6 +948,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .theme__preview--blade .theme__accent {
   background: #ff3b2f;
+}
+.theme__preview--ember .theme__accent {
+  background: #d9432f;
+}
+.theme__preview--gold .theme__accent {
+  background: #d4a537;
 }
 .theme__preview--system .theme__accent {
   background: linear-gradient(90deg, #4c8dff 0%, #2e6fe0 100%);

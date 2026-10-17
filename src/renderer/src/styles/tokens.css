@@ -178,15 +178,18 @@
   --blade-glow: none;
 }
 
-/* ------------------------------------------------------------------ 赤刃 */
-[data-theme='blade'] {
-  /* 底子仍是深色（bg / text / win / loss / 标签都继承上面的 dark），
-     只把强调色换成赤刃红、面板换成透出壁纸的玻璃 */
-  --accent: #ff3b2f;
-  --accent-soft: #ff3b2f29;
-  --accent-strong: #ff7e6b;
-  --accent-gold: #e8a93c;
-
+/* --------------------------------------------------- 三套「壁纸 + 玻璃」主题
+ * 设计稿里 战绩查询 有四套配色（深色 / 浅色 / 红刃壁纸 / 暗金 / 赤刃），
+ * 后三套**共用同一张壁纸 `kata.webp`**（.pen 里三个帧的 fill 都是它），
+ * 区别只在强调色：
+ *   赤刃 $accent-blade  #FF3B2F  / #FF3B2F29 / #FF7E6B   $gold-blade #E8A93C
+ *   红刃 $accent-ember  #D9432F  / #D9432F26 / #FF7A5C   $gold-ember #D9A441
+ *   暗金 $accent-gold   #D4A537  / #D4A53724 / #EFC96A   $gold-gold  #E8C270
+ * 所以玻璃面板、边框、压暗层这三套完全一样，只有强调色那几行不同。
+ */
+[data-theme='blade'],
+[data-theme='ember'],
+[data-theme='gold'] {
   /* $panel-glass / $panel-glass-2 + 设计稿节点里的压暗半透明面板 */
   --glass: #0b0e1499;
   --glass-2: #0b0e14c7;
@@ -201,6 +204,23 @@
   --border-glass-strong: #ffffff2e;
   --border-topbar: #ffffff1f;
 
+  /* 壁纸压暗层（设计稿 WallpaperScrim），三套壁纸主题同值 */
+  --wallpaper-scrim: linear-gradient(
+    180deg,
+    #0a0d132e 0%,
+    #0a0d138f 26%,
+    #0a0d13d6 52%,
+    #0a0d13f0 100%
+  );
+}
+
+/* 赤刃：$accent-blade / $gold-blade */
+[data-theme='blade'] {
+  --accent: #ff3b2f;
+  --accent-soft: #ff3b2f29;
+  --accent-strong: #ff7e6b;
+  --accent-gold: #e8a93c;
+
   --blade-gradient: linear-gradient(135deg, #ff3b2f 0%, #ff8a5c 100%);
   /* 设计稿 BladeGlow：径向红光（center 36% 22%） */
   --blade-glow: radial-gradient(
@@ -211,11 +231,45 @@
   );
 }
 
+/* 红刃壁纸：$accent-ember / $gold-ember（比赤刃更深的暗红） */
+[data-theme='ember'] {
+  --accent: #d9432f;
+  --accent-soft: #d9432f26;
+  --accent-strong: #ff7a5c;
+  --accent-gold: #d9a441;
+
+  --blade-gradient: linear-gradient(135deg, #d9432f 0%, #ff7a5c 100%);
+  --blade-glow: radial-gradient(
+    ellipse 150% 150% at 36% 22%,
+    #d9432f4a 0%,
+    #d9432f0f 45%,
+    #d9432f00 100%
+  );
+}
+
+/* 暗金：$accent-gold / $gold-gold（黑金，不红） */
+[data-theme='gold'] {
+  --accent: #d4a537;
+  --accent-soft: #d4a53724;
+  --accent-strong: #efc96a;
+  --accent-gold: #e8c270;
+
+  --blade-gradient: linear-gradient(135deg, #d4a537 0%, #efc96a 100%);
+  --blade-glow: radial-gradient(
+    ellipse 150% 150% at 36% 22%,
+    #d4a5374a 0%,
+    #d4a5370f 45%,
+    #d4a53700 100%
+  );
+}
+
 /* 强调色别名：组件里用的是 --blade* 这一套名字 */
 :root,
 [data-theme='dark'],
 [data-theme='light'],
-[data-theme='blade'] {
+[data-theme='blade'],
+[data-theme='ember'],
+[data-theme='gold'] {
   --blade: var(--accent);
   --blade-soft: var(--accent-soft);
   --blade-strong: var(--accent-strong);
@@ -229,7 +283,9 @@
 :root,
 [data-theme='dark'],
 [data-theme='light'],
-[data-theme='blade'] {
+[data-theme='blade'],
+[data-theme='ember'],
+[data-theme='gold'] {
   --badge-mvp-bg: #e8a93c;
   --badge-mvp-fg: #241b06;
   --badge-double-bg: #5b6ef5;
@@ -237,13 +293,4 @@
   --badge-multi-bg: #e05568;
 }
 
-/* 壁纸压暗层（设计稿 WallpaperScrim）—— 只有赤刃有壁纸，所以只在赤刃身上给值 */
-[data-theme='blade'] {
-  --wallpaper-scrim: linear-gradient(
-    180deg,
-    #0a0d132e 0%,
-    #0a0d138f 26%,
-    #0a0d13d6 52%,
-    #0a0d13f0 100%
-  );
-}
+
