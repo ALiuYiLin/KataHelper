@@ -40,7 +40,11 @@ import { getChampionIconUrl } from '@renderer/utils'
 import { groupNumber } from '@renderer/utils/format'
 import { usePolling } from '@renderer/utils/polling'
 import { rankLabel } from '@renderer/utils/rank'
+import { sgpGetMatchHistorySummary } from '@renderer/api'
+import type { SgpGameSummary } from '@renderer/types/sgp'
+import { sgpGamesToLcu } from '@renderer/utils/sgp-game'
 import { partyAssignment } from './mock'
+import { summarizePlayer, type PlayerSummary } from './playerSummary'
 import type {
   BuildView,
   ChampView,
@@ -191,6 +195,12 @@ export function useChampSelect(): ChampSelectState {
   const tierText = ref<Record<number, string>>({})
   /** summonerId → 大段 key（PLATINUM…）。段位对比要用，中文文案反查太脏，所以另存一份 */
   const tierKeys = ref<Record<number, string>>({})
+  /** 灵活组排段位文案（设计稿玩家卡的第二行段位） */
+  const flexText = ref<Record<number, string>>({})
+  /** puuid → 近期表现汇总（玩家卡的胜率/KDA/Akari/英雄池/近 5 局） */
+  const summaries = ref<Record<string, PlayerSummary>>({})
+  /** 已经拉过近期战绩的 puuid（含失败的，避免 1 秒轮询里反复打 SGP） */
+  const summaryRequested = new Set<string>()
   const grid = ref<Record<number, LcuChampionSummary>>({})
   const masteries = ref<Record<number, LolChampionMastery>>({})
   const items = ref<Record<number, LcuItem>>({})
@@ -1025,21 +1035,48 @@ export function useChampSelect(): ChampSelectState {
       if (fromProfile > 0) ids.add(fromProfile)
     }
     if (!ids.size) return
-    const list: BulkTier[] = await getBulkTiers([...ids], ['RANKED_SOLO_5x5'])
+    const list: BulkTier[] = await getBulkTiers([...ids], ['RANKED_SOLO_5x5', 'RANKED_FLEX_SR'])
     if (!Array.isArray(list)) return
     const next: Record<number, string> = {}
     const keys: Record<number, string> = {}
+    const flex: Record<number, string> = {}
     for (const entry of list) {
-      const solo = (entry?.achievedTiers ?? []).find(
-        (tier) => tier.queueType === 'RANKED_SOLO_5x5' && tier.tier
-      )
+      const tiers = entry?.achievedTiers ?? []
+      const solo = tiers.find((tier) => tier.queueType === 'RANKED_SOLO_5x5' && tier.tier)
+      const flexTier = tiers.find((tier) => tier.queueType === 'RANKED_FLEX_SR' && tier.tier)
       next[entry.summonerId] = solo
         ? rankLabel(solo.tier, ROMAN[num(solo.division)] ?? String(solo.division))
         : '未定级'
       keys[entry.summonerId] = solo ? str(solo.tier) : ''
+      flex[entry.summonerId] = flexTier
+        ? rankLabel(flexTier.tier, ROMAN[num(flexTier.division)] ?? String(flexTier.division))
+        : '未定级'
     }
     tierText.value = next
     tierKeys.value = keys
+    flexText.value = flex
+  }
+
+  /**
+   * 拉每个人的近期 20 局（SGP SUMMARY），算成玩家卡要的胜率 / KDA / Akari / 英雄池 / 近 5 局。
+   * 10 个人各一次请求；拉过的 puuid 不再重复（1 秒轮询不会打爆 SGP）。
+   */
+  async function loadSummaries(current: ChampSelectSession): Promise<void> {
+    for (const player of playersOf(current)) {
+      const puuid = str(player.puuid)
+      if (!puuid || summaryRequested.has(puuid)) continue
+      summaryRequested.add(puuid)
+      const result = await sgpGetMatchHistorySummary<{ games?: unknown[] }>(puuid, {
+        startIndex: 0,
+        count: 20
+      })
+      if (result.status !== 200 || !Array.isArray(result.data?.games)) {
+        summaryRequested.delete(puuid)
+        continue
+      }
+      const games = sgpGamesToLcu(result.data.games as SgpGameSummary[])
+      summaries.value = { ...summaries.value, [puuid]: summarizePlayer(games, puuid) }
+    }
   }
 
   /** 名单没变就不重复请求（1s 轮询里只有第一次会真的发批量名字/段位） */
@@ -1053,6 +1090,8 @@ export function useChampSelect(): ChampSelectState {
     try {
       await loadNames(current)
       await loadTiers(current)
+      // 近期战绩比较慢（每人一次 SGP），放在最后且失败不影响名字/段位
+      void loadSummaries(current)
     } catch {
       // 名字/段位拿不到就显示「未知玩家」「未定级」；放开标记，下一轮 1s 轮询会重试
       enrichmentKey = ''

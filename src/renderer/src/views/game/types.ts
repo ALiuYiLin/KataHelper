@@ -6,6 +6,7 @@
  * 占位文案（如「未知玩家」「未定级」），组件拿到的一定是可直接渲染的值。
  */
 import type { PartyAssignment } from './mock'
+import type { PlayerSummary } from './playerSummary'
 
 /** 英雄展示项（选人槽位 / 禁用槽位） */
 export interface ChampView {
@@ -23,8 +24,12 @@ export interface PlayerView {
   name: string
   /** 本机召唤师 */
   me: boolean
-  /** 段位文案；批量段位拿不到就是「未定级」 */
+  /** 单双排段位文案；批量段位拿不到就是「未定级」 */
   rank: string
+  /** 灵活组排段位文案（设计稿玩家卡的第二行段位） */
+  flexRank?: string
+  /** 近期表现汇总（胜率 / KDA / Akari / 英雄池 / 近 5 局），来自 SGP 的 20 局 */
+  summary?: PlayerSummary
   /** 只有自己能从 summoner store 算出真实胜率；其他玩家没有数据源 */
   winRate?: string
   /** 选人顺序（右下角小圆圈） */
