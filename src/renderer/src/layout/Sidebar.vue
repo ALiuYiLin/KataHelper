@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
@@ -26,6 +26,21 @@ const NAV = [
 
 const connected = computed(() => Boolean(configStore.appPort.value))
 const port = computed(() => configStore.appPort.value ?? '')
+
+/**
+ * 设计稿这行是「符文中 · 自动导入已开启」，优先显示自动化引擎的真实状态：
+ * 总开关开着 + 自动导入符文开着，才说「符文中」；否则退回显示 LCU 端口。
+ */
+const runeStatus = ref('')
+onMounted(async () => {
+  try {
+    const state = await window.api.automationGet()
+    const on = state.settings.master && state.settings.rules.autoRunes.enabled && state.running
+    runeStatus.value = on ? '符文中 · 自动导入已开启' : ''
+  } catch {
+    runeStatus.value = ''
+  }
+})
 </script>
 
 <template>
@@ -61,7 +76,7 @@ const port = computed(() => configStore.appPort.value ?? '')
         <span class="sidebar__status-text">{{ connected ? '已连接客户端' : '未连接客户端' }}</span>
       </div>
       <span class="sidebar__meta">
-        {{ connected ? `LCU · 端口 ${port}` : '请先启动英雄联盟客户端' }}
+        {{ connected ? runeStatus || `LCU · 端口 ${port}` : '请先启动英雄联盟客户端' }}
       </span>
     </div>
 

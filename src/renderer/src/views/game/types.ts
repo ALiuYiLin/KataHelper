@@ -28,8 +28,12 @@ export interface PlayerView {
   rank: string
   /** 灵活组排段位文案（设计稿玩家卡的第二行段位） */
   flexRank?: string
-  /** 近期表现汇总（胜率 / KDA / Akari / 英雄池 / 近 5 局），来自 SGP 的 20 局 */
+  /** 近期表现汇总（胜率 / KDA / Akari / 英雄池 / 近 5 局 / 近 3 局明细），来自 SGP 的 20 局 */
   summary?: PlayerSummary
+  /** 卡片描边色：设计稿按开黑分组上色（小队 A 青 / B 蓝 / C 绿 / 无组默认） */
+  strokeColor?: string
+  /** 头像左上角徽标（设计稿是英雄等级；我们没有别人的熟练度就不显示） */
+  levelBadge?: number
   /** 只有自己能从 summoner store 算出真实胜率；其他玩家没有数据源 */
   winRate?: string
   /** 选人顺序（右下角小圆圈） */
@@ -55,6 +59,14 @@ export interface TeamView {
   badge: string
   players: PlayerView[]
   bans: ChampView[]
+  /** 队伍 Head 的队均胜率（有近期数据的成员平均；没有数据就是 —） */
+  avgWinRate?: string
+  /** 队均 KDA */
+  avgKda?: string
+  /** 队伍标签（设计稿是「2 黑」「胜率队 / 败率队」这种） */
+  tags?: string[]
+  /** 已禁用文案（设计稿 Head 右侧「已禁用 5 / 10」） */
+  bansText?: string
 }
 
 /** 推荐符文的一行（设计稿是「主系 / 副系」两行） */

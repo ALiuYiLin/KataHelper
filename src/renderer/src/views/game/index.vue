@@ -69,6 +69,8 @@ onMounted(async () => {
     }
     // SGP 要用平台（国服 HN1 等）才能选主机；对局记录里带 platformId，先写进 store
     if (game.platformId) configStore.platformId.value = String(game.platformId)
+    // 「自己」是谁要靠 summoner 资料判断；没加载就先拉一次，否则会把别人当自己
+    if (!summonerStore.profile?.puuid) await summonerStore.load(true)
     const myPuuid = String(summonerStore.profile?.puuid ?? '')
     await useSessionPreview(devSessionFromGame(game, myPuuid))
   } catch (error) {
@@ -257,6 +259,9 @@ const metricTone: Record<string, string> = {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  /* 设计稿这屏内容高约 1012px（> 900），整页滚动而不是压缩卡片 */
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 /* ---------- TopBar 内的阶段胶囊 + 自动接受开关 ---------- */
@@ -499,25 +504,11 @@ const metricTone: Record<string, string> = {
 
 /* ---------- TeamsRow ---------- */
 .teams {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  /* 一列 5 张卡放不进可视高度，所以两列各自滚动（设计稿这屏也是这么处理的） */
-  grid-template-rows: minmax(0, 1fr);
+  flex: none;
+  display: flex;
+  /* 设计稿 TeamsRow 是**纵向**：蓝色方一块、红色方一块，每块里 5 张卡横排 */
+  flex-direction: column;
   gap: 16px;
-}
-.teams > :deep(.team) {
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-.teams > :deep(.team)::-webkit-scrollbar {
-  width: 4px;
-}
-.teams > :deep(.team)::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: var(--border-strong);
 }
 
 /* ---------- BottomRow ---------- */

@@ -448,26 +448,65 @@ export function useChampSelect(): ChampSelectState {
         pick: champView(pickId),
         championLocked: num(player.championId) > 0,
         profileIcon: profileIconUrl(num(profile?.profileIconId)),
-        party: premadePuuids.value.has(puuid) ? partyAssignment(1) : undefined
+        party: premadePuuids.value.has(puuid) ? partyAssignment(1) : undefined,
+        // 设计稿按开黑分组给卡片描边上色（小队 A 青 / B 蓝 / C 绿 / 无组用默认边框）
+        strokeColor: premadePuuids.value.has(puuid) ? partyAssignment(1).solid : undefined
       } satisfies PlayerView
     })
   }
 
-  const blueTeam = computed<TeamView>(() => ({
-    side: 'blue',
-    name: '蓝色方',
-    badge: '己方',
-    players: playerRows(myTeam.value, 'blue'),
-    bans: banViews(banIdsOf(true))
-  }))
+  /**
+   * 队伍级汇总（设计稿 Head 右侧：队均胜率 / 队均 KDA / 标签）。
+   * 只统计「有近期数据」的成员，避免没数据的人把平均值稀释成假的 0。
+   */
+  function teamSummary(players: PlayerView[]): Pick<TeamView, 'avgWinRate' | 'avgKda' | 'tags'> {
+    const withData = players.filter((player) => player.summary && player.summary.games > 0)
+    if (!withData.length) return { avgWinRate: '—', avgKda: '—', tags: [] }
 
-  const redTeam = computed<TeamView>(() => ({
-    side: 'red',
-    name: '红色方',
-    badge: '敌方',
-    players: playerRows(theirTeam.value, 'red'),
-    bans: banViews(banIdsOf(false))
-  }))
+    const winRate = Math.round(
+      withData.reduce((sum, player) => sum + (player.summary?.winRate ?? 0), 0) / withData.length
+    )
+    const kda =
+      withData.reduce((sum, player) => sum + (player.summary?.kda ?? 0), 0) / withData.length
+
+    // 设计稿的两个标签：开黑人数 + 队伍成色
+    const partySize = players.filter((player) => player.party).length
+    const tags: string[] = []
+    if (partySize >= 2) tags.push(`${partySize} 黑`)
+    if (winRate >= 55) tags.push('胜率队')
+    else if (winRate <= 45) tags.push('败率队')
+    else tags.push('均势队')
+
+    return { avgWinRate: `${winRate}%`, avgKda: kda.toFixed(2), tags }
+  }
+
+  const blueTeam = computed<TeamView>(() => {
+    const players = playerRows(myTeam.value, 'blue')
+    const bans = banViews(banIdsOf(true))
+    return {
+      side: 'blue',
+      name: '蓝色方',
+      badge: '己方',
+      players,
+      bans,
+      ...teamSummary(players),
+      bansText: `已禁用 ${bans.length} / ${banTotal.value}`
+    }
+  })
+
+  const redTeam = computed<TeamView>(() => {
+    const players = playerRows(theirTeam.value, 'red')
+    const bans = banViews(banIdsOf(false))
+    return {
+      side: 'red',
+      name: '红色方',
+      badge: '敌方',
+      players,
+      bans,
+      ...teamSummary(players),
+      bansText: `已禁用 ${bans.length} / ${banTotal.value}`
+    }
+  })
 
   /** 设计稿「已禁用 5 / 10」的分母：优先 session.bans.numBans，拿不到用双方实际禁选数 */
   const banTotal = computed(() => {

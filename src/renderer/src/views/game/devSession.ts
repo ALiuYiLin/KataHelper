@@ -57,23 +57,33 @@ export function devSessionFromGame(game: Game, myPuuid: string): ChampSelectSess
   const blue = rows.filter((row) => Number(row.participant.teamId) === 100)
   const red = rows.filter((row) => Number(row.participant.teamId) === 200)
 
-  const myTeam = blue.map((row, index) => toPlayer(row.participant, row.identity, index))
-  const theirTeam = red.map((row, index) => toPlayer(row.participant, row.identity, index + 5))
-
-  // 我在哪一方：按 puuid 找
+  /*
+   * 我在哪一方：按 puuid 找。
+   * 注意 cellId 必须**重新编号**：选人会话里「我方」永远是 0..4、「对方」永远是 5..9，
+   * 而 contextBridge 里的 `isMe` 判定就是 `cellId === localPlayerCellId`。
+   * 不重编的话，我方被换到红色方之后，指向 4 号格子会落到对面第 5 个人身上（实测踩过）。
+   */
   const myBlueIndex = blue.findIndex((row) => row.identity?.puuid === myPuuid)
-  const myRedIndex = red.findIndex((row) => row.identity?.puuid === myPuuid)
   const iAmBlue = myBlueIndex >= 0
-  const localPlayerCellId = iAmBlue ? myBlueIndex : myRedIndex >= 0 ? myRedIndex + 5 : 0
+  const mySide = iAmBlue ? blue : red
+  const otherSide = iAmBlue ? red : blue
+  const myIndex = iAmBlue ? myBlueIndex : mySide.findIndex((row) => row.identity?.puuid === myPuuid)
 
-  // 我的分路 → 造一个「正在选人」的计时器与动作，让四步条与计时器有真实数据
-  const me = (iAmBlue ? myTeam : theirTeam).find((player) => player.cellId === localPlayerCellId)
+  const myTeam = mySide.map((row, index) => toPlayer(row.participant, row.identity, index))
+  const theirTeam = otherSide.map((row, index) =>
+    toPlayer(row.participant, row.identity, index + 5)
+  )
+
+  const localPlayerCellId = myIndex >= 0 ? myIndex : 0
+
+  // 我的分路 → 造一个「正在选人」的计时器，让四步条与计时器有真实数据
+  const me = myTeam.find((player) => player.cellId === localPlayerCellId)
 
   return {
-    // 让 myTeam 永远是「我这一方」，和真实会话语义一致
-    myTeam: iAmBlue ? myTeam : theirTeam,
-    theirTeam: iAmBlue ? theirTeam : myTeam,
-    localPlayerCellId: iAmBlue ? localPlayerCellId : localPlayerCellId - 5,
+    // myTeam 永远是「我这一方」，theirTeam 是另一方（cellId 已重编号）
+    myTeam,
+    theirTeam,
+    localPlayerCellId,
     queueId: Number(game.queueId ?? 0),
     gameId: Number(game.gameId ?? 0),
     isCustomGame: false,
