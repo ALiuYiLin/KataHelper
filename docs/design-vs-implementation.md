@@ -206,8 +206,8 @@ Body
 
 | 项 | 说明 |
 | --- | --- |
-| `views/match/useMatchDetail.ts` 里还有一批旧独立详情页专用的 computed | `laneRows` / `runeRows` / `myPerformance` / `teamCompare` / `damageSummary` / `buildRows` / `goldCurve` 等，独立页下线（`d02f53b`）后**没有 UI 再用**，但仍在文件里 |
+| `views/match/useMatchDetail.ts` 里还有一批旧独立详情页专用的 computed | `laneRows` / `runeRows` / `myPerformance` / `teamCompare` / `damageSummary` / `buildRows` / `goldCurve` 等，独立页下线（`d02f53b`）后**没有 UI 再用**，但仍在文件里。**清理尝试过两次都因区间定位出错而回滚**（1478 行的文件、删 200+ 行、没有可靠的自动手段），建议下次做时先把它拆成几个小文件再删 |
 | `views/match/mock.ts` 的 `RATING_MOCK` / `PERCENTILE_NOTE_MOCK` / `SKILL_ORDER_MOCK` / `SKILL_TONES` | 同上，都是给旧页用的假数据；现在不会渲染出来 |
-| `src/main/index.ts` 顶部的 `NODE_TLS_REJECT_UNAUTHORIZED = '0'` | 为了连 LCU 的自签证书；更干净的做法是只在 LCU 请求上挂 agent（遗留项） |
+| ~~`NODE_TLS_REJECT_UNAUTHORIZED = '0'`~~ | 已改为只对指向本机的请求挂 `rejectUnauthorized: false` 的 agent（`lcuHttpsAgent`），外网请求恢复校验 |
 
 > 这三项都属于「删掉更干净、但不影响任何界面」的清理，需要时再动（`useMatchDetail.ts` 有 56 KB，动它得连带回归 5 个 tab）。
