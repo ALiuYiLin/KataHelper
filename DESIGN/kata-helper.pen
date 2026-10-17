@@ -12,7 +12,7 @@
       },
       "clip": true,
       "width": 1400,
-      "height": 3100,
+      "height": 4871,
       "fill": "$bg-sidebar",
       "cornerRadius": "$radius-9",
       "stroke": "$border",
@@ -35,8 +35,8 @@
         {
           "type": "frame",
           "id": "M7TXI",
-          "x": 26.7,
-          "y": 57.8,
+          "x": 24,
+          "y": 2100,
           "name": "ChampionAvatar",
           "reusable": true,
           "clip": true,
@@ -62,8 +62,8 @@
         {
           "type": "frame",
           "id": "m6dfER",
-          "x": 26.7,
-          "y": 144.4,
+          "x": 162,
+          "y": 2100,
           "name": "NavItem",
           "reusable": true,
           "width": 200,
@@ -100,8 +100,8 @@
         {
           "type": "frame",
           "id": "g3MAu4",
-          "x": 266.7,
-          "y": 57.8,
+          "x": 442,
+          "y": 2100,
           "name": "StatCard",
           "reusable": true,
           "width": 244.4,
@@ -169,8 +169,8 @@
         {
           "type": "frame",
           "id": "k1ogg",
-          "x": 555.6,
-          "y": 57.8,
+          "x": 24,
+          "y": 2351,
           "name": "PlayerCard",
           "reusable": true,
           "width": 240,
@@ -218,8 +218,8 @@
         {
           "type": "frame",
           "id": "L08CcY",
-          "x": 26.7,
-          "y": 222.2,
+          "x": 344,
+          "y": 2351,
           "name": "MatchRow",
           "reusable": true,
           "width": 964.4,
@@ -1266,8 +1266,8 @@
         {
           "type": "frame",
           "id": "r4oCeX",
-          "x": 24,
-          "y": 430,
+          "x": 1388,
+          "y": 2351,
           "name": "Sidebar",
           "reusable": true,
           "width": 240,
@@ -1648,7 +1648,7 @@
           "type": "frame",
           "id": "X7Qvm",
           "x": 24,
-          "y": 2650,
+          "y": 3471,
           "name": "ScrollBar",
           "reusable": true,
           "width": 3.3,
@@ -1671,8 +1671,8 @@
         {
           "type": "frame",
           "id": "l96KN",
-          "x": 380,
-          "y": 430,
+          "x": 107,
+          "y": 3471,
           "name": "WindowControls",
           "reusable": true,
           "gap": "$space-10",
@@ -1761,8 +1761,8 @@
         {
           "type": "frame",
           "id": "cglxw",
-          "x": 380,
-          "y": 520,
+          "x": 338,
+          "y": 3471,
           "name": "Tag",
           "reusable": true,
           "fill": "$accent",
@@ -1788,8 +1788,8 @@
         {
           "type": "frame",
           "id": "dNKue",
-          "x": 380,
-          "y": 640,
+          "x": 24,
+          "y": 3671,
           "name": "Badge",
           "reusable": true,
           "fill": "$badge-blue-fg",
@@ -1815,8 +1815,8 @@
         {
           "type": "frame",
           "id": "U5Sw8E",
-          "x": 380,
-          "y": 740,
+          "x": 146,
+          "y": 3671,
           "name": "SectionHead",
           "reusable": true,
           "width": 400,
@@ -1854,8 +1854,8 @@
         {
           "type": "frame",
           "id": "pllAg",
-          "x": 24,
-          "y": 900,
+          "x": 626,
+          "y": 3671,
           "name": "TopBar",
           "reusable": true,
           "width": 1200,
@@ -2088,7 +2088,7 @@
           "type": "frame",
           "id": "x2nBmZ",
           "x": 24,
-          "y": 1080,
+          "y": 3871,
           "name": "TopBarPhase",
           "reusable": true,
           "width": 1200,
@@ -2218,8 +2218,8 @@
         {
           "type": "frame",
           "id": "k9gsGX",
-          "x": 24,
-          "y": 1300,
+          "x": 1304,
+          "y": 3871,
           "name": "TopBarTabs",
           "reusable": true,
           "width": 1200,
@@ -2401,8 +2401,8 @@
         {
           "type": "frame",
           "id": "E1VzZ9",
-          "x": 24,
-          "y": 1520,
+          "x": 2584,
+          "y": 3871,
           "name": "TopBarImport",
           "reusable": true,
           "width": 1200,
@@ -2536,7 +2536,7 @@
           "type": "frame",
           "id": "R0nRP",
           "x": 24,
-          "y": 1740,
+          "y": 4071,
           "name": "TopBarSave",
           "reusable": true,
           "width": 1200,
@@ -2653,8 +2653,8 @@
         {
           "type": "frame",
           "id": "wHOf5",
-          "x": 24,
-          "y": 1400,
+          "x": 1304,
+          "y": 4071,
           "name": "PlayerHeader",
           "reusable": true,
           "width": 240,
@@ -2828,8 +2828,8 @@
         {
           "type": "frame",
           "id": "y6KgTM",
-          "x": 24,
-          "y": 1660,
+          "x": 1624,
+          "y": 4071,
           "name": "StatGrid",
           "reusable": true,
           "width": 240,
@@ -2972,7 +2972,7 @@
           "type": "frame",
           "id": "Ikjgl",
           "x": 24,
-          "y": 1920,
+          "y": 4271,
           "name": "TagStrip",
           "reusable": true,
           "width": 240,
@@ -3051,8 +3051,8 @@
         {
           "type": "frame",
           "id": "hs7fm",
-          "x": 24,
-          "y": 2180,
+          "x": 344,
+          "y": 4271,
           "name": "HistoryList",
           "reusable": true,
           "width": 240,
@@ -4543,6 +4543,347 @@
                   "height": 35.6
                 }
               }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "EoHy6",
+          "x": 664,
+          "y": 4271,
+          "name": "TableHead",
+          "reusable": true,
+          "width": 600,
+          "fill": "$bg-elevated",
+          "stroke": "$border",
+          "strokeWidth": {
+            "bottom": 1.1
+          },
+          "strokeAlignment": "inner",
+          "gap": "$space-6",
+          "padding": [
+            "$space-13",
+            "$space-7"
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "Xb7DI",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 53.3,
+              "content": "排名",
+              "textAlign": "center",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "frame",
+              "id": "hYgoq",
+              "name": "Col",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zmp7K",
+                  "name": "H",
+                  "fill": "$text-muted",
+                  "content": "英雄",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-sm",
+                  "fontWeight": "semibold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "zV26A",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 93.3,
+              "content": "位置",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "ixYhU",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 75.6,
+              "content": "梯队",
+              "textAlign": "center",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "FFgQU",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 97.8,
+              "content": "胜率",
+              "textAlign": "right",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "qCd9x",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 97.8,
+              "content": "登场率",
+              "textAlign": "right",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "Cudfl",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 97.8,
+              "content": "禁用率",
+              "textAlign": "right",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "j8d6u7",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 115.6,
+              "content": "对局数",
+              "textAlign": "right",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            },
+            {
+              "type": "text",
+              "id": "Z391zT",
+              "name": "H",
+              "fill": "$text-muted",
+              "textGrowth": "fixed-width",
+              "width": 106.7,
+              "content": "近 7 日",
+              "textAlign": "right",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "semibold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ee5rr",
+          "x": 24,
+          "y": 4471,
+          "name": "TableRow",
+          "reusable": true,
+          "width": 600,
+          "gap": "$space-3",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "ellipse",
+              "id": "GMre4",
+              "name": "Dot",
+              "fill": "$win",
+              "width": 8.9,
+              "height": 8.9
+            },
+            {
+              "type": "text",
+              "id": "pfs0k",
+              "name": "Status",
+              "fill": "$text-primary",
+              "content": "已连接客户端",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-base",
+              "fontWeight": "semibold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "SLpzq",
+          "x": 704,
+          "y": 4471,
+          "name": "TableFoot",
+          "reusable": true,
+          "width": 600,
+          "fill": "$bg-elevated",
+          "stroke": "$border",
+          "strokeWidth": {
+            "top": 1.1
+          },
+          "strokeAlignment": "inner",
+          "padding": [
+            "$space-13",
+            "$space-7"
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "pC3ar",
+              "name": "Info",
+              "fill": "$text-muted",
+              "content": "共 168 位英雄 · 当前显示第 1 - 8 位",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-sm",
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "g8Wl1",
+              "name": "S",
+              "width": "fill_container",
+              "height": 1.1
+            },
+            {
+              "type": "frame",
+              "id": "k7rUsG",
+              "name": "PageBtn",
+              "width": 33.3,
+              "height": 33.3,
+              "fill": "$bg-panel",
+              "cornerRadius": "$radius-xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "s4wilm",
+                  "name": "I",
+                  "width": 16.7,
+                  "height": 16.7,
+                  "icon": "chevron-left",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "K9EdyG",
+              "name": "PageBtn",
+              "width": 33.3,
+              "height": 33.3,
+              "fill": "$accent-blade",
+              "cornerRadius": "$radius-xl",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "yNcxw",
+                  "name": "T",
+                  "fill": "#FFFFFF",
+                  "content": "1",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-base",
+                  "fontWeight": "semibold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HeERj",
+              "name": "PageBtn",
+              "width": 33.3,
+              "height": 33.3,
+              "fill": "$bg-panel",
+              "cornerRadius": "$radius-xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "jSzcQ",
+                  "name": "T",
+                  "fill": "$text-secondary",
+                  "content": "2",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-base",
+                  "fontWeight": "semibold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JMhho",
+              "name": "PageBtn",
+              "width": 33.3,
+              "height": 33.3,
+              "fill": "$bg-panel",
+              "cornerRadius": "$radius-xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Zp0JW",
+                  "name": "T",
+                  "fill": "$text-secondary",
+                  "content": "3",
+                  "fontFamily": "$font-body",
+                  "fontSize": "$fs-base",
+                  "fontWeight": "semibold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "L46hoD",
+              "name": "PageBtn",
+              "width": 33.3,
+              "height": 33.3,
+              "fill": "$bg-panel",
+              "cornerRadius": "$radius-xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "d6jz5",
+                  "name": "I",
+                  "width": 16.7,
+                  "height": 16.7,
+                  "icon": "chevron-right",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                }
+              ]
             }
           ]
         }
