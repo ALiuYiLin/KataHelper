@@ -22,7 +22,8 @@ import {
   getLpChangeNotification,
   getRecentlyPlayedSummoners,
   getSummonerByPuuid,
-  getSummonerMatches
+  getSummonerMatches,
+  sgpGetMatchHistorySummary
 } from '@renderer/api'
 import { getQueue } from '@renderer/constant'
 import { getItemIconUrl, getProfileIconUrl } from '@renderer/store'
@@ -51,6 +52,8 @@ import {
 } from '@renderer/utils/format'
 import { rankEmblem, rankLabel } from '@renderer/utils/rank'
 import { routerPush } from '@renderer/router'
+import { sgpGamesToLcu } from '@renderer/utils/sgp-game'
+import type { SgpGameSummary } from '@renderer/types/sgp'
 
 /**
  * `RankedLpNotification` 在 `types/lcu.ts` 里按未知字段兜底写成了索引签名，
@@ -170,10 +173,125 @@ const otherProfile = ref<SummonerProfile | null>(null)
 /** 被查看的人的段位：queueType → 已达成段位（来自 `/lol-ranked/v2/tiers`） */
 const otherTierByQueue = ref<Map<string, { tier: string; division: number }>>(new Map())
 
-/** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore */
-const games = computed<Game[]>(() =>
-  viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
+/** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore；采集模式下 = SGP 扫回来的那批 */
+const games = computed<Game[]>(() => {
+  if (collectedGames.value) return collectedGames.value
+  return viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
+})
+
+/* ---------------------------------------------------- 采集模式（设计稿 zRdg0） */
+/*
+ * 常规页走 LCU（一页 20 场）；**采集模式用 SGP**，一次 100 场、连拉几页，
+ * 用来「把一个英雄/一个队列的历史一次扫出来」。所以：
+ * - 采集中：分页与筛选禁用（设计稿 DisabledToolbar），顶部换成采集横幅
+ * - 横幅显示「已收集 N 页 / 已扫描 M 场 / 命中 K 场」，可中止，也可回到常规页
+ */
+const SGP_PAGE_SIZE = 100
+const COLLECT_MAX_PAGES = 12
+
+const collectedGames = ref<Game[] | null>(null)
+const collecting = ref(false)
+const collectPages = ref(0)
+const collectScanned = ref(0)
+const collectError = ref('')
+/** 每次开始采集递增；异步回来的旧批次发现代际不一致就丢弃 */
+let collectToken = 0
+
+/** 命中数 = 当前筛选条件下这批采集结果里有几场 */
+const collectHits = computed(() => filteredGames.value.length)
+
+/**
+ * 采集模式下**客户端分页**：一次可能扫回来七八百场，全塞进 DOM 会卡死，
+ * 而且设计稿 zRdg0 的工具栏本来就带 `3 / 12` 这种页码。
+ */
+const COLLECT_PAGE_SIZE = 100
+const collectPage = ref(1)
+const collectPageCount = computed(() =>
+  Math.max(1, Math.ceil(filteredGames.value.length / COLLECT_PAGE_SIZE))
 )
+/** 采集模式下当前页的 100 场；常规模式就是全部 20 场 */
+const collectPageStart = computed(() => (collectPage.value - 1) * COLLECT_PAGE_SIZE)
+const visibleGames = computed(() => {
+  if (!collectedGames.value) return filteredGames.value
+  return filteredGames.value.slice(
+    collectPageStart.value,
+    collectPageStart.value + COLLECT_PAGE_SIZE
+  )
+})
+const visibleRows = computed(() => {
+  if (!collectedGames.value) return matchRows.value
+  return matchRows.value.slice(collectPageStart.value, collectPageStart.value + COLLECT_PAGE_SIZE)
+})
+
+/** 筛选变化后回到第一页（否则可能停在一个空页） */
+watch(filter, () => {
+  collectPage.value = 1
+})
+
+async function startCollect(): Promise<void> {
+  if (collecting.value) return
+  const puuid = viewerPuuid.value
+  if (!puuid) {
+    collectError.value = '还没拿到召唤师 puuid，无法采集'
+    return
+  }
+  const token = ++collectToken
+  collecting.value = true
+  collectError.value = ''
+  collectPages.value = 0
+  collectScanned.value = 0
+  collectedGames.value = []
+
+  try {
+    for (let page = 0; page < COLLECT_MAX_PAGES; page++) {
+      if (token !== collectToken) return
+      const result = await sgpGetMatchHistorySummary<{ games?: unknown[] }>(puuid, {
+        startIndex: page * SGP_PAGE_SIZE,
+        count: SGP_PAGE_SIZE,
+        // 他人模式且跨区时才要显式给服务器（腾讯服是 TENCENT_<platform>）
+        sgpServerId: otherPlatformId.value ? `TENCENT_${otherPlatformId.value}` : undefined
+      })
+      if (token !== collectToken) return
+      if (result.status !== 200 || !Array.isArray(result.data?.games)) {
+        collectError.value =
+          result.error ||
+          `SGP 返回 ${result.status}，采集停止（已拿到的 ${collectScanned.value} 场仍可看）`
+        return
+      }
+      const batch = sgpGamesToLcu(result.data.games as SgpGameSummary[])
+      if (!batch.length) {
+        // 翻到头了
+        return
+      }
+      collectedGames.value = [...(collectedGames.value ?? []), ...batch]
+      collectPages.value = page + 1
+      collectScanned.value += batch.length
+      if (batch.length < SGP_PAGE_SIZE) return
+    }
+  } catch (error) {
+    collectError.value = (error as Error).message
+  } finally {
+    if (token === collectToken) collecting.value = false
+  }
+}
+
+/** 中止：只停循环，已经采到的仍留在列表里 */
+function stopCollect(): void {
+  collectToken += 1
+  collecting.value = false
+}
+
+/** 回常规页：丢掉采集结果，重新拉 LCU 的第一页 */
+async function backToNormal(): Promise<void> {
+  collectToken += 1
+  collecting.value = false
+  collectedGames.value = null
+  collectPages.value = 0
+  collectScanned.value = 0
+  collectError.value = ''
+  expandedGameId.value = null
+  await refresh()
+}
 
 /**
  * 当前档案卡/对局属于谁：他人模式就是 query 里的那个人。
@@ -1114,8 +1232,65 @@ const rankCards = computed<RankCard[]>(() => {
       <!-- MatchSection -->
       <section class="matches">
         <SectionHeader title="对局记录" :sub="`最近 ${matchRows.length} 场 · 单双排 / 灵活组排`">
-          <Segmented v-model="filter" :options="FILTERS" />
+          <!-- 采集模式里筛选是禁用的（设计稿 zRdg0 的 DisabledToolbar） -->
+          <Segmented v-if="!collecting" v-model="filter" :options="FILTERS" />
+          <span v-else class="collect__locked">
+            <AppIcon name="lock" :size="11" />
+            <span>采集中，筛选已禁用</span>
+          </span>
+          <button
+            v-if="!collectedGames"
+            class="collect__start"
+            type="button"
+            title="用 SGP 批量扫描历史对局（一次 100 场，最多 12 页 = 1200 场）"
+            :disabled="collecting"
+            @click="startCollect">
+            <AppIcon name="download" :size="12" />
+            <span>采集</span>
+          </button>
         </SectionHeader>
+
+        <!-- 采集模式横幅（设计稿 zRdg0 的 CollectBanner） -->
+        <div v-if="collectedGames" class="collect">
+          <div class="collect__left">
+            <span class="collect__dot" :class="{ 'collect__dot--busy': collecting }" />
+            <span class="collect__title">
+              采集模式 · 已收集 {{ collectPages }} 页
+              <template v-if="collecting">（进行中…）</template>
+            </span>
+          </div>
+          <span class="collect__sub">
+            已扫描 {{ collectScanned }} 场 · 命中 {{ collectHits }} 场
+            <template v-if="collectError">· {{ collectError }}</template>
+          </span>
+          <span class="collect__spacer" />
+          <span v-if="collectPageCount > 1" class="collect__pager">
+            <button
+              class="collect__btn"
+              type="button"
+              :disabled="collectPage <= 1"
+              @click="collectPage -= 1">
+              ‹
+            </button>
+            <span class="collect__page">{{ collectPage }} / {{ collectPageCount }}</span>
+            <button
+              class="collect__btn"
+              type="button"
+              :disabled="collectPage >= collectPageCount"
+              @click="collectPage += 1">
+              ›
+            </button>
+          </span>
+          <button class="collect__btn" type="button" :disabled="collecting" @click="startCollect">
+            继续采集
+          </button>
+          <button class="collect__btn" type="button" :disabled="!collecting" @click="stopCollect">
+            中止采集
+          </button>
+          <button class="collect__btn collect__btn--primary" type="button" @click="backToNormal">
+            重新加载常规页
+          </button>
+        </div>
 
         <!-- 四态（设计稿帧 D6h8C）：状态卡自己给状态 + 原因 + 下一步 -->
         <StatusCard
@@ -1128,25 +1303,25 @@ const rankCards = computed<RankCard[]>(() => {
 
         <!-- 出状态卡时列表让位（否则「未连接」下面还挂着上次缓存的对局，自相矛盾） -->
         <div v-if="!recordState" class="matches__list">
-          <template v-for="(row, index) in matchRows" :key="index">
+          <template v-for="(row, index) in visibleRows" :key="index">
             <MatchRow
               :match="row"
-              :expanded="expandedGameId === filteredGames[index]?.gameId"
-              @click="toggleDetail(filteredGames[index]?.gameId)" />
+              :expanded="expandedGameId === visibleGames[index]?.gameId"
+              @click="toggleDetail(visibleGames[index]?.gameId)" />
             <div
-              v-if="filteredGames[index]?.gameId && expandedGameId === filteredGames[index].gameId"
+              v-if="visibleGames[index]?.gameId && expandedGameId === visibleGames[index].gameId"
               class="detail">
               <div class="detail__head">
                 <span class="detail__spacer" />
                 <button
                   class="detail__more"
                   type="button"
-                  @click="openMatchDetail(filteredGames[index]?.gameId)">
+                  @click="openMatchDetail(visibleGames[index]?.gameId)">
                   <AppIcon name="chevron-right" :size="13" />
                   <span>查看完整对局</span>
                 </button>
               </div>
-              <MatchDetail :game-id="filteredGames[index].gameId" :my-puuid="viewerPuuid" />
+              <MatchDetail :game-id="visibleGames[index].gameId" :my-puuid="viewerPuuid" />
             </div>
           </template>
         </div>
@@ -1499,6 +1674,138 @@ const rankCards = computed<RankCard[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* ---------------------------------------------------- 采集模式（zRdg0） */
+.collect__start {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  margin-left: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  cursor: pointer;
+}
+.collect__start:hover:not(:disabled) {
+  border-color: var(--blade);
+  color: var(--text-primary);
+}
+.collect__start:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.collect__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-cn);
+  font-size: 11px;
+}
+.collect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--blade) 35%, var(--border));
+  background: var(--blade-soft);
+}
+.collect__left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.collect__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.collect__dot--busy {
+  background: var(--blade);
+  animation: collect-pulse 1.2s ease-in-out infinite;
+}
+@keyframes collect-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.collect__title {
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.collect__sub {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collect__spacer {
+  flex: 1;
+  min-width: 8px;
+}
+.collect__btn {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  cursor: pointer;
+}
+.collect__btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.collect__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.collect__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.collect__page {
+  min-width: 46px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.collect__btn--primary {
+  background: var(--blade);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.collect__btn--primary:hover:not(:disabled) {
+  color: #fff;
+  filter: brightness(1.08);
 }
 .matches__list {
   display: flex;
