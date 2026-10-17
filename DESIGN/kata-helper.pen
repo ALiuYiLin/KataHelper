@@ -124380,6 +124380,501 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "wq7lL",
+          "name": "Section 七 · hover 态（折叠标签）",
+          "width": "fill_container",
+          "fill": "$bg-panel",
+          "cornerRadius": "$radius-3xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "layout": "vertical",
+          "gap": "$space-2",
+          "padding": "$space-6",
+          "children": [
+            {
+              "type": "frame",
+              "id": "ZCOWS",
+              "name": "Head",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "lB3LV",
+                  "name": "Bar",
+                  "fill": "$accent-blade",
+                  "width": 4.4,
+                  "height": 17.8
+                },
+                {
+                  "type": "text",
+                  "id": "icPeX",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "content": "七 · hover 态（折叠标签）",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-md",
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "frame",
+                  "id": "SIxB3",
+                  "name": "S",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "text",
+                  "id": "SBID7",
+                  "name": "Meta",
+                  "fill": "$text-muted",
+                  "content": "悬停标签行 → 浮层列出被 +n 折叠的标签；悬停单个标签只显示它自己的数值说明",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "drq0L",
+              "name": "HoverScene",
+              "width": "fill_container",
+              "height": 262,
+              "fill": "$row-win",
+              "cornerRadius": "$radius-2xl",
+              "stroke": "$border",
+              "strokeWidth": 1.1,
+              "strokeAlignment": "inner",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eQJWn",
+                  "x": 20,
+                  "y": 22,
+                  "name": "MiniRow",
+                  "width": 640,
+                  "fill": "$bg-panel",
+                  "cornerRadius": "$radius-3xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "gap": "$space-4",
+                  "padding": [
+                    "$space-4",
+                    "$space-5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-xs",
+                      "id": "Kt70O",
+                      "name": "Bar",
+                      "fill": "$win",
+                      "width": 3.3,
+                      "height": 34
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XQkPy",
+                      "name": "Left",
+                      "width": 220,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RVYxo",
+                          "name": "L1",
+                          "gap": "$space-3",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "sG25q",
+                              "name": "Result",
+                              "fill": "$win",
+                              "content": "胜利",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-sm",
+                              "fontWeight": "bold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "K6jhs",
+                              "name": "Meta",
+                              "fill": "$text-muted",
+                              "content": "单双排 · 32:14 · 评分 13.4",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "o7XvDv",
+                          "name": "ManyTags",
+                          "gap": "$space-1",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "QQl2T",
+                              "name": "Tag 五杀",
+                              "fill": "$tag-multikill",
+                              "cornerRadius": "$radius-lg",
+                              "padding": [
+                                "$space-0-5",
+                                "$space-2"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "z0PkN7",
+                                  "name": "L",
+                                  "fill": "$tag-multikill-on",
+                                  "content": "五杀",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AUvQC",
+                              "name": "Tag ★ 伤害",
+                              "fill": "$tag-dmg-first-soft",
+                              "cornerRadius": "$radius-lg",
+                              "stroke": "$tag-dmg-first-line",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "padding": [
+                                "$space-0-5",
+                                "$space-2"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "GvAT3",
+                                  "name": "L",
+                                  "fill": "$tag-dmg-first-fg",
+                                  "content": "★ 伤害",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DG1hL",
+                              "name": "Tag 越塔 ×2",
+                              "fill": "$tag-dive-soft",
+                              "cornerRadius": "$radius-lg",
+                              "stroke": "$tag-dive-line",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "padding": [
+                                "$space-0-5",
+                                "$space-2"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HofJz",
+                                  "name": "L",
+                                  "fill": "$tag-dive-fg",
+                                  "content": "越塔 ×2",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IHihA",
+                              "name": "More",
+                              "width": 44,
+                              "height": 23,
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-lg",
+                              "stroke": "$accent-blade",
+                              "strokeWidth": 1.6,
+                              "strokeAlignment": "inner",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "o8h31p",
+                                  "name": "T",
+                                  "fill": "$text-primary",
+                                  "content": "+2",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "w3V3v",
+                  "x": 150,
+                  "y": 112,
+                  "name": "HoverCard",
+                  "width": 392,
+                  "fill": "$bg-elevated",
+                  "cornerRadius": "$radius-2xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#0000006B",
+                    "offset": {
+                      "x": 0,
+                      "y": 10
+                    },
+                    "blur": 28
+                  },
+                  "layout": "vertical",
+                  "gap": "$space-3",
+                  "padding": "$space-4",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "cDpOG",
+                      "name": "PHead",
+                      "width": "fill_container",
+                      "gap": "$space-2",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "zcvoe",
+                          "name": "Icon",
+                          "width": 13.3,
+                          "height": 13.3,
+                          "icon": "layers",
+                          "library": "lucide",
+                          "fill": "$accent-blade"
+                        },
+                        {
+                          "type": "text",
+                          "id": "p3JRO",
+                          "name": "T",
+                          "fill": "$text-primary",
+                          "content": "还有 2 个标签",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "bold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Hy4JY",
+                          "name": "Sp",
+                          "width": "fill_container",
+                          "height": 1.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "XDj93",
+                          "name": "R",
+                          "fill": "$text-muted",
+                          "content": "按 priority 降序",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ExXx1",
+                      "name": "PRow 单杀 ×2",
+                      "width": "fill_container",
+                      "gap": "$space-3",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wo6O3",
+                          "name": "Tag 单杀 ×2",
+                          "fill": "$tag-solo-soft",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "$tag-solo-line",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-0-5",
+                            "$space-2"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CS9BW",
+                              "name": "L",
+                              "fill": "$tag-solo-fg",
+                              "content": "单杀 ×2",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "c9aAm",
+                          "name": "Desc",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "1v1 单杀 2 次（不含多杀） · priority 1700",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T5slmF",
+                      "name": "PRow 塔之子",
+                      "width": "fill_container",
+                      "gap": "$space-3",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "QsVtZ",
+                          "name": "Tag 塔之子",
+                          "fill": "$tag-tower-soft",
+                          "cornerRadius": "$radius-lg",
+                          "stroke": "$tag-tower-line",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            "$space-0-5",
+                            "$space-2"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lCZYu",
+                              "name": "L",
+                              "fill": "$tag-tower-fg",
+                              "content": "塔之子",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "yhHas",
+                          "name": "Desc",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "己方塔下击杀 12 次（阈值 9） · priority 1640",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eLphc",
+                      "name": "Div",
+                      "width": "fill_container",
+                      "height": 1.1,
+                      "fill": "$border"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NyUwR",
+                      "name": "Foot",
+                      "fill": "$text-muted",
+                      "content": "共 5 个标签 · 悬停单个标签显示它的数值说明",
+                      "fontFamily": "$font-cn",
+                      "fontSize": "$fs-xs",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "z3BfxS",
+                  "x": 204,
+                  "y": 100,
+                  "name": "Pointer",
+                  "geometry": "M7 0l7 12-14 0z",
+                  "viewBox": [
+                    0,
+                    0,
+                    14,
+                    12
+                  ],
+                  "fill": "$bg-elevated",
+                  "width": 14,
+                  "height": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "OFddl",
+              "name": "Cap",
+              "width": "fill_container",
+              "gap": "$space-2",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rIXx9",
+                  "name": "T",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "触发：悬停标签行 200ms 后展开（不带延迟时快速划过会频繁闪）；浮层避开指针侧，行贴底时向上翻；不被 +n 挡住的部分仍可单独悬停看单条说明。",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
