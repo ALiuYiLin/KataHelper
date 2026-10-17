@@ -707,13 +707,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .version__badge-label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: #fff;
   opacity: 0.85;
 }
 .version__badge-value {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: #fff;
 }
@@ -726,12 +726,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .version__metric-label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .version__metric-value {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
   overflow: hidden;
@@ -775,7 +775,7 @@ async function onStatusAction(key: string): Promise<void> {
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }
 .search__input::placeholder {
   color: var(--text-muted);
@@ -830,12 +830,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .filter-chip__label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .filter-chip__value {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -874,7 +874,7 @@ async function onStatusAction(key: string): Promise<void> {
   border-radius: var(--r-sm);
   text-align: left;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .filter-menu__item:hover {
@@ -901,7 +901,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .notice__text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .notice__spacer {
@@ -909,7 +909,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .notice__action {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--blade-strong);
 }
@@ -937,19 +937,34 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .table__th {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
+/* 设计稿（当前版）「已知问题 1」：表格行区加 clip + 3px 滚动条 */
 .table__body {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+.table__body::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.table__body::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.table__body::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
 }
 .table__empty {
   padding: 20px;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1009,7 +1024,7 @@ async function onStatusAction(key: string): Promise<void> {
   justify-content: center;
   border-radius: 8px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .rank-badge--1 {
@@ -1023,7 +1038,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .rank-text {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -1043,7 +1058,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .tier-row__name {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -1052,7 +1067,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .tier-row__title {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1074,13 +1089,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .mastery__level {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--blade-strong);
 }
 .mastery__points {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 /* 窗口缩到最小宽度时英雄列只剩 ~104px，藏掉徽标，保证不顶到「位置」列 */
@@ -1100,7 +1115,7 @@ async function onStatusAction(key: string): Promise<void> {
   border-radius: 6px;
   background: var(--bg-elevated);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 500;
 }
 .role-chip--top {
@@ -1130,7 +1145,7 @@ async function onStatusAction(key: string): Promise<void> {
   padding: 3px 10px;
   border-radius: 7px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 /* 设计稿 T1 底是 13% 透明度的金色 */
@@ -1149,7 +1164,7 @@ async function onStatusAction(key: string): Promise<void> {
   justify-content: flex-end;
   gap: 8px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .row-wr {
@@ -1157,7 +1172,7 @@ async function onStatusAction(key: string): Promise<void> {
   color: var(--text-primary);
 }
 .row-delta {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .row-delta--win {
   color: var(--win);
@@ -1182,7 +1197,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .spark-empty {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1196,7 +1211,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .table__info {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .table__spacer {
@@ -1216,7 +1231,7 @@ async function onStatusAction(key: string): Promise<void> {
   background: var(--bg-panel);
   border: 1px solid var(--border);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-secondary);
 }

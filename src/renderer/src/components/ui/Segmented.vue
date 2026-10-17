@@ -38,7 +38,7 @@ defineEmits<{ 'update:modelValue': [string | number] }>()
   padding: 5px 12px;
   border-radius: var(--r-sm);
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--text-muted);
   transition:

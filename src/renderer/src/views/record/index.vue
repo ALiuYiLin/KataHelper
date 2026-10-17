@@ -1765,6 +1765,7 @@ const rankCards = computed<RankCard[]>(() => {
 .page__left {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1789,7 +1790,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .viewing__text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .viewing__name {
@@ -1810,7 +1811,7 @@ const rankCards = computed<RankCard[]>(() => {
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   transition: filter 0.15s ease;
 }
@@ -1855,7 +1856,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .profile__initial {
   font-family: var(--font-cn);
-  font-size: 28px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: #fff;
 }
@@ -1872,7 +1873,7 @@ const rankCards = computed<RankCard[]>(() => {
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -1891,7 +1892,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .profile__name {
   font-family: var(--font-body);
-  font-size: 22px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text-primary);
   overflow: hidden;
@@ -1900,7 +1901,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .profile__tag {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 .profile__chips {
@@ -1923,7 +1924,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--blade);
   color: #fff;
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   transition: filter 0.15s ease;
 }
@@ -1965,18 +1966,18 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .profile__wr-label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .profile__wr-value {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .profile__wr-trend {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .profile__vdivider {
@@ -2020,18 +2021,18 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .rank-card__queue {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .rank-card__tier {
   font-family: var(--font-cn);
-  font-size: 16px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--text-primary);
 }
 .rank-card__record {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .rank-card__lp {
@@ -2042,13 +2043,13 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .rank-card__lp-value {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--blade-strong);
 }
 .rank-card__lp-label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -2057,6 +2058,9 @@ const rankCards = computed<RankCard[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* 设计稿（当前版）：列表是 ListScroll 视口，所以这一块要吃满剩余高度 */
+  flex: 1;
+  min-height: 0;
 }
 
 /* Header 下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
@@ -2074,7 +2078,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .hd-btn:hover {
@@ -2115,7 +2119,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   text-align: left;
   cursor: pointer;
 }
@@ -2150,7 +2154,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: #000000a6;
   color: var(--blade-strong);
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   cursor: pointer;
   z-index: 5;
 }
@@ -2178,7 +2182,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .filter-btn--on {
@@ -2191,7 +2195,7 @@ const rankCards = computed<RankCard[]>(() => {
   border-radius: 7px;
   background: var(--blade);
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-xs);
   line-height: 14px;
   text-align: center;
 }
@@ -2217,7 +2221,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .filter-panel__label {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .filter-panel__row {
@@ -2236,7 +2240,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .filter-panel__chip--on {
@@ -2252,7 +2256,7 @@ const rankCards = computed<RankCard[]>(() => {
   border: none;
   color: var(--text-muted);
   font-family: var(--font-cn);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .filter-panel__clear:hover {
@@ -2266,17 +2270,17 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .pager__size :deep(.segmented__item) {
   padding: 4px 7px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .pager__unit {
   margin-left: 4px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .matches :deep(.segmented__item) {
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .pager {
   display: inline-flex;
@@ -2308,7 +2312,7 @@ const rankCards = computed<RankCard[]>(() => {
   min-width: 44px;
   text-align: center;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
@@ -2333,7 +2337,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--glass-strong, var(--bg-elevated));
   color: var(--text-primary);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 6px 20px #00000059;
@@ -2357,7 +2361,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .collect__start:hover:not(:disabled) {
@@ -2378,7 +2382,7 @@ const rankCards = computed<RankCard[]>(() => {
   border: 1px dashed var(--border);
   color: var(--text-muted);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .collect {
   display: flex;
@@ -2416,14 +2420,14 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .collect__title {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
 }
 .collect__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2442,7 +2446,7 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .collect__btn:hover:not(:disabled) {
@@ -2462,7 +2466,7 @@ const rankCards = computed<RankCard[]>(() => {
   min-width: 46px;
   text-align: center;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .collect__btn--primary {
@@ -2475,15 +2479,34 @@ const rankCards = computed<RankCard[]>(() => {
   color: #fff;
   filter: brightness(1.08);
 }
+/*
+ * 设计稿（当前版）：战绩列表是 ListScroll 视口 —— clip + 右侧 3px 滚动条
+ * （槽 = bg-panel，thumb = text-muted，长度按 内容/视口 比例）
+ */
 .matches__list {
   display: flex;
   flex-direction: column;
   gap: var(--density-row-gap, 8px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+  padding-right: 4px;
+}
+.matches__list::-webkit-scrollbar {
+  width: 3px;
+}
+.matches__list::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.matches__list::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
 }
 .matches__empty,
 .rail__empty {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 /* 展开态：右上角「查看完整对局」入口 + 下面的 MatchDetail 面板 */
@@ -2511,7 +2534,7 @@ const rankCards = computed<RankCard[]>(() => {
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   transition: filter 0.15s ease;
 }
@@ -2541,7 +2564,7 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .mate__name {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -2555,12 +2578,12 @@ const rankCards = computed<RankCard[]>(() => {
   background: var(--blade-soft);
   color: var(--blade-strong);
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .mate__rec {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .lp {
@@ -2570,13 +2593,13 @@ const rankCards = computed<RankCard[]>(() => {
 }
 .lp__delta {
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--win);
 }
 .lp__unit {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

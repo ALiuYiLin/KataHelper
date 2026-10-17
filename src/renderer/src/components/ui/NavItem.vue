@@ -34,7 +34,7 @@ defineProps<{
 }
 .nav-item__label {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 500;
 }
 /* 激活项用**当前主题的强调色**（设计稿深色/浅色是蓝色 $accent，赤刃是红色）。

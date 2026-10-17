@@ -32,7 +32,7 @@ withDefaults(
 }
 .chip__text {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 400;
   white-space: nowrap;
 }

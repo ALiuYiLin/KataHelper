@@ -51,7 +51,7 @@ withDefaults(
 }
 .player__name {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -60,7 +60,7 @@ withDefaults(
 }
 .player__rank {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .player__tags {
@@ -71,13 +71,13 @@ withDefaults(
 }
 .player__win {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--win);
 }
 .player__recent {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

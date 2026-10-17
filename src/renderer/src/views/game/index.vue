@@ -227,7 +227,7 @@ const emptySub = computed(() => {
 }
 .topline__phase-text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--blade-strong);
 }
@@ -246,7 +246,7 @@ const emptySub = computed(() => {
   background: var(--bg-panel);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .topline__overlay:hover {
@@ -266,12 +266,12 @@ const emptySub = computed(() => {
 }
 .topline__auto-label {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .topline__auto-hint {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .topline__knob {
@@ -297,13 +297,13 @@ const emptySub = computed(() => {
 }
 .topline__auto-state {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--blade-strong);
 }
 .topline__auto-msg {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .topline__auto-msg--done {
   color: var(--win);
@@ -338,7 +338,7 @@ const emptySub = computed(() => {
 }
 .empty__title {
   font-family: var(--font-cn);
-  font-size: 15px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -346,7 +346,7 @@ const emptySub = computed(() => {
   max-width: 420px;
   text-align: center;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -368,13 +368,13 @@ const emptySub = computed(() => {
 }
 .status__queue-name {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
 .status__queue-sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .status__vdiv {
@@ -406,7 +406,7 @@ const emptySub = computed(() => {
 }
 .status__step-label {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .status__step-label--active {
@@ -426,18 +426,18 @@ const emptySub = computed(() => {
 }
 .status__timer-label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .status__timer-value {
   font-family: var(--font-body);
-  font-size: 22px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text-primary);
 }
 .status__timer-unit {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
@@ -474,7 +474,7 @@ const emptySub = computed(() => {
 }
 .compose__title {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -483,7 +483,7 @@ const emptySub = computed(() => {
 }
 .compose__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .compose__damage {
@@ -504,12 +504,12 @@ const emptySub = computed(() => {
 }
 .damage__pct {
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: var(--fs-xl);
   font-weight: 700;
 }
 .damage__label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .damage__bar {
@@ -540,7 +540,7 @@ const emptySub = computed(() => {
 }
 .metric__label {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .metric__flex {
@@ -548,7 +548,7 @@ const emptySub = computed(() => {
 }
 .metric__value {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .metric__value--win {
@@ -578,7 +578,7 @@ const emptySub = computed(() => {
 }
 .predict__title {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -587,7 +587,7 @@ const emptySub = computed(() => {
 }
 .predict__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .predict__bar {
@@ -601,7 +601,7 @@ const emptySub = computed(() => {
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: #fff;
 }
@@ -617,12 +617,12 @@ const emptySub = computed(() => {
 }
 .predict__left {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--blade-strong);
 }
 .predict__right {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--loss);
 }
 </style>

@@ -612,34 +612,37 @@ async function onStatusAction(key: string): Promise<void> {
             <span class="board__th board__th--spark">趋势</span>
           </header>
 
-          <div v-for="row in visibleRows" :key="row.puuid" class="board__row">
-            <span class="board__rank">{{ row.rank }}</span>
-            <div class="board__summoner">
-              <Avatar
-                :size="36"
-                :radius="11"
-                :initial="row.initial"
-                :color="row.color"
-                :src="row.iconSrc"
-                :alt="row.name" />
-              <div class="board__names">
-                <span class="board__name">{{ row.name }}</span>
-                <span class="board__tag">{{ row.tag }}</span>
+          <!-- 设计稿（当前版）「已知问题 1」：行区 clip + 3px 滚动条，最后一行不再被切 -->
+          <div class="board__rows">
+            <div v-for="row in visibleRows" :key="row.puuid" class="board__row">
+              <span class="board__rank">{{ row.rank }}</span>
+              <div class="board__summoner">
+                <Avatar
+                  :size="36"
+                  :radius="11"
+                  :initial="row.initial"
+                  :color="row.color"
+                  :src="row.iconSrc"
+                  :alt="row.name" />
+                <div class="board__names">
+                  <span class="board__name">{{ row.name }}</span>
+                  <span class="board__tag">{{ row.tag }}</span>
+                </div>
               </div>
-            </div>
-            <div class="board__tier" :style="{ color: tierColor(row.tier) }">
-              <AppIcon name="gem" :size="13" />
-              <span class="board__tier-text">{{ tierLabelOf(row) }}</span>
-            </div>
-            <span class="board__lp">{{ groupNumber(row.lp) }}</span>
-            <span class="board__wr">{{ row.winRate }}%</span>
-            <span class="board__games">{{ groupNumber(row.games) }}</span>
-            <div class="board__spark">
-              <span
-                v-for="(bar, index) in row.spark"
-                :key="index"
-                class="board__bar"
-                :style="{ height: `${bar}px`, opacity: SPARK_OPACITY[index] }" />
+              <div class="board__tier" :style="{ color: tierColor(row.tier) }">
+                <AppIcon name="gem" :size="13" />
+                <span class="board__tier-text">{{ tierLabelOf(row) }}</span>
+              </div>
+              <span class="board__lp">{{ groupNumber(row.lp) }}</span>
+              <span class="board__wr">{{ row.winRate }}%</span>
+              <span class="board__games">{{ groupNumber(row.games) }}</span>
+              <div class="board__spark">
+                <span
+                  v-for="(bar, index) in row.spark"
+                  :key="index"
+                  class="board__bar"
+                  :style="{ height: `${bar}px`, opacity: SPARK_OPACITY[index] }" />
+              </div>
             </div>
           </div>
 
@@ -805,7 +808,7 @@ async function onStatusAction(key: string): Promise<void> {
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -814,11 +817,11 @@ async function onStatusAction(key: string): Promise<void> {
   height: 34px;
   background: var(--blade-gold);
   color: var(--bg-app);
-  font-size: 16px;
+  font-size: var(--fs-base);
 }
 .podium__name {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
   max-width: 100%;
@@ -827,7 +830,7 @@ async function onStatusAction(key: string): Promise<void> {
   white-space: nowrap;
 }
 .podium__card--first .podium__name {
-  font-size: 16px;
+  font-size: var(--fs-base);
 }
 .podium__tier :deep(.chip__text) {
   font-weight: 600;
@@ -839,17 +842,17 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .podium__lp-value {
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text-primary);
 }
 .podium__card--first .podium__lp-value {
-  font-size: 24px;
+  font-size: var(--fs-xl);
   color: var(--blade-gold);
 }
 .podium__lp-unit {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .podium__meta {
@@ -859,7 +862,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .podium__wr {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--win);
 }
@@ -870,7 +873,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .podium__games {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -885,6 +888,25 @@ async function onStatusAction(key: string): Promise<void> {
   border: 1px solid var(--border);
   overflow: hidden;
 }
+/* 行区：clip + 3px 滚动条（设计稿「已知问题 1」的建议做法） */
+.board__rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+.board__rows::-webkit-scrollbar {
+  width: 3px;
+}
+.board__rows::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.board__rows::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}
 .board__head {
   display: flex;
   align-items: center;
@@ -895,7 +917,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__th {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -950,7 +972,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__rank {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -968,7 +990,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__name {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -977,7 +999,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__tag {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .board__tier {
@@ -987,24 +1009,24 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__tier-text {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   white-space: nowrap;
 }
 .board__lp {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .board__wr {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--win);
 }
 .board__games {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .board__spark {
@@ -1029,7 +1051,7 @@ async function onStatusAction(key: string): Promise<void> {
   gap: 8px;
   padding: 40px 20px;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .board__grow {
@@ -1045,7 +1067,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .board__info {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .board__pager {
@@ -1058,7 +1080,7 @@ async function onStatusAction(key: string): Promise<void> {
   border-radius: var(--r-sm);
   background: var(--bg-panel);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -1099,30 +1121,30 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .myrank__title {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
 .myrank__scope {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .myrank__hash {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-muted);
 }
 .myrank__num {
   font-family: var(--font-body);
-  font-size: 26px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--blade-strong);
 }
 .myrank__pct {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--blade-gold);
 }
@@ -1137,13 +1159,13 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .myrank__tier {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .myrank__wr {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--win);
 }
@@ -1154,12 +1176,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .myrank__goal-l {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .myrank__goal-r {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--blade-strong);
 }
@@ -1197,20 +1219,20 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .dist__title {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
 .dist__sub {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .dist__tier {
   flex: none;
   width: 44px;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .dist__bar {
@@ -1228,12 +1250,12 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .dist__pct {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .dist__empty {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

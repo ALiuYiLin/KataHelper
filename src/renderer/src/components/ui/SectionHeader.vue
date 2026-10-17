@@ -32,13 +32,13 @@ defineProps<{
 }
 .section-head__title {
   font-family: var(--font-cn);
-  font-size: 16px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--text-primary);
 }
 .section-head__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .section-head__spacer {

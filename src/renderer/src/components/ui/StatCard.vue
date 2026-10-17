@@ -48,7 +48,7 @@ withDefaults(
   align-items: center;
   gap: 6px;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .stat__row {
@@ -58,14 +58,14 @@ withDefaults(
 }
 .stat__value {
   font-family: var(--font-body);
-  font-size: 26px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1;
   color: var(--text-primary);
 }
 .stat__delta {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .stat__delta--win {
@@ -79,7 +79,7 @@ withDefaults(
 }
 .stat__sub {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

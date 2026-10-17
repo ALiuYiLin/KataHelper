@@ -69,9 +69,10 @@ function kdaText(player: PlayerView): string {
   return player.summary ? player.summary.kda.toFixed(2) : '—'
 }
 
-/** 设计稿卡片上是 0~100 的 Akari */
-function akariText(player: PlayerView): string {
-  return player.summary ? String(player.summary.akariPercent) : '—'
+/** 设计稿（当前版）：第 4 格是「场均单杀」，保留 1 位小数 */
+function soloKillsText(player: PlayerView): string {
+  const value = player.summary?.soloKills
+  return value === null || value === undefined ? '—' : value.toFixed(1)
 }
 
 /** CTags：按「标签系统 · TAGS」设计稿生成（排序 + 软样式 + 4 个上限） */
@@ -218,9 +219,9 @@ async function copyName(player: PlayerView): Promise<void> {
             <span class="stat__value">{{ player.position || '—' }}</span>
           </span>
           <span class="stat">
-            <span class="stat__label">Akari</span>
+            <span class="stat__label">单杀</span>
             <span class="stat__value" :class="{ 'stat__value--blade': Boolean(player.summary) }">
-              {{ akariText(player) }}
+              {{ soloKillsText(player) }}
             </span>
           </span>
         </div>
@@ -267,7 +268,7 @@ async function copyName(player: PlayerView): Promise<void> {
               <span class="hist__kda tnum">{{ row.kda }}</span>
             </div>
           </div>
-          <span class="hist-track" />
+
         </div>
       </article>
     </div>
@@ -308,7 +309,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .team__name {
   font-family: var(--font-cn);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -320,13 +321,13 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .team__wr-label {
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 /* 设计稿：队均胜率是 13px bold，颜色按档位（≥60 绿 / 45~59 琥珀 / <45 红） */
 .team__wr-value {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 .team__wr-value--win {
@@ -346,7 +347,7 @@ async function copyName(player: PlayerView): Promise<void> {
 /* 设计稿：队均 KDA 13px bold 主文本色 */
 .team__kda {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -359,7 +360,7 @@ async function copyName(player: PlayerView): Promise<void> {
   padding: 0 8px;
   border-radius: 6px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: #0a0d13;
   white-space: nowrap;
@@ -373,7 +374,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .team__bans {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -390,7 +391,8 @@ async function copyName(player: PlayerView): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  height: 289px;
+  /* 设计稿：卡片 244×321（头部 54 / 四格 40 / 标签 22 / 对局列表视口） */
+  height: 321px;
   padding: 12px;
   border-radius: 12px;
   background: var(--bg-elevated);
@@ -407,7 +409,7 @@ async function copyName(player: PlayerView): Promise<void> {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 48px;
+  height: 54px;
   min-width: 0;
 }
 .card__av {
@@ -427,7 +429,7 @@ async function copyName(player: PlayerView): Promise<void> {
   border-radius: 4px;
   background: #000000b8;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   line-height: 14px;
   text-align: center;
   color: #fff;
@@ -447,7 +449,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .card__name {
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -485,7 +487,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .card__rank {
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -512,13 +514,13 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .stat__label {
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 /* 设计稿：数值 13px bold，胜率/KDA 用 win 色、位置用主文本色、Akari 用赤刃强调色 */
 .stat__value {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -555,7 +557,7 @@ async function copyName(player: PlayerView): Promise<void> {
   border-radius: 6px;
   border: 1px solid transparent;
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -586,16 +588,20 @@ async function copyName(player: PlayerView): Promise<void> {
   flex-direction: column;
   gap: 2px;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
 }
+/* 设计稿：3px 滚动条（槽 = bg-panel，thumb = text-muted，长度按内容比例） */
 .hist-list::-webkit-scrollbar {
-  width: 0;
-}
-.hist-track {
-  flex: none;
   width: 3px;
-  border-radius: 2px;
+}
+.hist-list::-webkit-scrollbar-track {
   background: var(--bg-panel);
+  border-radius: 2px;
+}
+.hist-list::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
 }
 /* 设计稿：整行按胜负上底色 + 左侧 2px 描边（win-soft / loss-soft，radius 6） */
 .hist {
@@ -632,7 +638,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .hist__queue {
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -640,7 +646,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .hist__result {
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .hist__result--win {
@@ -654,7 +660,7 @@ async function copyName(player: PlayerView): Promise<void> {
 }
 .hist__kda {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;

@@ -254,7 +254,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   background: var(--blade);
   color: #fff;
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-xs);
   display: inline-flex;
   align-items: center;
   gap: 1px;
@@ -328,7 +328,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 .mrow__champ-name {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -337,7 +337,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 .mrow__position {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -362,18 +362,18 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 
 .mrow__strong {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
 }
 .mrow__muted {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .mrow__dmg-pct {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--badge-red-fg, var(--loss));
 }
@@ -382,7 +382,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 .mrow__dmg-value {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -397,7 +397,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 .mrow__result {
   flex: none;
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   /* 设计稿里「胜利/失败」与头像左对齐 */
   padding-left: 44px;
@@ -438,7 +438,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   padding: 2px 4px;
   border-radius: 5px;
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -453,22 +453,22 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 .mrow__queue {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .mrow__duration {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .mrow__timeago {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .mrow__map {
   font-family: var(--font-cn);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -510,7 +510,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 .mrow__roster-name {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

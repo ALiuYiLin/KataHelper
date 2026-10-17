@@ -14,6 +14,16 @@
 
 /* ------------------------------------------------------------------ 与主题无关 */
 :root {
+  /* 设计稿「排版尺度」：6 档字号，最小 13px（不再用 9.5 / 10.5 / 11.5 这类半像素） */
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-base: 16px;
+  --fs-md: 17px;
+  --fs-lg: 18px;
+  --fs-xl: 20px;
+  /* 行高：正文 1.45 / 标题 1.3 */
+  --lh-body: 1.45;
+  --lh-title: 1.3;
   /* 字体：设计稿是 Inter + Noto Sans SC，本机没装时回退到系统字体 */
   --font-body: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-cn: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;

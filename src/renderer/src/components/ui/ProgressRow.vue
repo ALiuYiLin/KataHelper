@@ -57,7 +57,7 @@ withDefaults(
 }
 .prow__name {
   font-family: var(--font-cn);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -69,7 +69,7 @@ withDefaults(
 }
 .prow__games {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 /* 设计稿里进度条固定 92px */
@@ -92,7 +92,7 @@ withDefaults(
 }
 .prow__pct {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .prow__pct--win {

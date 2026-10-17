@@ -64,7 +64,7 @@ withDefaults(
   flex: 1;
   text-align: center;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

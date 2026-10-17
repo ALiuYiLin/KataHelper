@@ -55,7 +55,7 @@ defineEmits<{ action: [] }>()
 }
 .card__title {
   font-family: var(--font-cn);
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -64,7 +64,7 @@ defineEmits<{ action: [] }>()
 }
 .card__action {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--blade-strong);
 }
 .card__action:hover {

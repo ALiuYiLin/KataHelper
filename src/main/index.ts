@@ -80,8 +80,8 @@ registerEmblemScheme()
  * 和主窗口**共用一个渲染层入口**，靠 `?overlay=1` 区分（见 `src/renderer/src/main.ts`）：
  * 这样不用为它单开一套 vite 产物，生产环境 `loadFile` 也能用（hash 路由在 file:// 下不可靠）。
  */
-const OVERLAY_WIDTH = 440
-const OVERLAY_HEIGHT = 600
+const OVERLAY_WIDTH = 489
+const OVERLAY_HEIGHT = 667
 let overlayWindow: BrowserWindow | null = null
 
 function loadRenderer(target: BrowserWindow, query?: Record<string, string>): void {
@@ -235,8 +235,8 @@ function createWindow(): void {
    * - 万一工作区比设计稿还小（小屏笔记本），退到工作区大小，别让窗口跑到屏幕外
    */
   const { workAreaSize } = screen.getPrimaryDisplay()
-  const width = Math.min(1440, workAreaSize.width)
-  const height = Math.min(900, workAreaSize.height)
+  const width = Math.min(1600, workAreaSize.width)
+  const height = Math.min(1000, workAreaSize.height)
 
   // Create the browser window.
   const mainWindow = new BrowserWindow({

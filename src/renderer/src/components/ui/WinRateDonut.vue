@@ -65,7 +65,7 @@ const center = computed(() => props.label ?? `${Math.round(props.percent)}%`)
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--text-primary);
 }

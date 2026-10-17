@@ -171,7 +171,7 @@ const preset = (): Preset => PRESETS[props.state]
   padding: 3px 9px;
   border-radius: 6px;
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .status__chip--blade {
@@ -195,7 +195,7 @@ const preset = (): Preset => PRESETS[props.state]
 }
 .status__desc {
   font-family: var(--font-cn);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .status__body {
@@ -212,7 +212,7 @@ const preset = (): Preset => PRESETS[props.state]
 }
 .status__loading-text {
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 .status__skeleton {
@@ -285,7 +285,7 @@ const preset = (): Preset => PRESETS[props.state]
 }
 .status__title {
   font-family: var(--font-cn);
-  font-size: 13.5px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -293,7 +293,7 @@ const preset = (): Preset => PRESETS[props.state]
   max-width: 420px;
   text-align: center;
   font-family: var(--font-cn);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 .status__actions {
@@ -311,7 +311,7 @@ const preset = (): Preset => PRESETS[props.state]
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-family: var(--font-cn);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   transition: filter 0.15s ease;
 }
