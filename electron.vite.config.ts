@@ -5,7 +5,14 @@ import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin()]
+    plugins: [externalizeDepsPlugin()],
+    build: {
+      rollupOptions: {
+        // ws 的可选加速依赖（bufferutil / utf-8-validate）是静态 require 的，
+        // 被 bundle 进主进程会报 "Could not resolve bufferutil"，标成 external 交给运行时解析
+        external: ['ws', 'bufferutil', 'utf-8-validate']
+      }
+    }
   },
   preload: {
     plugins: [externalizeDepsPlugin()]

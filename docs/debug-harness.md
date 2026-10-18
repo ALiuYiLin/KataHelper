@@ -122,18 +122,22 @@ node scripts/dev/design-parity.mjs overview --update    # 存基线到 scripts/d
 | `debug:lcu-events:recent` | 最近 N 条（环形缓冲 200） |
 | `debug:window` | 悬浮窗 show / hide / pin、开关 DevTools |
 
-### LCU 镜像是「轮询 + 差分」，不是真事件流
+### LCU 事件镜像：真事件流 + 轮询兜底
 
-LeagueAkari 用 `ws` 包订阅 LCU 的 `OnJsonApiEvent`。我们**没有** `ws`：
-Node 22 内置的 `WebSocket` 不支持自定义请求头，而 LCU 的 WS 端点要 Basic 认证
-（实测连接直接失败，`on: false`）。
+主路径是**真事件流**：用 `ws` 连 `wss://127.0.0.1:{port}`，带 Basic 认证，
+发 `[5, "OnJsonApiEvent"]` 订阅 —— 与 LeagueAkari 一致，事件里 `mode: 'websocket'`。
 
-所以这里是每 2s 拉三个 URI（`gameflow-phase` / `current-summoner` / `champ-select session`），
-值变了推 `{ uri, eventType: 'Initial' | 'Update', data }`。
+为什么需要 `ws` 依赖：Node 内置 `WebSocket` 不支持自定义请求头，LCU 的 WS 要
+`Authorization: Basic …`，内置实现发不出去（实测订阅失败）。另外 `ws` 的可选加速依赖
+`bufferutil` / `utf-8-validate` 会被 bundler 静态解析，所以 `electron.vite.config.ts`
+里把这三个包标成 `external`（否则主进程启动直接报 `Could not resolve "bufferutil"`）。
 
-- 能回答「某个状态何时变」
-- **会漏**掉小于轮询间隔的瞬时变化，也不是客户端原始事件流
-- 要真事件流：加 `ws` 依赖，在 `src/main/ipc/debug.ts` 里换成 WS 订阅即可（接口不变）
+兜底：WS 连不上（客户端没开 / 认证失败）时降级为每 2s 轮询三个 URI + 差分，
+事件里 `mode: 'polling'`。**两种模式在事件对象上可区分**，不会让人误以为漏事件是正常的。
+
+已验证：订阅成功（`mode: websocket`，`on: true`）。
+未验证：事件流本身 —— 客户端空闲时 45s 内没有收到任何事件，
+需要在客户端做状态变更（进选人/开对局）才能确认推送链路。
 
 ## 7. 调试页
 
@@ -145,6 +149,21 @@ dev 下访问 `/debug`（生产构建里这条路由不存在）：
 - LCU 状态镜像：开关 + 实时事件列表
 - 探针：逐个运行并看 JSON
 - 设计对差：命令速查
+
+## 7.5 用 Chrome DevTools 调试真实窗口
+
+```bash
+node scripts/dev/inspect.mjs          # 打印每个窗口的 DevTools 地址
+node scripts/dev/inspect.mjs --open   # 直接打开
+```
+
+把打印出来的 `https://chrome-devtools-frontend.appspot.com/serve_rev/…` 地址粘进 Chrome
+地址栏，就是**完整 DevTools**（Elements / Network / Sources / Performance），
+调试的是真实窗口，数据、`window.api`、IPC 都在。
+
+反向的一点要记住：**直接在 Chrome 打开 `http://localhost:5173` 是没有数据的** ——
+那是纯浏览器环境，没有 preload 暴露的 `window.api`，页面会停在未连接状态。
+想在普通浏览器标签页里看到真实数据，需要做一层「渲染进程 → 主进程」的 IPC 桥（当前未做）。
 
 ## 8. 典型工作流
 
