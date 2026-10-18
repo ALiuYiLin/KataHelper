@@ -24443,24 +24443,16 @@
                                                           "type": "frame",
                                                           "id": "YBHWI",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/mid.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "fcab2",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "中",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -25085,24 +25077,16 @@
                                                           "type": "frame",
                                                           "id": "yaiva",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/jungle.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "O6ar3",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "野",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -25727,24 +25711,16 @@
                                                           "type": "frame",
                                                           "id": "ORgxV",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/mid.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "Tmhj0",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "中",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -26369,24 +26345,16 @@
                                                           "type": "frame",
                                                           "id": "YTqms",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/bot.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "DLBsi",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "下",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -27011,24 +26979,16 @@
                                                           "type": "frame",
                                                           "id": "agRHc",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/support.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "whBHJ",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "辅",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -28108,24 +28068,16 @@
                                                           "type": "frame",
                                                           "id": "Ovilx",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/top.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "MkSdt",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "上",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -28750,24 +28702,16 @@
                                                           "type": "frame",
                                                           "id": "whs3K",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/mid.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "HuSts",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "中",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -29392,24 +29336,16 @@
                                                           "type": "frame",
                                                           "id": "o0jO2",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/jungle.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "aYv37",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "野",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -30034,24 +29970,16 @@
                                                           "type": "frame",
                                                           "id": "zKYbC",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/bot.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "KlPsK",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "下",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
@@ -30676,24 +30604,16 @@
                                                           "type": "frame",
                                                           "id": "Hrc5T",
                                                           "name": "Lane",
-                                                          "width": 18,
-                                                          "height": 17,
-                                                          "fill": "$bg-elevated",
-                                                          "cornerRadius": "$radius-sm2",
+                                                          "width": 16,
+                                                          "height": 16,
+                                                          "fill": {
+                                                            "type": "image",
+                                                            "enabled": true,
+                                                            "url": "kata-helper-assets/lanes/support.png",
+                                                            "mode": "contain"
+                                                          },
                                                           "justifyContent": "center",
-                                                          "alignItems": "center",
-                                                          "children": [
-                                                            {
-                                                              "type": "text",
-                                                              "id": "CD73Z",
-                                                              "name": "T",
-                                                              "fill": "$text-secondary",
-                                                              "content": "辅",
-                                                              "fontFamily": "$font-cn",
-                                                              "fontSize": "$fs-xs",
-                                                              "fontWeight": "semibold"
-                                                            }
-                                                          ]
+                                                          "alignItems": "center"
                                                         }
                                                       ]
                                                     },
