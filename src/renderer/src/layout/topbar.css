@@ -1,0 +1,205 @@
+.topbar {
+  position: relative;
+  /* 让搜索下拉盖住下面的内容区 */
+  z-index: 30;
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  background: var(--glass-topbar);
+  border-bottom: 1px solid var(--border-topbar);
+  backdrop-filter: blur(10px);
+}
+.topbar__search {
+  position: relative;
+  width: 360px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.topbar__search:hover {
+  border-color: var(--border-strong);
+}
+/* 焦点态：边框 + 底色 + 一圈 blade 光晕，全部走 tokens */
+.topbar__search--focus {
+  background: var(--bg-elevated);
+  border-color: var(--blade);
+  box-shadow: 0 0 0 3px var(--blade-soft);
+}
+.topbar__search-icon {
+  color: var(--text-muted);
+}
+.topbar__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  /* 无边框窗口：输入框自己也不能是拖拽区，否则点不进去 */
+  -webkit-app-region: no-drag;
+  /* base.css 里 body 是 user-select: none，这里要放开，否则选不中文字 */
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-primary);
+}
+.topbar__input::placeholder {
+  font-family: var(--font-cn);
+  color: var(--text-muted);
+}
+.topbar__clear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.topbar__clear:hover {
+  color: var(--text-primary);
+}
+.topbar__kbd {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.topbar__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 352px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 40px var(--glass-strong);
+  /* 下拉也要明确 no-drag（顶栏整体是 drag） */
+  -webkit-app-region: no-drag;
+}
+.topbar__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-md);
+  text-align: left;
+  cursor: pointer;
+}
+.topbar__item--active {
+  background: var(--bg-hover);
+}
+.topbar__item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  overflow: hidden;
+}
+.topbar__item-name {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar__item-tag {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.topbar__item-source {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.topbar__item-source--friend {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-fg);
+}
+.topbar__item-source--recent {
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
+}
+.topbar__item-source--exact {
+  background: var(--blade-soft);
+  color: var(--blade-strong);
+}
+.topbar__hint {
+  padding: 10px;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.topbar__hint--warn {
+  color: var(--blade-gold);
+}
+.topbar__flex {
+  flex: 1;
+}
+.topbar__server {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+.topbar__server-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blade-gold);
+}
+.topbar__server-text {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.topbar__server-caret {
+  color: var(--text-muted);
+}
+.topbar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
