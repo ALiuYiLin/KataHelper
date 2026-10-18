@@ -1,0 +1,5522 @@
+{
+ "gameId": 500918902959,
+ "frames": 31,
+ "slotMeaning": {
+  "0-3": "Q/W/E/R 技能槽",
+  "4-6": "装备栏位（实测 6631active 落在 slot 6、summonersnowball 落在 4/5）",
+  "-1": "无槽位（装备特效 / 符文 / 被动类）",
+  "52 / 63 / 64 / 65 / 73": "攻击类特殊槽位（63/64/65/73 多为普攻）"
+ },
+ "rows": [
+  {
+   "champion": "Kaisa",
+   "participantId": 9,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 22,
+   "physical": 2573,
+   "magic": 938,
+   "trueDamage": 0,
+   "total": 3511,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     22
+    ],
+    [
+     "kaisaq",
+     18
+    ],
+    [
+     "kaisabasicattack3",
+     13
+    ],
+    [
+     "kaisabasicattack",
+     13
+    ],
+    [
+     "kaisaeattack",
+     10
+    ],
+    [
+     "kaisabasicattack2",
+     9
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 9,
+    "physicalDamage": 103,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 10,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 20,
+   "physical": 0,
+   "magic": 1959,
+   "trueDamage": 602,
+   "total": 2561,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     17
+    ],
+    [
+     "brande",
+     12
+    ],
+    [
+     "brandw",
+     9
+    ],
+    [
+     "brandbasicattack",
+     8
+    ],
+    [
+     "brandq",
+     8
+    ],
+    [
+     "brandbasicattack2",
+     7
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 23,
+    "name": "Brand",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 10,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 17,
+   "physical": 0,
+   "magic": 2070,
+   "trueDamage": 0,
+   "total": 2070,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     17
+    ],
+    [
+     "brande",
+     13
+    ],
+    [
+     "brandw",
+     8
+    ],
+    [
+     "brandbasicattack2",
+     7
+    ],
+    [
+     "brandq",
+     7
+    ],
+    [
+     "brandbasicattack",
+     6
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 34,
+    "name": "Brand",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 3,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 13,
+   "physical": 0,
+   "magic": 1625,
+   "trueDamage": 0,
+   "total": 1625,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xeratharcanopulsechargeup",
+     7
+    ],
+    [
+     "xeratharcanebarrage2",
+     6
+    ],
+    [
+     "xerathrmissilewrapper",
+     5
+    ],
+    [
+     "xerathmagespear",
+     4
+    ],
+    [
+     "xerathbasicattack2",
+     1
+    ],
+    [
+     "xerathbasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 66,
+    "name": "Xerath",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 6,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 16,
+   "physical": 1507,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 1507,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksantep",
+     16
+    ],
+    [
+     "ksanteq",
+     13
+    ],
+    [
+     "ksantebasicattack",
+     7
+    ],
+    [
+     "ksanter",
+     3
+    ],
+    [
+     "ksantebasicattack2",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "KSante",
+    "participantId": 6,
+    "physicalDamage": 16,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 8,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 20,
+   "physical": 0,
+   "magic": 1177,
+   "trueDamage": 274,
+   "total": 1451,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraq",
+     15
+    ],
+    [
+     "lissandraw",
+     14
+    ],
+    [
+     "lissandrar",
+     14
+    ],
+    [
+     "lissandrabasicattack2",
+     6
+    ],
+    [
+     "lissandrapassive",
+     6
+    ],
+    [
+     "lissandrabasicattack",
+     4
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 54,
+    "name": "Lissandra",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 6,
+   "spellSlot": 1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 8,
+   "physical": 1400,
+   "magic": 0,
+   "trueDamage": 23,
+   "total": 1423,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksantep",
+     8
+    ],
+    [
+     "ksanteq",
+     6
+    ],
+    [
+     "ksantebasicattack",
+     4
+    ],
+    [
+     "ksanter",
+     3
+    ],
+    [
+     "ksantebasicattack2",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "KSante",
+    "participantId": 6,
+    "physicalDamage": 76,
+    "spellName": "",
+    "spellSlot": 1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 3,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 12,
+   "physical": 0,
+   "magic": 1161,
+   "trueDamage": 0,
+   "total": 1161,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xeratharcanebarrage2",
+     10
+    ],
+    [
+     "xeratharcanopulsechargeup",
+     7
+    ],
+    [
+     "xerathmagespear",
+     4
+    ],
+    [
+     "xerathrmissilewrapper",
+     4
+    ],
+    [
+     "xerathbasicattack2",
+     2
+    ],
+    [
+     "xerathascended2",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 24,
+    "name": "Xerath",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 9,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 18,
+   "physical": 212,
+   "magic": 843,
+   "trueDamage": 0,
+   "total": 1055,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     18
+    ],
+    [
+     "kaisaq",
+     12
+    ],
+    [
+     "kaisabasicattack",
+     10
+    ],
+    [
+     "kaisabasicattack3",
+     10
+    ],
+    [
+     "kaisaeattack",
+     7
+    ],
+    [
+     "kaisabasicattack2",
+     7
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 9,
+    "physicalDamage": 69,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 9,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 10,
+   "physical": 1037,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 1037,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     10
+    ],
+    [
+     "kaisaq",
+     9
+    ],
+    [
+     "kaisabasicattack",
+     8
+    ],
+    [
+     "kaisabasicattack3",
+     7
+    ],
+    [
+     "kaisabasicattack2",
+     5
+    ],
+    [
+     "kaisaeattack3",
+     4
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 9,
+    "physicalDamage": 52,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 4,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 6,
+   "physical": 677,
+   "magic": 279,
+   "trueDamage": 0,
+   "total": 956,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisaeattack2",
+     6
+    ],
+    [
+     "kaisaeattack",
+     6
+    ],
+    [
+     "kaisapassive",
+     6
+    ],
+    [
+     "kaisaw",
+     5
+    ],
+    [
+     "kaisaq",
+     3
+    ],
+    [
+     "kaisaeattack4",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 4,
+    "physicalDamage": 127,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 5,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 17,
+   "physical": 0,
+   "magic": 908,
+   "trueDamage": 0,
+   "total": 908,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautiluspiercinggaze",
+     20
+    ],
+    [
+     "nautiluspassive",
+     14
+    ],
+    [
+     "nautilussplashzone",
+     9
+    ],
+    [
+     "nautilusanchordrag",
+     8
+    ],
+    [
+     "nautilusbasicattack",
+     4
+    ],
+    [
+     "nautilusgrandline",
+     4
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 17,
+    "name": "Nautilus",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 4,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 16,
+   "physical": 790,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 790,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     21
+    ],
+    [
+     "samirae",
+     11
+    ],
+    [
+     "samiraq",
+     11
+    ],
+    [
+     "samiracritattack",
+     4
+    ],
+    [
+     "samirabasicattack",
+     3
+    ],
+    [
+     "samirabasicattack2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 4,
+    "physicalDamage": 10,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 7,
+   "spellSlot": 3,
+   "basic": false,
+   "type": "OTHER",
+   "count": 5,
+   "physical": 0,
+   "magic": 758,
+   "trueDamage": 0,
+   "total": 758,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimw",
+     5
+    ],
+    [
+     "hecarimrapidslash",
+     4
+    ],
+    [
+     "hecarimbasicattack2",
+     2
+    ],
+    [
+     "hecarimramp",
+     2
+    ],
+    [
+     "hecarimbasicattack",
+     2
+    ],
+    [
+     "s5_summonersmiteplayerganker",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 108,
+    "name": "Hecarim",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 3,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 1,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 699,
+   "trueDamage": 0,
+   "total": 699,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     4
+    ],
+    [
+     "brande",
+     4
+    ],
+    [
+     "brandw",
+     3
+    ],
+    [
+     "brandq",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 69,
+    "name": "Brand",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 6,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 12,
+   "physical": 0,
+   "magic": 679,
+   "trueDamage": 0,
+   "total": 679,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksantep",
+     11
+    ],
+    [
+     "ksanteq",
+     9
+    ],
+    [
+     "ksantebasicattack",
+     7
+    ],
+    [
+     "ksantebasicattack2",
+     4
+    ],
+    [
+     "ksanter",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 20,
+    "name": "KSante",
+    "participantId": 6,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 2,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 14,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 673,
+   "total": 673,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "alphastrike",
+     14
+    ],
+    [
+     "wujustyle",
+     12
+    ],
+    [
+     "masteryibasicattack",
+     10
+    ],
+    [
+     "masteryibasicattack2",
+     6
+    ],
+    [
+     "masteryipassive",
+     5
+    ],
+    [
+     "masteryicritattack",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 20,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 9,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 11,
+   "physical": 567,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 567,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     11
+    ],
+    [
+     "kaisabasicattack",
+     9
+    ],
+    [
+     "kaisabasicattack3",
+     9
+    ],
+    [
+     "kaisaq",
+     9
+    ],
+    [
+     "kaisabasicattack2",
+     7
+    ],
+    [
+     "kaisaeattack",
+     5
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 9,
+    "physicalDamage": 21,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 8,
+   "physical": 268,
+   "magic": 264,
+   "trueDamage": 0,
+   "total": 532,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     8
+    ],
+    [
+     "kaisaeattack",
+     7
+    ],
+    [
+     "kaisaeattack2",
+     5
+    ],
+    [
+     "kaisabasicattack2",
+     4
+    ],
+    [
+     "kaisaeattack4",
+     4
+    ],
+    [
+     "kaisabasicattack",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 4,
+    "physicalDamage": 28,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 2,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 341,
+   "magic": 148,
+   "trueDamage": 0,
+   "total": 489,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     4
+    ],
+    [
+     "kaisabasicattack3",
+     3
+    ],
+    [
+     "kaisaq",
+     3
+    ],
+    [
+     "kaisabasicattack2",
+     3
+    ],
+    [
+     "kaisaeattack",
+     3
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 2,
+    "physicalDamage": 223,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 7,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 476,
+   "total": 476,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     9
+    ],
+    [
+     "samirae",
+     4
+    ],
+    [
+     "samirabasicattack",
+     3
+    ],
+    [
+     "samirar",
+     2
+    ],
+    [
+     "samiraq",
+     2
+    ],
+    [
+     "samiraw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 49,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 2,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 9,
+   "physical": 475,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 475,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "wujustyle",
+     9
+    ],
+    [
+     "masteryibasicattack",
+     6
+    ],
+    [
+     "alphastrike",
+     6
+    ],
+    [
+     "burning",
+     3
+    ],
+    [
+     "masteryicritattack",
+     3
+    ],
+    [
+     "masteryipassive",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 2,
+    "physicalDamage": 58,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 3,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 14,
+   "physical": 0,
+   "magic": 473,
+   "trueDamage": 0,
+   "total": 473,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xeratharcanebarrage2",
+     11
+    ],
+    [
+     "xeratharcanopulsechargeup",
+     10
+    ],
+    [
+     "xerathmagespear",
+     7
+    ],
+    [
+     "xerathbasicattack2",
+     3
+    ],
+    [
+     "xerathbasicattack",
+     3
+    ],
+    [
+     "xerathrmissilewrapper",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 15,
+    "name": "Xerath",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 4,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 5,
+   "physical": 0,
+   "magic": 473,
+   "trueDamage": 0,
+   "total": 473,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     5
+    ],
+    [
+     "brande",
+     2
+    ],
+    [
+     "brandw",
+     2
+    ],
+    [
+     "brandq",
+     1
+    ],
+    [
+     "brandbasicattack",
+     1
+    ],
+    [
+     "brandr",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 57,
+    "name": "Brand",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 1,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 318,
+   "trueDamage": 152,
+   "total": 470,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     3
+    ],
+    [
+     "brande",
+     3
+    ],
+    [
+     "brandw",
+     2
+    ],
+    [
+     "brandq",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 118,
+    "name": "Brand",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 51,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 2,
+   "spellSlot": 3,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 433,
+   "trueDamage": 0,
+   "total": 433,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimw",
+     3
+    ],
+    [
+     "hecarimrapidslash",
+     2
+    ],
+    [
+     "hecarimbasicattack2",
+     1
+    ],
+    [
+     "burning",
+     1
+    ],
+    [
+     "hecarimramp",
+     1
+    ],
+    [
+     "hecarimbasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 108,
+    "name": "Hecarim",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 3,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 2,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 13,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 421,
+   "total": 421,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "alphastrike",
+     11
+    ],
+    [
+     "wujustyle",
+     11
+    ],
+    [
+     "masteryibasicattack",
+     8
+    ],
+    [
+     "masteryibasicattack2",
+     6
+    ],
+    [
+     "masteryipassive",
+     5
+    ],
+    [
+     "masteryicritattack",
+     4
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 5,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 4,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 397,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 397,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisaeattack",
+     4
+    ],
+    [
+     "kaisapassive",
+     4
+    ],
+    [
+     "kaisaeattack4",
+     3
+    ],
+    [
+     "kaisaeattack2",
+     3
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisaeattack3",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 4,
+    "physicalDamage": 69,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 1,
+   "spellSlot": 1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 220,
+   "magic": 0,
+   "trueDamage": 171,
+   "total": 391,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksanter",
+     1
+    ],
+    [
+     "ksantep",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "KSante",
+    "participantId": 1,
+    "physicalDamage": 220,
+    "spellName": "",
+    "spellSlot": 1,
+    "trueDamage": 171,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 3,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 360,
+   "trueDamage": 0,
+   "total": 360,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brande",
+     2
+    ],
+    [
+     "brandr",
+     2
+    ],
+    [
+     "brandbasicattack",
+     2
+    ],
+    [
+     "brandq",
+     2
+    ],
+    [
+     "brandpassive",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 68,
+    "name": "Brand",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 2,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 352,
+   "trueDamage": 0,
+   "total": 352,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     3
+    ],
+    [
+     "brande",
+     3
+    ],
+    [
+     "brandw",
+     2
+    ],
+    [
+     "brandq",
+     2
+    ],
+    [
+     "brandr",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 230,
+    "name": "Brand",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 5,
+   "spellSlot": 1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 192,
+   "magic": 0,
+   "trueDamage": 155,
+   "total": 347,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "KSante",
+    "participantId": 5,
+    "physicalDamage": 192,
+    "spellName": "",
+    "spellSlot": 1,
+    "trueDamage": 155,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 4,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 251,
+   "magic": 93,
+   "trueDamage": 0,
+   "total": 344,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksanteq",
+     2
+    ],
+    [
+     "ksantep",
+     2
+    ],
+    [
+     "ksanter",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 93,
+    "name": "KSante",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 3,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 300,
+   "trueDamage": 32,
+   "total": 332,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraq",
+     2
+    ],
+    [
+     "lissandrar",
+     2
+    ],
+    [
+     "lissandraw",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 142,
+    "name": "Lissandra",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 32,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 5,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 314,
+   "trueDamage": 0,
+   "total": 314,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     4
+    ],
+    [
+     "brandw",
+     3
+    ],
+    [
+     "brandq",
+     1
+    ],
+    [
+     "brandbasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 28,
+    "name": "Brand",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 2,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 259,
+   "trueDamage": 52,
+   "total": 311,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandrar",
+     4
+    ],
+    [
+     "lissandraq",
+     3
+    ],
+    [
+     "lissandraw",
+     2
+    ],
+    [
+     "lissandrapassive",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Lissandra",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 20,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 2,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 280,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 280,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisabasicattack3",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 2,
+    "physicalDamage": 167,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 1,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 188,
+   "magic": 88,
+   "trueDamage": 0,
+   "total": 276,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack2",
+     3
+    ],
+    [
+     "kaisapassive",
+     3
+    ],
+    [
+     "kaisabasicattack3",
+     2
+    ],
+    [
+     "kaisacritattack2",
+     2
+    ],
+    [
+     "kaisaeattack3",
+     1
+    ],
+    [
+     "kaisaeattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 1,
+    "physicalDamage": 55,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 4,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 7,
+   "physical": 272,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 272,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     7
+    ],
+    [
+     "kaisaeattack",
+     6
+    ],
+    [
+     "kaisabasicattack2",
+     4
+    ],
+    [
+     "kaisaeattack2",
+     3
+    ],
+    [
+     "kaisabasicattack3",
+     2
+    ],
+    [
+     "kaisaeattack4",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 4,
+    "physicalDamage": 32,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 3,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 120,
+   "magic": 139,
+   "trueDamage": 0,
+   "total": 259,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack3",
+     2
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisaw",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 3,
+    "physicalDamage": 120,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 200,
+   "trueDamage": 54,
+   "total": 254,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraw",
+     3
+    ],
+    [
+     "lissandrar",
+     3
+    ],
+    [
+     "lissandraq",
+     2
+    ],
+    [
+     "lissandrapassive",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Lissandra",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 20,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 3,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 187,
+   "trueDamage": 67,
+   "total": 254,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brande",
+     1
+    ],
+    [
+     "brandr",
+     1
+    ],
+    [
+     "brandbasicattack",
+     1
+    ],
+    [
+     "brandq",
+     1
+    ],
+    [
+     "brandpassive",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 187,
+    "name": "Brand",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 67,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 7,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 6,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 248,
+   "total": 248,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "alphastrike",
+     6
+    ],
+    [
+     "wujustyle",
+     5
+    ],
+    [
+     "masteryibasicattack2",
+     4
+    ],
+    [
+     "masteryibasicattack",
+     4
+    ],
+    [
+     "masteryipassive",
+     2
+    ],
+    [
+     "meditate",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 20,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 5,
+   "physical": 0,
+   "magic": 227,
+   "trueDamage": 0,
+   "total": 227,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautiluspiercinggaze",
+     7
+    ],
+    [
+     "nautiluspassive",
+     5
+    ],
+    [
+     "nautilussplashzone",
+     3
+    ],
+    [
+     "nautilusanchordrag",
+     2
+    ],
+    [
+     "nautilusbasicattack",
+     1
+    ],
+    [
+     "summonerdot",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 22,
+    "name": "Nautilus",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 10,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 11,
+   "physical": 0,
+   "magic": 223,
+   "trueDamage": 0,
+   "total": 223,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     11
+    ],
+    [
+     "brande",
+     8
+    ],
+    [
+     "brandw",
+     8
+    ],
+    [
+     "brandq",
+     6
+    ],
+    [
+     "brandbasicattack2",
+     3
+    ],
+    [
+     "brandbasicattack",
+     3
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 31,
+    "name": "Brand",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 9,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 213,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 213,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "wujustyle",
+     3
+    ],
+    [
+     "masteryibasicattack",
+     2
+    ],
+    [
+     "burning",
+     2
+    ],
+    [
+     "masteryipassive",
+     2
+    ],
+    [
+     "alphastrike",
+     1
+    ],
+    [
+     "masteryibasicattack2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 9,
+    "physicalDamage": 92,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 2,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 96,
+   "trueDamage": 113,
+   "total": 209,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     2
+    ],
+    [
+     "brande",
+     2
+    ],
+    [
+     "brandbasicattack2",
+     1
+    ],
+    [
+     "brandr",
+     1
+    ],
+    [
+     "brandw",
+     1
+    ],
+    [
+     "brandq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 96,
+    "name": "Brand",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 16,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 5,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 132,
+   "magic": 43,
+   "trueDamage": 0,
+   "total": 175,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ],
+    [
+     "kaisabasicattack3",
+     1
+    ],
+    [
+     "kaisaeattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 5,
+    "physicalDamage": 65,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 2,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 66,
+   "magic": 99,
+   "trueDamage": 0,
+   "total": 165,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     4
+    ],
+    [
+     "kaisabasicattack3",
+     3
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisaeattack",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 2,
+    "physicalDamage": 14,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 1,
+   "spellSlot": 3,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 160,
+   "trueDamage": 0,
+   "total": 160,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 160,
+    "name": "Hecarim",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 3,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 1,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 27,
+   "magic": 129,
+   "trueDamage": 0,
+   "total": 156,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisaeattack3",
+     1
+    ],
+    [
+     "kaisaeattack",
+     1
+    ],
+    [
+     "kaisaq",
+     1
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 69,
+    "name": "Kaisa",
+    "participantId": 1,
+    "physicalDamage": 27,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 8,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 150,
+   "trueDamage": 0,
+   "total": 150,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautiluspassive",
+     3
+    ],
+    [
+     "nautiluspiercinggaze",
+     2
+    ],
+    [
+     "nautilussplashzone",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 33,
+    "name": "Nautilus",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 150,
+   "trueDamage": 0,
+   "total": 150,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksanteq",
+     2
+    ],
+    [
+     "ksantep",
+     2
+    ],
+    [
+     "ksanter",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 33,
+    "name": "KSante",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 39,
+   "trueDamage": 110,
+   "total": 149,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandpassive",
+     4
+    ],
+    [
+     "brande",
+     3
+    ],
+    [
+     "brandw",
+     2
+    ],
+    [
+     "brandq",
+     2
+    ],
+    [
+     "brandbasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 39,
+    "name": "Brand",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 10,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 147,
+   "trueDamage": 0,
+   "total": 147,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautiluspiercinggaze",
+     3
+    ],
+    [
+     "nautiluspassive",
+     3
+    ],
+    [
+     "nautilussplashzone",
+     1
+    ],
+    [
+     "nautilusanchordrag",
+     1
+    ],
+    [
+     "nautilusgrandline",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 77,
+    "name": "Nautilus",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 7,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 141,
+   "trueDamage": 0,
+   "total": 141,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xeratharcanopulsechargeup",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 141,
+    "name": "Xerath",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 1,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 111,
+   "trueDamage": 30,
+   "total": 141,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandrar",
+     3
+    ],
+    [
+     "lissandraq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Lissandra",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 30,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 36,
+   "trueDamage": 98,
+   "total": 134,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandw",
+     3
+    ],
+    [
+     "brandpassive",
+     3
+    ],
+    [
+     "brandq",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 36,
+    "name": "Brand",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 14,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 9,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 133,
+   "total": 133,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "masteryipassive",
+     2
+    ],
+    [
+     "alphastrike",
+     2
+    ],
+    [
+     "masteryibasicattack2",
+     1
+    ],
+    [
+     "masteryibasicattack",
+     1
+    ],
+    [
+     "wujustyle",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 9,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 30,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 10,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 133,
+   "trueDamage": 0,
+   "total": 133,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautilussplashzone",
+     2
+    ],
+    [
+     "nautiluspiercinggaze",
+     2
+    ],
+    [
+     "nautiluspassive",
+     2
+    ],
+    [
+     "nautilusanchordrag",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 55,
+    "name": "Nautilus",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 3,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 132,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 132,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack3",
+     1
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ],
+    [
+     "kaisapassive",
+     1
+    ],
+    [
+     "kaisaq",
+     1
+    ],
+    [
+     "kaisaw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 3,
+    "physicalDamage": 132,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 6,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 132,
+   "trueDamage": 0,
+   "total": 132,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautiluspiercinggaze",
+     2
+    ],
+    [
+     "nautilussplashzone",
+     1
+    ],
+    [
+     "nautiluspassive",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 132,
+    "name": "Nautilus",
+    "participantId": 6,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 2,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 125,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 125,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     4
+    ],
+    [
+     "kaisabasicattack3",
+     3
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisaeattack",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 2,
+    "physicalDamage": 15,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 1,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 123,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 123,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisaeattack3",
+     1
+    ],
+    [
+     "kaisaeattack",
+     1
+    ],
+    [
+     "kaisaq",
+     1
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 1,
+    "physicalDamage": 67,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 3,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 110,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 110,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ],
+    [
+     "kaisabasicattack3",
+     1
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ],
+    [
+     "kaisaw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 3,
+    "physicalDamage": 12,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 7,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 106,
+   "trueDamage": 0,
+   "total": 106,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautilussplashzone",
+     2
+    ],
+    [
+     "nautiluspiercinggaze",
+     2
+    ],
+    [
+     "nautiluspassive",
+     1
+    ],
+    [
+     "nautilusanchordrag",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 30,
+    "name": "Nautilus",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 3,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 10,
+   "magic": 95,
+   "trueDamage": 0,
+   "total": 105,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisaq",
+     2
+    ],
+    [
+     "kaisapassive",
+     2
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ],
+    [
+     "kaisabasicattack3",
+     1
+    ],
+    [
+     "kaisabasicattack",
+     1
+    ],
+    [
+     "kaisaw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 3,
+    "physicalDamage": 10,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 5,
+   "physical": 68,
+   "magic": 29,
+   "trueDamage": 0,
+   "total": 97,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     5
+    ],
+    [
+     "kaisaeattack2",
+     2
+    ],
+    [
+     "kaisabasicattack2",
+     2
+    ],
+    [
+     "kaisaeattack",
+     2
+    ],
+    [
+     "kaisaeattack4",
+     1
+    ],
+    [
+     "kaisaw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 5,
+    "physicalDamage": 23,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 7,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 89,
+   "total": 89,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     2
+    ],
+    [
+     "samiraw",
+     1
+    ],
+    [
+     "samiraq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 89,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 4,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 4,
+   "physical": 0,
+   "magic": 86,
+   "trueDamage": 0,
+   "total": 86,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brande",
+     4
+    ],
+    [
+     "brandpassive",
+     4
+    ],
+    [
+     "brandq",
+     3
+    ],
+    [
+     "brandbasicattack",
+     2
+    ],
+    [
+     "brandw",
+     1
+    ],
+    [
+     "brandbasicattack2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 31,
+    "name": "Brand",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 5,
+   "spellSlot": 63,
+   "basic": true,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 86,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 86,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     1
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ],
+    [
+     "kaisabasicattack3",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": true,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 5,
+    "physicalDamage": 86,
+    "spellName": "",
+    "spellSlot": 63,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 8,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 79,
+   "trueDamage": 0,
+   "total": 79,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraw",
+     2
+    ],
+    [
+     "lissandraq",
+     1
+    ],
+    [
+     "lissandrabasicattack2",
+     1
+    ],
+    [
+     "3152active",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 37,
+    "name": "Lissandra",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 4,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 78,
+   "trueDamage": 0,
+   "total": 78,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraw",
+     2
+    ],
+    [
+     "lissandrar",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 39,
+    "name": "Lissandra",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Nautilus",
+   "participantId": 7,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 76,
+   "trueDamage": 0,
+   "total": 76,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "nautilussplashzone",
+     2
+    ],
+    [
+     "nautiluspiercinggaze",
+     2
+    ],
+    [
+     "nautiluspassive",
+     2
+    ],
+    [
+     "nautilusanchordrag",
+     1
+    ],
+    [
+     "summonerdot",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 24,
+    "name": "Nautilus",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 1,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 53,
+   "magic": 21,
+   "trueDamage": 0,
+   "total": 74,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksantep",
+     2
+    ],
+    [
+     "ksantebasicattack",
+     1
+    ],
+    [
+     "ksanteq",
+     1
+    ],
+    [
+     "ksanter",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "KSante",
+    "participantId": 1,
+    "physicalDamage": 53,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 7,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 73,
+   "total": 73,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "alphastrike",
+     3
+    ],
+    [
+     "masteryibasicattack2",
+     3
+    ],
+    [
+     "masteryibasicattack",
+     2
+    ],
+    [
+     "masteryipassive",
+     2
+    ],
+    [
+     "wujustyle",
+     2
+    ],
+    [
+     "meditate",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 5,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 5,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 69,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 69,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisapassive",
+     3
+    ],
+    [
+     "kaisabasicattack",
+     2
+    ],
+    [
+     "kaisaeattack",
+     1
+    ],
+    [
+     "kaisaeattack2",
+     1
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ],
+    [
+     "kaisabasicattack3",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 5,
+    "physicalDamage": 10,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 7,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 65,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 65,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "masteryibasicattack",
+     2
+    ],
+    [
+     "alphastrike",
+     2
+    ],
+    [
+     "wujustyle",
+     2
+    ],
+    [
+     "s5_summonersmiteplayerganker",
+     1
+    ],
+    [
+     "burning",
+     1
+    ],
+    [
+     "masteryipassive",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 7,
+    "physicalDamage": 58,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 7,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 5,
+   "physical": 0,
+   "magic": 64,
+   "trueDamage": 0,
+   "total": 64,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimw",
+     4
+    ],
+    [
+     "hecarimrapidslash",
+     4
+    ],
+    [
+     "burning",
+     2
+    ],
+    [
+     "hecarimbasicattack2",
+     1
+    ],
+    [
+     "hecarimramp",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 40,
+    "name": "Hecarim",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 8,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 63,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 63,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "wujustyle",
+     1
+    ],
+    [
+     "masteryicritattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 8,
+    "physicalDamage": 63,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 9,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 61,
+   "total": 61,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "masteryipassive",
+     3
+    ],
+    [
+     "masteryibasicattack2",
+     2
+    ],
+    [
+     "masteryibasicattack",
+     2
+    ],
+    [
+     "alphastrike",
+     2
+    ],
+    [
+     "wujustyle",
+     2
+    ],
+    [
+     "meditate",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 9,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 17,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 57,
+   "trueDamage": 0,
+   "total": 57,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandrar",
+     1
+    ],
+    [
+     "lissandraw",
+     1
+    ],
+    [
+     "lissandrae",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 57,
+    "name": "Lissandra",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 6,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 57,
+   "total": 57,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "masteryibasicattack2",
+     1
+    ],
+    [
+     "masteryibasicattack",
+     1
+    ],
+    [
+     "alphastrike",
+     1
+    ],
+    [
+     "wujustyle",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 6,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 57,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 8,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 55,
+   "trueDamage": 0,
+   "total": 55,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xerathbasicattack2",
+     2
+    ],
+    [
+     "xerathmagespear",
+     2
+    ],
+    [
+     "xeratharcanebarrage2",
+     2
+    ],
+    [
+     "xerathbasicattack",
+     1
+    ],
+    [
+     "xerathascended2",
+     1
+    ],
+    [
+     "xeratharcanopulsechargeup",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 37,
+    "name": "Xerath",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 8,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 51,
+   "trueDamage": 0,
+   "total": 51,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xerathbasicattack2",
+     1
+    ],
+    [
+     "xerathbasicattack",
+     1
+    ],
+    [
+     "xerathmagespear",
+     1
+    ],
+    [
+     "xerathascended2",
+     1
+    ],
+    [
+     "xeratharcanebarrage2",
+     1
+    ],
+    [
+     "xeratharcanopulsechargeup",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 51,
+    "name": "Xerath",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 10,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 44,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 44,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     4
+    ],
+    [
+     "samirae",
+     2
+    ],
+    [
+     "samiraw",
+     1
+    ],
+    [
+     "samiraq",
+     1
+    ],
+    [
+     "samirabasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 10,
+    "physicalDamage": 21,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 3,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 42,
+   "trueDamage": 0,
+   "total": 42,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 42,
+    "name": "KSante",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 5,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 3,
+   "physical": 0,
+   "magic": 41,
+   "trueDamage": 0,
+   "total": 41,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandw",
+     3
+    ],
+    [
+     "brandpassive",
+     3
+    ],
+    [
+     "brandq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 12,
+    "name": "Brand",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 10,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 39,
+   "total": 39,
+   "runes": [
+    8128,
+    8126,
+    8141,
+    8135,
+    8226,
+    8237
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     2
+    ],
+    [
+     "samirae",
+     1
+    ],
+    [
+     "samirabasicattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 10,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 39,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Garen",
+   "participantId": 7,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 37,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 37,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "garene",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Garen",
+    "participantId": 7,
+    "physicalDamage": 37,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 4,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 35,
+   "trueDamage": 0,
+   "total": 35,
+   "runes": [
+    8010,
+    9111,
+    9103,
+    8299,
+    8139,
+    8135
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimbasicattack2",
+     1
+    ],
+    [
+     "hecarimw",
+     1
+    ],
+    [
+     "hecarimramp",
+     1
+    ],
+    [
+     "burning",
+     1
+    ],
+    [
+     "hecarimrapidslash",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 35,
+    "name": "Hecarim",
+    "participantId": 4,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Lissandra",
+   "participantId": 1,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 34,
+   "trueDamage": 0,
+   "total": 34,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "lissandraq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 34,
+    "name": "Lissandra",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Kaisa",
+   "participantId": 1,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 27,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 27,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "kaisabasicattack3",
+     1
+    ],
+    [
+     "kaisacritattack2",
+     1
+    ],
+    [
+     "kaisapassive",
+     1
+    ],
+    [
+     "kaisabasicattack2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Kaisa",
+    "participantId": 1,
+    "physicalDamage": 27,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 1,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 27,
+   "trueDamage": 0,
+   "total": 27,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksanter",
+     1
+    ],
+    [
+     "ksantep",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 27,
+    "name": "KSante",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 1,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 2,
+   "physical": 0,
+   "magic": 26,
+   "trueDamage": 0,
+   "total": 26,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandw",
+     2
+    ],
+    [
+     "brandpassive",
+     2
+    ],
+    [
+     "brandq",
+     2
+    ],
+    [
+     "brande",
+     2
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 14,
+    "name": "Brand",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "MasterYi",
+   "participantId": 8,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 0,
+   "trueDamage": 26,
+   "total": 26,
+   "runes": [
+    8112,
+    8126,
+    8140,
+    8106,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "wujustyle",
+     1
+    ],
+    [
+     "masteryicritattack",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "MasterYi",
+    "participantId": 8,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 26,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 2,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 25,
+   "trueDamage": 0,
+   "total": 25,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 25,
+    "name": "KSante",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 25,
+   "trueDamage": 0,
+   "total": 25,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 25,
+    "name": "KSante",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 6,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 24,
+   "trueDamage": 0,
+   "total": 24,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xerathbasicattack2",
+     1
+    ],
+    [
+     "xerathbasicattack",
+     1
+    ],
+    [
+     "xerathascended2",
+     1
+    ],
+    [
+     "xeratharcanebarrage2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 24,
+    "name": "Xerath",
+    "participantId": 6,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 7,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 24,
+   "trueDamage": 0,
+   "total": 24,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xeratharcanopulsechargeup",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 24,
+    "name": "Xerath",
+    "participantId": 7,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 2,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 23,
+   "trueDamage": 0,
+   "total": 23,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brandw",
+     1
+    ],
+    [
+     "brandq",
+     1
+    ],
+    [
+     "brandpassive",
+     1
+    ],
+    [
+     "brande",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 23,
+    "name": "Brand",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "KSante",
+   "participantId": 3,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 20,
+   "trueDamage": 0,
+   "total": 20,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "ksantebasicattack",
+     1
+    ],
+    [
+     "ksantep",
+     1
+    ],
+    [
+     "ksantebasicattack2",
+     1
+    ],
+    [
+     "ksanteq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 20,
+    "name": "KSante",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Brand",
+   "participantId": 3,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 19,
+   "trueDamage": 0,
+   "total": 19,
+   "runes": [
+    8229,
+    8226,
+    8210,
+    8237,
+    8014,
+    8009
+   ],
+   "coNamedInSameEvent": [
+    [
+     "brande",
+     1
+    ],
+    [
+     "brandr",
+     1
+    ],
+    [
+     "brandbasicattack",
+     1
+    ],
+    [
+     "brandq",
+     1
+    ],
+    [
+     "brandpassive",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 19,
+    "name": "Brand",
+    "participantId": 3,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 1,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 17,
+   "trueDamage": 0,
+   "total": 17,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8224,
+    8234
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 17,
+    "name": "Hecarim",
+    "participantId": 1,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Xerath",
+   "participantId": 6,
+   "spellSlot": 7,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 15,
+   "trueDamage": 0,
+   "total": 15,
+   "runes": [
+    8437,
+    8401,
+    8444,
+    8451,
+    8345,
+    8347
+   ],
+   "coNamedInSameEvent": [
+    [
+     "xerathbasicattack2",
+     1
+    ],
+    [
+     "xerathbasicattack",
+     1
+    ],
+    [
+     "xerathascended2",
+     1
+    ],
+    [
+     "xeratharcanebarrage2",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 15,
+    "name": "Xerath",
+    "participantId": 6,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": 7,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 7,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 11,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 11,
+   "runes": [
+    8010,
+    9111,
+    9105,
+    8299,
+    8234,
+    8275
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirabasicattack2",
+     1
+    ],
+    [
+     "samirapassive",
+     1
+    ],
+    [
+     "samiraq",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 7,
+    "physicalDamage": 11,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Samira",
+   "participantId": 9,
+   "spellSlot": 0,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 10,
+   "magic": 0,
+   "trueDamage": 0,
+   "total": 10,
+   "runes": [
+    8008,
+    8009,
+    9103,
+    8014,
+    8345,
+    8304
+   ],
+   "coNamedInSameEvent": [
+    [
+     "samirapassive",
+     2
+    ],
+    [
+     "samirae",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 0,
+    "name": "Samira",
+    "participantId": 9,
+    "physicalDamage": 10,
+    "spellName": "",
+    "spellSlot": 0,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 5,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 4,
+   "trueDamage": 0,
+   "total": 4,
+   "runes": [
+    8439,
+    8401,
+    8473,
+    8453,
+    8009,
+    9105
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimrapidslash",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 4,
+    "name": "Hecarim",
+    "participantId": 5,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  },
+  {
+   "champion": "Hecarim",
+   "participantId": 2,
+   "spellSlot": -1,
+   "basic": false,
+   "type": "OTHER",
+   "count": 1,
+   "physical": 0,
+   "magic": 3,
+   "trueDamage": 0,
+   "total": 3,
+   "runes": [
+    9923,
+    8143,
+    8140,
+    8135,
+    9104,
+    9111
+   ],
+   "coNamedInSameEvent": [
+    [
+     "hecarimrapidslash",
+     1
+    ],
+    [
+     "hecarimw",
+     1
+    ]
+   ],
+   "rawSample": {
+    "basic": false,
+    "magicDamage": 3,
+    "name": "Hecarim",
+    "participantId": 2,
+    "physicalDamage": 0,
+    "spellName": "",
+    "spellSlot": -1,
+    "trueDamage": 0,
+    "type": "OTHER"
+   }
+  }
+ ],
+ "notes": {
+  "spellSlot 0-3": "Q/W/E/R 技能槽",
+  "spellSlot 4-6": "装备栏位（6631active 落在 6，summonersnowball 落在 4/5）→ 这些无声条目确定是装备",
+  "spellSlot -1": "无槽位：装备特效 / 符文 / 被动，SGP 不区分，无法确定",
+  "spellSlot 52/63/64/65/73": "攻击类特殊槽位，63/64/65/73 多为普攻",
+  "coNamedInSameEvent": "同一次伤害事件里同一玩家还出现过的具名来源；用它能判断这条无声伤害「跟着谁」",
+  "已知规律": "spellName=<装备id>active → 装备；summoner* → 召唤师技能；name=HA_*Minion* → 小兵；name=SRU_* → 野怪；name 含 Turret → 防御塔",
+  "文档": "docs/damage-sources.md"
+ }
+}
