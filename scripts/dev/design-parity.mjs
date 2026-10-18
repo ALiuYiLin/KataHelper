@@ -93,39 +93,66 @@ function collectByName(root, name) {
  *   - `parent`：只在这个祖先节点下面找
  *   - `pick`：同名的第几个（默认 0，即文档顺序第一个）
  */
-function designNode(frameId, spec) {
+/**
+ * 收集候选设计节点（不直接取第一个）。
+ *
+ * 同一帧里同名节点不止一个，而且**先出现的那一个不一定有我们想要的属性**
+ * （实测 gSxRz 里有两个 `Head`，第一个有 height，第二个没有）。
+ * 所以这里返回全部候选，由 designValue 挑「第一个带该属性的」。
+ */
+function designCandidates(frameId, spec) {
   const frame = nodeIndex.get(frameId)
-  if (!frame) return null
+  if (!frame) return []
   const name = typeof spec === 'string' ? spec : spec.node
   const parentName = typeof spec === 'string' ? null : spec.parent
+  const content = typeof spec === 'string' ? null : spec.content
   const pick = (typeof spec === 'string' ? 0 : spec.pick) ?? 0
+  /** 同名节点可能有多个（gSxRz 里有两个 Head），可用 content 按文案精确锁定 */
+  const filterContent = (list) =>
+    content ? list.filter((node) => String(node.content ?? '').includes(content)) : list
   if (parentName) {
-    const parents = collectByName(frame, parentName)
-    for (const parent of parents) {
-      const hits = collectByName(parent, name)
-      if (hits.length > pick) return hits[pick]
+    for (const parent of collectByName(frame, parentName)) {
+      const hits = filterContent(collectByName(parent, name))
+      if (hits.length > pick) return hits
     }
-    return null
+    return []
   }
-  return collectByName(frame, name)[pick] ?? null
+  return filterContent(collectByName(frame, name))
 }
 
-/** 读设计节点的某个属性 */
+function designNode(frameId, spec) {
+  return designCandidates(frameId, spec)[0] ?? null
+}
+
+/** 读设计节点的某个属性（同名节点里挑第一个带该属性的） */
 function designValue(frameId, spec, prop) {
-  const node = designNode(frameId, spec)
-  if (!node) return { missing: true }
-  if (prop === 'fill' || prop === 'background-color') {
-    return { value: fillToColor(node.fill) }
-  }
-  if (prop === 'width') return { value: node.width }
-  if (prop === 'height') return { value: node.height }
-  if (prop === 'color') {
+  const candidates = designCandidates(frameId, spec)
+  if (!candidates.length) return { missing: true }
+  const read = (node) => {
+    if (prop === 'fill' || prop === 'background-color') return fillToColor(node.fill)
+    if (prop === 'width') return node.width
+    if (prop === 'height') return node.height
     // 文本节点的颜色就是它的 fill
-    return { value: fillToColor(node.fill) }
+    if (prop === 'color') return fillToColor(node.fill)
+    if (prop === 'font-size') {
+      const raw = node.fontSize
+      if (raw === undefined || raw === null) return undefined
+      return Number(String(resolveToken(raw)).replace('px', ''))
+    }
+    if (prop === 'corner-radius') {
+      const raw = node.cornerRadius
+      if (raw === undefined || raw === null) return undefined
+      return Number(String(resolveToken(raw)).replace('px', ''))
+    }
+    return node[prop] ?? undefined
   }
-  if (prop === 'font-size') return { value: node.fontSize ? Number(resolveToken(node.fontSize)) : null }
-  if (prop === 'corner-radius') return { value: node.cornerRadius ? Number(resolveToken(node.cornerRadius)) : null }
-  return { value: node[prop] ?? null }
+  const pick = (typeof spec === 'string' ? 0 : spec.pick) ?? 0
+  const ordered = pick > 0 ? candidates.slice(pick) : candidates
+  for (const node of ordered) {
+    const value = read(node)
+    if (value !== undefined && value !== null) return { value }
+  }
+  return { value: null }
 }
 
 /* ---------------- 颜色工具 ---------------- */
@@ -210,7 +237,13 @@ const SPECS = {
     { path: 'keyBadge.height', node: 'Key', prop: 'height', tol: 1 }
   ],
   timeline: [
-    { path: 'side.width', node: 'Side', prop: 'width', tol: 1 }
+    { path: 'side.width', node: 'Side', prop: 'width', tol: 1 },
+    { path: 'sideRadius', node: 'Side', prop: 'corner-radius', tol: 1 },
+    { path: 'chartHead.height', node: 'Head', prop: 'height', tol: 1 },
+    { path: 'chartTitleSize', node: 'Title', parent: 'Head', content: '金币曲线', prop: 'font-size', tol: 1 },
+    { path: 'legendDot.width', node: 'D', parent: 'Lg', prop: 'width', tol: 1 },
+    { path: 'plot.height', node: 'Plot', prop: 'height', tol: 1 },
+    { path: 'sideRowBox.height', node: 'Row', parent: 'Side', prop: 'height', tol: 1 }
   ],
   details: [
     { path: 'head.height', node: 'TableHead', prop: 'height', tol: 1 },
@@ -242,7 +275,8 @@ function compare(check, actual) {
     return { status: a === b ? 'ok' : 'diff', design: a, actual: b }
   }
   const tol = check.tol ?? 1
-  const delta = Math.abs(Number(design.value) - Number(actual))
+  const toNumber = (v) => Number(String(v).replace('px', '').trim())
+  const delta = Math.abs(toNumber(design.value) - toNumber(actual))
   if (!Number.isFinite(delta)) return { status: 'diff', design: design.value, actual }
   const status = delta <= tol ? 'ok' : delta <= tol * 2 ? 'close' : 'diff'
   return { status, design: design.value, actual, delta: Math.round(delta * 10) / 10 }

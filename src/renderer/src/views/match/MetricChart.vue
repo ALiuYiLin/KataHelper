@@ -26,6 +26,8 @@ const props = withDefaults(
 const VALUE_DIVISOR = 5
 const VIEW_W = 1000
 const VIEW_H = 100
+/** 设计稿 Plot 的 5 条网格线（在 0..VIEW_H 上的比例位置，源自 gSxRz 的 22.2/73.3/124.4/175.6/233.3） */
+const GRID_LINES = [9, 30, 50, 71, 95]
 
 const teamName = computed(() => (props.averaged ? '队伍平均' : '团队合计'))
 
@@ -57,6 +59,14 @@ const series = computed(() => {
     }))
   }
 })
+
+/** 线端圆点坐标（取最后一个点） */
+function endPoint(key: 'b' | 'r'): { x: number; y: number } {
+  const points = series.value.list
+  if (!points.length) return { x: 0, y: 0 }
+  const last = points[points.length - 1]
+  return key === 'b' ? { x: last.bx, y: last.by } : { x: last.rx, y: last.ry }
+}
 
 function linePath(key: 'b' | 'r'): string {
   const points = series.value.list
@@ -123,10 +133,23 @@ const ticks = computed(() => {
 
     <div v-if="series.list.length" class="chart__plot">
       <svg :viewBox="`0 0 ${VIEW_W} ${VIEW_H}`" preserveAspectRatio="none" class="chart__svg">
+        <!-- 设计稿 Plot：5 条横向网格线（#212A38 / opacity .55） -->
+        <line
+          v-for="grid in GRID_LINES"
+          :key="grid"
+          :x1="0"
+          :y1="grid"
+          :x2="VIEW_W"
+          :y2="grid"
+          class="grid-line"
+          vector-effect="non-scaling-stroke" />
         <path :d="areaPath('b')" class="area area--blue" />
         <path :d="areaPath('r')" class="area area--red" />
         <path :d="linePath('b')" class="line line--blue" vector-effect="non-scaling-stroke" />
         <path :d="linePath('r')" class="line line--red" vector-effect="non-scaling-stroke" />
+        <!-- 设计稿：线端各有一个 11.1px 圆点（带底色描边） -->
+        <circle :cx="endPoint('b').x" :cy="endPoint('b').y" r="5.5" class="end-dot end-dot--blue" />
+        <circle :cx="endPoint('r').x" :cy="endPoint('r').y" r="5.5" class="end-dot end-dot--red" />
       </svg>
     </div>
     <div v-else class="chart__empty">没有这一项的数据</div>
@@ -139,22 +162,29 @@ const ticks = computed(() => {
 </template>
 
 <style scoped>
+/* 设计稿 gSxRz Chart：底色 #1A2230 + 1.1px 描边 + 圆角 11.1 + 内距 13.3/15.6 + gap 8.9 */
 .chart {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8.9px;
   min-width: 0;
+  padding: 13.3px 15.6px;
+  border-radius: 11.1px;
+  background: #1a2230;
+  border: 1px solid #212a38;
   flex: 1;
 }
 .chart__head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 20px;
+  gap: 8.9px;
+  /* 设计稿 Head 22.2 */
+  height: 22.2px;
 }
 .chart__title {
   font-family: var(--font-cn);
-  font-size: var(--fs-xs);
+  /* 设计稿 Title 是 fs-sm(14) semibold */
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -167,8 +197,9 @@ const ticks = computed(() => {
   color: var(--text-secondary);
 }
 .dot {
-  width: 6px;
-  height: 6px;
+  /* 设计稿图例点 7.8 */
+  width: 7.8px;
+  height: 7.8px;
   border-radius: 50%;
   flex: none;
 }
@@ -181,13 +212,16 @@ const ticks = computed(() => {
 .chart__team {
   margin-left: auto;
   font-family: var(--font-cn);
-  font-size: var(--fs-xs);
+  /* 设计稿 Final 是 fs-base(16) bold（原实现是 fs-xs 的灰字） */
+  font-size: var(--fs-base);
+  font-weight: 700;
   color: var(--text-muted);
 }
+/* 设计稿 Final：fs-base bold，颜色跟着领先方走（蓝 #35C08A / 红 #E05568） */
 .chart__diff {
   font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  font-size: var(--fs-base);
+  font-weight: 700;
 }
 .chart__diff.is-blue {
   color: var(--win);
@@ -208,6 +242,26 @@ const ticks = computed(() => {
   width: 100%;
   height: 100%;
 }
+.grid-line {
+  stroke: #212a38;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+/* 设计稿线端圆点：11.1 直径 + 底色描边 */
+.end-dot {
+  stroke: #12161f;
+  stroke-width: 1.5;
+}
+
+.end-dot--blue {
+  fill: var(--badge-blue-fg);
+}
+
+.end-dot--red {
+  fill: var(--loss);
+}
+
 .line {
   fill: none;
   stroke-width: 1.5;

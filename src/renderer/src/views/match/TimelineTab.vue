@@ -85,7 +85,7 @@ watch(
   <div class="timeline">
     <template v-if="hasTimeline">
       <div class="timeline__body">
-        <MetricChart :points="points" :title="active.title" :averaged="averaged" :height="222" />
+        <MetricChart :points="points" :title="active.title" :averaged="averaged" :height="247" />
 
         <aside class="side">
           <span class="side__label">数据类型</span>
@@ -96,8 +96,8 @@ watch(
             :class="{ 'side__row--active': option.key === metric }"
             type="button"
             @click="selectMetric(option)">
+            <span class="side__radio" :class="{ 'side__radio--on': option.key === metric }" />
             <span class="side__text">{{ option.label }}</span>
-            <AppIcon v-if="option.key === metric" name="check" :size="11" />
           </button>
 
           <span class="side__label side__label--gap">显示</span>
@@ -149,8 +149,13 @@ watch(
 }
 .side {
   flex: none;
-  /* 设计稿 Side 222.2 */
+  /* 设计稿 Side 222.2 · 卡片化：底色 #1A2230 + 描边 + 圆角 11.1 + 内距 11.1/15.6 + gap 3.3 */
   width: 222px;
+  padding: 11.1px 15.6px;
+  border-radius: 11.1px;
+  background: #1a2230;
+  border: 1px solid #212a38;
+  gap: 3.3px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -167,7 +172,9 @@ watch(
 .side__row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  /* 设计稿 Row 高 19、gap 7.8 */
+  gap: 7.8px;
+  min-height: 19px;
   height: 17px;
   padding: 0 6px;
   border-radius: var(--r-sm);
@@ -184,6 +191,19 @@ watch(
   background: var(--bg-hover);
   color: var(--text-primary);
 }
+/* 设计稿：数据类型是左侧单选圆点 13.3，选中填充赤刃 */
+.side__radio {
+  flex: none;
+  width: 13.3px;
+  height: 13.3px;
+  border-radius: 50%;
+  background: #2c3849;
+}
+
+.side__radio--on {
+  background: var(--blade);
+}
+
 .side__text {
   flex: 1;
   font-family: var(--font-cn);
