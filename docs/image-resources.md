@@ -331,6 +331,29 @@ py = 512 - (y / 15000) * 512      // 世界坐标 y 向上，图片 y 向下
 
 校验：蓝方基地 ≈ (400,400) → (13.6, 498) 落在图**左下**；红方 ≈ (14000,14000) → (478, 34) 落在**右上** —— 与地图朝向一致。
 
+### 4.9 资源可达性清单（2026-01 实测）
+
+逐类实测过的结果，**避免以后重复踩 403/404**：
+
+| 资源 | URL 模板 | 实测 | 尺寸 | 说明 |
+| --- | --- | --- | --- | --- |
+| 英雄头像 | `ddragon …/img/champion/{别名}.png` | ✅ 200 | 128×128 | 已在用 |
+| 英雄技能 Q/W/E/R | `ddragon …/img/spell/{image.full}` | ✅ 200 | 64×64 | 文件名必须读详情 JSON |
+| **英雄被动** | `ddragon …/img/passive/{passive.image.full}` | ✅ 200 | 64×64 | **目录是 passive，塞 spell 会 403** |
+| 召唤师技能 | `ddragon …/img/spell/{spell.id}.png` | ✅ 200 | 64×64 | 走 summoner.json 映射 |
+| 装备 | `ddragon …/img/item/{itemId}.png` | ✅ 200 | 64×64 | 已在用 |
+| 头像框 | `ddragon …/img/profileicon/{id}.png` | ✅ 200 | 300×300 | 尺寸偏大，列表里按需缩 |
+| 地图 | `ddragon …/img/map/map11.png` | ✅ 200 | 512×512 | 已在用（风格化预览图） |
+| 符文 | `ddragon …/img/perk-images/{hit.icon}`（无版本号段） | ✅ 200 | — | 应用里已有常量 DDRAGON_RUNE_IMG |
+| **分路图标** | `communitydragon/latest/game/assets/ux/lol/rolequest_icon{top,jungle,mid,bot,support}32.png` | ✅ 200 | 32×32 | **已下载到 `src/renderer/src/assets/lanes/`**，白色描边图，可上色 |
+| **段位徽章** | `communitydragon/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/{tier}.png` | ✅ 200 | 80×80 | 已下载 iron/bronze/silver/gold/platinum/diamond/master/grandmaster/challenger |
+| 段位徽章·**emerald** | 同上 `emerald.png` | ❌ 404 | — | 翡翠段位这张缺，需另找（或自绘） |
+| **普攻图标** | — | ❌ 无 | — | DDragon 无（`img/spell/SummonerBasicAttack.png` = **403**）；`ux/common/basicattack.png` = 404；`ux/lol/lol_ingame_hit.png` 是 1024×512 的**命中特效图集**，不能当图标 → 建议用项目内 SVG `swords` 兜底 |
+| 峡谷真·小地图 | `maps/info/map11/*` | ❌ 仅装饰件 | — | 只有 fog/贴纸/草色，没有基础底图 |
+
+**结论**：分路图标与段位徽章能拿到（CommunityDragon）；**普攻图标官方没有**，
+这是唯一需要自绘/用 SVG 兜底的一类。
+
 ## 5. 图片的加载与缓存链路
 
 ```
