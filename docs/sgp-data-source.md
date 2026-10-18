@@ -321,3 +321,29 @@ $r = Invoke-WebRequest "$sgp/match-history-query/v1/products/lol/player/$($me.pu
 - LCU 侧的对局时间轴（本文的对比基线）：[`docs/lcu-game-timeline-api.md`](lcu-game-timeline-api.md)
 - LCU 的通用调用与鉴权：[`docs/api.md`](api.md)
 - 外网请求与代理的坑：[`docs/image-resources.md`](image-resources.md) 第 6 节
+
+
+---
+
+## 接口层从 League Akari 移植（第 1 步）
+
+SGP 的类型与端点封装直接移植自 League Akari（MIT），放在：
+
+```
+src/shared/sgp/types/    6 文件 / 1267 行   纯 TS 类型（零依赖）
+src/shared/sgp/helper/  11 文件 / ~350 行   axios 端点类（只依赖 axios）
+```
+
+移植时做的改动：
+
+| 项 | 改动 |
+| --- | --- |
+| import 路径 | `@shared/types/sgp/x` → `../types/x`（本地相对） |
+| 自定义头名 | `x-akari-*` → `x-kata-*` |
+| 子区占位符 | `@akari:sgpServerSubId@` → `{subId}`（与现有 `subIdOf()` 一致） |
+| 缺件 | 补了 `helper/request-options.ts`（`HttpApiRequestOptions.signal`） |
+| 编译范围 | `tsconfig.node.json` 加 `src/shared/**/*`；`tsconfig.web.json` 加 SGP 类型 |
+| lint | 端点类方法统一加 `eslint-disable-next-line explicit-function-return-type` |
+
+**本步尚未接线**：现有 `main/utils/sgp/request.ts` 与 `renderer/api/sgp.ts` 照旧工作，
+下一步再把它们换成这套 helper（token 走拦截器、URL 统一替换 `{subId}`）。
