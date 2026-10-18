@@ -19,6 +19,7 @@ import {
 import { discoverLcuCredentials } from '../utils/lcu'
 import { sgpRequest } from '../utils/sgp'
 import { fetchTeamPositions } from '../utils/sgp/positions'
+import { probeLcu } from '../utils/lcu/probe'
 import { isElevated, relaunchAsAdmin } from '../utils/lcu'
 
 export interface SystemIpcOptions {
@@ -78,6 +79,8 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
 
   // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
   ipcMain.handle('sgp:request', (_event, requestOptions) => sgpRequest(requestOptions))
+  // 验证移植的 LCU 端点类（当前召唤师 + 对局阶段）
+  ipcMain.handle('lcu:probe', () => probeLcu())
   // 只回「每局 10 人的分路」，用移植的端点类解析（不必把整份 SUMMARY 传回渲染层）
   ipcMain.handle(
     'sgp:positions',

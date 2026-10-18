@@ -122,6 +122,7 @@ declare global {
       ) => Promise<{ status: number; data: any; error?: string }>
       /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
       sgpRequest: (options: SgpRequestOptions) => Promise<SgpResponse>
+  lcuProbe: () => Promise<unknown>
   sgpPositions: (
     gameId: number,
     context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }

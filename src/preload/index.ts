@@ -125,6 +125,8 @@ const api = {
   /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
   sgpRequest: (options: SgpRequestOptions): Promise<SgpResponse> =>
     ipcRenderer.invoke('sgp:request', options),
+  /** 验证用：读当前召唤师 + 对局阶段（走移植的 LCU 端点类） */
+  lcuProbe: (): Promise<unknown> => ipcRenderer.invoke('lcu:probe'),
   /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */
   sgpPositions: (
     gameId: number,
