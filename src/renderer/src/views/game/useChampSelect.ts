@@ -1,7 +1,6 @@
 import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import {
   getChampSelectGridChampions,
-  getChampSelectSession,
   getLcuItems,
   getLobby,
   getLocalChampionMastery
@@ -21,7 +20,6 @@ import type {
   SummonerProfile
 } from '@renderer/types/lcu'
 import { getChampionIconUrl } from '@renderer/utils'
-import { usePolling } from '@renderer/utils/polling'
 import type { PlayerSummary } from './playerSummary'
 import type {
   ChampView,
@@ -36,6 +34,7 @@ import { useAutoAccept } from './useAutoAccept'
 import { useChampSelectRecommend } from './useChampSelectRecommend'
 import { useChampSelectEnrich } from './useChampSelectEnrich'
 import { useChampSelectPick } from './useChampSelectPick'
+import { useChampSelectSession } from './useChampSelectSession'
 import { useChampSelectTeams } from './useChampSelectTeams'
 import { PHASE_STEP, TIER_NAME, TIER_SCORE, num, str, type ChampionEntry } from './champSelectMeta'
 
@@ -428,80 +427,15 @@ export function useChampSelect(): ChampSelectState {
     playersOf
   })
 
-  /* ------------------------------------------------------------------ 轮询 */
-
-  /** 网格补拉只做一次（选人结束/新一局时复位） */
-  let gridRetried = false
-
-  /**
-   * DEV 预览：外部注入一个「假的选人会话」（用真实对局造出来的，见 ./devSession.ts）。
-   * 设了之后轮询不再打 LCU，但**后续所有派生逻辑（玩家卡、阵容、预测）照原样跑** —— 这样看到的
-   * 就是真实页面 + 真实数据，只有「正在选人」这个上下文是造的。
-   */
-  const sessionOverride = ref<ChampSelectSession | null>(null)
-
-  async function applySession(current: ChampSelectSession): Promise<void> {
-    session.value = current
-    status.value = 'active'
-    if (!gridRetried && !Object.keys(grid.value).length) {
-      gridRetried = true
-      void loadStatic()
-    }
-    await ensureEnrichment(current)
-  }
-
-  /** 注入预览会话；传 null 恢复真实轮询 */
-  async function useSessionPreview(injected: ChampSelectSession | null): Promise<void> {
-    sessionOverride.value = injected
-    if (injected) await applySession(injected)
-  }
-
-  async function pollSession(): Promise<void> {
-    if (sessionOverride.value) {
-      await applySession(sessionOverride.value)
-      return
-    }
-    const response = await getChampSelectSession()
-    // status 0 = 请求本身失败（客户端没起来 / 连接断了）
-    if (response.status === 0) {
-      status.value = 'offline'
-      session.value = null
-      return
-    }
-    // 404 = 当前不在选人阶段，是正常状态，不是错误
-    if (response.status === 404 || !response.ok || !response.data) {
-      if (response.status === 404) {
-        status.value = 'idle'
-        session.value = null
-        gridRetried = false
-      } else if (status.value !== 'active') {
-        status.value = 'idle'
-      }
-      return
-    }
-    const current = response.data
-    if (!(current.myTeam?.length || current.theirTeam?.length)) {
-      status.value = 'idle'
-      session.value = null
-      return
-    }
-    session.value = current
-    status.value = 'active'
-    /*
-     * 选人网格（/lol-champ-select/v1/all-grid-champions）只在选人期间可用，
-     * 而 loadStatic() 是页面 mount 时跑的（那时通常还没进选人）→ 网格是空的。
-     * 所以第一次进选人补拉一次（只补一次，避免每秒重试）。
-     */
-    if (!gridRetried && !Object.keys(grid.value).length) {
-      gridRetried = true
-      void loadStatic()
-    }
-    // 每轮都看一眼大厅：开黑信息只在「排队前那几个人」时才有效，进对局后大厅变整队就不采信了
-    void captureLobby()
-    await ensureEnrichment(current)
-  }
-
-  const sessionPolling = usePolling(pollSession, 1000)
+  /* ---------------------------------- 会话轮询与状态机（见 ./useChampSelectSession） */
+  const { sessionPolling, useSessionPreview } = useChampSelectSession({
+    session,
+    status,
+    grid,
+    loadStatic,
+    captureLobby,
+    ensureEnrichment
+  })
 
   /* 自动接受对局（轮询 ready-check）已抽到 ./useAutoAccept */
   const { autoAccept, autoAcceptMessage, autoAcceptFailed } = useAutoAccept()
