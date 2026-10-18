@@ -13,7 +13,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import GameSettingsSnapshotCard from './GameSettingsSnapshotCard.vue'
+import SnapshotCard from '@renderer/business/game-setting/SnapshotCard.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
@@ -403,7 +403,7 @@ async function onStatusAction(key: string): Promise<void> {
         </section>
 
         <!-- 游戏设置快照（设计稿 todo.md 第六节：Appearance 之后、General 之前） -->
-        <GameSettingsSnapshotCard />
+        <SnapshotCard />
 
         <!-- General -->
         <section class="card card--gap-4">

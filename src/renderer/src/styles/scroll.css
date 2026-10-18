@@ -1,0 +1,43 @@
+/**
+ * 细滚动条（3px）—— 设计稿统一规范：
+ * 槽 = `--bg-panel`，thumb = `--text-muted`，长度由原生滚动条按内容比例自动算。
+ *
+ * 之前这段样式在 12 个地方各写了一遍（战绩页 3、设置页 3、排行榜 3、快照卡 3），
+ * 统一成 `.scroll-thin` 工具类：给任意需要滚动的元素加这个类即可。
+ */
+.scroll-thin {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}
+
+/* 需要同时横向滚动的场景（表格）用这个变体：只加水平滚动条 */
+.scroll-thin-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+.scroll-thin-x::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.scroll-thin-x::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.scroll-thin-x::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}

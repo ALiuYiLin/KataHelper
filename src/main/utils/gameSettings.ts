@@ -619,11 +619,7 @@ export function summarizePayload(payload: SnapshotPayload): SnapshotSummary {
   // 帧率：优先具体值，其次档位（`Performance.FrameCapType`）
   const rawFps = performance.FPS ?? payload.gameSettings.Highlights?.VideoFrameRate
   const frameCapType = performance.FrameCapType
-  const fpsText = rawFps
-    ? `${rawFps} 帧`
-    : frameCapType
-      ? `上限档 ${frameCapType}`
-      : '—'
+  const fpsText = rawFps ? `${rawFps} 帧` : frameCapType ? `上限档 ${frameCapType}` : '—'
   const boundKeys = Object.values(gameEvents).filter(
     (value) => normalizeValue(value) !== '<unbound>'
   ).length
