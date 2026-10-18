@@ -10,12 +10,10 @@ import {
 } from '@renderer/api'
 import { getChampionInfo, getGameVersion, getSummonerSpell } from '@renderer/api/ddragon'
 import { getQueue } from '@renderer/constant/queues'
-import { getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useGameStore } from '@renderer/store/game'
 import { useSummonerStore } from '@renderer/store/summoner'
-import type { Spell } from '@renderer/types'
 import type {
   BulkTier,
   ChampSelectPlayer,
@@ -26,7 +24,6 @@ import type {
   SummonerProfile
 } from '@renderer/types/lcu'
 import { getChampionIconUrl } from '@renderer/utils'
-import { groupNumber } from '@renderer/utils/format'
 import { usePolling } from '@renderer/utils/polling'
 import { rankLabel } from '@renderer/utils/rank'
 import { sgpGetMatchHistorySummary } from '@renderer/api'
@@ -39,16 +36,15 @@ import type {
   MyPickView,
   PageStatus,
   PredictionView,
-  SpellView,
   TeamView
 } from './types'
 
 import { useAutoAccept } from './useAutoAccept'
 import { useChampSelectRecommend } from './useChampSelectRecommend'
+import { useChampSelectPick } from './useChampSelectPick'
 import { useChampSelectTeams } from './useChampSelectTeams'
 import {
   PHASE_STEP,
-  POSITION_LABEL,
   ROMAN,
   TIER_NAME,
   TIER_SCORE,
@@ -406,80 +402,15 @@ export function useChampSelect(): ChampSelectState {
     return PHASE_STEP[phase] ?? 1
   })
 
-  /* ------------------------------------------------------------------ 我的选择 */
-
-  /** 我的英雄：已锁定 > 本轮 hover 的动作 > 预选 */
-  const myChampionId = computed(() => {
-    const player = localPlayer.value
-    const locked = num(player?.championId)
-    if (locked > 0) return locked
-    const hovered = (session.value?.actions ?? [])
-      .flat()
-      .find(
-        (action) =>
-          str(action?.type) === 'pick' &&
-          num(action?.actorCellId) === myCellId.value &&
-          num(action?.championId) > 0
-      )
-    if (hovered) return num(hovered.championId)
-    return num(player?.championPickIntent)
-  })
-
-  const myPosition = computed(() => str(localPlayer.value?.assignedPosition).toUpperCase())
-
-  const positionLabel = computed(() => POSITION_LABEL[myPosition.value] || '待分配')
-
-  const masteryText = computed(() => {
-    const entry = grid.value[myChampionId.value]
-    const local = masteries.value[myChampionId.value]
-    /*
-     * 熟练度优先用选人网格（它带 masteryLevel/masteryPoints），但**网格接口只在选人期间可用** ——
-     * 页面在进选人之前挂载时它是空的，所以回落到 `/lol-champion-mastery/v1/local-player/champion-mastery`
-     * （这个接口任何时候都能用，实测 Syndra 5 级 / 26147 点）。
-     */
-    const level = num(entry?.masteryLevel) || num(local?.championLevel)
-    const points = num(entry?.masteryPoints) || num(local?.championPoints)
-    if (!level && !points) return '暂无该英雄熟练度'
-    const parts = [`熟练度 ${level} 级`, `${groupNumber(points)} 点`]
-    const grade = str(local?.highestGrade)
-    if (grade) parts.push(`最高评分 ${grade}`)
-    return parts.join(' · ')
-  })
-
-  /** DDragon 的召唤师技能数据（gameStore.summoner）取名字/图标，拿不到就留给设计稿占位图标 */
-  function spellEntry(id: number): Spell | undefined {
-    const data = gameStore.summoner?.data
-    if (!id || !data) return undefined
-    return Object.values(data).find((spell) => spell.key === String(id))
-  }
-
-  const mySpells = computed<SpellView[]>(() =>
-    [num(localPlayer.value?.spell1Id), num(localPlayer.value?.spell2Id)].map((id, index) => {
-      const spell = spellEntry(id)
-      return {
-        id,
-        name: spell?.name ?? '',
-        icon: spell ? getSpellIconUrl(id) || undefined : undefined,
-        fallback: index === 0 ? 'zap' : 'flame'
-      }
-    })
-  )
-
-  /**
-   * 会话里还有 myTeam[].selectedSkinId / wardSkinId，但设计稿的 Showcase 只有一张英雄方图：
-   * 皮肤原画在 LCU 端口上（index.html 的 CSP 只放行 DDragon），要按皮肤展示得再拉
-   * `/cdn/{version}/data/zh_CN/champion/{alias}.json` 做 skinId → 原画映射，这一版先不用。
-   */
-  const myPick = computed<MyPickView>(() => {
-    const champion = champView(myChampionId.value)
-    const title = str(ddragonEntry(myChampionId.value)?.title)
-    return {
-      role: positionLabel.value,
-      champion,
-      subtitle: [title, positionLabel.value].filter(Boolean).join(' · '),
-      mastery: masteryText.value,
-      spells: mySpells.value
-    }
+  /* ---------------------------------- 我的选择（英雄 / 分路 / 熟练度 / 技能，见 ./useChampSelectPick） */
+  const { myChampionId, myPosition, myPick } = useChampSelectPick({
+    session,
+    localPlayer,
+    myCellId,
+    grid,
+    masteries,
+    champView,
+    ddragonEntry
   })
 
   /* --------------------------------------------------- 推荐出装 / 推荐符文（国服官方 101） */
