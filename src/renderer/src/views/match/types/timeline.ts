@@ -110,6 +110,8 @@ export interface EventActor {
 /** 一次击杀里「某个参与者打出的伤害」（SGP 的 victimDamageDealt 一条） */
 export interface EventDamagePart {
   participantId: number
+  /** 英雄 id（前端用它查 DDragon 别名 → 技能图标） */
+  championId: number
   name: string
   championIcon: string
   /** SGP 给的技能内部名（如 ZedQ / LeeSinQ），图标要再映射，不能直接拼文件名 */

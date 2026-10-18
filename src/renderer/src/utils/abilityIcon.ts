@@ -20,6 +20,8 @@ interface ChampionDetailPayload {
 
 /** alias → 四个技能的文件名 */
 const spellFiles = new Map<string, Partial<Record<AbilityKey, string>>>()
+/** alias → 完整 spell 列表（id + 文件名），供「按技能名查图标」用（伤害明细） */
+const spellList = new Map<string, { id: string; file: string }[]>()
 /** 已经发过请求的别名（失败也记，避免每次重试打接口） */
 const requested = new Set<string>()
 
@@ -40,6 +42,15 @@ export async function primeAbilityIcons(alias: string): Promise<void> {
       if (full) files[key] = full
     }
     spellFiles.set(alias, files)
+    spellList.set(
+      alias,
+      spells
+        .map((spell) => ({
+          id: String((spell as { id?: string }).id ?? ''),
+          file: String(spell?.image?.full ?? '')
+        }))
+        .filter((spell) => spell.id && spell.file)
+    )
   } catch {
     // 拉不到就保持空表
     spellFiles.set(alias, {})
@@ -49,6 +60,24 @@ export async function primeAbilityIcons(alias: string): Promise<void> {
 /** 该别名是否已经问过接口（用于 UI 决定要不要等一拍） */
 export function abilityIconsReady(alias: string): boolean {
   return requested.has(alias)
+}
+
+/**
+ * 按 **技能内部名** 取图标（伤害明细用）。
+ *
+ * SGP 的 `spellName` 是小写内部名（`kaisaq`、`xerathbasicattack`），
+ * DDragon 的 `spells[].id` 是 `KaisaQ` / `XerathArcanopulseChargeUp` —— 大小写不一致，
+ * 所以这里做**大小写无关**匹配。
+ * 普攻（`*basicattack`）在 DDragon 里没有对应 spell，返回空串由 UI 降级。
+ */
+export function getSpellIconByName(alias: string, spellName: string): string {
+  const gameStore = useGameStore()
+  const version = gameStore.version
+  if (!version || !alias || !spellName) return ''
+  const list = spellList.get(alias) ?? []
+  const target = spellName.toLowerCase()
+  const hit = list.find((spell) => spell.id.toLowerCase() === target)
+  return hit ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/spell/${hit.file}` : ''
 }
 
 /** 取某个技能的图标 URL；还没预取/没有数据时返回空串 */

@@ -221,6 +221,7 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
           const champion = championOf(championOfParticipant.get(participantId))
           merged.set(participantId, {
             participantId,
+            championId: Number(championOfParticipant.get(participantId) ?? 0),
             name: nameOf(participantId),
             championIcon: champion?.icon ?? '',
             spellName: part.spellName ?? '',

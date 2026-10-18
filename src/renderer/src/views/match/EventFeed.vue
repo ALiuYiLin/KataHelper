@@ -18,6 +18,8 @@
  */
 import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { useChampionStore } from '@renderer/store/champion'
+import { getSpellIconByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
 import mapUrl from '@renderer/assets/maps/map11.png'
 import type { EventActor, EventRow } from './types'
 
@@ -59,8 +61,41 @@ const openDamage = ref<number | null>(null)
 /** 当前展开地图的行 */
 const openPosition = ref<number | null>(null)
 
-function toggleDamage(index: number): void {
+const championStore = useChampionStore()
+
+/** championId → DDragon 别名（如 145 → Kaisa），构建 tab 也是这么换算的 */
+function championAlias(championId: number): string {
+  const champions = (championStore.champions ?? {}) as Record<string, { key?: string; id?: string }>
+  const hit = Object.values(champions).find((item) => String(item.key) === String(championId))
+  return hit?.id ?? ''
+}
+
+/** 技能图标缓存：`${alias}:${spellName}` → url；展开时异步填 */
+const spellIconCache = ref<Record<string, string>>({})
+
+function spellIconOf(part: { championId: number; spellName: string }): string {
+  if (!part.championId || !part.spellName) return ''
+  // 键必须和 primeDamageIcons 里写入的一致（都用 championId，而不是别名）
+  return spellIconCache.value[`${part.championId}:${part.spellName}`] ?? ''
+}
+
+/** 展开某行的伤害明细时，把它用到的英雄技能图标预取一遍 */
+async function primeDamageIcons(row: EventRow): Promise<void> {
+  const parts = row.damage?.parts ?? []
+  const keys = new Set(parts.map((part) => `${part.championId}:${part.spellName}`))
+  for (const key of keys) {
+    const [championIdText, spellName] = key.split(':')
+    const alias = championAlias(Number(championIdText))
+    if (!alias || !spellName) continue
+    await primeAbilityIcons(alias)
+    const url = getSpellIconByName(alias, spellName)
+    if (url) spellIconCache.value = { ...spellIconCache.value, [key]: url }
+  }
+}
+
+function toggleDamage(index: number, row: EventRow): void {
   openDamage.value = openDamage.value === index ? null : index
+  if (openDamage.value === index) void primeDamageIcons(row)
 }
 
 function togglePosition(index: number): void {
@@ -163,7 +198,7 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
           class="ev__tag ev__damage-tag"
           :class="{ 'ev__damage-tag--on': openDamage === index }"
           type="button"
-          @click="toggleDamage(index)">
+          @click="toggleDamage(index, row)">
           <AppIcon name="swords" :size="12" />
           伤害明细
         </button>
@@ -193,6 +228,9 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
             <span v-else>{{ part.name.slice(0, 1) }}</span>
           </i>
           <span class="ev-detail__name">{{ part.name }}</span>
+          <i v-if="spellIconOf(part)" class="ev-detail__spell-icon">
+            <img :src="spellIconOf(part)" alt="" />
+          </i>
           <span v-if="part.spellName" class="ev-detail__spell">{{ part.spellName }}</span>
           <span class="ev-detail__spacer" />
           <span class="ev-detail__num tnum">{{ part.total.toLocaleString('en-US') }}</span>
@@ -300,6 +338,24 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
 
 .ev-detail__name {
   color: var(--text-primary);
+}
+
+.ev-detail__spell-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ev-detail__spell-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .ev-detail__spell {
