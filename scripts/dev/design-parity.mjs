@@ -193,7 +193,7 @@ const SPECS = {
     { path: 'anchor.height', node: 'Anchor', prop: 'height', tol: 1 },
     { path: 'row.height', node: 'Event', prop: 'height', tol: 1 },
     { path: 'rail.width', node: 'Rail', prop: 'width', tol: 1 },
-    { path: 'dot.width', node: 'Dot', prop: 'width', tol: 1 },
+    { path: 'dot.width', node: 'Dot', parent: 'Event', prop: 'width', tol: 1 },
     { path: 'time.width', node: 'Time', prop: 'width', tol: 1 }
   ],
   builds: [
@@ -286,6 +286,12 @@ await withPage('localhost:5173', async (page) => {
   }
 
   if (openMatch) {
+    // 不在战绩页就先跳过去（上一个脚本可能停在 /debug 之类的路由）
+    const onRecord = await page.evaluate("Boolean(document.querySelector('.row-wrap'))")
+    if (!onRecord) {
+      await page.evaluate("location.href = '/record'")
+      await new Promise((r) => setTimeout(r, 4000))
+    }
     const opened = await page.evaluate(`(() => {
       // 幂等：已经展开就不动了（再点一次会收起）
       if (document.querySelector('.detail')) return 'already-open'
