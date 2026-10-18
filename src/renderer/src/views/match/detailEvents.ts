@@ -11,7 +11,15 @@
  * - `BUILDING_KILL` 的 `teamId` 是**被推**的一方，动手方是另一边
  */
 import type { Participant } from '@renderer/types/match'
-import type { EventActor, EventRow, GameTimeline, TimelineEvent } from './types'
+import type {
+  EventActor,
+  EventDamage,
+  EventDamagePart,
+  EventRow,
+  GameTimeline,
+  TimelineEvent
+} from './types'
+import type { SgpEvent } from '@renderer/types/sgp'
 import {
   DRAGON_NAME,
   LANE_TYPE_NAME,
@@ -36,6 +44,12 @@ export interface EventBuildInput {
   nameOf: (participantId?: number) => string
   /** championId → 头像/首字（事件行里要显示击杀者与受害者头像） */
   championOf: (championId?: number) => { icon: string; initial: string } | null | undefined
+  /**
+   * SGP 的事件流（DETAILS 的 17 种事件）。
+   * 只有它带 `victimDamageDealt/Received`（LCU 的时间线事件没有），
+   * 所以「伤害明细」必须从这里合并；按 timestamp 对齐（两份都是同一局的毫秒时间）。
+   */
+  sgpEvents?: SgpEvent[]
 }
 
 /** 把时间线每帧里的事件摊平成一条按时间排序的列表 */
@@ -162,6 +176,76 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
     if (tags.length) tagsByIndex.set(index, tags)
   }
 
+  /**
+   * SGP 事件按 timestamp 建索引（同一 timestamp 取第一条）。
+   * 只索引 CHAMPION_KILL —— 只有它们带 victimDamageDealt/Received。
+   */
+  const sgpKillByTime = new Map<number, SgpEvent>()
+  for (const sgp of input.sgpEvents ?? []) {
+    if (sgp.type !== 'CHAMPION_KILL') continue
+    if (!sgpKillByTime.has(sgp.timestamp)) sgpKillByTime.set(sgp.timestamp, sgp)
+  }
+
+  /** 把 SGP 的 victimDamageDealt/Received 聚合成「按参与者的伤害构成」 */
+  function damageOf(sgp: SgpEvent | undefined): EventDamage | undefined {
+    if (!sgp) return undefined
+    type RawPart = {
+      participantId?: number
+      physicalDamage?: number
+      magicDamage?: number
+      trueDamage?: number
+      spellName?: string
+      name?: string
+    }
+    const dealt = (sgp.victimDamageDealt as RawPart[] | undefined) ?? []
+    const received = (sgp.victimDamageReceived as RawPart[] | undefined) ?? []
+    // dealt = 击杀方打的，received = 受害者自己挨的（含非英雄来源）；合并后按 participantId 聚合
+    const merged = new Map<number, EventDamagePart>()
+    const absorb = (list: RawPart[], isVictimSide: boolean): void => {
+      for (const part of list) {
+        const participantId = Number(part.participantId ?? 0)
+        if (!participantId) continue
+        const physical = Number(part.physicalDamage ?? 0)
+        const magic = Number(part.magicDamage ?? 0)
+        const trueDamage = Number(part.trueDamage ?? 0)
+        const total = physical + magic + trueDamage
+        if (!total) continue
+        const current = merged.get(participantId)
+        if (current) {
+          current.physical += physical
+          current.magic += magic
+          current.trueDamage += trueDamage
+          current.total += total
+          if (!current.spellName && part.spellName) current.spellName = part.spellName
+        } else {
+          const champion = championOf(championOfParticipant.get(participantId))
+          merged.set(participantId, {
+            participantId,
+            name: nameOf(participantId),
+            championIcon: champion?.icon ?? '',
+            spellName: part.spellName ?? '',
+            physical,
+            magic,
+            trueDamage,
+            total,
+            killer: !isVictimSide && participantId === Number(sgp.killerId ?? 0)
+          })
+        }
+      }
+    }
+    absorb(dealt, false)
+    absorb(received, true)
+    if (!merged.size) return undefined
+    const parts = [...merged.values()].sort((a, b) => b.total - a.total)
+    return {
+      total: parts.reduce((sum, part) => sum + part.total, 0),
+      physical: parts.reduce((sum, part) => sum + part.physical, 0),
+      magic: parts.reduce((sum, part) => sum + part.magic, 0),
+      trueDamage: parts.reduce((sum, part) => sum + part.trueDamage, 0),
+      parts
+    }
+  }
+
   let dragonCount = 0
   return raw.map((entry, index) => {
     const event = entry.event
@@ -184,6 +268,12 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
         ? (event.assistingParticipantIds ?? [])
             .map((id) => actorOf(Number(id)))
             .filter((actor): actor is EventActor => Boolean(actor))
+        : undefined,
+      // 伤害明细只在击杀行上（数据来自 SGP，按 timestamp 对齐）
+      damage: isKill ? damageOf(sgpKillByTime.get(entry.timestamp)) : undefined,
+      // 三类事件都有 position（LCU 实测全非空）
+      position: event.position
+        ? { x: Number(event.position.x), y: Number(event.position.y) }
         : undefined
     }
   })

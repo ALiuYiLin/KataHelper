@@ -29,6 +29,8 @@ export interface TimelineEvent {
   buildingType?: string
   towerType?: string
   laneType?: string
+  /** 事件发生点（峡谷世界坐标 0~15000）；三类事件实测都有 */
+  position?: { x: number; y: number }
 }
 
 export interface TimelineFrame {
@@ -105,6 +107,31 @@ export interface EventActor {
   initial: string
 }
 
+/** 一次击杀里「某个参与者打出的伤害」（SGP 的 victimDamageDealt 一条） */
+export interface EventDamagePart {
+  participantId: number
+  name: string
+  championIcon: string
+  /** SGP 给的技能内部名（如 ZedQ / LeeSinQ），图标要再映射，不能直接拼文件名 */
+  spellName: string
+  physical: number
+  magic: number
+  trueDamage: number
+  total: number
+  /** 是否是致命一击 */
+  killer: boolean
+}
+
+/** 一次击杀的伤害构成（设计稿「伤害明细」） */
+export interface EventDamage {
+  total: number
+  physical: number
+  magic: number
+  trueDamage: number
+  /** 按参与者聚合，伤害高的在前 */
+  parts: EventDamagePart[]
+}
+
 export interface EventRow {
   time: string
   text: string
@@ -126,4 +153,8 @@ export interface EventRow {
   victim?: EventActor
   /** 助攻者（LCU 的 assistingParticipantIds，实测 0~4 个） */
   assists?: EventActor[]
+  /** 伤害明细（只有 CHAMPION_KILL 有；数据来自 SGP，LCU 没有） */
+  damage?: EventDamage
+  /** 事件发生点（峡谷世界坐标，0~15000；三类事件都有） */
+  position?: { x: number; y: number }
 }

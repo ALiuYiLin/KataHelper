@@ -16,7 +16,9 @@
  * 数据源里**没有对应接口**（LCU 不提供单次击杀的伤害明细，也没有位置坐标），
  * 按项目约定（不编数据）不渲染，等有数据源再补。
  */
+import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import mapUrl from '@renderer/assets/maps/map11.png'
 import type { EventActor, EventRow } from './types'
 
 withDefaults(
@@ -49,6 +51,45 @@ function assistIcons(row: EventRow): EventActor[] {
 function isPlainEvent(row: EventRow): boolean {
   return !row.killer && !row.victim
 }
+
+/* ---------------- 伤害明细 / 查看位置 ---------------- */
+
+/** 当前展开伤害明细的行（同一次只开一条） */
+const openDamage = ref<number | null>(null)
+/** 当前展开地图的行 */
+const openPosition = ref<number | null>(null)
+
+function toggleDamage(index: number): void {
+  openDamage.value = openDamage.value === index ? null : index
+}
+
+function togglePosition(index: number): void {
+  openPosition.value = openPosition.value === index ? null : index
+}
+
+/**
+ * 峡谷世界坐标 → 地图图片像素（map11.png 是 512×512）。
+ * 世界坐标 y 向上、图片 y 向下，所以要翻一下。
+ * 校验：蓝方基地 ≈(400,400) → 左下；红方 ≈(14000,14000) → 右上。
+ */
+function mapPoint(position: { x: number; y: number }): { left: string; top: string } {
+  const size = 512
+  const world = 15000
+  const px = Math.min(Math.max(position.x / world, 0), 1) * size
+  const py = (1 - Math.min(Math.max(position.y / world, 0), 1)) * size
+  return { left: `${px}px`, top: `${py}px` }
+}
+
+/** 伤害构成条三段宽度（百分比） */
+function damageSegments(row: EventRow): { physical: number; magic: number; trueDamage: number } {
+  const damage = row.damage
+  if (!damage || !damage.total) return { physical: 0, magic: 0, trueDamage: 0 }
+  return {
+    physical: (damage.physical / damage.total) * 100,
+    magic: (damage.magic / damage.total) * 100,
+    trueDamage: (damage.trueDamage / damage.total) * 100
+  }
+}
 </script>
 
 <template>
@@ -65,11 +106,8 @@ function isPlainEvent(row: EventRow): boolean {
       </span>
     </div>
 
-    <div
-      v-for="(row, index) in shown(events, limit)"
-      :key="`${row.time}-${index}`"
-      class="ev"
-      :class="[`ev--${row.tone}`]">
+    <div v-for="(row, index) in shown(events, limit)" :key="`${row.time}-${index}`" class="ev-wrap">
+      <div class="ev" :class="[`ev--${row.tone}`]">
       <!-- Rail：2px 竖线 + 圆点 -->
       <span class="ev__rail">
         <i class="ev__line" />
@@ -112,14 +150,65 @@ function isPlainEvent(row: EventRow): boolean {
 
       <span class="ev__spacer" />
 
-      <span v-if="(row.tags ?? []).length" class="ev__tags">
+      <span class="ev__tags">
         <span
-          v-for="tag in row.tags"
+          v-for="tag in row.tags ?? []"
           :key="tag"
           class="ev__tag"
           :class="`ev__tag--${tag === '一血' || tag === '团灭' ? 'gold' : 'hot'}`">
           {{ tag }}
         </span>
+        <button
+          v-if="row.damage"
+          class="ev__tag ev__damage-tag"
+          :class="{ 'ev__damage-tag--on': openDamage === index }"
+          type="button"
+          @click="toggleDamage(index)">
+          <AppIcon name="swords" :size="12" />
+          伤害明细
+        </button>
+        <button
+          v-if="row.position"
+          class="ev__tag ev__pos-tag"
+          :class="{ 'ev__pos-tag--on': openPosition === index }"
+          type="button"
+          @click="togglePosition(index)">
+          <AppIcon name="map-pin" :size="12" />
+          查看位置
+        </button>
+      </span>
+    </div>
+
+    <!-- 伤害明细：构成条 + 每个参与者一行 -->
+    <div v-if="row.damage && openDamage === index" class="ev-detail ev-detail--damage">
+      <div class="ev-detail__bar">
+        <i class="ev-detail__seg ev-detail__seg--phys" :style="{ width: `${damageSegments(row).physical}%` }" />
+        <i class="ev-detail__seg ev-detail__seg--magic" :style="{ width: `${damageSegments(row).magic}%` }" />
+        <i class="ev-detail__seg ev-detail__seg--true" :style="{ width: `${damageSegments(row).trueDamage}%` }" />
+      </div>
+      <ul class="ev-detail__list">
+        <li v-for="part in row.damage.parts" :key="part.participantId" class="ev-detail__row">
+          <i class="ev-detail__av">
+            <img v-if="part.championIcon" :src="part.championIcon" alt="" />
+            <span v-else>{{ part.name.slice(0, 1) }}</span>
+          </i>
+          <span class="ev-detail__name">{{ part.name }}</span>
+          <span v-if="part.spellName" class="ev-detail__spell">{{ part.spellName }}</span>
+          <span class="ev-detail__spacer" />
+          <span class="ev-detail__num tnum">{{ part.total.toLocaleString('en-US') }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 查看位置：地图 + 事件点 -->
+    <div v-if="row.position && openPosition === index" class="ev-detail ev-detail--map">
+      <div class="ev-map">
+        <img :src="mapUrl" alt="召唤师峡谷" class="ev-map__img" />
+        <i class="ev-map__dot" :style="mapPoint(row.position)" />
+      </div>
+    </div>
+      <span class="ev-map__meta tnum">
+        {{ row.time }} · x {{ row.position?.x }} · y {{ row.position?.y }}
       </span>
     </div>
 
@@ -133,6 +222,170 @@ function isPlainEvent(row: EventRow): boolean {
   flex-direction: column;
   min-height: 0;
 }
+.ev-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 展开面板：从 Rail 右侧开始，与事件正文对齐 */
+.ev-detail {
+  margin-left: 116px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-panel, #141a25);
+  border: 1px solid #212a38;
+}
+
+/* 伤害构成条：物理 / 魔法 / 真实 */
+.ev-detail__bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #222c3c;
+}
+
+.ev-detail__seg {
+  display: block;
+  height: 100%;
+}
+
+.ev-detail__seg--phys {
+  background: #e05568;
+}
+
+.ev-detail__seg--magic {
+  background: #4c8dff;
+}
+
+.ev-detail__seg--true {
+  background: #ffffff;
+}
+
+.ev-detail__list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ev-detail__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+}
+
+.ev-detail__av {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.ev-detail__av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ev-detail__name {
+  color: var(--text-primary);
+}
+
+.ev-detail__spell {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ev-detail__spacer {
+  flex: 1;
+}
+
+.ev-detail__num {
+  color: #ff8a7a;
+  font-weight: 600;
+}
+
+/* 地图面板 */
+.ev-detail--map {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ev-map {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex: none;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ev-map__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+
+.ev-map__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--blade);
+  box-shadow: 0 0 0 2px #12161f;
+  transform: scale(0.39); /* 512 → 200 的缩放补偿 */
+  transform-origin: center;
+}
+
+.ev-map__meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 两个可点 Tag 的样式（照设计稿 qFJsc） */
+.ev__damage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(53, 192, 138, 0.08);
+  border: none;
+  color: var(--win);
+  cursor: pointer;
+}
+
+.ev__damage-tag--on {
+  background: rgba(53, 192, 138, 0.2);
+}
+
+.ev__pos-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1a2230;
+  border: 1px solid #212a38;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ev__pos-tag--on {
+  color: var(--text-primary);
+  border-color: var(--blade);
+}
+
 .events--scroll {
   overflow: auto;
 }

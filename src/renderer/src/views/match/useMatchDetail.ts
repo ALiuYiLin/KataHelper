@@ -346,7 +346,8 @@ export function useMatchDetail(gameId: Ref<number>) {
       participants: participants.value,
       teamIdOf,
       nameOf,
-      championOf
+      championOf,
+      sgpEvents: sgpEvents.value
     })
   )
 
@@ -452,7 +453,8 @@ export function useMatchDetail(gameId: Ref<number>) {
     skillOrders,
     skillMaxOrder,
     purchaseTimes,
-    buildSteps
+    buildSteps,
+    sgpEvents
   } = useMatchSgp({ gameId, participants, itemById })
 
   const buildRows = computed<BuildRow[]>(() =>

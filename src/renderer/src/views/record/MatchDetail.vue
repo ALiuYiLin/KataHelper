@@ -85,7 +85,8 @@ const allPlayers = computed(() => teams.value.flatMap((team) => team.players))
 
 watch(activeTab, (tab) => {
   // 构建要 DETAILS（技能加点/购买时间），详尽要 SUMMARY（challenges 等 200+ 字段）
-  if (tab === 'builds') void loadSgp()
+  // 构建要加点/购买顺序；事件要「伤害明细」（victimDamage 只在 SGP 里有）
+  if (tab === 'builds' || tab === 'events') void loadSgp()
   if (tab === 'detail') void loadSgpSummary()
 })
 

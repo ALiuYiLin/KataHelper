@@ -118,7 +118,9 @@ export function registerEventsProbe(api: DebugApi): void {
       nameFontSize: api.style('.detail .ev__name', ['font-size'])?.['font-size'] ?? null,
       names: texts(document, '.detail .ev__name', 3),
       victims: texts(document, '.detail .ev__victim', 3),
-      tags: countAll(document, '.detail .ev__tag')
+      tags: countAll(document, '.detail .ev__tag'),
+      damageTags: countAll(document, '.detail .ev__damage-tag'),
+      posTags: countAll(document, '.detail .ev__pos-tag')
     }
   })
 }
