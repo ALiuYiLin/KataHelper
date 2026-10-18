@@ -38,8 +38,13 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 
     <div class="team__objectives">
       <span class="objectives__label">战略点</span>
-      <span v-for="cell in vm.team.objectives" :key="cell.label" class="obj" :title="cell.label">
-        <AppIcon :name="cell.icon" :size="12" />
+      <span
+        v-for="cell in vm.team.objectives"
+        :key="cell.label"
+        class="obj"
+        :class="vm.team.teamId === 100 ? 'obj--blue' : 'obj--red'"
+        :title="cell.label">
+        <AppIcon :name="cell.icon" :size="13" class="obj__icon" />
         <b>{{ cell.count }}</b>
       </span>
       <span v-if="vm.team.firstText" class="objectives__first">{{ vm.team.firstText }}</span>
@@ -183,11 +188,21 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   color: var(--text-muted);
 }
 
+/* 设计稿 i7WJ81 Objectives：图标用队伍色（蓝 #35C08A / 红 #E05568），数字是白字 */
 .obj {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.obj--blue .obj__icon {
+  color: var(--win);
+}
+.obj--red .obj__icon {
+  color: var(--loss);
 }
 
 .obj b {
