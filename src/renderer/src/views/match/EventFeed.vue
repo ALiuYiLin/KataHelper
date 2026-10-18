@@ -19,7 +19,8 @@
 import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import { useChampionStore } from '@renderer/store/champion'
-import { getSpellIconByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
+import { getSpellMetaByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
+import { useGameStore } from '@renderer/store/game'
 import mapUrl from '@renderer/assets/maps/map11.png'
 import type { EventActor, EventRow } from './types'
 
@@ -62,6 +63,7 @@ const openDamage = ref<number | null>(null)
 const openPosition = ref<number | null>(null)
 
 const championStore = useChampionStore()
+const gameStore = useGameStore()
 
 /** championId → DDragon 别名（如 145 → Kaisa），构建 tab 也是这么换算的 */
 function championAlias(championId: number): string {
@@ -70,27 +72,65 @@ function championAlias(championId: number): string {
   return hit?.id ?? ''
 }
 
-/** 技能图标缓存：`${alias}:${spellName}` → url；展开时异步填 */
-const spellIconCache = ref<Record<string, string>>({})
+/**
+ * 技能 meta 缓存：`${championId}:${spellName}` → { icon, name }。
+ * 展开时按需预热（只拉当前这一条用到的英雄），和构建 tab 同一套 DDragon 详情。
+ */
+const spellMeta = ref<Record<string, { icon: string; name: string }>>({})
 
-function spellIconOf(part: { championId: number; spellName: string }): string {
-  if (!part.championId || !part.spellName) return ''
-  // 键必须和 primeDamageIcons 里写入的一致（都用 championId，而不是别名）
-  return spellIconCache.value[`${part.championId}:${part.spellName}`] ?? ''
+/** 召唤师技能（点燃等）：SGP 里是 `summonerdot` 这种名字，走 DDragon 的 summoner.json */
+function summonerSpellMeta(spellName: string): { icon: string; name: string } {
+  const target = spellName.toLowerCase()
+  const summoners = (gameStore.summoner?.data ?? {}) as Record<
+    string,
+    { name?: string; image?: { full?: string } }
+  >
+  for (const [id, spell] of Object.entries(summoners)) {
+    if (id.toLowerCase() !== target) continue
+    return {
+      icon: spell.image?.full ? `https://ddragon.leagueoflegends.com/cdn/${gameStore.version}/img/spell/${spell.image.full}` : '',
+      name: spell.name ?? spellName
+    }
+  }
+  return { icon: '', name: '' }
 }
 
-/** 展开某行的伤害明细时，把它用到的英雄技能图标预取一遍 */
+function hitMeta(hit: { championId: number; spellName: string }): { icon: string; name: string } {
+  const key = `${hit.championId}:${hit.spellName}`
+  const cached = spellMeta.value[key]
+  if (cached) return cached
+  // 召唤师技能（summoner* 前缀）单独查，其余等预取
+  if (hit.spellName.startsWith('summoner')) {
+    const meta = summonerSpellMeta(hit.spellName)
+    if (meta.icon) return meta
+  }
+  return { icon: '', name: '' }
+}
+
+/** 展开某行的伤害明细时，把它用到的英雄技能 meta 预取一遍 */
 async function primeDamageIcons(row: EventRow): Promise<void> {
-  const parts = row.damage?.parts ?? []
-  const keys = new Set(parts.map((part) => `${part.championId}:${part.spellName}`))
+  const hits = row.damage?.hits ?? []
+  const keys = new Set(hits.map((hit) => `${hit.championId}:${hit.spellName}`))
   for (const key of keys) {
     const [championIdText, spellName] = key.split(':')
     const alias = championAlias(Number(championIdText))
-    if (!alias || !spellName) continue
+    if (!alias || !spellName || spellName.startsWith('summoner')) continue
     await primeAbilityIcons(alias)
-    const url = getSpellIconByName(alias, spellName)
-    if (url) spellIconCache.value = { ...spellIconCache.value, [key]: url }
+    const meta = getSpellMetaByName(alias, spellName)
+    if (meta.icon) spellMeta.value = { ...spellMeta.value, [key]: meta }
   }
+}
+
+/** 伤害类型 → 圆点颜色（设计稿：物理 #E05568 / 魔法 #4C8DFF / 真实 #F1F5F9） */
+const TYPE_COLOR: Record<string, string> = {
+  physical: '#e05568',
+  magic: '#4c8dff',
+  true: '#f1f5f9'
+}
+
+function percentOf(part: number, total: number): string {
+  if (!total) return '0%'
+  return `${Math.round((part / total) * 100)}%`
 }
 
 function toggleDamage(index: number, row: EventRow): void {
@@ -214,28 +254,55 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
       </span>
     </div>
 
-    <!-- 伤害明细：构成条 + 每个参与者一行 -->
-    <div v-if="row.damage && openDamage === index" class="ev-detail ev-detail--damage">
-      <div class="ev-detail__bar">
-        <i class="ev-detail__seg ev-detail__seg--phys" :style="{ width: `${damageSegments(row).physical}%` }" />
-        <i class="ev-detail__seg ev-detail__seg--magic" :style="{ width: `${damageSegments(row).magic}%` }" />
-        <i class="ev-detail__seg ev-detail__seg--true" :style="{ width: `${damageSegments(row).trueDamage}%` }" />
+    <!-- 伤害明细（设计稿 f8EI4S）：Head / Target / 构成条 / 每人一组（组内按技能拆行）/ 类型汇总 -->
+    <div v-if="row.damage && openDamage === index" class="dmgpop">
+      <header class="dmgpop__head">
+        <AppIcon name="swords" :size="13" class="dmgpop__icon" />
+        <span class="dmgpop__title">伤害明细</span>
+        <span class="dmgpop__spacer" />
+        <span class="dmgpop__time tnum">{{ row.time }}</span>
+      </header>
+
+      <div class="dmgpop__target">
+        <i class="dmgpop__av"><img v-if="row.killer?.championIcon" :src="row.killer.championIcon" alt="" /><span v-else>{{ row.killer?.initial }}</span></i>
+        <span class="dmgpop__tname">{{ row.killer?.name }}</span>
+        <AppIcon name="arrow-right" :size="12" class="dmgpop__arrow" />
+        <i class="dmgpop__av"><img v-if="row.victim?.championIcon" :src="row.victim.championIcon" alt="" /><span v-else>{{ row.victim?.initial }}</span></i>
+        <span class="dmgpop__tname">{{ row.victim?.name }}</span>
+        <span class="dmgpop__spacer" />
+        <span class="dmgpop__total tnum">{{ row.damage.total.toLocaleString('en-US') }}</span>
       </div>
-      <ul class="ev-detail__list">
-        <li v-for="part in row.damage.parts" :key="part.participantId" class="ev-detail__row">
-          <i class="ev-detail__av">
-            <img v-if="part.championIcon" :src="part.championIcon" alt="" />
-            <span v-else>{{ part.name.slice(0, 1) }}</span>
+
+      <div class="dmgpop__bar">
+        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).physical}%`, background: '#e05568' }" />
+        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).magic}%`, background: '#4c8dff' }" />
+        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).trueDamage}%`, background: '#f1f5f9' }" />
+      </div>
+
+      <div v-for="group in row.damage.groups" :key="group.participantId" class="dmgpop__group">
+        <div class="dmgpop__grow">
+          <i class="dmgpop__av"><img v-if="group.championIcon" :src="group.championIcon" alt="" /><span v-else>{{ group.name.slice(0, 1) }}</span></i>
+          <span class="dmgpop__gname">{{ group.name }}</span>
+          <span class="dmgpop__gval tnum">{{ group.total.toLocaleString('en-US') }}</span>
+          <span class="dmgpop__gpct tnum">{{ group.percent }}%</span>
+        </div>
+        <div v-for="hit in group.hits" :key="`${hit.participantId}-${hit.spellName}`" class="dmgpop__skill">
+          <i class="dmgpop__sicon">
+            <img v-if="hitMeta(hit).icon" :src="hitMeta(hit).icon" alt="" />
           </i>
-          <span class="ev-detail__name">{{ part.name }}</span>
-          <i v-if="spellIconOf(part)" class="ev-detail__spell-icon">
-            <img :src="spellIconOf(part)" alt="" />
-          </i>
-          <span v-if="part.spellName" class="ev-detail__spell">{{ part.spellName }}</span>
-          <span class="ev-detail__spacer" />
-          <span class="ev-detail__num tnum">{{ part.total.toLocaleString('en-US') }}</span>
-        </li>
-      </ul>
+          <span class="dmgpop__sname">{{ hitMeta(hit).name || hit.spellName }}</span>
+          <i class="dmgpop__tdot" :style="{ background: TYPE_COLOR[hit.type] }" />
+          <span class="dmgpop__sval tnum">{{ hit.total.toLocaleString('en-US') }}</span>
+          <span class="dmgpop__spct tnum">{{ percentOf(hit.total, row.damage.total) }}</span>
+        </div>
+      </div>
+
+      <div class="dmgpop__divider" />
+      <div class="dmgpop__types">
+        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #e05568" />物理 {{ percentOf(row.damage.physical, row.damage.total) }}</span>
+        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #4c8dff" />魔法 {{ percentOf(row.damage.magic, row.damage.total) }}</span>
+        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #f1f5f9" />真实 {{ percentOf(row.damage.trueDamage, row.damage.total) }}</span>
+      </div>
     </div>
 
     <!-- 查看位置：地图 + 事件点 -->
@@ -260,6 +327,218 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
   flex-direction: column;
   min-height: 0;
 }
+/* 伤害明细弹层（设计稿 f8EI4S：400 宽，底色 #141A25，圆角 11.1，内距 11.1，gap 6.7） */
+.dmgpop {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 6.7px;
+  margin: 6px 0 8px 116px;
+  padding: 11.1px;
+  border-radius: 11.1px;
+  background: #141a25;
+  border: 1px solid #212a38;
+}
+
+.dmgpop__head {
+  display: flex;
+  align-items: center;
+  gap: 6.7px;
+}
+
+.dmgpop__icon {
+  color: #ff3b2f;
+}
+
+.dmgpop__title {
+  font-family: var(--font-cn);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dmgpop__spacer {
+  flex: 1;
+}
+
+.dmgpop__time {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 目标：击杀者 → 受害者 + 总伤害 */
+.dmgpop__target {
+  display: flex;
+  align-items: center;
+  gap: 4.4px;
+}
+
+.dmgpop__av {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.dmgpop__av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dmgpop__tname {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dmgpop__arrow {
+  color: var(--text-muted);
+}
+
+.dmgpop__total {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* 构成条 */
+.dmgpop__bar {
+  display: flex;
+  height: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #222c3c;
+}
+
+.dmgpop__seg {
+  height: 100%;
+}
+
+/* 每人一组 */
+.dmgpop__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4.4px;
+  padding-top: 3.3px;
+}
+
+.dmgpop__grow {
+  display: flex;
+  align-items: center;
+  gap: 4.4px;
+}
+
+.dmgpop__gname {
+  flex: 1;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dmgpop__gval {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dmgpop__gpct {
+  width: 34px;
+  text-align: right;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 组内技能行（缩进 13.3） */
+.dmgpop__skill {
+  display: flex;
+  align-items: center;
+  gap: 6.7px;
+  padding-left: 13.3px;
+}
+
+.dmgpop__sicon {
+  width: 17.8px;
+  height: 17.8px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+  background: var(--slot);
+}
+
+.dmgpop__sicon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dmgpop__sname {
+  flex: 1;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dmgpop__tdot {
+  width: 5.3px;
+  height: 5.3px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dmgpop__sval {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.dmgpop__spct {
+  width: 34px;
+  text-align: right;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.dmgpop__divider {
+  height: 1.1px;
+  background: #212a38;
+}
+
+.dmgpop__types {
+  display: flex;
+  align-items: center;
+  gap: 4.4px;
+}
+
+.dmgpop__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.3px;
+  padding: 3.3px 6.7px;
+  border-radius: 6px;
+  background: #1a2230;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 .ev-wrap {
   display: flex;
   flex-direction: column;

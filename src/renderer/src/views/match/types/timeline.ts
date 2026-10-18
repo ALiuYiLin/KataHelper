@@ -107,31 +107,44 @@ export interface EventActor {
   initial: string
 }
 
-/** 一次击杀里「某个参与者打出的伤害」（SGP 的 victimDamageDealt 一条） */
-export interface EventDamagePart {
+/** 一次击杀里「某个参与者用某个技能打出的伤害」（SGP victimDamageDealt 的一条） */
+export interface EventDamageHit {
   participantId: number
-  /** 英雄 id（前端用它查 DDragon 别名 → 技能图标） */
+  /** 英雄 id（前端用它查 DDragon 别名 → 技能图标 / 中文名） */
   championId: number
   name: string
   championIcon: string
-  /** SGP 给的技能内部名（如 ZedQ / LeeSinQ），图标要再映射，不能直接拼文件名 */
+  /** SGP 给的技能内部名（小写，如 kaisaq / summonerdot） */
   spellName: string
   physical: number
   magic: number
   trueDamage: number
   total: number
-  /** 是否是致命一击 */
-  killer: boolean
+  /** 主伤害类型（三段里最大的那个），UI 用彩色圆点表示 */
+  type: 'physical' | 'magic' | 'true'
 }
 
-/** 一次击杀的伤害构成（设计稿「伤害明细」） */
+/** 按参与者分组的伤害明细（设计稿 f8EI4S 的 Group 行） */
+export interface EventDamageGroup {
+  participantId: number
+  name: string
+  championIcon: string
+  total: number
+  /** 占总伤害百分比（整数 0~100） */
+  percent: number
+  hits: EventDamageHit[]
+}
+
+/** 一次击杀的伤害构成（设计稿 f8EI4S「伤害明细」弹层） */
 export interface EventDamage {
   total: number
   physical: number
   magic: number
   trueDamage: number
-  /** 按参与者聚合，伤害高的在前 */
-  parts: EventDamagePart[]
+  /** 平坦的技能命中列表（按参与者 + 技能聚合） */
+  hits: EventDamageHit[]
+  /** 按参与者分组，伤害高的在前 */
+  groups: EventDamageGroup[]
 }
 
 export interface EventRow {

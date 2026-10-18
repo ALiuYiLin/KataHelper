@@ -14,7 +14,8 @@ import type { Participant } from '@renderer/types/match'
 import type {
   EventActor,
   EventDamage,
-  EventDamagePart,
+  EventDamageGroup,
+  EventDamageHit,
   EventRow,
   GameTimeline,
   TimelineEvent
@@ -186,7 +187,11 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
     if (!sgpKillByTime.has(sgp.timestamp)) sgpKillByTime.set(sgp.timestamp, sgp)
   }
 
-  /** 把 SGP 的 victimDamageDealt/Received 聚合成「按参与者的伤害构成」 */
+  /**
+   * 把 SGP 的 victimDamageDealt/Received 整理成设计稿 f8EI4S 需要的结构：
+   * - **按技能**聚合（participantId + spellName），每行带主伤害类型
+   * - 再按参与者分组（组内伤害高的技能在前），组的总量算百分比
+   */
   function damageOf(sgp: SgpEvent | undefined): EventDamage | undefined {
     if (!sgp) return undefined
     type RawPart = {
@@ -195,13 +200,12 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
       magicDamage?: number
       trueDamage?: number
       spellName?: string
-      name?: string
     }
     const dealt = (sgp.victimDamageDealt as RawPart[] | undefined) ?? []
     const received = (sgp.victimDamageReceived as RawPart[] | undefined) ?? []
-    // dealt = 击杀方打的，received = 受害者自己挨的（含非英雄来源）；合并后按 participantId 聚合
-    const merged = new Map<number, EventDamagePart>()
-    const absorb = (list: RawPart[], isVictimSide: boolean): void => {
+
+    const hitMap = new Map<string, EventDamageHit>()
+    const absorb = (list: RawPart[]): void => {
       for (const part of list) {
         const participantId = Number(part.participantId ?? 0)
         if (!participantId) continue
@@ -210,40 +214,76 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
         const trueDamage = Number(part.trueDamage ?? 0)
         const total = physical + magic + trueDamage
         if (!total) continue
-        const current = merged.get(participantId)
+        const spellName = String(part.spellName ?? '').toLowerCase()
+        const key = `${participantId}:${spellName}`
+        const current = hitMap.get(key)
         if (current) {
           current.physical += physical
           current.magic += magic
           current.trueDamage += trueDamage
           current.total += total
-          if (!current.spellName && part.spellName) current.spellName = part.spellName
         } else {
-          const champion = championOf(championOfParticipant.get(participantId))
-          merged.set(participantId, {
+          const championId = Number(championOfParticipant.get(participantId) ?? 0)
+          const champion = championOf(championId)
+          hitMap.set(key, {
             participantId,
-            championId: Number(championOfParticipant.get(participantId) ?? 0),
+            championId,
             name: nameOf(participantId),
             championIcon: champion?.icon ?? '',
-            spellName: part.spellName ?? '',
+            spellName,
             physical,
             magic,
             trueDamage,
             total,
-            killer: !isVictimSide && participantId === Number(sgp.killerId ?? 0)
+            type: 'physical'
           })
         }
       }
     }
-    absorb(dealt, false)
-    absorb(received, true)
-    if (!merged.size) return undefined
-    const parts = [...merged.values()].sort((a, b) => b.total - a.total)
+    absorb(dealt)
+    absorb(received)
+    if (!hitMap.size) return undefined
+
+    const hits = [...hitMap.values()].map((hit) => ({
+      ...hit,
+      // 主类型取三段里最大的那个（设计稿每行右侧有个彩色小圆点）
+      type: (hit.physical >= hit.magic && hit.physical >= hit.trueDamage
+        ? 'physical'
+        : hit.magic >= hit.trueDamage
+          ? 'magic'
+          : 'true') as EventDamageHit['type']
+    }))
+    const total = hits.reduce((sum, hit) => sum + hit.total, 0)
+
+    const groupMap = new Map<number, EventDamageGroup>()
+    for (const hit of hits) {
+      const group = groupMap.get(hit.participantId) ?? {
+        participantId: hit.participantId,
+        name: hit.name,
+        championIcon: hit.championIcon,
+        total: 0,
+        percent: 0,
+        hits: []
+      }
+      group.total += hit.total
+      group.hits.push(hit)
+      groupMap.set(hit.participantId, group)
+    }
+    const groups = [...groupMap.values()]
+      .map((group) => ({
+        ...group,
+        percent: total ? Math.round((group.total / total) * 100) : 0,
+        hits: [...group.hits].sort((a, b) => b.total - a.total)
+      }))
+      .sort((a, b) => b.total - a.total)
+
     return {
-      total: parts.reduce((sum, part) => sum + part.total, 0),
-      physical: parts.reduce((sum, part) => sum + part.physical, 0),
-      magic: parts.reduce((sum, part) => sum + part.magic, 0),
-      trueDamage: parts.reduce((sum, part) => sum + part.trueDamage, 0),
-      parts
+      total,
+      physical: hits.reduce((sum, hit) => sum + hit.physical, 0),
+      magic: hits.reduce((sum, hit) => sum + hit.magic, 0),
+      trueDamage: hits.reduce((sum, hit) => sum + hit.trueDamage, 0),
+      hits,
+      groups
     }
   }
 

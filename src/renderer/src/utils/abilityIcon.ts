@@ -21,7 +21,7 @@ interface ChampionDetailPayload {
 /** alias → 四个技能的文件名 */
 const spellFiles = new Map<string, Partial<Record<AbilityKey, string>>>()
 /** alias → 完整 spell 列表（id + 文件名），供「按技能名查图标」用（伤害明细） */
-const spellList = new Map<string, { id: string; file: string }[]>()
+const spellList = new Map<string, { id: string; file: string; name: string }[]>()
 /** 已经发过请求的别名（失败也记，避免每次重试打接口） */
 const requested = new Set<string>()
 
@@ -41,13 +41,17 @@ export async function primeAbilityIcons(alias: string): Promise<void> {
       const full = spells[SLOT_INDEX[key]]?.image?.full
       if (full) files[key] = full
     }
+    // 拉空了（英雄详情缺 spells / 接口 404）就允许下次重试，
+    // 否则这个英雄会被永久标记为「已问过」，之后再也拿不到技能图标与中文名
+    if (!files.Q && !files.W && !files.E && !files.R) requested.delete(alias)
     spellFiles.set(alias, files)
     spellList.set(
       alias,
       spells
         .map((spell) => ({
           id: String((spell as { id?: string }).id ?? ''),
-          file: String(spell?.image?.full ?? '')
+          file: String(spell?.image?.full ?? ''),
+          name: String((spell as { name?: string }).name ?? '')
         }))
         .filter((spell) => spell.id && spell.file)
     )
@@ -78,6 +82,27 @@ export function getSpellIconByName(alias: string, spellName: string): string {
   const target = spellName.toLowerCase()
   const hit = list.find((spell) => spell.id.toLowerCase() === target)
   return hit ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/spell/${hit.file}` : ''
+}
+
+/**
+ * 按技能名取「图标 URL + 中文名」（伤害明细用）。
+ * SGP 的 spellName 是小写内部名，DDragon 的 spells[].id 是 `KaisaQ` 这种，所以大小写无关匹配。
+ * 普攻（`*basicattack`）在 DDragon 没有对应 spell，返回空。
+ */
+export function getSpellMetaByName(
+  alias: string,
+  spellName: string
+): { icon: string; name: string } {
+  const gameStore = useGameStore()
+  const version = gameStore.version
+  if (!version || !alias || !spellName) return { icon: '', name: '' }
+  const target = spellName.toLowerCase()
+  const hit = (spellList.get(alias) ?? []).find((spell) => spell.id.toLowerCase() === target)
+  if (!hit) return { icon: '', name: '' }
+  return {
+    icon: `https://ddragon.leagueoflegends.com/cdn/${version}/img/spell/${hit.file}`,
+    name: hit.name
+  }
 }
 
 /** 取某个技能的图标 URL；还没预取/没有数据时返回空串 */
