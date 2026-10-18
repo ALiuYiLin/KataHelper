@@ -1,0 +1,96 @@
+/**
+ * 对局详情的类型：时间线 / 曲线 / 对线差 / 事件。
+ *
+ * 从 `views/match/types.ts`（307 行 / 27 个类型）按领域拆出来，字段与注释逐字保留。
+ */
+export interface TimelineFrameParticipant {
+  participantId: number
+  totalGold: number
+  currentGold: number
+  level: number
+  /** 补刀（不含野怪） */
+  minionsKilled: number
+  /** 野怪击杀 */
+  jungleMinionsKilled: number
+  xp: number
+  position?: { x: number; y: number }
+}
+
+export interface TimelineEvent {
+  type: string
+  timestamp: number
+  killerId?: number
+  victimId?: number
+  assistingParticipantIds?: number[]
+  /** CHAMPION_KILL 实测恒为 0；BUILDING_KILL 是**被推一方**的 teamId */
+  teamId?: number
+  monsterType?: string
+  monsterSubType?: string
+  buildingType?: string
+  towerType?: string
+  laneType?: string
+}
+
+export interface TimelineFrame {
+  timestamp: number
+  events: TimelineEvent[]
+  participantFrames: Record<string, TimelineFrameParticipant>
+}
+
+export interface GameTimeline {
+  frames: TimelineFrame[]
+}
+
+export interface GoldCurvePoint {
+  minute: number
+  blue: number
+  red: number
+  /** 蓝色方 - 红色方 */
+  diff: number
+}
+
+export type MetricKey = 'gold' | 'cs' | 'xp' | 'damageDealt' | 'damageTaken'
+
+export interface MetricPoint {
+  minute: number
+  blue: number
+  red: number
+  diff: number
+}
+
+export type MetricCurves = Record<MetricKey, MetricPoint[]>
+
+export interface LaneSide {
+  participantId: number
+  name: string
+  championIcon: string
+  initial: string
+}
+
+export interface LaneRow {
+  position: string
+  mine: LaneSide | null
+  enemy: LaneSide | null
+  /** 15 分钟口径的经济差（我方 - 对方）；拿不到时间线是 null */
+  goldDiff: number | null
+  csDiff: number | null
+  goldText: string
+  csText: string
+  /** 这一行是不是我 */
+  isMe: boolean
+}
+
+export interface EventRow {
+  time: string
+  text: string
+  /** 蓝 = 100 / 红 = 200 / 0 = 判不出来 */
+  teamId: number
+  tone: 'win' | 'loss' | 'muted'
+  /** 概览卡只列「一血 + 中立资源 + 推塔」这类目标事件 */
+  objective: boolean
+  /**
+   * 事件标签（设计稿 `z56QY8` 每行右侧的 Tags）：
+   * 一血 / 双杀 / 三杀 / 四杀 / 五杀 / 团灭 —— 全部从时间线事件流推算
+   */
+  tags?: string[]
+}
