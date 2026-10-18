@@ -7,6 +7,8 @@
  * 不要照抄成巨型联合类型（维护不起）。
  */
 
+import type { SgpGameDetailsLol } from '../../../shared/sgp/types/match-history'
+
 /** 时间轴里的一个事件（17 种，见文档第 5 节） */
 export interface SgpEvent {
   type: string
@@ -34,16 +36,14 @@ export interface SgpFrame {
   participantFrames?: Record<string, Record<string, unknown>>
 }
 
-/** `GET /match-history-query/v1/products/lol/{subId}_{gameId}/DETAILS` */
-export interface SgpGameDetails {
-  json: {
-    gameId: number
-    endOfGameResult?: string
-    frameInterval: number
-    frames: SgpFrame[]
-    participants: { participantId: number; puuid: string }[]
-  }
-}
+/**
+ * `GET /match-history-query/v1/products/lol/{subId}_{gameId}/DETAILS`
+ *
+ * 现在**直接复用移植过来的 `SgpGameDetailsLol`**（Akari 那份 880 行类型），
+ * 需要更细的字段时不必再手写。
+ */
+export type SgpGameDetails = SgpGameDetailsLol
+
 
 /** SUMMARY 里我们真正会用的部分（列表/对局摘要） */
 export interface SgpGameSummary {
