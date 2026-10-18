@@ -7,12 +7,13 @@ import ProfileCard from '@renderer/business/record/ProfileCard.vue'
 import RecordRail from '@renderer/business/record/RecordRail.vue'
 import CollectBanner from '@renderer/business/record/CollectBanner.vue'
 import MatchList from '@renderer/business/record/MatchList.vue'
+import MatchToolbar from '@renderer/business/record/MatchToolbar.vue'
+import type { MatchToolbarVm } from '@renderer/business/record/MatchToolbar.vue'
 import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
 import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
 import type { ProfileVm as ProfileCardVm } from '@renderer/business/record/ProfileCard.vue'
 import type { RailVm } from '@renderer/business/record/RecordRail.vue'
 import { buildMatchTags } from '@renderer/components/ui/matchTags'
-import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
 
@@ -1340,6 +1341,28 @@ const profileVm = computed<ProfileCardVm>(() => ({
   disconnected: disconnected.value
 }))
 
+const toolbarVm = computed<MatchToolbarVm>(() => ({
+  collecting: collecting.value,
+  collectedGames: Boolean(collectedGames.value),
+  queueOpen: queueOpen.value,
+  sizeOpen: sizeOpen.value,
+  filterOpen: filterOpen.value,
+  queueLabel: queueLabel.value,
+  activeFilterCount: activeFilterCount.value,
+  resultFilter: resultFilter.value,
+  championFilter: championFilter.value,
+  championOptions: championOptions.value,
+  pageSize: pageSize.value,
+  page: currentPage.value,
+  pageCount: totalPages.value,
+  totalGames: totalGames.value,
+  totalGamesText: groupNumber(totalGames.value),
+  filter: filter.value,
+  loadedCount: matchRows.value.length,
+  filters: FILTERS,
+  pageSizeOptions: PAGE_SIZE_OPTIONS
+}))
+
 const collectVm = computed<CollectBannerVm>(() => ({
   collecting: collecting.value,
   pages: collectPages.value,
@@ -1397,146 +1420,19 @@ const railVm = computed<RailVm>(() => ({
       <!-- MatchSection -->
       <section class="matches">
         <span ref="listSentinel" class="matches__sentinel" aria-hidden="true" />
-        <SectionHeader
-          title="对局记录"
-          :sub="`已加载 ${matchRows.length} 条 · 共 ${groupNumber(totalGames)} 场`">
-          <!-- 采集模式里筛选是禁用的（设计稿 zRdg0 的 DisabledToolbar） -->
-          <!-- 队列筛选（设计稿 MatchHeader 的 QueueSel：下拉） -->
-          <div v-if="!collecting" class="hd-select">
-            <button class="hd-btn" type="button" @click="queueOpen = !queueOpen">
-              <AppIcon name="chevron-down" :size="11" class="hd-btn__lead" />
-              <span class="hd-btn__label">{{ queueLabel }}</span>
-              <AppIcon name="chevron-down" :size="11" />
-            </button>
-            <div v-if="queueOpen" class="hd-backdrop" @click="queueOpen = false" />
-            <div v-if="queueOpen" class="hd-menu">
-              <button
-                v-for="option in FILTERS"
-                :key="String(option.value)"
-                class="hd-menu__item"
-                :class="{ 'hd-menu__item--active': option.value === filter }"
-                type="button"
-                @click="pickQueue(option.value)">
-                {{ option.value === 'all' ? '全部队列' : option.label }}
-              </button>
-            </div>
-          </div>
-          <span v-else class="collect__locked">
-            <AppIcon name="lock" :size="11" />
-            <span>采集中，筛选已禁用</span>
-          </span>
-          <button
-            v-if="!collectedGames"
-            class="collect__start"
-            type="button"
-            title="用 SGP 批量扫描历史对局（一次 100 场，最多 12 页 = 1200 场）"
-            :disabled="collecting"
-            @click="startCollect">
-            <AppIcon name="download" :size="12" />
-            <span>采集</span>
-          </button>
-
-          <!-- 筛选（设计稿 MatchHeader 的 FilterBtn）：结果 + 英雄，和队列筛选叠加 -->
-          <div v-if="!collecting" class="filter-box">
-            <button
-              class="filter-btn"
-              :class="{ 'filter-btn--on': activeFilterCount > 0 }"
-              type="button"
-              @click="filterOpen = !filterOpen">
-              <AppIcon name="filter" :size="12" />
-              <span>筛选</span>
-              <span v-if="activeFilterCount" class="filter-btn__count">
-                {{ activeFilterCount }}
-              </span>
-            </button>
-            <div v-if="filterOpen" class="filter-backdrop" @click="filterOpen = false" />
-            <div v-if="filterOpen" class="filter-panel">
-              <span class="filter-panel__label">结果</span>
-              <div class="filter-panel__row">
-                <button
-                  v-for="item in [
-                    { value: 'all', label: '全部' },
-                    { value: 'win', label: '胜' },
-                    { value: 'lose', label: '负' }
-                  ]"
-                  :key="item.value"
-                  class="filter-panel__chip"
-                  :class="{ 'filter-panel__chip--on': resultFilter === item.value }"
-                  type="button"
-                  @click="resultFilter = item.value as 'all' | 'win' | 'lose'">
-                  {{ item.label }}
-                </button>
-              </div>
-              <span class="filter-panel__label">英雄</span>
-              <div class="filter-panel__row filter-panel__row--wrap">
-                <button
-                  class="filter-panel__chip"
-                  :class="{ 'filter-panel__chip--on': championFilter === 0 }"
-                  type="button"
-                  @click="championFilter = 0">
-                  全部
-                </button>
-                <button
-                  v-for="option in championOptions"
-                  :key="option.id"
-                  class="filter-panel__chip"
-                  :class="{ 'filter-panel__chip--on': championFilter === option.id }"
-                  type="button"
-                  @click="championFilter = option.id">
-                  {{ option.name }}
-                </button>
-              </div>
-              <button class="filter-panel__clear" type="button" @click="clearFilters">
-                清除筛选
-              </button>
-            </div>
-          </div>
-
-          <!-- 每页条数与翻页（设计稿 MatchHeader 的 PageSize / Pager）；采集模式用客户端分页，这里不出现 -->
-          <template v-if="!collectedGames">
-            <div class="hd-select">
-              <button class="hd-btn" type="button" @click="sizeOpen = !sizeOpen">
-                <span class="hd-btn__label">{{ pageSize }} / 页</span>
-                <AppIcon name="chevron-down" :size="11" />
-              </button>
-              <div v-if="sizeOpen" class="hd-backdrop" @click="sizeOpen = false" />
-              <div v-if="sizeOpen" class="hd-menu hd-menu--right">
-                <button
-                  v-for="option in PAGE_SIZE_OPTIONS"
-                  :key="String(option.value)"
-                  class="hd-menu__item"
-                  :class="{ 'hd-menu__item--active': option.value === pageSize }"
-                  type="button"
-                  @click="pickPageSize(option.value)">
-                  {{ option.label }} / 页
-                </button>
-              </div>
-            </div>
-            <div class="pager">
-              <button
-                class="pager__btn"
-                type="button"
-                :title="`上一页（LCU 只保留最近约 ${totalGames} 局；要看更多历史请用「采集」）`"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)">
-                <AppIcon name="chevron-left" :size="12" />
-              </button>
-              <span
-                class="pager__text tnum"
-                :title="`LCU 的近期对局只到 ${totalGames} 局；更多历史用「采集」`">
-                {{ currentPage }} / {{ totalPages }}
-              </span>
-              <button
-                class="pager__btn"
-                type="button"
-                title="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)">
-                <AppIcon name="chevron-right" :size="12" />
-              </button>
-            </div>
-          </template>
-        </SectionHeader>
+        <!-- 表头工具栏（队列下拉 / 采集 / 筛选面板 / 每页 / 翻页） -->
+        <MatchToolbar
+          :vm="toolbarVm"
+          @toggle-queue="queueOpen = !queueOpen"
+          @toggle-size="sizeOpen = !sizeOpen"
+          @toggle-filter="filterOpen = !filterOpen"
+          @pick-queue="pickQueue"
+          @pick-page-size="pickPageSize"
+          @clear-filters="clearFilters"
+          @start-collect="startCollect"
+          @go-page="goPage"
+          @set-result="resultFilter = $event"
+          @set-champion="championFilter = $event" />
 
         <!-- 采集模式横幅（设计稿 zRdg0 的 CollectBanner） -->
         <CollectBanner
@@ -1628,226 +1524,17 @@ const railVm = computed<RailVm>(() => ({
 }
 
 /* Header 下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
-.hd-select {
-  position: relative;
-}
-.hd-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.hd-btn:hover {
-  border-color: var(--blade);
-  color: var(--text-primary);
-}
-.hd-btn__lead {
-  color: var(--text-muted);
-}
-.hd-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-}
-.hd-menu {
-  position: absolute;
-  left: 0;
-  top: 30px;
-  z-index: 41;
-  min-width: 110px;
-  padding: 4px;
-  border-radius: var(--r-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 10px 30px #00000073;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.hd-menu--right {
-  left: auto;
-  right: 0;
-}
-.hd-menu__item {
-  padding: 5px 8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  text-align: left;
-  cursor: pointer;
-}
-.hd-menu__item:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-.hd-menu__item--active {
-  background: var(--blade-soft);
-  color: var(--blade-strong);
-  font-weight: 600;
-}
 
 /* DEV 预览按钮（KATA_DEV_PREVIEW=1 才出现） */
 /* 只在 hover 时出现，避免压住右侧的 10 人名单（DEV 专用） */
 
 /* 筛选（设计稿 MatchHeader 的 FilterBtn） */
-.filter-box {
-  position: relative;
-  margin-left: 8px;
-}
-.filter-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.filter-btn--on {
-  border-color: var(--blade);
-  color: var(--blade-strong);
-}
-.filter-btn__count {
-  min-width: 14px;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--blade);
-  color: #fff;
-  font-size: var(--fs-xs);
-  line-height: 14px;
-  text-align: center;
-}
-.filter-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-}
-.filter-panel {
-  position: absolute;
-  right: 0;
-  top: 32px;
-  z-index: 41;
-  width: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: var(--r-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 10px 30px #00000073;
-}
-.filter-panel__label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.filter-panel__row {
-  display: flex;
-  gap: 6px;
-}
-.filter-panel__row--wrap {
-  flex-wrap: wrap;
-  max-height: 120px;
-  overflow-y: auto;
-}
-.filter-panel__chip {
-  padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.filter-panel__chip--on {
-  border-color: var(--blade);
-  background: var(--blade-soft);
-  color: var(--blade-strong);
-  font-weight: 600;
-}
-.filter-panel__clear {
-  margin-top: 4px;
-  align-self: flex-end;
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.filter-panel__clear:hover {
-  color: var(--text-primary);
-}
 
 /* 分页（设计稿 MatchHeader 的 PageSize / Pager） */
 /* 顶部工具条控件多，这里统一收紧，避免挤成两行把标题压扁 */
-.pager__size {
-  margin-left: 6px;
-}
-.pager__size :deep(.segmented__item) {
-  padding: 4px 7px;
-  font-size: var(--fs-xs);
-}
-.pager__unit {
-  margin-left: 4px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
 .matches :deep(.segmented__item) {
   padding: 4px 8px;
   font-size: var(--fs-xs);
-}
-.pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-}
-.pager__btn {
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.pager__btn:hover:not(:disabled) {
-  border-color: var(--blade);
-  color: var(--text-primary);
-}
-.pager__btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.pager__text {
-  min-width: 44px;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
 }
 
 .matches__sentinel {
@@ -1893,42 +1580,4 @@ const railVm = computed<RailVm>(() => ({
   }
 }
 /* 表头的「采集 / 采集中，筛选已禁用」（横幅的 collect 样式在 CollectBanner 里） */
-.collect__start {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  margin-left: 8px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-
-.collect__start:hover:not(:disabled) {
-  border-color: var(--blade);
-  color: var(--text-primary);
-}
-
-.collect__start:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.collect__locked {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px dashed var(--border);
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
 </style>
