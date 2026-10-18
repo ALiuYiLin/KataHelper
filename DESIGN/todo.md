@@ -20,6 +20,7 @@
 | 28 | 概览页每位玩家的 `Identity` 行加「分路」标识：名字右侧 16×16 分路图标（`assets/lanes/` top / jungle / mid / bot / support），10 行同列对齐，不动 Name / Rank 列宽 | `i7WJ81` 各 `PlayerRow` 内 `Identity` |
 | 29 | `Config` 改为竖向双列：**左列召唤师技能（两个竖排）、右列符文（基石 + 系别竖排）**，列间距 `$space-1`、列内 0 | `L08CcY` 的 `R66Wd`（42 个对局行实例）+ `i7WJ81` 各 `PlayerRow` 内 `Config` |
 | 30 | 对局行的 `Position` 文本改为 14.7×14.7 分路图标（`assets/lanes/`），42 个实例按英雄映射：劫 / 亚索 / 阿狸 → mid、金克丝 / 卢锡安 → bot、李青 → jungle；`NameRow` 高 25→26 修掉 1px 裁切 | `L08CcY` 的 `Position`（旧 `G9XT6j` → `V7ULw`） |
+| 31 | 对局行的 `Position` **改回文字**（图标在行内不好看）：劫 / 亚索 / 阿狸 → 中路、金克丝 / 卢锡安 → 下路、李青 → 打野，`$text-muted` + `$fs-sm`，42 个实例同步 | `L08CcY` 的 `Position`（新 `K3LtJ7`） |
 
 ## 交互与产品约定
 
