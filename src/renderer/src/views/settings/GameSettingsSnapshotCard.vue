@@ -12,6 +12,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { IMPORTANT_ORDER, gameSettingLabel, keybindLabel, sectionLabel } from './gameSettingsLabels'
 
 interface SnapshotMeta {
   id: string
@@ -337,49 +338,6 @@ const GROUP_OF_SECTION: Record<string, string> = {
   Replay: '其他'
 }
 
-/** 常见键的中文名（其余退回 `分区.键`） */
-const KEY_LABELS: Record<string, string> = {
-  'General.Width': '分辨率宽',
-  'General.Height': '分辨率高',
-  'General.CursorScale': '鼠标缩放',
-  'General.ThemeMusic': '主题音乐',
-  'Performance.ShadowQuality': '画质',
-  'Performance.FPS': '帧率上限',
-  'HUD.GlobalScale': '界面缩放',
-  'HUD.MinimapScale': '小地图缩放',
-  'HUD.FlipMiniMap': '小地图在左',
-  'HUD.ShowTimestamps': '显示时间戳',
-  'HUD.ShowSummonerNames': '显示召唤师名',
-  'HUD.ShowAllChannelChat': '全频道聊天',
-  'Volume.MasterVolume': '主音量',
-  'Volume.MusicVolume': '音乐音量',
-  'Volume.AnnouncerVolume': '解说音量',
-  'Chat.EnableChatFilter': '屏蔽表情',
-  'FloatingText.Damage_Enabled': '伤害飘字',
-  'FloatingText.Experience_Enabled': '经验飘字',
-  'GameEvents.evtSmartCastSpell1': '快捷施法 Q',
-  'GameEvents.evtSmartCastSpell2': '快捷施法 W',
-  'GameEvents.evtSmartCastSpell3': '快捷施法 E',
-  'GameEvents.evtSmartCastSpell4': '快捷施法 R',
-  'GameEvents.evtPlayerPing': '快速信号',
-  'GameEvents.evtPushToTalk': '按键说话',
-  'GameEvents.evtPushToTalkTeam': '队伍按键说话',
-  'GameEvents.evtEmote': '表情',
-  'GameEvents.evtShowOff': '秀成就',
-  'GameEvents.evtOpenShop': '打开商店',
-  'GameEvents.evtReciprocate': '回应队友',
-  'GameEvents.evtChatHistory': '聊天历史',
-  'HUDEvents.evtToggleMinimap': '小地图开关',
-  'Quickbinds.evtSmartCastSpell1': '快捷施法 Q'
-}
-
-/** 键位事件的兜底文案：`evtPushToTalkTeam` → `键位 · Push To Talk Team` */
-function keybindLabel(name: string): string {
-  const stripped = name.replace(/^evt/, '')
-  const spaced = stripped.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-  return `键位 · ${spaced}`
-}
-
 /** 单行元信息（避免模板换行产生多余空格） */
 const detailMetaText = computed(() => {
   const meta = detailMeta.value
@@ -392,15 +350,6 @@ const detailMetaText = computed(() => {
   return parts.join(' · ')
 })
 
-/** 画质档位（`Performance.ShadowQuality` 的值是 1–5） */
-const QUALITY_LABELS: Record<string, string> = {
-  '1': '很低',
-  '2': '低',
-  '3': '中',
-  '4': '高',
-  '5': '极高'
-}
-
 interface DetailRow {
   key: string
   label: string
@@ -410,6 +359,20 @@ interface DetailRow {
 
 function sampleOf(samples: DiffSample[], section: string, key: string): DiffSample | undefined {
   return samples.find((each) => each.section === section && each.key === key)
+}
+
+/**
+ * 没有专门翻译时的值归一化：
+ * - `true` / `false` → `1` / `0`（LCU 回读布尔是 true，文件里是 1）
+ * - float32 噪声 `0.7200000286102295` → `0.72`
+ */
+function normalizeGeneric(raw: string): string {
+  const text = raw.trim()
+  if (text === 'true') return '1'
+  if (text === 'false') return '0'
+  const value = Number(text)
+  if (Number.isFinite(value) && text !== '') return String(Math.round(value * 1000) / 1000)
+  return text
 }
 
 /**
@@ -448,22 +411,28 @@ const groupedDiff = computed(() => {
       continue
     }
     const group = GROUP_OF_SECTION[sample.section] ?? '其他'
+    // 中文名：设置表优先 → 热键规则 → 兜底「分区 · 键名」
+    const meta = gameSettingLabel(sample.section, sample.key)
     const label =
-      KEY_LABELS[`${sample.section}.${sample.key}`] ??
+      meta?.label ??
       (sample.section === 'GameEvents'
         ? keybindLabel(sample.key)
-        : `${sample.section}.${sample.key}`)
-    const isQuality = sample.section === 'Performance' && sample.key === 'ShadowQuality'
+        : `${sectionLabel(sample.section)} · ${sample.key}`)
+    const translate = meta?.value
+    const fromText =
+      sample.from === null
+        ? '（无）'
+        : translate
+          ? translate(sample.from)
+          : normalizeGeneric(sample.from)
+    const toText = translate ? translate(sample.to) : normalizeGeneric(sample.to)
+    // 原始值可能不同但语义相同（`true` vs `1`、`0.72` vs `0.7200`）—— 翻译后一样就不算差异
+    if (fromText === toText) continue
     push(group, {
       key: `${sample.section}.${sample.key}`,
       label,
-      from:
-        sample.from === null
-          ? '（无）'
-          : isQuality
-            ? (QUALITY_LABELS[sample.from] ?? sample.from)
-            : sample.from,
-      to: isQuality ? (QUALITY_LABELS[sample.to] ?? sample.to) : sample.to
+      from: fromText,
+      to: toText
     })
   }
 
@@ -472,6 +441,31 @@ const groupedDiff = computed(() => {
     .filter((name) => groups.has(name))
     .map((name) => ({ name, rows: groups.get(name) ?? [] }))
 })
+
+/** 重要项（按设计稿的阅读顺序），其余差异收进「其他 N 项」 */
+const importantRows = computed(() => {
+  const all = groupedDiff.value.flatMap((group) => group.rows)
+  const byKey = new Map(all.map((row) => [row.key, row]))
+  const picked: DetailRow[] = []
+  for (const key of IMPORTANT_ORDER) {
+    const row = byKey.get(key)
+    if (row) {
+      picked.push(row)
+      byKey.delete(key)
+    }
+  }
+  return picked
+})
+
+const otherRows = computed(() => {
+  const important = new Set(importantRows.value.map((row) => row.key))
+  const rest = groupedDiff.value.flatMap((group) =>
+    group.rows.filter((row) => !important.has(row.key))
+  )
+  return rest
+})
+
+const showOthers = ref(false)
 
 function formatTime(createdAt: number): string {
   const date = new Date(createdAt)
@@ -893,19 +887,42 @@ onMounted(() => {
               当前设置与该快照一致，没有需要高亮的差异。
             </p>
             <template v-else>
-              <template v-for="group in groupedDiff" :key="group.name">
-                <div class="snap-dialog__group">
-                  <span class="snap-dialog__group-name">{{ group.name }}</span>
-                  <span class="snap-dialog__group-line" />
-                </div>
-                <div v-for="row in group.rows" :key="row.key" class="snap-dialog__row">
-                  <span class="snap-dialog__k">
-                    <span class="snap-dialog__dot" />
-                    <span class="snap-dialog__label">{{ row.label }}</span>
-                  </span>
-                  <span class="snap-dialog__cur">{{ row.from }}</span>
-                  <span class="snap-dialog__snap">{{ row.to }}</span>
-                </div>
+              <!-- 重要项：分辨率 / 画质 / 帧率 / 键位 / 界面缩放 / 飘字 / 音量 / 聊天 -->
+              <div v-for="row in importantRows" :key="row.key" class="snap-dialog__row">
+                <span class="snap-dialog__k">
+                  <span class="snap-dialog__dot" />
+                  <span class="snap-dialog__label">{{ row.label }}</span>
+                </span>
+                <span class="snap-dialog__cur">{{ row.from }}</span>
+                <span class="snap-dialog__snap">{{ row.to }}</span>
+              </div>
+
+              <!-- 其他差异：折叠，按分组 -->
+              <template v-if="otherRows.length">
+                <button class="snap-dialog__more" type="button" @click="showOthers = !showOthers">
+                  {{ showOthers ? '收起其他差异' : `其他 ${otherRows.length} 项差异` }}
+                </button>
+                <template v-if="showOthers">
+                  <template v-for="group in groupedDiff" :key="`o-${group.name}`">
+                    <template v-if="group.rows.some((row) => otherRows.includes(row))">
+                      <div class="snap-dialog__group">
+                        <span class="snap-dialog__group-name">{{ group.name }}</span>
+                        <span class="snap-dialog__group-line" />
+                      </div>
+                      <div
+                        v-for="row in group.rows.filter((each) => otherRows.includes(each))"
+                        :key="`oo-${row.key}`"
+                        class="snap-dialog__row">
+                        <span class="snap-dialog__k">
+                          <span class="snap-dialog__dot snap-dialog__dot--dim" />
+                          <span class="snap-dialog__label">{{ row.label }}</span>
+                        </span>
+                        <span class="snap-dialog__cur">{{ row.from }}</span>
+                        <span class="snap-dialog__snap">{{ row.to }}</span>
+                      </div>
+                    </template>
+                  </template>
+                </template>
               </template>
             </template>
           </div>
@@ -1309,6 +1326,26 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 「其他 N 项差异」折叠按钮 */
+.snap-dialog__more {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.snap-dialog__more:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.snap-dialog__dot--dim {
+  background: var(--text-muted);
 }
 .snap-dialog__empty {
   margin: 12px 0 0;
