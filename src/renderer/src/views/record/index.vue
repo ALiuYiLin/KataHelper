@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
-import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
+import type { MatchRowData, SegmentOption } from '@renderer/components/ui/types'
 import ProfileCard from '@renderer/business/record/ProfileCard.vue'
 import RecordRail from '@renderer/business/record/RecordRail.vue'
 import CollectBanner from '@renderer/business/record/CollectBanner.vue'
@@ -13,17 +13,18 @@ import { useMatchRows } from '@renderer/business/record/useMatchRows'
 import { useMatchList } from '@renderer/business/record/useMatchList'
 import { useCollect } from '@renderer/business/record/useCollect'
 import { useRecordData } from '@renderer/business/record/useRecordData'
+import { useRecordRail } from '@renderer/business/record/useRecordRail'
+import { usePaging } from '@renderer/business/record/usePaging'
 import type { MatchToolbarVm } from '@renderer/business/record/MatchToolbar.vue'
 import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
 import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
 import type { ProfileVm as ProfileCardVm } from '@renderer/business/record/ProfileCard.vue'
 import type { RailVm } from '@renderer/business/record/RecordRail.vue'
-import { countOnlineFriends } from '@renderer/api'
 import { getProfileIconUrl } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
-import { groupNumber, timeAgo } from '@renderer/utils/format'
+import { groupNumber } from '@renderer/utils/format'
 import type { Game } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { rankEmblem, rankLabel } from '@renderer/utils/rank'
@@ -127,22 +128,7 @@ const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }
 /** 好友列表接口失败 / 未连接时的兜底文案（照抄设计稿） */
 const FRIENDS_ONLINE_MOCK = 12
 
-/**
- * 设计稿里「近 7 日 LP 变化」的**曲线**部分。
- * LCU 只提供 `current-lp-change-notification`（**只有当前这一次变化，没有历史**），
- * 近 7 日的历史曲线只能从接入那天开始本地累计（见 docs/lcu-api-opportunities.md §2.1）。
- */
-// TODO(数据源): 历史 LP 曲线需要本地持久化（从接入起轮询 getLpChangeNotification 攒）或第三方战绩源
-const LP_TREND_MOCK = {
-  delta: '+124',
-  unit: 'LP 净增长',
-  bars: [34, 48, 26, 58, 40, 66, 78],
-  /** 显式标注成 MiniBar['tone']，下面按索引取值才不会退化成 string */
-  tones: ['win', 'win', 'loss', 'win', 'loss', 'win', 'accent'] as MiniBar['tone'][],
-  labels: ['一', '二', '三', '四', '五', '六', '日']
-}
-
-/** 好友列表（GET /lol-chat/v1/friends，实测 44 位；空数组 = 还没拿到 → 回退设计稿文案） */
+/** 采集结果（页面持有：`games` computed 依赖它；采集状态机在 useCollect 里） */
 const collectedGames = ref<Game[] | null>(null)
 
 /** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore；采集模式下 = SGP 扫回来的那批 */
@@ -229,89 +215,6 @@ function openGamePreview(gameId?: number): void {
   void router.push({ path: '/game', query: { preview: String(gameId) } })
 }
 
-/* -------------------------------------------------- 分页（设计稿 MatchHeader 的 PageSize / Pager） */
-/*
- * 我自己的对局走 recordStore 的 page / pageRange（`updateRecentMatches()` 用它们算 begIndex/endIndex），
- * 他人模式走页面自己的 otherPage / otherPageRange。这里只做 UI 与两边分发。
- */
-/* Header 的两个下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
-const queueOpen = ref(false)
-const sizeOpen = ref(false)
-const queueLabel = computed(() => {
-  const hit = FILTERS.find((option) => option.value === filter.value)
-  return hit && hit.value === 'all' ? '全部队列' : (hit?.label ?? '全部队列')
-})
-function pickQueue(value: string | number): void {
-  filter.value = value
-  queueOpen.value = false
-}
-function pickPageSize(value: string | number): void {
-  sizeOpen.value = false
-  void changePageSize(value)
-}
-
-const PAGE_SIZE_OPTIONS: SegmentOption[] = [
-  { label: '20', value: 20 },
-  { label: '50', value: 50 },
-  { label: '100', value: 100 }
-]
-
-/** 当前页码（两种模式各自一份） */
-const currentPage = computed(() => (viewingOther.value ? otherPage.value : recordStore.page))
-/** 每页条数 */
-const pageSize = computed(() =>
-  viewingOther.value ? otherPageRange.value : recordStore.pageRange || 20
-)
-/** 总页数：LCU 的 product 里带 gameCount（该账号近期的总场次） */
-const totalGames = computed(() => {
-  const games = viewingOther.value
-    ? otherMatches.value.length
-    : (recordStore.recentMatches?.games?.gameCount ?? 0)
-  return Math.max(games, matchRows.value.length)
-})
-const totalPages = computed(() => Math.max(1, Math.ceil(totalGames.value / pageSize.value)))
-
-async function goPage(next: number): Promise<void> {
-  const target = Math.min(Math.max(1, next), totalPages.value)
-  if (target === currentPage.value) return
-  expandedGameId.value = null
-  if (viewingOther.value) {
-    otherPage.value = target
-    await loadOtherMatches()
-  } else {
-    recordStore.page = target
-    await recordStore.updateRecentMatches()
-  }
-}
-
-async function changePageSize(value: string | number): Promise<void> {
-  const size = Number(value) || 20
-  expandedGameId.value = null
-  if (viewingOther.value) {
-    otherPageRange.value = size
-    otherPage.value = 1
-    await loadOtherMatches()
-  } else {
-    recordStore.pageRange = size
-    recordStore.page = 1
-    await recordStore.updateRecentMatches()
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * 战绩标签（设计稿 todo.md §4）
- *
- * - **只用自己 stats 就能算**：多杀（双/三/四/五杀，N 为 0 不加）、完美KDA（0 死亡）。
- *   直接读对局列表里自己那一份，不用额外请求。
- * - **必须全场 10 人**：最高伤害 / 最高承伤 / 最高治疗 / 最高补刀 / 最高参团 / MVP。
- *   对局列表只返回自己那一份，所以按 `gameId` 拉 `getGameDetails()`（实测返回全部 10 人），
- *   只对**当前筛选出的行**并发拉取，带 `Map<gameId, Game>` 缓存，失败的局就只显示自身标签。
- * - **不做**：`单杀xN`（LCU 对局数据里没有单杀字段，不造假）、
- *   `最高护盾`（`Stat` 里没有护盾类字段，不硬凑）、
- *   `最高参团`（`Stat` 里没有团队控制/参团字段，只能用「击杀参与率」近似，
- *   而那个口径已经用在 MVP 上了，不重复出标签）。
- * ------------------------------------------------------------------ */
-
 /* 行映射（双招/符文/伤害占比/参团/标签/roster）已抽到 business/record/useMatchRows */
 /* 筛选 / 详情缓存 / 展开态已抽到 business/record/useMatchList */
 const {
@@ -362,14 +265,6 @@ function participantOf(game: Game, puuid?: string): Game['participants'][number]
  * - 我自己那份保持原来的行为（认不出就用第一条身份对应的 participant）。
  */
 /** gameId → 被查看的人这局的胜负；「最近队友」用它给队友算胜场 */
-const winByGameId = computed<Map<number, boolean>>(() => {
-  const map = new Map<number, boolean>()
-  for (const game of games.value) {
-    const stats = viewerParticipant(game)?.stats
-    if (game.gameId && stats) map.set(game.gameId, Boolean(stats.win))
-  }
-  return map
-})
 
 /** DDragon 里查英雄名；查不到返回空串（避免拼出 undefined.png） */
 /** 地图英文名 → 设计稿里的中文名（L3 那一行） */
@@ -417,161 +312,6 @@ const summary = computed(() => {
  * 常用英雄：按**已经拉到的这些对局**现算（他人模式就是用 TA 的对局聚合，不需要额外请求）。
  * 场次 / 胜率都来自 `games` 里被查看的人那一份 `stats`，不是编的。
  */
-const topChampions = computed(() => {
-  const bucket = new Map<number, { name: string; icon?: string; games: number; wins: number }>()
-  for (const game of games.value) {
-    const participant = viewerParticipant(game)
-    const id = participant?.championId
-    if (!id) continue
-    const champion = championEntry(id)
-    if (!champion) continue
-    const entry = bucket.get(id) ?? { name: champion.name, icon: champion.icon, games: 0, wins: 0 }
-    entry.games += 1
-    if (participant?.stats?.win) entry.wins += 1
-    bucket.set(id, entry)
-  }
-  return [...bucket.values()]
-    .sort((a, b) => b.games - a.games)
-    .slice(0, 4)
-    .map((entry) => ({ ...entry, percent: Math.round((entry.wins / entry.games) * 100) }))
-})
-
-/**
- * **我自己**的最近队友：`GET /lol-match-history/v1/recently-played-summoners`
- * （实测 174 条 / 19 局，1 次请求；这个接口只返回**我自己**的最近对局，
- * 所以他人模式不能用它，见下面的 `otherRecentMates`）。
- *
- * 实测两个关键点：
- * 1. 返回里**不含自己**（self entry found in games: 0），所以「我在这局的 teamId」要先用
- *    puuid（若接口给了自己那条）判，判不出来再回退到对局列表 `products/matches` 里我这局的 teamId；
- *    两个都拿不到（例如这一局不在当前分页里）就跳过该局，不猜阵营。
- * 2. 每条记录带 `teamId`，队友 = 同 gameId + 同 teamId + 不是自己。
- */
-
-/** 我自己那份「最近队友」：按一起玩过的场次排序，取前 4（设计稿） */
-const myRecentMates = computed(() => {
-  const myPuuid = summoner.profile?.puuid
-  const myTeamByGameId = new Map<number, number>()
-  for (const game of games.value) {
-    const teamId = participantOf(game, myPuuid)?.teamId
-    if (game.gameId && teamId !== undefined) myTeamByGameId.set(game.gameId, teamId)
-  }
-
-  const entriesByGameId = new Map<number, (typeof recentSummoners.value)[number][]>()
-  for (const entry of recentSummoners.value) {
-    const list = entriesByGameId.get(entry.gameId) ?? []
-    list.push(entry)
-    entriesByGameId.set(entry.gameId, list)
-  }
-
-  const bucket = new Map<string, { name: string; games: number; wins: number }>()
-  for (const [gameId, entries] of entriesByGameId) {
-    const detail = entries.find((entry) => entry.puuid === myPuuid)
-    const teamId = detail?.teamId ?? myTeamByGameId.get(gameId)
-    if (teamId === undefined) continue // 判不出阵营，跳过这局，不猜
-    const win = winByGameId.value.get(gameId)
-    for (const entry of entries) {
-      if (!entry.puuid || entry.puuid === myPuuid) continue
-      if (entry.teamId !== teamId) continue
-      const mate = bucket.get(entry.puuid) ?? { name: entry.gameName ?? '', games: 0, wins: 0 }
-      mate.games += 1
-      if (win) mate.wins += 1
-      bucket.set(entry.puuid, mate)
-    }
-  }
-
-  return [...bucket.entries()]
-    .map(([puuid, entry]) => ({ puuid, ...entry, losses: entry.games - entry.wins }))
-    .sort((a, b) => b.games - a.games || b.wins - a.wins)
-    .slice(0, 4)
-})
-
-/**
- * **他人**的最近队友：LCU 没有「某个人的最近队友」接口（`recently-played-summoners`
- * 只给本机这个账号），所以用页面本来就要拉的对局详情缓存 `getGameDetails`（全场 10 人，
- * 已经为战绩标签拉过）真算：同 `gameId` + 同 `teamId` + 不是 TA 本人。
- * 详情还没拉到的局直接跳过（不猜），拉到哪几局就算哪几局。
- */
-const otherRecentMates = computed(() => {
-  // 显式读版本号：详情缓存变化后这里要重算
-  void detailVersion.value
-  const bucket = new Map<string, { name: string; games: number; wins: number }>()
-  for (const game of filteredGames.value) {
-    const gameId = game.gameId
-    if (!gameId) continue
-    const detail = gameDetailCache.value.get(gameId)
-    if (!detail) continue
-    const me = viewerParticipant(detail)
-    if (!me) continue
-    const win = Boolean(me.stats?.win)
-    for (const mate of detail.participants ?? []) {
-      if (mate.teamId !== me.teamId) continue
-      if (mate.participantId === me.participantId) continue
-      const player = (detail.participantIdentities ?? []).find(
-        (item) => item.participantId === mate.participantId
-      )?.player
-      const puuid = player?.puuid
-      if (!puuid) continue
-      const entry = bucket.get(puuid) ?? {
-        name: player.gameName || player.summonerName || '未知玩家',
-        games: 0,
-        wins: 0
-      }
-      entry.games += 1
-      if (win) entry.wins += 1
-      bucket.set(puuid, entry)
-    }
-  }
-  return [...bucket.entries()]
-    .map(([puuid, entry]) => ({ puuid, ...entry, losses: entry.games - entry.wins }))
-    .sort((a, b) => b.games - a.games || b.wins - a.wins)
-    .slice(0, 4)
-})
-
-/** 右栏「最近队友」：自己用接口，他人用详情缓存算出来的那份 */
-const recentMates = computed(() =>
-  viewingOther.value ? otherRecentMates.value : myRecentMates.value
-)
-
-/**
- * LP 变化通知是 `{status, data}` 形状：204（data 为 null）表示当前没有变化。
- * 只在这里取 data，拿不到就保持 null，卡片回退设计稿文案。
- */
-/** 在线好友数；还没拿到列表时返回 null → 回退设计稿文案 */
-const friendsOnline = computed<number | null>(() =>
-  friends.value.length ? countOnlineFriends(friends.value) : null
-)
-
-const lpBars = computed<MiniBar[]>(() =>
-  LP_TREND_MOCK.bars.map((height, index) => ({
-    height,
-    tone: LP_TREND_MOCK.tones[index],
-    label: LP_TREND_MOCK.labels[index]
-  }))
-)
-
-const updatedText = computed(() => timeAgo(updatedAt.value) || '刚刚')
-
-/**
- * LP 卡上的「最近变化」：有真实通知就用真实值，没有就用设计稿文案。
- * LCU 没有 LP 历史接口，柱子（lpBars）仍然是 mock。
- */
-const lpDeltaText = computed(() => {
-  const delta = lpNotification.value?.leaguePointsDelta
-  if (delta === undefined) return LP_TREND_MOCK.delta
-  return delta > 0 ? `+${delta}` : `${delta}`
-})
-
-const lpDeltaUnit = computed(() => {
-  const notification = lpNotification.value
-  if (!notification || notification.leaguePointsDelta === undefined) return LP_TREND_MOCK.unit
-  // 有真实通知时替换成「最近变化」；段位/小段也带上，例如「最近变化 · 当前 钻石 II」
-  if (notification.tier) {
-    const rank = rankLabel(notification.tier, notification.division) || notification.tier
-    return `最近变化 · 当前 ${rank}`
-  }
-  return '最近变化'
-})
 
 /* ------------------------------------------------------------------ *
  * 他人模式的数据（全部只读 GET，其余接口/写法都复用自己那份）
@@ -670,6 +410,52 @@ const profileVm = computed<ProfileCardVm>(() => ({
   refreshing: refreshing.value,
   disconnected: disconnected.value
 }))
+
+/* 右栏数据（常用英雄 / 最近队友 / LP）已抽到 business/record/useRecordRail */
+const { topChampions, recentMates, friendsOnline, lpBars, updatedText, lpDeltaText, lpDeltaUnit } =
+  useRecordRail({
+    games,
+    filteredGames,
+    viewerPuuid,
+    myPuuid: computed(() => summoner.profile?.puuid ?? ''),
+    viewingOther,
+    recentSummoners,
+    friends,
+    lpNotification,
+    detailCache: gameDetailCache,
+    detailVersion,
+    updatedAt,
+    participantOf,
+    viewerParticipant,
+    championEntry
+  })
+
+/* 分页（UI + 两边分发）已抽到 business/record/usePaging */
+const {
+  queueOpen,
+  sizeOpen,
+  queueLabel,
+  PAGE_SIZE_OPTIONS,
+  currentPage,
+  pageSize,
+  totalGames,
+  totalPages,
+  pickQueue,
+  pickPageSize,
+  goPage
+} = usePaging({
+  viewingOther,
+  filter,
+  filters: FILTERS,
+  loadedCount: computed(() => matchRows.value.length),
+  otherMatches,
+  otherPage,
+  otherPageRange,
+  loadOtherMatches,
+  resetExpanded: () => {
+    expandedGameId.value = null
+  }
+})
 
 /* 采集状态机 + 客户端分页已抽到 business/record/useCollect */
 const {
@@ -832,109 +618,4 @@ const railVm = computed<RailVm>(() => ({
   </div>
 </template>
 
-<style scoped>
-.page {
-  flex: 1;
-  display: flex;
-  gap: 20px;
-  min-width: 0;
-}
-.page__left {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.page__rail {
-  flex: none;
-  width: 288px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* ---------- 查看他人（只有他人模式渲染） ---------- */
-.viewing__back:hover {
-  filter: brightness(1.15);
-  color: var(--blade-strong);
-}
-
-/* ---------- ProfileCard ---------- */
-/* 真实召唤师头像；圆角加在图片上（不加在容器上），这样右下角的等级角标不会被裁掉 */
-.profile__refresh:hover {
-  filter: brightness(1.08);
-}
-.profile__refresh:disabled {
-  opacity: 0.6;
-}
-
-/* ---------- MatchSection ---------- */
-.matches {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  /* 设计稿（当前版）：列表是 ListScroll 视口，所以这一块要吃满剩余高度 */
-  flex: 1;
-  min-height: 0;
-}
-
-/* Header 下拉（设计稿 MatchHeader 的 QueueSel / PageSize） */
-
-/* DEV 预览按钮（KATA_DEV_PREVIEW=1 才出现） */
-/* 只在 hover 时出现，避免压住右侧的 10 人名单（DEV 专用） */
-
-/* 筛选（设计稿 MatchHeader 的 FilterBtn） */
-
-/* 分页（设计稿 MatchHeader 的 PageSize / Pager） */
-/* 顶部工具条控件多，这里统一收紧，避免挤成两行把标题压扁 */
-.matches :deep(.segmented__item) {
-  padding: 4px 8px;
-  font-size: var(--fs-xs);
-}
-
-.matches__sentinel {
-  display: block;
-  width: 100%;
-  height: 1px;
-  margin-bottom: -1px;
-}
-.back-to-top {
-  position: fixed;
-  right: 300px;
-  bottom: 28px;
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--blade) 40%, var(--border));
-  background: var(--glass-strong, var(--bg-elevated));
-  color: var(--text-primary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 6px 20px #00000059;
-  backdrop-filter: blur(10px);
-}
-.back-to-top:hover {
-  border-color: var(--blade);
-  color: var(--blade-strong);
-}
-
-/* ---------------------------------------------------- 采集模式（zRdg0） */
-@keyframes collect-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-/* 表头的「采集 / 采集中，筛选已禁用」（横幅的 collect 样式在 CollectBanner 里） */
-</style>
+<style scoped src="./record.css"></style>
