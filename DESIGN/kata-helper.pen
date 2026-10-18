@@ -330,15 +330,15 @@
                       "type": "frame",
                       "id": "R66Wd",
                       "name": "Config",
-                      "width": 44.4,
-                      "layout": "vertical",
                       "gap": "$space-1",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
                           "id": "cRWws",
                           "name": "Spells",
-                          "gap": "$space-0-5",
+                          "layout": "vertical",
+                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
@@ -398,7 +398,7 @@
                           "type": "frame",
                           "id": "BBH2y",
                           "name": "Runes",
-                          "gap": "$space-0-5",
+                          "layout": "vertical",
                           "alignItems": "center",
                           "children": [
                             {
@@ -480,14 +480,17 @@
                               "fontWeight": "semibold"
                             },
                             {
-                              "type": "text",
-                              "id": "G9XT6j",
+                              "type": "frame",
+                              "id": "cjZdw",
                               "name": "Position",
-                              "fill": "$text-muted",
-                              "content": "中路",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "normal"
+                              "width": 14.7,
+                              "height": 14.7,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/lanes/mid.png",
+                                "mode": "contain"
+                              }
                             }
                           ]
                         }
@@ -6337,9 +6340,6 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -6643,9 +6643,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "亚索"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
@@ -6951,9 +6948,6 @@
                                 "jiBwa": {
                                   "content": "金克丝"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
                                 },
@@ -7257,9 +7251,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "李青"
-                                },
-                                "G9XT6j": {
-                                  "content": "打野"
                                 },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
@@ -7565,9 +7556,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -7871,9 +7859,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -17438,7 +17423,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -17600,7 +17585,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -17761,7 +17746,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -17923,7 +17908,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -18096,7 +18081,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -18257,7 +18242,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -18418,7 +18403,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -18579,7 +18564,7 @@
                                   "width": "fill_container",
                                   "fill": "$bg-elevated",
                                   "cornerRadius": "$radius-xl",
-                                  "gap": "$space-2",
+                                  "gap": "$space-1",
                                   "padding": [
                                     "$space-1",
                                     "$space-14"
@@ -23256,9 +23241,6 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -24297,14 +24279,16 @@
                                                   "type": "frame",
                                                   "id": "N921s",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "bg3kl",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -24358,7 +24342,7 @@
                                                       "type": "frame",
                                                       "id": "AWSym",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -24931,14 +24915,16 @@
                                                   "type": "frame",
                                                   "id": "KGYuD",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "L7iOl",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -24992,7 +24978,7 @@
                                                       "type": "frame",
                                                       "id": "qlAqu",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -25565,14 +25551,16 @@
                                                   "type": "frame",
                                                   "id": "Oogpy",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "YvH4c",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -25626,7 +25614,7 @@
                                                       "type": "frame",
                                                       "id": "GKs8X",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -26199,14 +26187,16 @@
                                                   "type": "frame",
                                                   "id": "mBZzG",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "IKjY8",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -26260,7 +26250,7 @@
                                                       "type": "frame",
                                                       "id": "P5NNNu",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -26833,14 +26823,16 @@
                                                   "type": "frame",
                                                   "id": "OQvB5",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "L0Sc1O",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -26894,7 +26886,7 @@
                                                       "type": "frame",
                                                       "id": "yHUFf",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -27922,14 +27914,16 @@
                                                   "type": "frame",
                                                   "id": "j0NbDp",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "lYwLK",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -27983,7 +27977,7 @@
                                                       "type": "frame",
                                                       "id": "dn6VX",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -28556,14 +28550,16 @@
                                                   "type": "frame",
                                                   "id": "L93SUK",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "mSFVy",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -28617,7 +28613,7 @@
                                                       "type": "frame",
                                                       "id": "rjNHR",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -29190,14 +29186,16 @@
                                                   "type": "frame",
                                                   "id": "exTEq",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "Kna7a",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -29251,7 +29249,7 @@
                                                       "type": "frame",
                                                       "id": "xvAub",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -29824,14 +29822,16 @@
                                                   "type": "frame",
                                                   "id": "ApUo9",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "Fthuw",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -29885,7 +29885,7 @@
                                                       "type": "frame",
                                                       "id": "l6uAqX",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -30458,14 +30458,16 @@
                                                   "type": "frame",
                                                   "id": "zMBLT",
                                                   "name": "Config",
-                                                  "layout": "vertical",
+                                                  "width": "fill_container",
                                                   "gap": "$space-1",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
                                                       "type": "frame",
                                                       "id": "qCy08",
                                                       "name": "Spells",
-                                                      "gap": "$space-0-5",
+                                                      "layout": "vertical",
+                                                      "alignItems": "center",
                                                       "children": [
                                                         {
                                                           "type": "frame",
@@ -30519,7 +30521,7 @@
                                                       "type": "frame",
                                                       "id": "Am7wJ",
                                                       "name": "Runes",
-                                                      "gap": "$space-1",
+                                                      "layout": "vertical",
                                                       "alignItems": "center",
                                                       "children": [
                                                         {
@@ -31094,9 +31096,6 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -31400,9 +31399,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
-                                },
-                                "G9XT6j": {
-                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -31708,9 +31704,6 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
-                                "G9XT6j": {
-                                  "content": "打野"
-                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -32015,9 +32008,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -32321,9 +32311,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -42647,9 +42634,6 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -45401,9 +45385,6 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -45707,9 +45688,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
-                                },
-                                "G9XT6j": {
-                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -46015,9 +45993,6 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
-                                "G9XT6j": {
-                                  "content": "打野"
-                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -46322,9 +46297,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -46628,9 +46600,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -49272,9 +49241,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "劫"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
@@ -54802,9 +54768,6 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -55108,9 +55071,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
-                                },
-                                "G9XT6j": {
-                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -55416,9 +55376,6 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
-                                "G9XT6j": {
-                                  "content": "打野"
-                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -55723,9 +55680,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -56029,9 +55983,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -59646,9 +59597,6 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -61187,9 +61135,6 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -61493,9 +61438,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
-                                },
-                                "G9XT6j": {
-                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -61801,9 +61743,6 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
-                                "G9XT6j": {
-                                  "content": "打野"
-                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -62108,9 +62047,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -62414,9 +62350,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -65059,8 +64992,18 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
+                                "cjZdw": {
+                                  "type": "frame",
+                                  "id": "ZTlHp",
+                                  "name": "Position",
+                                  "width": 14.7,
+                                  "height": 14.7,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/lanes/mid.png",
+                                    "mode": "contain"
+                                  }
                                 },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
@@ -68408,9 +68351,6 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
-                                "G9XT6j": {
-                                  "content": "中路"
-                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -68714,9 +68654,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
-                                },
-                                "G9XT6j": {
-                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -69022,9 +68959,6 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
-                                "G9XT6j": {
-                                  "content": "打野"
-                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -69329,9 +69263,6 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
-                                "G9XT6j": {
-                                  "content": "下路"
-                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -69635,9 +69566,6 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
-                                },
-                                "G9XT6j": {
-                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -72279,9 +72207,6 @@
                             },
                             "jiBwa": {
                               "content": "劫"
-                            },
-                            "G9XT6j": {
-                              "content": "中路"
                             },
                             "up1KY": {
                               "content": "8 / 2 / 12"
@@ -111755,9 +111680,6 @@
                             "jiBwa": {
                               "content": "亚索"
                             },
-                            "G9XT6j": {
-                              "content": "中路"
-                            },
                             "up1KY": {
                               "content": "3 / 7 / 4"
                             },
@@ -112061,9 +111983,6 @@
                             },
                             "jiBwa": {
                               "content": "金克丝"
-                            },
-                            "G9XT6j": {
-                              "content": "下路"
                             },
                             "up1KY": {
                               "content": "12 / 4 / 9"
@@ -112369,9 +112288,6 @@
                             "jiBwa": {
                               "content": "李青"
                             },
-                            "G9XT6j": {
-                              "content": "打野"
-                            },
                             "up1KY": {
                               "content": "6 / 3 / 14"
                             },
@@ -112676,9 +112592,6 @@
                             "jiBwa": {
                               "content": "卢锡安"
                             },
-                            "G9XT6j": {
-                              "content": "下路"
-                            },
                             "up1KY": {
                               "content": "5 / 6 / 3"
                             },
@@ -112982,9 +112895,6 @@
                             },
                             "jiBwa": {
                               "content": "阿狸"
-                            },
-                            "G9XT6j": {
-                              "content": "中路"
                             },
                             "up1KY": {
                               "content": "9 / 0 / 16"
