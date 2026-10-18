@@ -187,6 +187,8 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 - 撞色：多杀统一 `rose`，与「伤害」的 `red-800 / red-700` 色相过近，同屏靠 ★ 前缀与 priority 位置区分；必要时把多杀改成实心底（硬标签）。
 - 「单杀 ×N」是前端自算（`kills − 多杀`），**Akari 里不存在 soloKills**：文档与代码都需注明，避免被当成后端字段。
 - 说明板 `Header` 右侧 `Chip` 仍有 1px 类裁切标记（描边外沿），肉眼不可见。
+- **拼错的 token 会静默丢弃整条属性**：快照面板里的四个按钮用了不存在的 `$space-2-5`，结果 `padding` 整条变成 `undefined`——按钮回到「文字宽度 + 零内边距」（应用/删除 只有 27px 宽），hover 浮层的左右内边距也一起波折。已修为 `[$space-1, $space-4]` / `[$space-2, $space-3]`。
+  全属性 token 校验（`fill / stroke / gap / padding / cornerRadius / strokeWidth / width / height / fontSize / fontFamily / icon …`）：当前 **0 个悬空引用**。校验只看 `fill/stroke` 不够，`padding` / `gap` 这类数值属性同样会中招。
 - **token 债已全清**：对局表现标签 17 家族（73b38e3）+ 身份表现标签 25 家族（本次）已全部 token 化；全文档无悬空 `$` 引用，`Tag` 节点裸 hex 为 0。旧名 `tag-first*` 已改名为 `tag-dmg-first*`。
 - 卡片标签的**槽位色仍是占位**：`TagStrip` 四格固定用 `$highlight-lime` / `$tag-tagged` / `$tag-tower` / `$bg-panel`，实例只覆盖文案。真实产品应该按标签类型取色（小队 → `tag-squad-a…j`、连胜 → `tag-streak-win` …），需要逐卡给 4 个 Tag 实例加 `fill` 覆盖才能做对。
 - 旧的实例级字面量（如 `★ 最高伤害` 的 `#E05568` / `#FFFFFF`）还在，属历史遗留；不做全局替换，因为主题色板 `DidRR` 需要展示原始 hex。
@@ -216,3 +218,4 @@ Replace(teamFrameId,{type:"ref",ref:"rbtO7",width:"fill_container",descendants:d
 | — | `OdKLm` 新增第七节 hover 态：`+n` 折叠浮层（触发器/翻转/内容/阴影/箭头） |
 | — | hover 浮层简化为纯标签列表（去标题/说明/脚注）；设置页新增「游戏设置快照」卡片与左栏滚动 |
 | — | `fAd8B` 快照流程设计：保存命名 / 应用确认 / 详情差异 / 空态 四状态 + 按键映射进快照决策 |
+| — | 应用确认弹窗改「应用」并说明无需重启；修复四个按钮丢失的 `padding`（`$space-2-5` 不存在）+ hover 浮层内边距 |
