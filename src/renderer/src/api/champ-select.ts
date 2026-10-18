@@ -1,28 +1,39 @@
 import { ChampSelectSession, ChampSelectTimer, LcuChampionSummary } from '@renderer/types/lcu'
-import { LcuResponse, lcuGet, request } from '@renderer/utils'
+import { LcuResponse, request } from '@renderer/utils'
 
 /**
  * 选人会话。
  * **不在选人状态时 status = 404**（data 为 null），这不是错误，要当正常状态处理。
  */
-export const getChampSelectSession = (): Promise<LcuResponse<ChampSelectSession>> =>
-  lcuGet<ChampSelectSession>('/lol-champ-select/v1/session')
+export const getChampSelectSession = async (): Promise<LcuResponse<ChampSelectSession>> => {
+  // 走主进程的移植端点类（champ-select.getSession）；不在选人时 status = 404
+  const result = await window.api.lcuChampSelect('session')
+  return { status: result.status, data: result.data as ChampSelectSession } as LcuResponse<ChampSelectSession>
+}
 
 /** 选人计时器（剩余秒数比 session.timer 更即时） */
-export const getChampSelectTimer = (): Promise<LcuResponse<ChampSelectTimer>> =>
-  lcuGet<ChampSelectTimer>('/lol-champ-select/v1/session/timer')
+export const getChampSelectTimer = async (): Promise<LcuResponse<ChampSelectTimer>> => {
+  const result = await window.api.lcuChampSelect('timer')
+  return { status: result.status, data: result.data as ChampSelectTimer } as LcuResponse<ChampSelectTimer>
+}
 
 /** 英雄网格：自带 masteryLevel / masteryPoints / freeToPlay / disabled（实测 251 条） */
-export const getChampSelectGridChampions = (): Promise<LcuResponse<LcuChampionSummary[]>> =>
-  lcuGet<LcuChampionSummary[]>('/lol-champ-select/v1/all-grid-champions')
+export const getChampSelectGridChampions = async (): Promise<LcuResponse<LcuChampionSummary[]>> => {
+  const result = await window.api.lcuChampSelect('grid')
+  return { status: result.status, data: result.data as LcuChampionSummary[] } as LcuResponse<LcuChampionSummary[]>
+}
 
 /** 当前可选的英雄 id */
-export const getPickableChampionIds = (): Promise<LcuResponse<number[]>> =>
-  lcuGet<number[]>('/lol-champ-select/v1/pickable-champion-ids')
+export const getPickableChampionIds = async (): Promise<LcuResponse<number[]>> => {
+  const result = await window.api.lcuChampSelect('pickable')
+  return { status: result.status, data: result.data as number[] } as LcuResponse<number[]>
+}
 
 /** 当前可禁用的英雄 id */
-export const getBannableChampionIds = (): Promise<LcuResponse<number[]>> =>
-  lcuGet<number[]>('/lol-champ-select/v1/bannable-champion-ids')
+export const getBannableChampionIds = async (): Promise<LcuResponse<number[]>> => {
+  const result = await window.api.lcuChampSelect('bannable')
+  return { status: result.status, data: result.data as number[] } as LcuResponse<number[]>
+}
 
 /** 改选人动作（预选/确认）；actionId、字段都来自 session.actions */
 export const patchChampSelectAction = async (

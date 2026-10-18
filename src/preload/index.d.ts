@@ -124,6 +124,7 @@ declare global {
       sgpRequest: (options: SgpRequestOptions) => Promise<SgpResponse>
   lcuSummoner: () => Promise<{ summoner: unknown; error?: string }>
   lcuGameflow: () => Promise<{ phase: string; error?: string }>
+  lcuChampSelect: (kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer') => Promise<{ status: number; data: unknown; error?: string }>
   lcuProbe: () => Promise<unknown>
   sgpPositions: (
     gameId: number,

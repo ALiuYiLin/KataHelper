@@ -22,6 +22,7 @@ import { fetchTeamPositions } from '../utils/sgp/positions'
 import { probeLcu } from '../utils/lcu/probe'
 import { fetchCurrentSummoner } from '../utils/lcu/summoner'
 import { fetchGameflowPhase } from '../utils/lcu/gameflow'
+import { fetchChampSelect, type ChampSelectKind } from '../utils/lcu/champSelect'
 import { isElevated, relaunchAsAdmin } from '../utils/lcu'
 
 export interface SystemIpcOptions {
@@ -87,6 +88,8 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
   ipcMain.handle('lcu:summoner', () => fetchCurrentSummoner())
   // 对局阶段（走移植的 gameflow 端点类）
   ipcMain.handle('lcu:gameflow', () => fetchGameflowPhase())
+  // 选人读接口（走移植的 champ-select 端点类）
+  ipcMain.handle('lcu:champ-select', (_event, kind: ChampSelectKind) => fetchChampSelect(kind))
   // 只回「每局 10 人的分路」，用移植的端点类解析（不必把整份 SUMMARY 传回渲染层）
   ipcMain.handle(
     'sgp:positions',
