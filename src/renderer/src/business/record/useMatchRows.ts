@@ -4,7 +4,7 @@
  * 从 `views/record/index.vue` 里抽出来（原来 ~110 行嵌在页面 computed 里）。
  * 纯映射 + 只读依赖（详情缓存、符文索引），不持有状态 —— 页面传什么就映射什么。
  */
-import { computed, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { getItemIconUrl, getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { getQueue } from '@renderer/constant'
@@ -18,6 +18,7 @@ import {
   timeAgo
 } from '@renderer/utils/format'
 import { getChampionIconUrl } from '@renderer/utils'
+import { sgpGetGameSummary } from '@renderer/api/sgp'
 import { useRuneIndex } from '@renderer/utils/runes'
 import type { MatchRowData } from '@renderer/components/ui/types'
 import type { Game, Stat } from '@renderer/types/match'
@@ -135,6 +136,58 @@ export function useMatchRows(options: UseMatchRowsOptions): {
    * 先按 puuid 精确匹配；看别人时退到第一条 participant；看自己时按 identities[0] 对齐
    * （和原来页面里的实现保持一致，这里不引入额外语义）。
    */
+  /**
+   * SGP SUMMARY 里的分路（`data.json.participants[].teamPosition`）。
+   *
+   * 为什么不用 LCU：LCU 的 `timeline.lane` 实测大量是 `NONE`/错值（详见 docs），
+   * 而 SGP 的 teamPosition 是权威值（TOP / JUNGLE / MIDDLE / BOTTOM / UTILITY）。
+   * 代价是每局要一次 SUMMARY 请求，所以只对**当前页可见的对局**拉、且结果缓存。
+   */
+  const sgpPosition = ref<Record<string, string>>({})
+  const positionLoaded = new Set<number>()
+
+  const POSITION_CN: Record<string, string> = {
+    TOP: '上单',
+    JUNGLE: '打野',
+    MIDDLE: '中单',
+    MID: '中单',
+    BOTTOM: '射手',
+    BOT: '射手',
+    UTILITY: '辅助'
+  }
+
+  async function loadSgpPositions(games: Game[]): Promise<void> {
+    const targets = games
+      .filter((game) => game?.gameId && !positionLoaded.has(game.gameId))
+      .slice(0, 20)
+    for (const game of targets) {
+      positionLoaded.add(game.gameId)
+      try {
+        const response = await sgpGetGameSummary<{
+          json?: { participants?: { participantId: number; teamPosition?: string }[] }
+        }>(game.gameId)
+        const parts = response?.data?.json?.participants ?? []
+        const next = { ...sgpPosition.value }
+        for (const part of parts) {
+          const cn = POSITION_CN[String(part.teamPosition ?? '').toUpperCase()]
+          if (cn) next[`${game.gameId}:${part.participantId}`] = cn
+        }
+        sgpPosition.value = next
+      } catch {
+        // SGP 拿不到就退回 LCU 的 lane（可能为空或不准）
+      }
+    }
+  }
+
+  // 对局列表变了就补拉 SGP 分路（只算当前页、有缓存）
+  watch(
+    () => options.games.value,
+    (list) => {
+      if (list?.length) void loadSgpPositions(list)
+    },
+    { immediate: true }
+  )
+
   function viewerParticipant(game: Game): Game['participants'][number] | undefined {
     const target = options.viewerPuuid.value
     const identities = game.participantIdentities ?? []
@@ -235,7 +288,10 @@ export function useMatchRows(options: UseMatchRowsOptions): {
         win: Boolean(stats?.win),
         championName: champion?.name ?? '未知英雄',
         championIcon: champion?.icon,
-        position: laneName(participant?.timeline?.lane, participant?.timeline?.role),
+        // 优先 SGP 的 teamPosition（权威），拿不到才退回 LCU 的 lane
+        position:
+          sgpPosition.value[`${game.gameId}:${participant?.participantId}`] ??
+          laneName(participant?.timeline?.lane, participant?.timeline?.role),
         queue: queue?.tag ?? queue?.description ?? '未知模式',
         kda: kdaText(kills, deaths, assists),
         kdaRatio: `KDA ${kdaRatio(kills, deaths, assists).toFixed(1)}`,
