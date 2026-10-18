@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import AppIcon from '@renderer/components/AppIcon.vue'
-import Avatar from '@renderer/components/ui/Avatar.vue'
-import Chip from '@renderer/components/ui/Chip.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
+import RankPodium from '@renderer/business/rank/RankPodium.vue'
+import RankBoard from '@renderer/business/rank/RankBoard.vue'
+import MyRankCard from '@renderer/business/rank/MyRankCard.vue'
+import TierDistributionCard from '@renderer/business/rank/TierDistributionCard.vue'
+import type { PodiumEntryVm } from '@renderer/business/rank/RankPodium.vue'
+import type { RankBoardVm } from '@renderer/business/rank/RankBoard.vue'
+import type { MyRankVm } from '@renderer/business/rank/MyRankCard.vue'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import {
   getApexLeague,
@@ -545,6 +549,59 @@ useConnectedEffect(async () => {
 const { connected, checking, error, reconnect, pickInstallPath } = useConnection()
 
 /** StatusCard 抛出的动作 key：reconnect / pick-path（其余 key 本页没有） */
+/* ---------------- 抽到 business/rank/ 四个组件的视图模型 ---------------- */
+
+const podiumVm = computed<PodiumEntryVm[]>(() =>
+  podium.value.map((entry) => ({
+    puuid: entry.puuid,
+    rank: entry.rank,
+    name: entry.name,
+    initial: entry.initial,
+    color: entry.color,
+    iconSrc: entry.iconSrc,
+    tierLabel: tierLabelOf(entry),
+    tierColor: tierColor(entry.tier),
+    lp: groupNumber(entry.lp),
+    winRate: entry.winRate,
+    games: groupNumber(entry.games)
+  }))
+)
+
+const boardVm = computed<RankBoardVm>(() => ({
+  rows: visibleRows.value.map((row) => ({
+    puuid: row.puuid,
+    rank: row.rank,
+    name: row.name,
+    tag: row.tag,
+    initial: row.initial,
+    color: row.color,
+    iconSrc: row.iconSrc,
+    tierLabel: tierLabelOf(row),
+    tierColor: tierColor(row.tier),
+    lp: groupNumber(row.lp),
+    winRate: row.winRate,
+    games: groupNumber(row.games),
+    spark: row.spark
+  })),
+  sparkOpacity: SPARK_OPACITY,
+  showEmpty: showEmpty.value,
+  emptyText: emptyText.value,
+  total: groupNumber(rows.value.length),
+  page: page.value,
+  totalPages: totalPages.value,
+  pageButtons: pageButtons.value
+}))
+
+const myRankVm = computed<MyRankVm>(() => ({
+  platformName: platformName.value,
+  rankText: myRankDisplay.value.rank === null ? '—' : groupNumber(myRankDisplay.value.rank),
+  percentile: myRankDisplay.value.percentile,
+  infoText: myInfoText.value,
+  winRate: myWinRate.value,
+  goal: myGoal.value,
+  goalFill: myGoalFill.value
+}))
+
 async function onStatusAction(key: string): Promise<void> {
   if (key === 'reconnect') await reconnect()
   if (key === 'pick-path') await pickInstallPath()
@@ -563,37 +620,7 @@ async function onStatusAction(key: string): Promise<void> {
     <template v-else>
       <div class="page__left">
         <!-- Podium：前三名（真实巅峰榜的前 3） -->
-        <section v-if="podium.length" class="podium">
-          <article
-            v-for="entry in podium"
-            :key="entry.puuid"
-            class="podium__card"
-            :class="{ 'podium__card--first': entry.rank === 1 }">
-            <span class="podium__medal">{{ entry.rank }}</span>
-            <Avatar
-              :size="entry.rank === 1 ? 68 : 56"
-              :radius="entry.rank === 1 ? 20 : 16"
-              :initial="entry.initial"
-              :color="entry.color"
-              :src="entry.iconSrc"
-              :alt="entry.name" />
-            <span class="podium__name">{{ entry.name }}</span>
-            <Chip
-              class="podium__tier"
-              icon="gem"
-              :text="tierLabelOf(entry)"
-              :style="{ color: tierColor(entry.tier) }" />
-            <div class="podium__lp">
-              <span class="podium__lp-value">{{ groupNumber(entry.lp) }}</span>
-              <span class="podium__lp-unit">LP</span>
-            </div>
-            <div class="podium__meta">
-              <span class="podium__wr">{{ entry.winRate }}% 胜率</span>
-              <span class="podium__sep" />
-              <span class="podium__games">{{ groupNumber(entry.games) }} 场</span>
-            </div>
-          </article>
-        </section>
+        <RankPodium :entries="podiumVm" />
 
         <!-- 队列筛选：设计稿在顶栏，顶栏由 layout 统一提供，这里落在内容区 -->
         <SectionHeader title="巅峰榜单">
@@ -601,148 +628,16 @@ async function onStatusAction(key: string): Promise<void> {
         </SectionHeader>
 
         <!-- Leaderboard -->
-        <section class="board">
-          <header class="board__head">
-            <span class="board__th board__th--rank">排名</span>
-            <span class="board__th board__th--name">召唤师</span>
-            <span class="board__th board__th--tier">段位</span>
-            <span class="board__th board__th--lp">LP</span>
-            <span class="board__th board__th--wr">胜率</span>
-            <span class="board__th board__th--games">场次</span>
-            <span class="board__th board__th--spark">趋势</span>
-          </header>
-
-          <!-- 设计稿（当前版）「已知问题 1」：行区 clip + 3px 滚动条，最后一行不再被切 -->
-          <div class="board__rows">
-            <div v-for="row in visibleRows" :key="row.puuid" class="board__row">
-              <span class="board__rank">{{ row.rank }}</span>
-              <div class="board__summoner">
-                <Avatar
-                  :size="36"
-                  :radius="11"
-                  :initial="row.initial"
-                  :color="row.color"
-                  :src="row.iconSrc"
-                  :alt="row.name" />
-                <div class="board__names">
-                  <span class="board__name">{{ row.name }}</span>
-                  <span class="board__tag">{{ row.tag }}</span>
-                </div>
-              </div>
-              <div class="board__tier" :style="{ color: tierColor(row.tier) }">
-                <AppIcon name="gem" :size="13" />
-                <span class="board__tier-text">{{ tierLabelOf(row) }}</span>
-              </div>
-              <span class="board__lp">{{ groupNumber(row.lp) }}</span>
-              <span class="board__wr">{{ row.winRate }}%</span>
-              <span class="board__games">{{ groupNumber(row.games) }}</span>
-              <div class="board__spark">
-                <span
-                  v-for="(bar, index) in row.spark"
-                  :key="index"
-                  class="board__bar"
-                  :style="{ height: `${bar}px`, opacity: SPARK_OPACITY[index] }" />
-              </div>
-            </div>
-          </div>
-
-          <!-- 空状态：该队列没有天梯（大乱斗）/ 榜单没拉到 -->
-          <div v-if="showEmpty" class="board__empty">
-            <AppIcon name="bar-chart-3" :size="18" />
-            <span>{{ emptyText }}</span>
-          </div>
-
-          <span v-if="!showEmpty" class="board__grow" />
-
-          <footer v-if="rows.length" class="board__foot">
-            <span class="board__info">
-              榜单数据 · 王者 / 宗师 / 大师 按 LP 合并 · 共
-              {{ groupNumber(rows.length) }} 人 · 客户端实时
-            </span>
-            <span class="board__grow" />
-            <button
-              class="board__pager board__pager--icon"
-              type="button"
-              :disabled="page <= 1"
-              @click="page = Math.max(1, page - 1)">
-              <AppIcon name="chevron-left" :size="15" />
-            </button>
-            <button
-              v-for="index in pageButtons"
-              :key="index"
-              class="board__pager"
-              :class="{ 'board__pager--active': index === page }"
-              type="button"
-              @click="page = index">
-              {{ index }}
-            </button>
-            <button
-              class="board__pager board__pager--icon"
-              type="button"
-              :disabled="page >= totalPages"
-              @click="page = Math.min(totalPages, page + 1)">
-              <AppIcon name="chevron-right" :size="15" />
-            </button>
-          </footer>
-        </section>
+        <RankBoard :vm="boardVm" @go-page="page = $event" />
       </div>
 
       <!-- RightRail -->
       <aside class="page__rail">
         <!-- MyRank：段位 / LP / 胜率 / 名次走真实数据 -->
-        <section class="myrank">
-          <div class="myrank__head">
-            <span class="myrank__title">我的排名</span>
-            <span class="myrank__grow" />
-            <span class="myrank__scope">{{ platformName }}</span>
-          </div>
-          <div class="myrank__rank">
-            <span class="myrank__hash">#</span>
-            <span class="myrank__num">
-              {{ myRankDisplay.rank === null ? '—' : groupNumber(myRankDisplay.rank) }}
-            </span>
-            <span class="myrank__grow" />
-            <span class="myrank__pct">{{ myRankDisplay.percentile }}</span>
-          </div>
-          <div class="myrank__info">
-            <AppIcon name="gem" :size="14" class="myrank__gem" />
-            <span class="myrank__tier">{{ myInfoText }}</span>
-            <span class="myrank__grow" />
-            <span class="myrank__wr">{{ myWinRate }}</span>
-          </div>
-          <div v-if="myGoal" class="myrank__goal">
-            <div class="myrank__goal-labels">
-              <span class="myrank__goal-l">距离{{ myGoal.label }}</span>
-              <span class="myrank__grow" />
-              <span v-if="myGoal.needed !== null" class="myrank__goal-r">
-                还需 {{ myGoal.needed }} LP
-              </span>
-            </div>
-            <div class="myrank__track">
-              <div class="myrank__fill" :style="{ width: `${myGoalFill}%` }" />
-            </div>
-          </div>
-        </section>
+        <MyRankCard :vm="myRankVm" />
 
         <!-- TierDistribution：好友段位分布（全服分布没有接口，见 tierDistribution 注释） -->
-        <section class="dist">
-          <div class="dist__head">
-            <span class="dist__title">段位分布</span>
-            <span class="dist__grow" />
-            <span class="dist__sub">好友占比</span>
-          </div>
-          <div v-for="row in tierDistribution" :key="row.tier" class="dist__row">
-            <span class="dist__tier">{{ row.tier }}</span>
-            <span class="dist__bar">
-              <span
-                class="dist__fill"
-                :style="{ width: `${row.width}px`, background: row.color }" />
-            </span>
-            <span class="dist__grow" />
-            <span class="dist__pct">{{ row.percent }}</span>
-          </div>
-          <p v-if="!tierDistribution.length" class="dist__empty">暂无好友段位数据</p>
-        </section>
+        <TierDistributionCard :rows="tierDistribution" />
       </aside>
     </template>
   </div>

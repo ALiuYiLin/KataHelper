@@ -1,0 +1,29 @@
+/* 对应设计稿 Content: gap 20 */
+.page {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 未连接态（设计稿 D6h8C）：整页只剩一张状态卡，撑满内容区宽度 */
+.page--status {
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page__left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page__rail {
+  flex: none;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
