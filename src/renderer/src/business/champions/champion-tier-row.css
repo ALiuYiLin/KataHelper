@@ -1,0 +1,300 @@
+
+
+.tier-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+
+
+.tier-row__rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+.rank-badge {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+
+
+.rank-badge--1 {
+  background: var(--blade-gold);
+  color: var(--chip-dark);
+}
+
+
+
+.rank-badge--2,
+.rank-badge--3 {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+
+
+.rank-text {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+
+
+.tier-row__champ {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* 作为容器查询的参照：英雄列被压窄时隐藏熟练度徽标（见 .mastery 的 @container） */
+  container-type: inline-size;
+}
+
+
+
+.tier-row__names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+
+
+.tier-row__name {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+.tier-row__title {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+.mastery {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+
+
+.mastery__level {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--blade-strong);
+}
+
+
+
+.mastery__points {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+
+
+.tier-row__role {
+  display: flex;
+  align-items: center;
+}
+
+
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+
+
+.role-chip--top {
+  color: var(--loss);
+}
+
+
+
+.role-chip--jungle {
+  color: var(--win);
+}
+
+
+
+.role-chip--mid {
+  color: var(--blade-strong);
+}
+
+
+
+.role-chip--bot {
+  color: var(--blade-gold);
+}
+
+
+
+.role-chip--support {
+  color: color-mix(in srgb, var(--win) 82%, #fff);
+}
+
+
+
+.tier-row__tier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+
+
+.tier-badge--t1 {
+  background: color-mix(in srgb, var(--blade-gold) 13%, transparent);
+  color: var(--blade-gold);
+}
+
+
+
+.tier-badge--t2,
+.tier-badge--t3 {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+
+
+.tier-row__num {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+
+
+.row-wr {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+
+
+.row-delta {
+  font-size: var(--fs-xs);
+}
+
+
+
+.row-delta--win {
+  color: var(--win);
+}
+
+
+
+.row-delta--loss {
+  color: var(--loss);
+}
+
+
+
+.row-delta--muted {
+  color: var(--text-muted);
+}
+
+
+
+.tier-row__spark {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 24px;
+}
+
+
+
+.spark-bar {
+  width: 6px;
+  border-radius: 2px;
+  background: var(--blade);
+}
+
+
+
+.spark-empty {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 列宽：表头在 ChampionTierTable、格子在本组件（scoped CSS 不跨组件），两边各留一份 */
+.col--rank { flex: none; width: 48px; }
+
+.col--champ { flex: 1; min-width: 0; }
+
+.col--role { flex: none; width: 84px; }
+
+.col--tier { flex: none; width: 68px; }
+
+.col--num { flex: none; width: 88px; }
+
+.col--games { flex: none; width: 104px; }
+
+.col--spark { flex: none; width: 96px; }
+
+.col--center { text-align: center; }
+
+.col--right { text-align: right; }

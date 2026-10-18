@@ -1,0 +1,189 @@
+.table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+
+
+.table__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+
+
+.table__th {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+
+
+.table__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+
+
+
+.table__body::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+
+
+.table__body::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+
+
+
+.table__body::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}
+
+
+
+.table__empty {
+  padding: 20px;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+
+
+.col--rank {
+  flex: none;
+  width: 48px;
+}
+
+
+
+.col--champ {
+  flex: 1;
+  min-width: 0;
+}
+
+
+
+.col--role {
+  flex: none;
+  width: 84px;
+}
+
+
+
+.col--tier {
+  flex: none;
+  width: 68px;
+}
+
+
+
+.col--num {
+  flex: none;
+  width: 88px;
+}
+
+
+
+.col--games {
+  flex: none;
+  width: 104px;
+}
+
+
+
+.col--spark {
+  flex: none;
+  width: 96px;
+}
+
+
+
+.col--center {
+  text-align: center;
+}
+
+
+
+.col--right {
+  text-align: right;
+}
+
+
+
+.table__foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 13px 20px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+}
+
+
+
+.table__info {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+
+
+.table__spacer {
+  flex: 1;
+}
+
+
+
+.table__foot :deep(.icon-btn) {
+  border-radius: 8px;
+}
+
+
+
+.page-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+
+
+.page-btn--active {
+  background: var(--blade);
+  border-color: transparent;
+  color: #fff;
+}
