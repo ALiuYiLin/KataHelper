@@ -18,7 +18,7 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 </script>
 
 <template>
-  <section class="team">
+  <section class="team" :class="vm.team.win ? 'team--win' : 'team--loss'">
     <header class="team__head" :class="vm.team.win ? 'team__head--win' : 'team__head--loss'">
       <i class="team__bar" :class="vm.team.win ? 'team__bar--win' : 'team__bar--loss'" />
       <span class="team__name">{{ vm.team.name }}</span>
@@ -59,10 +59,22 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 </template>
 
 <style scoped>
+/* 设计稿 Team 容器：底色 #1A2230 + 队伍色 1.1px 描边 */
 .team {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  border-radius: var(--r-md);
+  /* 设计稿 Team 底色 #1A2230（注意 --bg-panel 是 #141A25，不同） */
+  background: #1a2230;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.team--win {
+  border-color: var(--win);
+}
+.team--loss {
+  border-color: var(--loss);
 }
 
 /* 设计稿 TeamHead 高 42.2，左侧 4.4×20 竖条 + 实心 Result pill */

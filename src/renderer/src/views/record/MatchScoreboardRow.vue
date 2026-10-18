@@ -330,7 +330,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   flex: 1;
   height: 4px;
   border-radius: 2px;
-  background: var(--slot);
+  /* 设计稿 Bar 底 #222C3C */
+  background: #222c3c;
   overflow: hidden;
 }
 
@@ -405,5 +406,12 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 .item--trinket {
   margin-left: 2px;
   outline: 1px solid var(--border);
+}
+/* 设计稿 DmgCell：造成 #FF8A7A、承受 #93A0B5（放末尾以确保覆盖） */
+.dmg .dmg__num {
+  color: #ff8a7a;
+}
+.dmg--taken .dmg__num {
+  color: #93a0b5;
 }
 </style>
