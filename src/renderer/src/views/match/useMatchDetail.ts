@@ -22,8 +22,7 @@ import { useSummonerStore } from '@renderer/store/summoner'
 import type { LcuItem } from '@renderer/types/lcu'
 import type { Participant, Player } from '@renderer/types/match'
 import { getChampionIconUrl } from '@renderer/utils'
-import { groupNumber, kdaRatio, kdaText, perMinute, timeAgo } from '@renderer/utils/format'
-import { PERCENTILE_NOTE_MOCK, RATING_MOCK } from './mock'
+import { groupNumber, timeAgo } from '@renderer/utils/format'
 import { computeMatchAkariScores, type AkariScore } from './details-table/score'
 import type {
   BuildRow,
@@ -54,6 +53,12 @@ import { buildEventRows, collectRawEvents } from './detailEvents'
 import { buildBuildRows, buildRuneRows, buildTotalText as buildTotalTextOf } from './detailBuild'
 import { buildBadgeLabels, buildTeams } from './detailScoreboard'
 import { buildDetailPlayers } from './detailTable'
+import {
+  buildDamageSummary,
+  buildMyPerformance,
+  buildTeamCompare,
+  type SummaryInput
+} from './detailSummary'
 import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
 import { useMatchLoader } from './useMatchLoader'
 import { useMatchReplay } from './useMatchReplay'
@@ -305,111 +310,25 @@ export function useMatchDetail(gameId: Ref<number>) {
   /** 只有召唤师峡谷有对线期 */
   const laneSupported = computed(() => game.value?.mapId === SUMMONER_RIFT_MAP_ID)
 
-  /* ------------------------------------------------------ 伤害构成（真） */
+  /* ------------------ 伤害构成 / 我的表现 / 队伍对比（见 detailSummary） */
 
-  const damageSummary = computed<DamageSummary>(() => {
-    const myTeam = myTeamId.value
-    const members = myTeam === undefined ? [] : teamMembers(myTeam)
-    const sumOf = (
-      key:
-        | 'physicalDamageDealtToChampions'
-        | 'magicDamageDealtToChampions'
-        | 'trueDamageDealtToChampions'
-    ): number => members.reduce((sum, item) => sum + (item.stats?.[key] ?? 0), 0)
-    const rows: { label: string; value: number; tone: string }[] = [
-      { label: '物理伤害', value: sumOf('physicalDamageDealtToChampions'), tone: 'var(--loss)' },
-      {
-        label: '魔法伤害',
-        value: sumOf('magicDamageDealtToChampions'),
-        tone: 'var(--badge-triple-bg)'
-      },
-      { label: '真实伤害', value: sumOf('trueDamageDealtToChampions'), tone: 'var(--blade-gold)' }
-    ]
-    const total = rows.reduce((sum, row) => sum + row.value, 0)
-    // 队伍伤害的两端用同样的三项之和，这样卡片里的「总计」和「队伍伤害」的 A 侧是同一个数
-    const enemyTotal = enemyTeamId.value === undefined ? 0 : teamDamage(enemyTeamId.value)
-    const both = total + enemyTotal || 1
-    return {
-      totalText: formatDamage(total),
-      parts: rows.map((row) => ({
-        label: row.label,
-        percent: total ? Math.round((row.value / total) * 100) : 0,
-        text: formatDamage(row.value),
-        tone: row.tone
-      })),
-      mineText: formatDamage(total),
-      theirsText: formatDamage(enemyTotal),
-      minePercent: (total / both) * 100
-    }
+  const summaryInput = (): SummaryInput => ({
+    gameDuration: game.value?.gameDuration,
+    me: me.value,
+    myTeamId: myTeamId.value,
+    enemyTeamId: enemyTeamId.value,
+    teamMembers,
+    teamDamage,
+    teamKills,
+    teamGold,
+    teamStat,
+    csOf,
+    participationOf
   })
 
-  /* ------------------------------------------------------ 我的表现（真） */
-
-  const myPerformance = computed<MyPerformance>(() => {
-    const participant = me.value
-    const stats = participant?.stats
-    const myTeam = myTeamId.value
-    const members = myTeam === undefined ? [] : teamMembers(myTeam)
-    const mine = stats?.totalDamageDealtToChampions ?? 0
-    const teamTotal = members.reduce(
-      (sum, item) => sum + (item.stats?.totalDamageDealtToChampions ?? 0),
-      0
-    )
-    const share = teamTotal ? Math.round((mine / teamTotal) * 100) : 0
-    const rank =
-      1 + members.filter((item) => (item.stats?.totalDamageDealtToChampions ?? 0) > mine).length
-    const cs = participant ? csOf(participant) : 0
-    return {
-      // TODO(数据源): 评分没有接口（totalPlayerScore 实测恒为 0），见 mock.ts
-      rating: RATING_MOCK,
-      sharePercent: share,
-      damageRank: rank,
-      kda: kdaText(stats?.kills, stats?.deaths, stats?.assists),
-      kdaRatio: kdaRatio(stats?.kills, stats?.deaths, stats?.assists).toFixed(2),
-      participation: participant ? participationOf(participant) : 0,
-      vision: stats?.visionScore ?? 0,
-      cs,
-      csPerMin: `${perMinute(cs, game.value?.gameDuration ?? 0).toFixed(1)}/分`,
-      // 前半句真算，后半句 → TODO(数据源): 没有全服/同位置百分位统计
-      note: `伤害占比 ${share}% · 全队第 ${rank} · ${PERCENTILE_NOTE_MOCK}`
-    }
-  })
-
-  /* ---------------------------------------------------- 队伍数据对比（真） */
-
-  const teamCompare = computed<CompareRow[]>(() => {
-    const rows: { label: string; a: number; b: number; text?: (value: number) => string }[] = [
-      { label: '击杀', a: teamKills(TEAM_BLUE), b: teamKills(TEAM_RED) },
-      { label: '经济', a: teamGold(TEAM_BLUE), b: teamGold(TEAM_RED), text: formatDamage },
-      {
-        label: '防御塔',
-        a: teamStat(TEAM_BLUE, 'towerKills'),
-        b: teamStat(TEAM_RED, 'towerKills')
-      },
-      {
-        label: '小龙',
-        a: teamStat(TEAM_BLUE, 'dragonKills'),
-        b: teamStat(TEAM_RED, 'dragonKills')
-      },
-      { label: '大龙', a: teamStat(TEAM_BLUE, 'baronKills'), b: teamStat(TEAM_RED, 'baronKills') },
-      {
-        label: '峡谷先锋',
-        a: teamStat(TEAM_BLUE, 'riftHeraldKills'),
-        b: teamStat(TEAM_RED, 'riftHeraldKills')
-      }
-    ]
-    return rows.map((row) => {
-      const total = row.a + row.b
-      const format = row.text ?? ((value: number) => String(value))
-      return {
-        label: row.label,
-        aText: format(row.a),
-        bText: format(row.b),
-        aPercent: total ? (row.a / total) * 100 : 0,
-        bPercent: total ? (row.b / total) * 100 : 0
-      }
-    })
-  })
+  const damageSummary = computed<DamageSummary>(() => buildDamageSummary(summaryInput()))
+  const myPerformance = computed<MyPerformance>(() => buildMyPerformance(summaryInput()))
+  const teamCompare = computed<CompareRow[]>(() => buildTeamCompare(summaryInput()))
 
   /* -------------------------------------------------- 目标与事件（真） */
 
