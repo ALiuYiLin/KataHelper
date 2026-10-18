@@ -3,17 +3,15 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import Avatar from '@renderer/components/ui/Avatar.vue'
-import Chip from '@renderer/components/ui/Chip.vue'
-import GlassCard from '@renderer/components/ui/GlassCard.vue'
 import MatchRow from '@renderer/components/ui/MatchRow.vue'
+import ProfileCard from '@renderer/business/record/ProfileCard.vue'
+import RecordRail from '@renderer/business/record/RecordRail.vue'
+import type { ProfileVm as ProfileCardVm } from '@renderer/business/record/ProfileCard.vue'
+import type { RailVm } from '@renderer/business/record/RecordRail.vue'
 import { buildMatchTags } from '@renderer/components/ui/matchTags'
 import MatchDetail from './MatchDetail.vue'
-import MiniBarChart from '@renderer/components/ui/MiniBarChart.vue'
-import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
-import WinRateDonut from '@renderer/components/ui/WinRateDonut.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
 
 import {
@@ -1284,10 +1282,6 @@ interface RankCard {
  * 首次进页面时可能失败（境外源偶发抽风 / 断网）。失败的 URL 记在这里，
  * 模板退回 shield 占位，别留裂图。
  */
-const failedEmblems = ref<Record<string, boolean>>({})
-function markEmblemFailed(url: string): void {
-  failedEmblems.value = { ...failedEmblems.value, [url]: true }
-}
 
 function rankDisplay(entry: HighestRankedEntry | null): Omit<RankCard, 'queue'> {
   const ranked = Boolean(entry && entry.tier && !entry.isProvisional)
@@ -1321,6 +1315,42 @@ const rankCards = computed<RankCard[]>(() => {
     }
   })
 })
+
+/* ---------------- 抽到 business/record/ 两个组件的视图模型 ---------------- */
+
+const profileVm = computed<ProfileCardVm>(() => ({
+  avatarUrl: viewedAvatarUrl.value,
+  initial: viewedInitial.value,
+  level: viewedLevel.value,
+  name: viewedName.value,
+  tagLine: viewedTagLine.value,
+  platformName: configStore.platformName.value,
+  updatedText: updatedText.value,
+  viewingOther: viewingOther.value,
+  friendsOnlineText:
+    friendsOnline.value === null
+      ? `${FRIENDS_ONLINE_MOCK} 位好友在线`
+      : `${friendsOnline.value} 位好友在线`,
+  summary: summary.value,
+  gamesCount: matchRows.value.length,
+  rankCards: rankCards.value,
+  refreshing: refreshing.value,
+  disconnected: disconnected.value
+}))
+
+const railVm = computed<RailVm>(() => ({
+  topChampions: topChampions.value,
+  recentMates: recentMates.value.map((mate) => ({
+    puuid: mate.puuid,
+    name: mate.name,
+    wins: mate.wins,
+    losses: mate.losses
+  })),
+  viewingOther: viewingOther.value,
+  lpDeltaText: lpDeltaText.value,
+  lpDeltaUnit: lpDeltaUnit.value,
+  lpBars: lpBars.value
+}))
 </script>
 
 <template>
@@ -1341,90 +1371,8 @@ const rankCards = computed<RankCard[]>(() => {
       </div>
 
       <!-- ProfileCard：未连接时不渲染（等 StatusCard 里连上后自动补拉） -->
-      <section v-if="!disconnected" class="profile">
-        <div class="profile__identity">
-          <div class="profile__avatar">
-            <img
-              v-if="viewedAvatarUrl"
-              class="profile__avatar-img"
-              :src="viewedAvatarUrl"
-              :alt="viewedName" />
-            <span v-else class="profile__initial">{{ viewedInitial || '?' }}</span>
-            <span class="profile__level">{{ viewedLevel }}</span>
-          </div>
-          <div class="profile__name-block">
-            <div class="profile__name-row">
-              <span class="profile__name">{{ viewedName }}</span>
-              <span v-if="viewedTagLine" class="profile__tag">#{{ viewedTagLine }}</span>
-            </div>
-            <div class="profile__chips">
-              <Chip icon="server" :text="configStore.platformName.value || '未知大区'" />
-              <Chip icon="history" :text="`${updatedText}更新`" />
-              <!-- 好友在线数是「我的」，看别人时不显示 -->
-              <Chip
-                v-if="!viewingOther"
-                icon="users"
-                :text="
-                  friendsOnline === null
-                    ? `${FRIENDS_ONLINE_MOCK} 位好友在线`
-                    : `${friendsOnline} 位好友在线`
-                " />
-            </div>
-          </div>
-          <div class="profile__actions">
-            <button
-              class="profile__refresh"
-              type="button"
-              :disabled="refreshing || disconnected"
-              @click="retryLoad">
-              <AppIcon name="refresh-cw" :size="15" />
-              <span>刷新战绩</span>
-            </button>
-            <button class="profile__more" type="button">
-              <AppIcon name="ellipsis" :size="16" />
-            </button>
-          </div>
-        </div>
-
-        <span class="profile__divider" />
-
-        <div class="profile__stats">
-          <div class="profile__winrate">
-            <WinRateDonut
-              :percent="summary.percent"
-              :tone="summary.percent >= 50 ? 'win' : 'loss'" />
-            <div class="profile__wr-info">
-              <span class="profile__wr-label">近 {{ matchRows.length }} 场</span>
-              <span class="profile__wr-value">{{ summary.wins }} 胜 {{ summary.losses }} 负</span>
-              <span v-if="summary.trend" class="profile__wr-trend">{{ summary.trend }}</span>
-            </div>
-          </div>
-
-          <span class="profile__vdivider" />
-
-          <div v-for="card in rankCards" :key="card.queue" class="rank-card">
-            <div class="rank-card__emblem">
-              <img
-                v-if="card.emblem && !failedEmblems[card.emblem]"
-                :src="card.emblem"
-                alt=""
-                @error="markEmblemFailed(card.emblem)" />
-              <AppIcon v-else name="shield" :size="22" />
-            </div>
-            <div class="rank-card__info">
-              <span class="rank-card__queue">{{ card.queue }}</span>
-              <span class="rank-card__tier">{{ card.tier }}</span>
-              <span class="rank-card__record">{{ card.record }}</span>
-            </div>
-            <div class="rank-card__lp">
-              <span class="rank-card__lp-value">{{ card.lp }}</span>
-              <!-- 他人模式的 LP 拿不到（ranked-stats 对别人 500、对自己返回 NA），
-                   这时值是 '—'，就别再挂一个孤零零的 LP 单位 -->
-              <span v-if="typeof card.lp === 'number'" class="rank-card__lp-label">LP</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <!-- ProfileCard -->
+      <ProfileCard v-if="!disconnected" :vm="profileVm" @refresh="retryLoad" />
 
       <!-- MatchSection -->
       <section class="matches">
@@ -1661,47 +1609,8 @@ const rankCards = computed<RankCard[]>(() => {
       <span>回到顶部</span>
     </button>
 
-    <!-- RightRail；未连接时不渲染（避免在拿不到数据时报错） -->
-    <aside v-if="!disconnected" class="page__rail">
-      <GlassCard title="常用英雄" action="全部">
-        <ProgressRow
-          v-for="champion in topChampions"
-          :key="champion.name"
-          :name="champion.name"
-          :initial="champion.name.slice(0, 1)"
-          :src="champion.icon"
-          :games="`${champion.games} 场`"
-          :percent="champion.percent"
-          :tone="champion.percent >= 50 ? 'win' : 'loss'" />
-        <p v-if="!topChampions.length" class="rail__empty">暂无数据</p>
-      </GlassCard>
-
-      <GlassCard title="最近队友" action="查看全部">
-        <div v-for="mate in recentMates" :key="mate.puuid" class="mate">
-          <Avatar :size="30" :radius="9" :initial="mate.name.slice(0, 1) || '?'" />
-          <div class="mate__info">
-            <div class="mate__name-row">
-              <span class="mate__name">{{ mate.name }}</span>
-              <span class="mate__tag">组队</span>
-            </div>
-            <span class="mate__rec">{{ mate.wins }} 胜 {{ mate.losses }} 负</span>
-          </div>
-        </div>
-        <p v-if="!recentMates.length" class="rail__empty">暂无数据</p>
-      </GlassCard>
-
-      <!-- LP 变化是「本机自己攒的历史」：LCU 没有别人的 LP 历史接口，所以看别人时留空状态 -->
-      <GlassCard v-if="!viewingOther" title="近 7 日 LP 变化">
-        <div class="lp">
-          <span class="lp__delta">{{ lpDeltaText }}</span>
-          <span class="lp__unit">{{ lpDeltaUnit }}</span>
-        </div>
-        <MiniBarChart :bars="lpBars" />
-      </GlassCard>
-      <GlassCard v-else title="近 7 日 LP 变化">
-        <p class="rail__empty">LP 变化是本机自己累计的历史记录，只能查看自己的。</p>
-      </GlassCard>
-    </aside>
+    <!-- RightRail -->
+    <RecordRail v-if="!disconnected" :vm="railVm" />
   </div>
 </template>
 
@@ -1729,278 +1638,18 @@ const rankCards = computed<RankCard[]>(() => {
 }
 
 /* ---------- 查看他人（只有他人模式渲染） ---------- */
-.viewing {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: var(--r-lg);
-  background: var(--blade-soft);
-  border: 1px solid var(--border);
-}
-.viewing__text {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.viewing__name {
-  font-weight: 700;
-  color: var(--blade-strong);
-}
-.viewing__spacer {
-  flex: 1;
-}
-.viewing__back {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: var(--r-sm);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  transition: filter 0.15s ease;
-}
 .viewing__back:hover {
   filter: brightness(1.15);
   color: var(--blade-strong);
 }
 
 /* ---------- ProfileCard ---------- */
-.profile {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 20px;
-  border-radius: var(--r-xl);
-  background: var(--glass);
-  border: 1px solid var(--border-glass-strong);
-  backdrop-filter: blur(10px);
-}
-.profile__identity {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.profile__avatar {
-  position: relative;
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  background: var(--blade-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 /* 真实召唤师头像；圆角加在图片上（不加在容器上），这样右下角的等级角标不会被裁掉 */
-.profile__avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  object-fit: cover;
-}
-.profile__initial {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: #fff;
-}
-.profile__level {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg-app);
-  border: 2px solid var(--border-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-.profile__name-block {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.profile__name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.profile__name {
-  font-family: var(--font-body);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.profile__tag {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.profile__chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.profile__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.profile__refresh {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: var(--r-md);
-  background: var(--blade);
-  color: #fff;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  transition: filter 0.15s ease;
-}
 .profile__refresh:hover {
   filter: brightness(1.08);
 }
 .profile__refresh:disabled {
   opacity: 0.6;
-}
-.profile__more {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-}
-.profile__divider {
-  height: 1px;
-  background: var(--border);
-}
-.profile__stats {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.profile__winrate {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.profile__wr-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.profile__wr-label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.profile__wr-value {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.profile__wr-trend {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-.profile__vdivider {
-  width: 1px;
-  height: 52px;
-  background: var(--border);
-}
-.rank-card {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--r-lg);
-  background: var(--bg-elevated);
-}
-.rank-card__emblem {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: var(--blade-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: var(--blade-strong);
-}
-.rank-card__emblem img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.rank-card__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.rank-card__queue {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.rank-card__tier {
-  font-family: var(--font-cn);
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.rank-card__record {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.rank-card__lp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-.rank-card__lp-value {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--blade-strong);
-}
-.rank-card__lp-label {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
 }
 
 /* ---------- MatchSection ---------- */
@@ -2454,11 +2103,6 @@ const rankCards = computed<RankCard[]>(() => {
   border-radius: 2px;
 }
 .matches__empty,
-.rail__empty {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
 /* 展开态：右上角「查看完整对局」入口 + 下面的 MatchDetail 面板 */
 .detail {
   display: flex;
@@ -2494,62 +2138,4 @@ const rankCards = computed<RankCard[]>(() => {
 }
 
 /* ---------- RightRail ---------- */
-.mate {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.mate__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.mate__name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.mate__name {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mate__tag {
-  flex: none;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--blade-soft);
-  color: var(--blade-strong);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.mate__rec {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.lp {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.lp__delta {
-  font-family: var(--font-body);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--win);
-}
-.lp__unit {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
 </style>
