@@ -23,6 +23,12 @@ import {
   updateRunePage
 } from '@renderer/api'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import OverlayTitlebar from '@renderer/business/overlay/OverlayTitlebar.vue'
+import OverlayRunesPanel from '@renderer/business/overlay/OverlayRunesPanel.vue'
+import OverlayBuildPanel from '@renderer/business/overlay/OverlayBuildPanel.vue'
+import type { OverlayTitlebarVm } from '@renderer/business/overlay/OverlayTitlebar.vue'
+import type { OverlayRunesVm } from '@renderer/business/overlay/OverlayRunesPanel.vue'
+import type { OverlayBuildVm } from '@renderer/business/overlay/OverlayBuildPanel.vue'
 import { useChampionStore } from '@renderer/store/champion'
 import { useSummonerStore } from '@renderer/store/summoner'
 import { getItemIconUrl } from '@renderer/store'
@@ -241,6 +247,40 @@ async function lastPlayedChampion(): Promise<{ championId: number; lane: string 
 
 /* ------------------------------------------------------------ 应用符文 */
 
+/* ---------------- 抽到 business/overlay/ 的视图模型 ---------------- */
+
+const titlebarVm = computed<OverlayTitlebarVm>(() => ({
+  championName: champion.value?.name ?? '',
+  championIcon: champion.value?.icon,
+  lane: lane.value,
+  title: champion.value ? `${champion.value.name} · ${lane.value || '未分配分路'}` : '尚未选英雄',
+  pinned: pinned.value
+}))
+
+const runesVm = computed<OverlayRunesVm>(() => ({
+  selected: Boolean(selected.value),
+  keystoneIcon: runes.iconOf(selectedParts.value.primary[0]),
+  primaryStyle: primaryStyle.value,
+  winRateText: percent(selected.value?.winRate ?? 0),
+  parts: selectedParts.value,
+  options: options.value,
+  selectedIndex: selectedIndex.value,
+  loading: loading.value,
+  error: error.value,
+  runeIconOf: (id: number) => runes.iconOf(id),
+  runeNameOf: (id: number) => runes.runeById(id)?.name,
+  shardLabelOf: (id: number) => shardLabel(id),
+  splitPerks: (ids: number[]) => splitPerks(ids),
+  percentOf: (value: number) => percent(value)
+}))
+
+const buildVm = computed<OverlayBuildVm>(() => ({
+  phases: buildPhases.value,
+  loading: loading.value,
+  error: error.value,
+  percentOf: (value: number) => percent(value)
+}))
+
 async function applyRunes(): Promise<void> {
   const option = selected.value
   if (!option) return
@@ -306,33 +346,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="overlay">
     <!-- 标题栏：整条可拖动，按钮区 no-drag -->
-    <header class="titlebar">
-      <span
-        class="titlebar__chip"
-        :title="champion ? `${champion.name} · ${lane || '未分配分路'}` : '尚未选英雄'">
-        <i class="titlebar__av">
-          <img v-if="champion?.icon" :src="champion.icon" alt="" />
-          <AppIcon v-else name="swords" :size="11" />
-        </i>
-        <span class="titlebar__name">{{ champion?.name ?? '未选英雄' }}</span>
-      </span>
-      <span class="titlebar__lane">{{ lane || '—' }}</span>
-      <span class="titlebar__spacer" />
-      <button
-        class="titlebar__btn"
-        :class="{ 'titlebar__btn--on': pinned }"
-        type="button"
-        title="置顶"
-        @click="pin">
-        <AppIcon name="pin" :size="13" />
-      </button>
-      <button class="titlebar__btn" type="button" title="最小化" @click="minimize">
-        <AppIcon name="minus" :size="13" />
-      </button>
-      <button class="titlebar__btn titlebar__btn--close" type="button" title="关闭" @click="close">
-        <AppIcon name="x" :size="13" />
-      </button>
-    </header>
+    <OverlayTitlebar :vm="titlebarVm" @toggle-pin="pin" @minimize="minimize" @close="close" />
 
     <div class="tabs">
       <button
@@ -353,119 +367,10 @@ onBeforeUnmount(() => {
 
     <div class="body">
       <!-- 符文推荐 -->
-      <template v-if="tab === 'runes'">
-        <section v-if="selected" class="preview">
-          <header class="preview__head">
-            <i class="preview__keystone">
-              <img
-                v-if="runes.iconOf(selectedParts.primary[0])"
-                :src="runes.iconOf(selectedParts.primary[0])"
-                alt="" />
-            </i>
-            <span class="preview__title">{{ primaryStyle }}</span>
-            <span class="preview__spacer" />
-            <span class="preview__rate">胜率 {{ percent(selected.winRate) }}</span>
-          </header>
-          <div class="preview__tree">
-            <div class="preview__main">
-              <span
-                v-for="id in selectedParts.primary"
-                :key="id"
-                class="rune rune--main"
-                :title="runes.runeById(id)?.name ?? ''">
-                <img v-if="runes.iconOf(id)" :src="runes.iconOf(id)" alt="" />
-              </span>
-            </div>
-            <div class="preview__sec">
-              <span
-                v-for="id in selectedParts.secondary"
-                :key="id"
-                class="rune rune--sec"
-                :title="runes.runeById(id)?.name ?? ''">
-                <img v-if="runes.iconOf(id)" :src="runes.iconOf(id)" alt="" />
-              </span>
-            </div>
-            <div class="preview__shards">
-              <span
-                v-for="id in selectedParts.shards"
-                :key="id"
-                class="shard"
-                :title="shardLabel(id)">
-                {{ shardLabel(id).slice(0, 2) }}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section class="list">
-          <button
-            v-for="(option, index) in options"
-            :key="index"
-            class="option"
-            :class="{ 'option--active': index === selectedIndex }"
-            type="button"
-            @click="selectedIndex = index">
-            <i class="option__keystone">
-              <img
-                v-if="runes.iconOf(option.keystone)"
-                :src="runes.iconOf(option.keystone)"
-                alt="" />
-            </i>
-            <span class="option__info">
-              <span class="option__name">
-                {{ runes.runeById(option.keystone)?.name ?? '未知符文' }}
-              </span>
-              <span class="option__runes">
-                <i
-                  v-for="id in splitPerks(option.perkIds).primary.slice(1)"
-                  :key="id"
-                  class="option__rune">
-                  <img v-if="runes.iconOf(id)" :src="runes.iconOf(id)" alt="" />
-                </i>
-                <i
-                  v-for="id in splitPerks(option.perkIds).secondary.slice(0, 1)"
-                  :key="`s-${id}`"
-                  class="option__rune option__rune--sec">
-                  <img v-if="runes.iconOf(id)" :src="runes.iconOf(id)" alt="" />
-                </i>
-              </span>
-            </span>
-            <span class="option__rates">
-              <span class="option__rate">胜率 {{ percent(option.winRate) }}</span>
-              <span class="option__rate option__rate--sub">
-                选取 {{ percent(option.pickRate) }}
-              </span>
-            </span>
-          </button>
-
-          <p v-if="!options.length" class="empty">
-            <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="14" />
-            <span>{{ loading ? '正在拉推荐符文…' : error || '这个英雄还没有推荐符文' }}</span>
-          </p>
-        </section>
-      </template>
+      <OverlayRunesPanel v-if="tab === 'runes'" :vm="runesVm" @select="selectedIndex = $event" />
 
       <!-- 推荐出装 -->
-      <section v-else class="builds">
-        <div v-for="phase in buildPhases" :key="phase.label" class="phase">
-          <header class="phase__head">
-            <span class="phase__label">{{ phase.label }}</span>
-            <span class="phase__spacer" />
-            <span class="phase__rate">胜率 {{ percent(phase.winRate) }}</span>
-            <span class="phase__rate phase__rate--sub">选取 {{ percent(phase.pickRate) }}</span>
-          </header>
-          <div class="phase__items">
-            <span v-for="item in phase.items" :key="item.id" class="item" :title="`#${item.id}`">
-              <img v-if="item.icon" :src="item.icon" alt="" />
-              <span v-else class="item__fallback">{{ item.id }}</span>
-            </span>
-          </div>
-        </div>
-        <p v-if="!buildPhases.length" class="empty">
-          <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="14" />
-          <span>{{ loading ? '正在拉推荐出装…' : error || '这个英雄还没有推荐出装' }}</span>
-        </p>
-      </section>
+      <OverlayBuildPanel v-else :vm="buildVm" />
     </div>
 
     <footer class="footer">
@@ -487,420 +392,4 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style scoped>
-.overlay {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  background: var(--bg-app);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-/* --------------------------------------------------------------- 标题栏 */
-.titlebar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 8px 0 12px;
-  background: var(--bg-elevated);
-  -webkit-app-region: drag;
-}
-.titlebar__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px 2px 2px;
-  border-radius: 999px;
-  background: var(--bg-panel);
-  max-width: 220px;
-}
-.titlebar__av {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-}
-.titlebar__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.titlebar__name {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.titlebar__lane {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.titlebar__spacer {
-  flex: 1;
-}
-.titlebar__btn {
-  -webkit-app-region: no-drag;
-  width: 26px;
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 7px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-.titlebar__btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-.titlebar__btn--on {
-  color: var(--blade-strong);
-  background: var(--blade-soft);
-}
-.titlebar__btn--close:hover {
-  background: var(--loss);
-  color: #fff;
-}
-
-/* ------------------------------------------------------------------ tabs */
-.tabs {
-  flex: none;
-  display: flex;
-  gap: 4px;
-  height: 34px;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--border);
-}
-.tabs__item {
-  flex: 1;
-  height: 26px;
-  border-radius: var(--r-sm);
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.tabs__item--active {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-/* ------------------------------------------------------------------ body */
-.body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  overflow-y: auto;
-}
-
-/* 预览 */
-.preview {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: var(--r-lg);
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-}
-.preview__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.preview__keystone {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.preview__keystone img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.preview__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.preview__spacer {
-  flex: 1;
-}
-.preview__rate {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-.preview__tree {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.preview__main,
-.preview__sec,
-.preview__shards {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.rune {
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.rune--main {
-  width: 30px;
-  height: 30px;
-}
-.rune--sec {
-  width: 26px;
-  height: 26px;
-  opacity: 0.9;
-}
-.rune img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.shard {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--slot);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-
-/* 列表 */
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 8px;
-  border-radius: var(--r-md);
-  background: var(--bg-panel);
-  border: 1px solid transparent;
-  cursor: pointer;
-  text-align: left;
-}
-.option:hover {
-  border-color: var(--border-strong);
-}
-.option--active {
-  border-color: var(--blade);
-  background: var(--blade-soft);
-}
-.option__keystone {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.option__keystone img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.option__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.option__name {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.option__runes {
-  display: flex;
-  gap: 3px;
-}
-.option__rune {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.option__rune--sec {
-  opacity: 0.75;
-}
-.option__rune img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.option__rates {
-  flex: none;
-  width: 74px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-.option__rate {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-.option__rate--sub {
-  color: var(--text-muted);
-}
-
-/* 出装 */
-.builds {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.phase {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.phase__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.phase__label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.phase__spacer {
-  flex: 1;
-}
-.phase__rate {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-.phase__rate--sub {
-  color: var(--text-muted);
-}
-.phase__items {
-  display: flex;
-  gap: 6px;
-}
-.item {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.item__fallback {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.empty {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 2px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* ----------------------------------------------------------------- footer */
-.footer {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px 10px;
-  border-top: 1px solid var(--border);
-}
-.footer__msg {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.footer__msg--done {
-  color: var(--win);
-}
-.footer__msg--error {
-  color: var(--loss);
-}
-.footer__apply {
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: 10px;
-  background: var(--blade);
-  color: #fff;
-  border: none;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  cursor: pointer;
-}
-.footer__apply:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-</style>
+<style scoped src="./overlay.css"></style>
