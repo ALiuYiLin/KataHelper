@@ -7,6 +7,7 @@ import { registerAutomationIpc } from './ipc/automation'
 import { registerGameSettingsIpc } from './ipc/game-settings'
 import { registerOverlayIpc } from './ipc/overlay'
 import { registerDebugIpc } from './ipc/debug'
+import { captureIpcHandlers, startDevBridge } from './devBridge'
 import { discoverLcuCredentials } from './utils/lcu/credentials'
 import { registerSystemIpc } from './ipc/system'
 import { loadAutomation } from './utils/automation'
@@ -297,6 +298,12 @@ app.whenReady().then(() => {
    * - automation.ts    自动化规则 + DEV 开关
    * - app.ts           应用设置 / 版本 / 缓存
    */
+  // 开发期：先接管 ipcMain.handle（记录白名单），再启动 HTTP 桥，最后才注册业务 IPC
+  if (!app.isPackaged) {
+    captureIpcHandlers()
+    startDevBridge()
+  }
+
   registerSystemIpc({ withLcuAgent })
   registerGameSettingsIpc()
   registerOverlayIpc({

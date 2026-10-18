@@ -165,6 +165,33 @@ node scripts/dev/inspect.mjs --open   # 直接打开
 那是纯浏览器环境，没有 preload 暴露的 `window.api`，页面会停在未连接状态。
 想在普通浏览器标签页里看到真实数据，需要做一层「渲染进程 → 主进程」的 IPC 桥（当前未做）。
 
+### 普通浏览器 + IPC 桥（dev）
+
+`http://localhost:5173` 默认是没有数据的（无 preload → 没有 `window.api`）。
+dev 下现在会**自动**接一层桥：
+
+```
+浏览器页面（Chrome / Edge）
+  → window.api（fetch shim，src/renderer/src/debug/browserBridge.ts）
+  → 同源路径 /__bridge/*（Vite dev server 代理，electron.vite.config.ts）
+  → http://127.0.0.1:5178（主进程 src/main/devBridge.ts）
+  → 已注册的 ipcMain handler（白名单，未知 channel 直接 403）
+```
+
+为什么不直连 5278 端口：Chrome 把「http 页面 → 127.0.0.1:5178」当成跨站点 / 本地网络访问
+拦掉（`TypeError: Failed to fetch`，没有 CORS 细节），所以走 Vite 同源代理。
+
+安全约束：仅 `!app.isPackaged`；只监听 127.0.0.1；只放行 localhost/127.0.0.1:5173、:4173；
+只允许调用已注册的 channel；无鉴权（本机进程可调，开发期接受）。
+
+实测（headless Chrome 打开 `localhost:5173/record`）：
+
+```
+hasApi object · appVersion 1.0.0 · lcu.port 58267 · configDir …\Game\Config
+probe('record') → rows 21, route /record
+页面文案：已连接客户端 LCU · 端口 58267 夏福涛 Lv. 645 … 近 21 场 7 胜 14 负
+```
+
 ## 8. 典型工作流
 
 改一个界面：

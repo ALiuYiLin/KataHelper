@@ -12,6 +12,7 @@ import router from './router'
 import { initTheme } from './store/theme'
 import { initAppSettings } from './store/settings'
 import { installDebugApi } from './debug'
+import { installBrowserApiShim } from './debug/browserBridge'
 import { registerAllProbes } from './debug/probes'
 
 /**
@@ -25,6 +26,9 @@ const isOverlay = new URLSearchParams(window.location.search).get('overlay') ===
 
 // 挂载前先应用主题（写 <html data-theme>），避免首帧用错主题闪一下
 initTheme()
+
+// 开发期：普通浏览器里没有 preload，用 HTTP 桥顶上（Electron 里是 no-op）
+if (import.meta.env.DEV) installBrowserApiShim()
 
 const app = createApp(isOverlay ? OverlayPanel : App)
 app.use(createPinia())
