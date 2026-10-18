@@ -165,6 +165,16 @@ node scripts/dev/inspect.mjs --open   # 直接打开
 那是纯浏览器环境，没有 preload 暴露的 `window.api`，页面会停在未连接状态。
 想在普通浏览器标签页里看到真实数据，需要做一层「渲染进程 → 主进程」的 IPC 桥（当前未做）。
 
+### 浏览器由使用者启动，代理不要碰
+
+**不要**由代理启动或关闭浏览器：
+
+- 要浏览器时，让使用者自己开：Chrome 打开 `http://localhost:5173`
+- 需要 CDP 时请使用者加 `--remote-debugging-port=9334`，代理只负责连
+- **严禁** `Get-Process -Name chrome | Stop-Process` —— 那会关掉使用者**所有** Chrome 窗口
+  （本仓库真发生过一次）。确需清理自己起的实例，只能用
+  `node scripts/dev/browser.mjs stop`（按记录的 PID 精确结束进程树）
+
 ### 普通浏览器 + IPC 桥（dev）
 
 `http://localhost:5173` 默认是没有数据的（无 preload → 没有 `window.api`）。
