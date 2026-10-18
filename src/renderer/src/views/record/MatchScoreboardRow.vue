@@ -414,4 +414,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 .dmg--taken .dmg__num {
   color: #93a0b5;
 }
+/* 设计稿 GoldCell 的值是金色 #E8A93C（补刀值才是白字） */
+.cell--gold .cell__main {
+  color: var(--accent-gold);
+}
 </style>

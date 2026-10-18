@@ -31,8 +31,9 @@ await withPage('localhost:5173', async (page) => {
   if (openMatch) {
     // 展开一局有真实数据的对局（跳过重开局的 0/0/0）
     const opened = await page.evaluate(`(() => {
-      const rows = [...document.querySelectorAll('.row-wrap')]
-      for (const row of rows) {
+      // 幂等：已经展开就不动了（再点一次会收起）
+      if (document.querySelector('.detail')) return 'already-open'
+      for (const row of document.querySelectorAll('.row-wrap')) {
         const kda = row.querySelector('.mrow__col--kda .mrow__strong')
         if (kda && kda.textContent.trim() !== '0 / 0 / 0') {
           row.querySelector('.mrow')?.click()
