@@ -76,6 +76,7 @@ const {
   skillMaxOrder,
   buildSteps,
   metricCurves,
+  playerMetricSeries,
   detailPlayers
 } = detail
 
@@ -201,6 +202,8 @@ const teamVms = computed<TeamBlockVm[]>(() =>
     <div v-else-if="activeTab === 'timeline'" class="pane">
       <TimelineTab
         :metric-curves="metricCurves"
+        :player-series="playerMetricSeries"
+        :players="allPlayers"
         :has-timeline="hasTimeline"
         :event-count="eventCount"
         :damage-ready="sgpReady"

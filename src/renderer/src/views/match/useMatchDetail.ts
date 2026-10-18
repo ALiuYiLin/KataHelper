@@ -34,6 +34,7 @@ import type {
   LaneRow,
   MetricCurves,
   MyPerformance,
+  PlayerMetricMap,
   RuneRow,
   RuneVisual,
   TeamBlock
@@ -59,7 +60,12 @@ import {
   buildTeamCompare,
   type SummaryInput
 } from './detailSummary'
-import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
+import {
+  buildGoldCurve,
+  buildLaneRows,
+  buildMetricCurves,
+  buildPlayerMetricSeries
+} from './detailTimeline'
 import { useMatchLoader } from './useMatchLoader'
 import { useMatchReplay } from './useMatchReplay'
 import { useMatchSgp } from './useMatchSgp'
@@ -375,6 +381,16 @@ export function useMatchDetail(gameId: Ref<number>) {
 
   /* ------------------------------------ 时间线的 5 种数据类型（见 detailTimeline） */
 
+  /** 时间线「玩家（可多选对比曲线）」用：每位玩家各自的指标序列 */
+  const playerMetricSeries = computed<PlayerMetricMap>(() =>
+    buildPlayerMetricSeries({
+      timeline: timeline.value,
+      participants: participants.value,
+      identityOf,
+      championOf
+    })
+  )
+
   const metricCurves = computed<MetricCurves>(() =>
     buildMetricCurves({
       timeline: timeline.value,
@@ -495,6 +511,7 @@ export function useMatchDetail(gameId: Ref<number>) {
     buildSteps,
     /** 时间线 tab 的 5 种数据类型（伤害两种要 SGP） */
     metricCurves,
+    playerMetricSeries,
     /** 详尽 tab：10 列玩家 + 摊平后的取值 + Akari Score */
     detailPlayers,
     eventRows,

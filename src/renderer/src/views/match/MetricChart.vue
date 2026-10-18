@@ -19,8 +19,12 @@ const props = withDefaults(
     averaged?: boolean
     /** 图表高度（设计稿 222） */
     height?: number
+  /** 额外曲线（蓝/红队平均、选中玩家） */
+  extraSeries?: { key: string; label: string; color: string; points: { minute: number; value: number }[] }[]
+  /** 是否画蓝/红两条团队线（设计稿「显示」里的「团队合计」） */
+  showTeams?: boolean
   }>(),
-  { title: '', averaged: false, height: 222 }
+  { title: '', averaged: false, height: 222, extraSeries: () => [], showTeams: true }
 )
 
 const VALUE_DIVISOR = 5
@@ -59,6 +63,23 @@ const series = computed(() => {
     }))
   }
 })
+
+/**
+ * 额外曲线（队平均 / 玩家）的折线 path。
+ * 用的比例尺与蓝/红主线一致：取 series 里的 maxValue 与 x 轴最大分钟。
+ */
+function extraPath(points: { minute: number; value: number }[]): string {
+  if (!points.length) return ''
+  const maxMinute = Math.max(1, series.value.maxMinute)
+  const maxValue = Math.max(1, series.value.maxValue)
+  return points
+    .map((point, index) => {
+      const x = (Math.min(point.minute, maxMinute) / maxMinute) * VIEW_W
+      const y = VIEW_H - (Math.max(0, point.value) / maxValue) * VIEW_H
+      return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`
+    })
+    .join(' ')
+}
 
 /** 线端圆点坐标（取最后一个点） */
 function endPoint(key: 'b' | 'r'): { x: number; y: number } {
@@ -145,8 +166,18 @@ const ticks = computed(() => {
           vector-effect="non-scaling-stroke" />
         <path :d="areaPath('b')" class="area area--blue" />
         <path :d="areaPath('r')" class="area area--red" />
-        <path :d="linePath('b')" class="line line--blue" vector-effect="non-scaling-stroke" />
-        <path :d="linePath('r')" class="line line--red" vector-effect="non-scaling-stroke" />
+        <template v-if="showTeams">
+          <path :d="linePath('b')" class="line line--blue" vector-effect="non-scaling-stroke" />
+          <path :d="linePath('r')" class="line line--red" vector-effect="non-scaling-stroke" />
+        </template>
+        <!-- 「显示」里勾选的队平均 / 玩家曲线 -->
+        <path
+          v-for="extra in extraSeries"
+          :key="extra.key"
+          :d="extraPath(extra.points)"
+          class="line line--extra"
+          :style="{ stroke: extra.color }"
+          vector-effect="non-scaling-stroke" />
         <!-- 设计稿：线端各有一个 11.1px 圆点（带底色描边） -->
         <circle :cx="endPoint('b').x" :cy="endPoint('b').y" r="5.5" class="end-dot end-dot--blue" />
         <circle :cx="endPoint('r').x" :cy="endPoint('r').y" r="5.5" class="end-dot end-dot--red" />
@@ -260,6 +291,13 @@ const ticks = computed(() => {
 
 .end-dot--red {
   fill: var(--loss);
+}
+
+.line--extra {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+  opacity: 0.9;
 }
 
 .line {

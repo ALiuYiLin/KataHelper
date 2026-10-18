@@ -13,10 +13,15 @@ import { computed, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import MetricChart from './MetricChart.vue'
-import type { MetricCurves, MetricKey } from './types'
+import type { MetricCurves, MetricKey, PlayerMetricMap } from './types'
+import type { ScoreboardPlayer } from './types'
 
 const props = defineProps<{
   metricCurves: MetricCurves
+  /** 每位玩家各自的指标序列（设计稿「玩家（可多选对比曲线）」） */
+  playerSeries?: PlayerMetricMap
+  /** 10 位玩家（头像 + 名字），用于多选网格 */
+  players?: ScoreboardPlayer[]
   hasTimeline: boolean
   eventCount: number
   /** SGP 是否已拉到（决定伤害两项能不能画） */
@@ -53,7 +58,87 @@ const METRICS: MetricOption[] = [
 ]
 
 const metric = ref<MetricKey>('gold')
-const averaged = ref(false)
+
+/**
+ * 「显示」的 4 个开关（设计稿 gSxRz）：
+ * - teamTotal：蓝/红**团队合计**两条主线
+ * - teamAvg：两队平均（= 同时打开蓝队平均与红队平均）
+ * - blueAvg / redAvg：单队平均线
+ */
+const show = ref({ teamTotal: true, blueAvg: false, redAvg: false })
+
+/** 玩家多选（participantId） */
+const selectedPlayers = ref<number[]>([])
+
+/**
+ * 玩家网格的数据源：优先用 `playerSeries`（里面已经带 championIcon / name / color），
+ * `players` 只在序列还没算出来时兜底 —— 实测 `allPlayers` 的头像字段是空的。
+ */
+const playerList = computed<{ participantId: number; name: string; championIcon: string; initial: string }[]>(() => {
+  const series = props.playerSeries?.gold ?? []
+  if (series.length) {
+    return series.map((item) => ({
+      participantId: item.participantId,
+      name: item.name,
+      championIcon: item.championIcon,
+      initial: item.name.slice(0, 1) || '?'
+    }))
+  }
+  return (props.players ?? []).map((item) => ({
+    participantId: item.participantId,
+    name: item.name,
+    championIcon: item.championIcon,
+    initial: item.initial
+  }))
+})
+
+const allSelected = computed(
+  () => playerList.value.length > 0 && selectedPlayers.value.length === playerList.value.length
+)
+
+function toggleTeamAvg(): void {
+  const next = !(show.value.blueAvg && show.value.redAvg)
+  show.value = { ...show.value, blueAvg: next, redAvg: next }
+}
+
+function togglePlayer(participantId: number): void {
+  const set = new Set(selectedPlayers.value)
+  if (set.has(participantId)) set.delete(participantId)
+  else set.add(participantId)
+  selectedPlayers.value = [...set]
+}
+
+function toggleAllPlayers(): void {
+  selectedPlayers.value = allSelected.value ? [] : playerList.value.map((p) => p.participantId)
+}
+
+/** 额外序列：两队平均线 + 选中玩家的曲线 */
+const extraSeries = computed(() => {
+  const list: { key: string; label: string; color: string; points: { minute: number; value: number }[] }[] = []
+  const base = points.value
+  if (show.value.blueAvg) {
+    list.push({
+      key: 'blue-avg',
+      label: '蓝队平均',
+      color: '#35c08a',
+      points: base.map((p) => ({ minute: p.minute, value: p.blueAvg ?? 0 }))
+    })
+  }
+  if (show.value.redAvg) {
+    list.push({
+      key: 'red-avg',
+      label: '红队平均',
+      color: '#e05568',
+      points: base.map((p) => ({ minute: p.minute, value: p.redAvg ?? 0 }))
+    })
+  }
+  const series = props.playerSeries?.[metric.value] ?? []
+  for (const participantId of selectedPlayers.value) {
+    const hit = series.find((s) => s.participantId === participantId)
+    if (hit) list.push({ key: `p-${participantId}`, label: hit.name, color: hit.color, points: hit.points })
+  }
+  return list
+})
 
 const active = computed<MetricOption>(
   () => METRICS.find((item) => item.key === metric.value) ?? METRICS[0]
@@ -85,7 +170,12 @@ watch(
   <div class="timeline">
     <template v-if="hasTimeline">
       <div class="timeline__body">
-        <MetricChart :points="points" :title="active.title" :averaged="averaged" :height="247" />
+        <MetricChart
+          :points="points"
+          :title="active.title"
+          :extra-series="extraSeries"
+          :show-teams="show.teamTotal"
+          :height="247" />
 
         <aside class="side">
           <span class="side__label">数据类型</span>
@@ -103,25 +193,62 @@ watch(
           <span class="side__label side__label--gap">显示</span>
           <button
             class="side__row"
-            :class="{ 'side__row--active': !averaged }"
             type="button"
-            @click="averaged = false">
-            <span class="side__box" :class="{ 'side__box--on': !averaged }">
-              <AppIcon v-if="!averaged" name="check" :size="9" />
+            @click="show.teamTotal = !show.teamTotal">
+            <span class="side__box" :class="{ 'side__box--on': show.teamTotal }">
+              <AppIcon v-if="show.teamTotal" name="check" :size="9" />
             </span>
             <span class="side__text">团队合计</span>
           </button>
           <button
             class="side__row"
-            :class="{ 'side__row--active': averaged }"
             type="button"
-            @click="averaged = true">
-            <span class="side__box" :class="{ 'side__box--on': averaged }">
-              <AppIcon v-if="averaged" name="check" :size="9" />
+            @click="toggleTeamAvg">
+            <span class="side__box" :class="{ 'side__box--on': show.blueAvg && show.redAvg }">
+              <AppIcon v-if="show.blueAvg && show.redAvg" name="check" :size="9" />
             </span>
             <span class="side__text">队伍平均</span>
           </button>
+          <button
+            class="side__row"
+            type="button"
+            @click="show.blueAvg = !show.blueAvg">
+            <span class="side__box" :class="{ 'side__box--on': show.blueAvg }">
+              <AppIcon v-if="show.blueAvg" name="check" :size="9" />
+            </span>
+            <span class="side__text">蓝队平均</span>
+          </button>
+          <button
+            class="side__row"
+            type="button"
+            @click="show.redAvg = !show.redAvg">
+            <span class="side__box" :class="{ 'side__box--on': show.redAvg }">
+              <AppIcon v-if="show.redAvg" name="check" :size="9" />
+            </span>
+            <span class="side__text">红队平均</span>
+          </button>
 
+          <span class="side__divider" />
+          <span class="side__label">玩家（可多选对比曲线）</span>
+          <button class="side__row" type="button" @click="toggleAllPlayers">
+            <span class="side__box" :class="{ 'side__box--on': allSelected }">
+              <AppIcon v-if="allSelected" name="check" :size="9" />
+            </span>
+            <span class="side__text">全选（{{ playerList.length }} 人）</span>
+          </button>
+          <div class="side__grid">
+            <button
+              v-for="player in playerList"
+              :key="player.participantId"
+              class="side__avatar"
+              :class="{ 'side__avatar--on': selectedPlayers.includes(player.participantId) }"
+              type="button"
+              :title="player.name"
+              @click="togglePlayer(player.participantId)">
+              <img v-if="player.championIcon" :src="player.championIcon" alt="" />
+              <span v-else>{{ player.initial }}</span>
+            </button>
+          </div>
         </aside>
       </div>
     </template>
@@ -212,6 +339,48 @@ watch(
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 设计稿：分组之间的分隔线 */
+.side__divider {
+  height: 1.1px;
+  margin: 4px 0;
+  background: #212a38;
+}
+
+.side__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4.4px;
+  margin-top: 4px;
+}
+
+/* 设计稿 PlayerGrid 头像 28.9，选中 1.7px 赤刃描边 */
+.side__avatar {
+  width: 28.9px;
+  height: 28.9px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.7px solid transparent;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.side__avatar--on {
+  border-color: var(--blade);
+}
+
+.side__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .side__box {
   flex: none;
   width: 13px;
