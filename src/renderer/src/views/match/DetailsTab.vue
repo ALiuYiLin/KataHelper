@@ -10,6 +10,7 @@
  * 其中 `akariScore` 一行是我们自己按 Akari 口径算的，见 [`details-table/score.ts`](./details-table/score.ts)。
  */
 import { computed } from 'vue'
+import AppIcon from '@renderer/components/AppIcon.vue'
 import { formatDuration } from '@renderer/utils/format'
 import { DETAIL_GROUPS, type DetailItem, type DetailRender } from './details-table/groups'
 import type { DetailPlayer } from './types'
@@ -76,6 +77,19 @@ function cellValue(player: DetailPlayer, item: DetailItem): string {
   return formatValue(player.values[item.key], item.render, item.unit)
 }
 
+/** 分组圆点配色：设计稿每组一个色，这里用固定的 6 色轮转保证稳定 */
+const GROUP_DOT_COLORS = [
+  '#e05568',
+  '#a56bff',
+  '#4c8dff',
+  '#35c08a',
+  '#e8a93c',
+  '#38bdf8'
+]
+function groupDotColor(index: number): string {
+  return GROUP_DOT_COLORS[index % GROUP_DOT_COLORS.length]
+}
+
 /** Akari Score 是重点行，单独标一下 */
 function isHighlight(item: DetailItem): boolean {
   return item.key === 'akariScore'
@@ -101,10 +115,13 @@ function isHighlight(item: DetailItem): boolean {
     </div>
 
     <div class="details__scroll">
-      <template v-for="group in DETAIL_GROUPS" :key="group.slug">
-        <div class="group">
+      <template v-for="(group, groupIndex) in DETAIL_GROUPS" :key="group.slug">
+        <div class="group" :class="groupIndex % 2 === 0 ? 'group--odd' : 'group--even'">
+          <AppIcon :name="groupIndex === 0 ? 'chevron-down' : 'chevron-right'" :size="12" class="group__chev" />
+          <i class="group__dot" :style="{ background: groupDotColor(groupIndex) }" />
           <span class="group__label">{{ group.label }}</span>
           <span class="group__slug">{{ group.slug }}</span>
+          <span class="group__spacer" />
           <span class="group__count">{{ group.items.length }} 项</span>
         </div>
         <div
@@ -207,14 +224,34 @@ function isHighlight(item: DetailItem): boolean {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 18px;
-  margin-top: 4px;
+  /* 设计稿 GroupHead 高 20、无外边距 */
+  height: 20px;
+  padding: 0 6px;
   padding: 0 6px;
   background: var(--bg-elevated);
   border-radius: var(--r-sm);
   position: sticky;
   top: 0;
   z-index: 1;
+}
+.group--odd {
+  background: var(--bg-panel);
+}
+.group--even {
+  background: var(--bg-hover);
+}
+.group__chev {
+  flex: none;
+  color: var(--text-muted);
+}
+.group__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.group__spacer {
+  flex: 1;
 }
 .group__label {
   font-family: var(--font-cn);
@@ -237,7 +274,8 @@ function isHighlight(item: DetailItem): boolean {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 19px;
+  /* 设计稿数据行高 21.1 */
+  height: 21px;
   padding: 0 6px;
   border-radius: var(--r-sm);
 }
