@@ -24420,16 +24420,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "uHKfc",
-                                                      "name": "Name",
-                                                      "fill": "$accent-blade-strong",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "L3k4Lm",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "Hide on bush",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "semibold"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "uHKfc",
+                                                          "name": "Name",
+                                                          "fill": "$accent-blade-strong",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "Hide on bush",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "semibold"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "YBHWI",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "fcab2",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "中",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -25029,16 +25062,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "L2N2c4",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "sws7G",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "Nightfall",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "L2N2c4",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "Nightfall",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "yaiva",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "O6ar3",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "野",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -25638,16 +25704,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "kt2lr",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "z9BpC",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "沉默的羔羊",
-                                                      "fontFamily": "$font-cn",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "kt2lr",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "沉默的羔羊",
+                                                          "fontFamily": "$font-cn",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "ORgxV",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "Tmhj0",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "中",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -26247,16 +26346,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "emTSk",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "xd5xM",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "小怪兽阿布",
-                                                      "fontFamily": "$font-cn",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "emTSk",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "小怪兽阿布",
+                                                          "fontFamily": "$font-cn",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "YTqms",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "DLBsi",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "下",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -26856,16 +26988,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "G3KVw6",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "QSoxr",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "RiftWalker",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "G3KVw6",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "RiftWalker",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "agRHc",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "whBHJ",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "辅",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -27920,16 +28085,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "p9ucr6",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "cJEvu",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "DarkPhoenix",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "p9ucr6",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "DarkPhoenix",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "Ovilx",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "MkSdt",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "上",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -28529,16 +28727,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "KrEVU",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "LRjd3",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "一只小狐狸",
-                                                      "fontFamily": "$font-cn",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "KrEVU",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "一只小狐狸",
+                                                          "fontFamily": "$font-cn",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "whs3K",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "HuSts",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "中",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -29138,16 +29369,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "m7Zig",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "Mr3Dy",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "K1lljoy",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "m7Zig",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "K1lljoy",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "o0jO2",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "aYv37",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "野",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -29747,16 +30011,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "krpUZ",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "GTEbv",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "月下独狼",
-                                                      "fontFamily": "$font-cn",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "krpUZ",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "月下独狼",
+                                                          "fontFamily": "$font-cn",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "zKYbC",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "KlPsK",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "下",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
@@ -30356,16 +30653,49 @@
                                                   "gap": "$space-0-5",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "EvKCF",
-                                                      "name": "Name",
-                                                      "fill": "$text-primary",
-                                                      "textGrowth": "fixed-width",
+                                                      "type": "frame",
+                                                      "id": "L6IF4",
+                                                      "name": "NameRow",
                                                       "width": "fill_container",
-                                                      "content": "Seraphine",
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": "$fs-sm",
-                                                      "fontWeight": "normal"
+                                                      "gap": "$space-1-5",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "EvKCF",
+                                                          "name": "Name",
+                                                          "fill": "$text-primary",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": "fill_container",
+                                                          "content": "Seraphine",
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": "$fs-sm",
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "Hrc5T",
+                                                          "name": "Lane",
+                                                          "width": 18,
+                                                          "height": 17,
+                                                          "fill": "$bg-elevated",
+                                                          "cornerRadius": "$radius-sm2",
+                                                          "justifyContent": "center",
+                                                          "alignItems": "center",
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "CD73Z",
+                                                              "name": "T",
+                                                              "fill": "$text-secondary",
+                                                              "content": "辅",
+                                                              "fontFamily": "$font-cn",
+                                                              "fontSize": "$fs-xs",
+                                                              "fontWeight": "semibold"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
