@@ -3,13 +3,15 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
-import MatchRow from '@renderer/components/ui/MatchRow.vue'
 import ProfileCard from '@renderer/business/record/ProfileCard.vue'
 import RecordRail from '@renderer/business/record/RecordRail.vue'
+import CollectBanner from '@renderer/business/record/CollectBanner.vue'
+import MatchList from '@renderer/business/record/MatchList.vue'
+import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
+import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
 import type { ProfileVm as ProfileCardVm } from '@renderer/business/record/ProfileCard.vue'
 import type { RailVm } from '@renderer/business/record/RecordRail.vue'
 import { buildMatchTags } from '@renderer/components/ui/matchTags'
-import MatchDetail from './MatchDetail.vue'
 import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
@@ -1338,6 +1340,24 @@ const profileVm = computed<ProfileCardVm>(() => ({
   disconnected: disconnected.value
 }))
 
+const collectVm = computed<CollectBannerVm>(() => ({
+  collecting: collecting.value,
+  pages: collectPages.value,
+  scanned: collectScanned.value,
+  hits: collectHits.value,
+  error: collectError.value,
+  page: collectPage.value,
+  pageCount: collectPageCount.value
+}))
+
+const listVm = computed<MatchListVm>(() => ({
+  rows: visibleRows.value,
+  games: visibleGames.value,
+  expandedGameId: expandedGameId.value,
+  devPreview: devPreview.value,
+  viewerPuuid: viewerPuuid.value,
+  recordState: recordState.value
+}))
 const railVm = computed<RailVm>(() => ({
   topChampions: topChampions.value,
   recentMates: recentMates.value.map((mate) => ({
@@ -1519,46 +1539,14 @@ const railVm = computed<RailVm>(() => ({
         </SectionHeader>
 
         <!-- 采集模式横幅（设计稿 zRdg0 的 CollectBanner） -->
-        <div v-if="collectedGames" class="collect">
-          <div class="collect__left">
-            <span class="collect__dot" :class="{ 'collect__dot--busy': collecting }" />
-            <span class="collect__title">
-              采集模式 · 已收集 {{ collectPages }} 页
-              <template v-if="collecting">（进行中…）</template>
-            </span>
-          </div>
-          <span class="collect__sub">
-            已扫描 {{ collectScanned }} 场 · 命中 {{ collectHits }} 场
-            <template v-if="collectError">· {{ collectError }}</template>
-          </span>
-          <span class="collect__spacer" />
-          <span v-if="collectPageCount > 1" class="collect__pager">
-            <button
-              class="collect__btn"
-              type="button"
-              :disabled="collectPage <= 1"
-              @click="collectPage -= 1">
-              ‹
-            </button>
-            <span class="collect__page">{{ collectPage }} / {{ collectPageCount }}</span>
-            <button
-              class="collect__btn"
-              type="button"
-              :disabled="collectPage >= collectPageCount"
-              @click="collectPage += 1">
-              ›
-            </button>
-          </span>
-          <button class="collect__btn" type="button" :disabled="collecting" @click="startCollect">
-            继续采集
-          </button>
-          <button class="collect__btn" type="button" :disabled="!collecting" @click="stopCollect">
-            中止采集
-          </button>
-          <button class="collect__btn collect__btn--primary" type="button" @click="backToNormal">
-            重新加载常规页
-          </button>
-        </div>
+        <CollectBanner
+          v-if="collectedGames"
+          :vm="collectVm"
+          @prev="collectPage -= 1"
+          @next="collectPage += 1"
+          @continue="startCollect"
+          @stop="stopCollect"
+          @back="backToNormal" />
 
         <!-- 四态（设计稿帧 D6h8C）：状态卡自己给状态 + 原因 + 下一步 -->
         <StatusCard
@@ -1570,31 +1558,8 @@ const railVm = computed<RailVm>(() => ({
           @action="onStatusAction" />
 
         <!-- 出状态卡时列表让位（否则「未连接」下面还挂着上次缓存的对局，自相矛盾） -->
-        <div v-if="!recordState" class="matches__list">
-          <template v-for="(row, index) in visibleRows" :key="index">
-            <div class="row-wrap">
-              <MatchRow
-                :match="row"
-                :expanded="expandedGameId === visibleGames[index]?.gameId"
-                @click="toggleDetail(visibleGames[index]?.gameId)" />
-              <!-- DEV：用这一局的数据看对局助手（KATA_DEV_PREVIEW=1 时才出现） -->
-              <button
-                v-if="devPreview"
-                class="row-dev"
-                type="button"
-                title="DEV：把这一局的 10 个人当成「正在选人」喂给对局助手页"
-                @click.stop="openGamePreview(visibleGames[index]?.gameId)">
-                <AppIcon name="swords" :size="11" />
-                <span>看对局助手</span>
-              </button>
-            </div>
-            <div
-              v-if="visibleGames[index]?.gameId && expandedGameId === visibleGames[index].gameId"
-              class="detail">
-              <MatchDetail :game-id="visibleGames[index].gameId" :my-puuid="viewerPuuid" />
-            </div>
-          </template>
-        </div>
+        <!-- 对局列表（行 + 展开详情 + DEV 预览） -->
+        <MatchList :vm="listVm" @toggle="toggleDetail" @preview="openGamePreview" />
       </section>
     </div>
 
@@ -1733,37 +1698,7 @@ const railVm = computed<RailVm>(() => ({
 }
 
 /* DEV 预览按钮（KATA_DEV_PREVIEW=1 才出现） */
-.row-wrap {
-  position: relative;
-}
 /* 只在 hover 时出现，避免压住右侧的 10 人名单（DEV 专用） */
-.row-dev {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 5px;
-  border: 1px dashed var(--blade);
-  background: #000000a6;
-  color: var(--blade-strong);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-  z-index: 5;
-}
-.row-wrap:hover .row-dev {
-  opacity: 1;
-}
-.row-dev:hover {
-  background: var(--blade);
-  color: #fff;
-}
 
 /* 筛选（设计稿 MatchHeader 的 FilterBtn） */
 .filter-box {
@@ -1948,6 +1883,16 @@ const railVm = computed<RailVm>(() => ({
 }
 
 /* ---------------------------------------------------- 采集模式（zRdg0） */
+@keyframes collect-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+/* 表头的「采集 / 采集中，筛选已禁用」（横幅的 collect 样式在 CollectBanner 里） */
 .collect__start {
   display: inline-flex;
   align-items: center;
@@ -1963,14 +1908,17 @@ const railVm = computed<RailVm>(() => ({
   font-size: var(--fs-xs);
   cursor: pointer;
 }
+
 .collect__start:hover:not(:disabled) {
   border-color: var(--blade);
   color: var(--text-primary);
 }
+
 .collect__start:disabled {
   opacity: 0.55;
   cursor: default;
 }
+
 .collect__locked {
   display: inline-flex;
   align-items: center;
@@ -1983,159 +1931,4 @@ const railVm = computed<RailVm>(() => ({
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
 }
-.collect {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: var(--r-md);
-  border: 1px solid color-mix(in srgb, var(--blade) 35%, var(--border));
-  background: var(--blade-soft);
-}
-.collect__left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-}
-.collect__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-.collect__dot--busy {
-  background: var(--blade);
-  animation: collect-pulse 1.2s ease-in-out infinite;
-}
-@keyframes collect-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-.collect__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-.collect__sub {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.collect__spacer {
-  flex: 1;
-  min-width: 8px;
-}
-.collect__btn {
-  flex: none;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.collect__btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  border-color: var(--border-strong);
-}
-.collect__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.collect__pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.collect__page {
-  min-width: 46px;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.collect__btn--primary {
-  background: var(--blade);
-  border-color: transparent;
-  color: #fff;
-  font-weight: 600;
-}
-.collect__btn--primary:hover:not(:disabled) {
-  color: #fff;
-  filter: brightness(1.08);
-}
-/*
- * 设计稿（当前版）：战绩列表是 ListScroll 视口 —— clip + 右侧 3px 滚动条
- * （槽 = bg-panel，thumb = text-muted，长度按 内容/视口 比例）
- */
-.matches__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--density-row-gap, 8px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--text-muted) var(--bg-panel);
-  padding-right: 4px;
-}
-.matches__list::-webkit-scrollbar {
-  width: 3px;
-}
-.matches__list::-webkit-scrollbar-track {
-  background: var(--bg-panel);
-  border-radius: 2px;
-}
-.matches__list::-webkit-scrollbar-thumb {
-  background: var(--text-muted);
-  border-radius: 2px;
-}
-.matches__empty,
-/* 展开态：右上角「查看完整对局」入口 + 下面的 MatchDetail 面板 */
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: -2px;
-}
-.detail__head {
-  display: flex;
-  align-items: center;
-  padding: 0 4px;
-}
-.detail__spacer {
-  flex: 1;
-}
-.detail__more {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: var(--r-sm);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  transition: filter 0.15s ease;
-}
-.detail__more:hover {
-  filter: brightness(1.15);
-  color: var(--text-primary);
-}
-
-/* ---------- RightRail ---------- */
 </style>
