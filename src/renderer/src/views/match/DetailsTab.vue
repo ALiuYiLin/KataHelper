@@ -136,12 +136,16 @@ function isHighlight(item: DetailItem): boolean {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 28px;
+  /* 设计稿 TableHead 31.1、底色 #1A2230 */
+  height: 31px;
   padding: 0 6px;
+  background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
 }
 .details__caption {
-  flex: 1;
+  /* 设计稿统计项列固定 177.8 */
+  flex: none;
+  width: 178px;
   min-width: 0;
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
@@ -152,7 +156,8 @@ function isHighlight(item: DetailItem): boolean {
 }
 .details__col {
   flex: none;
-  width: 60px;
+  /* 设计稿 PCol 66.7 */
+  width: 67px;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -160,8 +165,9 @@ function isHighlight(item: DetailItem): boolean {
 }
 .details__av {
   flex: none;
-  width: 16px;
-  height: 16px;
+  /* 设计稿表头头像 24.4 */
+  width: 24px;
+  height: 24px;
   border-radius: 4px;
   overflow: hidden;
   background: var(--slot);
