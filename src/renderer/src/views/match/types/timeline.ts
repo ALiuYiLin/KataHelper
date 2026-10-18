@@ -116,6 +116,10 @@ export interface EventDamageHit {
   championIcon: string
   /** SGP 给的技能内部名（小写，如 kaisaq / summonerdot） */
   spellName: string
+  /** 技能槽：0..3 = Q/W/E/R，63 = 普攻，-1/缺省 = 装备或其它来源 */
+  slot?: number
+  /** 是否普攻（SGP 的 basic 标记） */
+  basic?: boolean
   physical: number
   magic: number
   trueDamage: number

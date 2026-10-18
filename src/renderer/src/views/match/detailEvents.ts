@@ -200,6 +200,8 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
       magicDamage?: number
       trueDamage?: number
       spellName?: string
+      spellSlot?: number
+      basic?: boolean
     }
     const dealt = (sgp.victimDamageDealt as RawPart[] | undefined) ?? []
     const received = (sgp.victimDamageReceived as RawPart[] | undefined) ?? []
@@ -231,6 +233,8 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
             name: nameOf(participantId),
             championIcon: champion?.icon ?? '',
             spellName,
+            slot: Number(part.spellSlot ?? NaN),
+            basic: Boolean(part.basic),
             physical,
             magic,
             trueDamage,

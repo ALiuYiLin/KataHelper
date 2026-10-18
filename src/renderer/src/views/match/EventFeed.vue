@@ -95,19 +95,33 @@ function summonerSpellMeta(spellName: string): { icon: string; name: string } {
   return { icon: '', name: '' }
 }
 
-/** 普攻（xerathbasicattack2 等）在 DDragon 没有资源：用英雄头像 + 「普攻」兜底 */
-function hitDisplay(hit: { championId: number; spellName: string; championIcon?: string }): {
-  icon: string
-  name: string
-  glyph?: string
-} {
+/** 技能槽位 → Q/W/E/R 的显示名 */
+const SLOT_NAMES = ['Q', 'W', 'E', 'R']
+
+/**
+ * 伤害来源的显示名/图标，按可靠性从高到低兜底：
+ * 1) DDragon 有对应技能/被动 → 图标 + 中文名
+ * 2) 普攻（SGP 的 basic 标记 / spellSlot 63 / 名字带 basicattack）
+ * 3) DDragon 没收录但有槽位 → 用 Q/W/E/R 让用户知道是哪个键
+ * 4) 没有 spellName：SGP 对「装备 / 持续性来源」不给名字，如实标「装备伤害」
+ * 5) 都没有 → 原始 spellName
+ */
+function hitDisplay(hit: {
+  championId: number
+  spellName: string
+  championIcon?: string
+  slot?: number
+  basic?: boolean
+}): { icon: string; name: string; glyph?: string } {
   const meta = hitMeta(hit)
   if (meta.icon) return meta
-  if (hit.spellName.includes('basicattack')) {
-    // 官方没有普攻图标 → 用自绘的 sprite（assets/icons/common/basicattack.svg）
-    return { icon: '', name: '普攻', glyph: 'basic-attack' }
+  const isBasic = hit.basic === true || hit.slot === 63 || hit.spellName.includes('basicattack')
+  if (isBasic) return { icon: '', name: '普攻', glyph: 'basic-attack' }
+  // DDragon 没收录（新英雄 / 改名技能）：用槽位给出 Q/W/E/R，总比一串小写 id 好读
+  if (typeof hit.slot === 'number' && hit.slot >= 0 && hit.slot <= 3) {
+    return { icon: '', name: `${SLOT_NAMES[hit.slot]} 技能` }
   }
-  if (!hit.spellName) return { icon: '', name: '未知来源' }
+  if (!hit.spellName) return { icon: '', name: '装备伤害' }
   return { icon: '', name: hit.spellName }
 }
 
@@ -309,7 +323,7 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
               <use href="#icon-common-basicattack" />
             </svg>
           </i>
-          <span class="dmgpop__sname">{{ hitDisplay(hit).name }}</span>
+          <span class="dmgpop__sname" :title="hit.spellName ? hitDisplay(hit).name : 'SGP 未提供来源名（这类条目通常是装备或持续性伤害特效，实测常混合物理/魔法/真实三种）'">{{ hitDisplay(hit).name }}</span>
           <i class="dmgpop__tdot" :style="{ background: TYPE_COLOR[hit.type] }" />
           <span class="dmgpop__sval tnum">{{ hit.total.toLocaleString('en-US') }}</span>
           <span class="dmgpop__spct tnum">{{ percentOf(hit.total, row.damage.total) }}</span>
