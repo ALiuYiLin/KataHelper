@@ -19,7 +19,7 @@
 import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import { useChampionStore } from '@renderer/store/champion'
-import { getSpellMetaByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
+import { getSpellMetaByName, getSpellMetaBySlot, primeAbilityIcons } from '@renderer/utils/abilityIcon'
 import { getItemIcon, getItemName, primeItemNames } from '@renderer/utils/itemNames'
 import { useGameStore } from '@renderer/store/game'
 import mapUrl from '@renderer/assets/maps/map11.png'
@@ -171,7 +171,16 @@ function hitDisplay(hit: {
   // 5) 技能：DDragon 有就中文名，没有就用 Q/W/E/R
   const meta = hitMeta(hit)
   if (meta.icon) return meta
-  if (typeof hit.slot === 'number' && hit.slot >= 0 && hit.slot <= 3) return { icon: '', name: `${SLOT_NAMES[hit.slot]} 技能` }
+  // DDragon 的 spells[].id 与 SGP 的技能名偶有出入（如 xerathrmissilewrapper），
+  // 但槽位可靠：名字以英雄别名开头 + 槽位 0..3 → 用槽位图标兜底
+  if (typeof hit.slot === 'number' && hit.slot >= 0 && hit.slot <= 3) {
+    const alias = championAlias(hit.championId)
+    const bySlot = alias ? getSpellMetaBySlot(alias, hit.slot) : { icon: '', name: '' }
+    if (bySlot.icon && hit.spellName.toLowerCase().startsWith(alias.toLowerCase().slice(0, 4))) {
+      return { icon: bySlot.icon, name: bySlot.name || `${SLOT_NAMES[hit.slot]} 技能` }
+    }
+    return { icon: '', name: `${SLOT_NAMES[hit.slot]} 技能` }
+  }
   // 6) 其它（多为装备/符文的持续特效，SGP 不给名字）
   if (!hit.spellName) return { icon: '', name: '其它来源' }
   return { icon: '', name: hit.spellName }

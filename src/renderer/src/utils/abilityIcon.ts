@@ -102,6 +102,25 @@ export function getSpellIconByName(alias: string, spellName: string): string {
  * SGP 的 spellName 是小写内部名，DDragon 的 spells[].id 是 `KaisaQ` 这种，所以大小写无关匹配。
  * 普攻（`*basicattack`）在 DDragon 没有对应 spell，返回空。
  */
+/**
+ * 按技能槽位取图标（0..3 = Q/W/E/R）。
+ *
+ * 用途：SGP 有些技能名与 DDragon 的 `spells[].id` 对不上（例如泽拉斯的
+ * `xerathrmissilewrapper`），但槽位是可靠的，DDragon 的 `spells` 数组就是 Q/W/E/R 顺序，
+ * 所以可以用槽位兜底出图标和中文名。
+ */
+export function getSpellMetaBySlot(alias: string, slot: number): { icon: string; name: string } {
+  const gameStore = useGameStore()
+  const version = gameStore.version
+  const list = spellList.get(alias) ?? []
+  const hit = list[slot]
+  if (!version || !hit) return { icon: '', name: '' }
+  return {
+    icon: `https://ddragon.leagueoflegends.com/cdn/${version}/img/spell/${hit.file}`,
+    name: hit.name || ''
+  }
+}
+
 export function getSpellMetaByName(
   alias: string,
   spellName: string

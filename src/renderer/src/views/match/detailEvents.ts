@@ -213,8 +213,10 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
       // 1) 装备：spellName 就是「装备 id + active」（6631active = 挺进破坏者）
       const itemMatch = /^(\d+)active$/.exec(spell)
       if (itemMatch) return { kind: 'item', itemId: Number(itemMatch[1]) }
-      // 2) 召唤师技能
-      if (spell.startsWith('summoner')) return { kind: 'summoner' }
+      // 2) 召唤师技能（惩戒的升级版前缀是 s5_，不是 summoner）
+      if (spell.startsWith('summoner') || /^s5_summonersmite/i.test(spell)) return { kind: 'summoner' }
+      // 2.5) 燃烧类增益（红 buff / 日炎斗篷）：实测 spellName 就是 `burning`，不属于英雄技能
+      if (spell === 'burning') return { kind: 'other' }
       // 3) 非英雄单位：小兵 / 野怪 / 建筑（name 就是单位名）
       if (/^turret/i.test(unit) || /turret/i.test(spell)) return { kind: 'turret' }
       if (/^sru_(baron|herald|dragon|horde|gromp|blue|red|razorbeak|krug|wolf|scuttle|crab|sru)/i.test(unit) ||
