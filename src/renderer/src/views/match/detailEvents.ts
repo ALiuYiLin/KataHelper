@@ -1,0 +1,156 @@
+/**
+ * 时间线事件流 → 对局详情「事件」列表。
+ *
+ * 原来这段（`rawEvents` / `eventTeam` / `eventText` / `eventRows`，约 110 行）写在
+ * `useMatchDetail.ts` 里；抽成纯函数后可以直接单测，也让主文件聚焦在「组合」上。
+ *
+ * 口径（和拆分前逐字一致）：
+ * - 多杀：同一击杀者 10 秒内的第 N 个人头（双杀 / 三杀 / 四杀 / 五杀）
+ * - 团灭：25 秒窗口内把对面一队 5 人全部杀一遍
+ * - 一血：第一个 `CHAMPION_KILL`
+ * - `BUILDING_KILL` 的 `teamId` 是**被推**的一方，动手方是另一边
+ */
+import type { Participant } from '@renderer/types/match'
+import type { EventRow, GameTimeline, TimelineEvent } from './types'
+import {
+  DRAGON_NAME,
+  LANE_TYPE_NAME,
+  MONSTER_NAME,
+  TEAM_BLUE,
+  TEAM_RED,
+  TOWER_NAME,
+  clock
+} from './detailFormat'
+
+export interface RawEvent {
+  timestamp: number
+  event: TimelineEvent
+}
+
+export interface EventBuildInput {
+  raw: RawEvent[]
+  participants: Participant[]
+  /** participantId → teamId */
+  teamIdOf: (participantId: number) => number
+  /** participantId → 召唤师名 */
+  nameOf: (participantId?: number) => string
+}
+
+/** 把时间线每帧里的事件摊平成一条按时间排序的列表 */
+export function collectRawEvents(timeline: GameTimeline | null): RawEvent[] {
+  const list: RawEvent[] = []
+  for (const frame of timeline?.frames ?? []) {
+    for (const event of frame.events ?? []) {
+      list.push({ timestamp: event.timestamp ?? frame.timestamp ?? 0, event })
+    }
+  }
+  return list.sort((a, b) => a.timestamp - b.timestamp)
+}
+
+/** BUILDING_KILL 的 teamId 是**被推**的一方，动手方是另一边 */
+export function eventTeam(
+  event: TimelineEvent,
+  teamIdOf: (participantId: number) => number
+): number {
+  const byKiller = event.killerId ? teamIdOf(event.killerId) : 0
+  if (byKiller) return byKiller
+  if (event.type === 'BUILDING_KILL' && event.teamId) {
+    return event.teamId === TEAM_BLUE ? TEAM_RED : TEAM_BLUE
+  }
+  return 0
+}
+
+export function eventText(
+  event: TimelineEvent,
+  firstBlood: boolean,
+  dragonCount: number,
+  nameOf: (participantId?: number) => string
+): string {
+  if (event.type === 'CHAMPION_KILL') {
+    if (firstBlood && event.killerId) return `一血 · ${nameOf(event.killerId)}`
+    if (event.killerId && event.victimId) {
+      return `${nameOf(event.killerId)} 击杀了 ${nameOf(event.victimId)}`
+    }
+    return '击杀'
+  }
+  if (event.type === 'ELITE_MONSTER_KILL') {
+    if (event.monsterType === 'DRAGON') {
+      return `第 ${dragonCount} 条小龙 · ${DRAGON_NAME[event.monsterSubType ?? ''] ?? '元素亚龙'}`
+    }
+    return MONSTER_NAME[event.monsterType ?? ''] ?? '大型野怪'
+  }
+  if (event.type === 'BUILDING_KILL') {
+    const lane = LANE_TYPE_NAME[event.laneType ?? ''] ?? ''
+    if (event.buildingType === 'INHIBITOR_BUILDING') return `${lane}水晶被推`
+    return `${lane}${TOWER_NAME[event.towerType ?? ''] ?? '防御塔'}被推`
+  }
+  return event.type
+}
+
+/** 事件列表（含多杀 / 团灭 / 一血标签与队伍配色） */
+export function buildEventRows(input: EventBuildInput): EventRow[] {
+  const { raw, participants, teamIdOf, nameOf } = input
+  if (!raw.length) return []
+  const firstBlood = raw.find((entry) => entry.event.type === 'CHAMPION_KILL')?.timestamp
+
+  // 多杀 / 团灭只能靠事件流自己数（LCU 的 CHAMPION_KILL 不带「这是第几个人头」）
+  const MULTI_KILL_MS = 10_000
+  const ACE_MS = 25_000
+  const MULTI_NAMES = ['', '', '双杀', '三杀', '四杀', '五杀']
+  const teamOfParticipant = new Map<number, number>()
+  for (const participant of participants) {
+    teamOfParticipant.set(participant.participantId, participant.teamId)
+  }
+  const killIndexes: number[] = []
+  raw.forEach((entry, index) => {
+    if (entry.event.type === 'CHAMPION_KILL') killIndexes.push(index)
+  })
+  const tagsByIndex = new Map<number, string[]>()
+  for (let i = 0; i < killIndexes.length; i++) {
+    const index = killIndexes[i]
+    const kill = raw[index]
+    const killerId = Number(kill.event.killerId ?? 0)
+    const victimId = Number(kill.event.victimId ?? 0)
+    const tags: string[] = []
+
+    // 连杀：同一个击杀者在 10 秒内的第 N 个人头
+    let streak = 1
+    for (let j = i - 1; j >= 0; j--) {
+      const previous = raw[killIndexes[j]]
+      if (kill.timestamp - previous.timestamp > MULTI_KILL_MS) break
+      if (Number(previous.event.killerId ?? 0) === killerId) streak += 1
+    }
+    if (streak >= 2) tags.push(MULTI_NAMES[Math.min(streak, 5)] ?? `连杀 ${streak}`)
+
+    // 团灭：25 秒窗口里把对面一队 5 个人全杀了一遍
+    const victimTeam = teamOfParticipant.get(victimId)
+    if (victimTeam) {
+      const victims = new Set<number>()
+      for (let j = i; j >= 0; j--) {
+        const previous = raw[killIndexes[j]]
+        if (kill.timestamp - previous.timestamp > ACE_MS) break
+        const previousVictim = Number(previous.event.victimId ?? 0)
+        if (teamOfParticipant.get(previousVictim) === victimTeam) victims.add(previousVictim)
+      }
+      if (victims.size >= 5) tags.push('团灭')
+    }
+
+    if (tags.length) tagsByIndex.set(index, tags)
+  }
+
+  let dragonCount = 0
+  return raw.map((entry, index) => {
+    const event = entry.event
+    if (event.type === 'ELITE_MONSTER_KILL' && event.monsterType === 'DRAGON') dragonCount += 1
+    const teamId = eventTeam(event, teamIdOf)
+    const isFirstBlood = firstBlood !== undefined && entry.timestamp === firstBlood
+    return {
+      time: clock(entry.timestamp),
+      text: eventText(event, isFirstBlood, dragonCount, nameOf),
+      teamId,
+      tone: teamId === TEAM_BLUE ? 'win' : teamId === TEAM_RED ? 'loss' : 'muted',
+      objective: event.type !== 'CHAMPION_KILL' || isFirstBlood,
+      tags: [...(isFirstBlood ? ['一血'] : []), ...(tagsByIndex.get(index) ?? [])]
+    }
+  })
+}
