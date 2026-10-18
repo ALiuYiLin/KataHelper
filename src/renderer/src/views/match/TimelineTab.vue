@@ -72,10 +72,6 @@ const emptySub = computed(
     `这一局一共拿到 ${props.eventCount} 个事件。`
 )
 
-const needsSgpHint = computed(
-  () => active.value.needsSgp && !props.damageReady && points.value.length === 0
-)
-
 watch(
   () => props.damageReady,
   (ready) => {
@@ -101,7 +97,6 @@ watch(
             type="button"
             @click="selectMetric(option)">
             <span class="side__text">{{ option.label }}</span>
-            <span v-if="option.needsSgp && !damageReady" class="side__tag">SGP</span>
             <AppIcon v-if="option.key === metric" name="check" :size="11" />
           </button>
 
@@ -127,9 +122,6 @@ watch(
             <span class="side__text">队伍平均</span>
           </button>
 
-          <p v-if="needsSgpHint" class="side__hint">
-            这两项伤害数据来自 SGP（LCU 的时间线里没有），点一下会去拉一次。
-          </p>
         </aside>
       </div>
     </template>
@@ -157,7 +149,8 @@ watch(
 }
 .side {
   flex: none;
-  width: 200px;
+  /* 设计稿 Side 222.2 */
+  width: 222px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -199,15 +192,6 @@ watch(
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.side__tag {
-  flex: none;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--blade-soft);
-  color: var(--blade-strong);
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-}
 .side__box {
   flex: none;
   width: 13px;
@@ -222,13 +206,5 @@ watch(
 .side__box--on {
   border-color: var(--blade);
   background: var(--blade-soft);
-}
-.side__hint {
-  margin-top: 8px;
-  padding: 0 6px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-  color: var(--text-muted);
 }
 </style>
