@@ -26,15 +26,23 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
         <i class="avatar__lv">{{ vm.player.level }}</i>
       </span>
       <span class="cfg">
-        <i v-for="(icon, index) in vm.player.spellIcons" :key="index" class="cfg__spell">
-          <img v-if="icon" :src="icon" alt="" />
-        </i>
-        <i class="cfg__rune cfg__rune--k">
-          <img v-if="vm.player.keystoneRune?.icon" :src="vm.player.keystoneRune.icon" alt="" />
-        </i>
-        <i class="cfg__rune">
-          <img v-if="vm.player.subRune?.icon" :src="vm.player.subRune.icon" alt="" />
-        </i>
+        <span class="cfg__row">
+          <i v-for="(icon, index) in vm.player.spellIcons" :key="index" class="cfg__spell">
+            <img v-if="icon" :src="icon" alt="" />
+          </i>
+        </span>
+        <span class="cfg__row">
+          <i
+            class="cfg__rune cfg__rune--k"
+            :style="{ background: vm.player.keystoneRune?.tone ?? 'var(--slot)' }">
+            <img v-if="vm.player.keystoneRune?.icon" :src="vm.player.keystoneRune.icon" alt="" />
+          </i>
+          <i
+            class="cfg__rune"
+            :style="{ background: vm.player.subRune?.tone ?? 'var(--slot)' }">
+            <img v-if="vm.player.subRune?.icon" :src="vm.player.subRune.icon" alt="" />
+          </i>
+        </span>
       </span>
       <span class="names">
         <span class="names__name">{{ vm.player.name }}</span>
@@ -184,11 +192,17 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   gap: 2px;
   flex: none;
 }
+/* 设计稿 Config 是两行：召唤师技能一行、符文一行 */
+.cfg__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 
 .cfg__spell,
 .cfg__rune {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 3px;
   overflow: hidden;
   background: var(--slot);
@@ -267,6 +281,17 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   color: var(--text-muted);
 }
 
+.kda-death {
+  color: var(--loss);
+}
+
+/* 设计稿：击杀金 #E8A93C、死亡红 #E05568、助攻白 #E9EEF7 */
+.kda-row b:first-child {
+  color: var(--accent-gold);
+}
+.kda-row b:last-child {
+  color: var(--text-primary);
+}
 .kda-death {
   color: var(--loss);
 }
