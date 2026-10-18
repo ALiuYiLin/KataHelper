@@ -125,6 +125,12 @@ const api = {
   /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
   sgpRequest: (options: SgpRequestOptions): Promise<SgpResponse> =>
     ipcRenderer.invoke('sgp:request', options),
+  /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */
+  sgpPositions: (
+    gameId: number,
+    context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+  ): Promise<{ positions: { participantId: number; teamPosition: string }[]; error?: string }> =>
+    ipcRenderer.invoke('sgp:positions', gameId, context),
   appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
   cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
   clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache'),

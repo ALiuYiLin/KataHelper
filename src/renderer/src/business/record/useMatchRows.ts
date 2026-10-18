@@ -7,6 +7,7 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { getItemIconUrl, getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
+import { useConfigStore } from '@renderer/store/config'
 import { getQueue } from '@renderer/constant'
 import { buildMatchTags } from '@renderer/components/ui/matchTags'
 import {
@@ -18,7 +19,6 @@ import {
   timeAgo
 } from '@renderer/utils/format'
 import { getChampionIconUrl } from '@renderer/utils'
-import { sgpGetGameSummary } from '@renderer/api/sgp'
 import { useRuneIndex } from '@renderer/utils/runes'
 import type { MatchRowData } from '@renderer/components/ui/types'
 import type { Game, Stat } from '@renderer/types/match'
@@ -143,6 +143,7 @@ export function useMatchRows(options: UseMatchRowsOptions): {
    * 而 SGP 的 teamPosition 是权威值（TOP / JUNGLE / MIDDLE / BOTTOM / UTILITY）。
    * 代价是每局要一次 SUMMARY 请求，所以只对**当前页可见的对局**拉、且结果缓存。
    */
+  const configStore = useConfigStore()
   const sgpPosition = ref<Record<string, string>>({})
   const positionLoaded = new Set<number>()
 
@@ -163,10 +164,13 @@ export function useMatchRows(options: UseMatchRowsOptions): {
     for (const game of targets) {
       positionLoaded.add(game.gameId)
       try {
-        const response = await sgpGetGameSummary<{
-          json?: { participants?: { participantId: number; teamPosition?: string }[] }
-        }>(game.gameId)
-        const parts = response?.data?.json?.participants ?? []
+        // 走主进程的「移植端点类」通道：只回 participantId + teamPosition
+        const result = await window.api.sgpPositions(game.gameId, {
+          appPort: configStore.appPort.value ?? '',
+          remotingAuthToken: configStore.remotingAuthToken.value ?? '',
+          platformId: configStore.platformId.value || undefined
+        })
+        const parts = result?.positions ?? []
         const next = { ...sgpPosition.value }
         for (const part of parts) {
           const cn = POSITION_CN[String(part.teamPosition ?? '').toUpperCase()]

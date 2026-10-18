@@ -18,6 +18,7 @@ import {
 } from '../stats/tencent101'
 import { discoverLcuCredentials } from '../utils/lcu'
 import { sgpRequest } from '../utils/sgp'
+import { fetchTeamPositions } from '../utils/sgp/positions'
 import { isElevated, relaunchAsAdmin } from '../utils/lcu'
 
 export interface SystemIpcOptions {
@@ -77,6 +78,15 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
 
   // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
   ipcMain.handle('sgp:request', (_event, requestOptions) => sgpRequest(requestOptions))
+  // 只回「每局 10 人的分路」，用移植的端点类解析（不必把整份 SUMMARY 传回渲染层）
+  ipcMain.handle(
+    'sgp:positions',
+    (
+      _event,
+      gameId: number,
+      context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+    ) => fetchTeamPositions(gameId, context)
+  )
 
   // 「未连接」卡片上的「手动选择路径」：让用户指定英雄联盟安装目录，
   // 存到 userData，之后发现 LCU 凭证时会把这里一起算进候选目录
