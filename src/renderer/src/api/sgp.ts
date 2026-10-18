@@ -1,5 +1,10 @@
 import { useConfigStore } from '@renderer/store/config'
 import type { SgpResponse } from '../../../main/utils/sgp'
+import type {
+  SgpGameDetailsLol,
+  SgpGameSummaryLol,
+  SgpMatchHistoryLol
+} from '../../../shared/sgp/types/match-history'
 
 /**
  * SGP（客户端 → 后端的私有 HTTP）的渲染层入口。
@@ -59,7 +64,7 @@ export interface SgpMatchHistoryQuery {
 }
 
 /** 任意玩家的战绩列表（`match-history-query/v1`，一次最多 100 局，可翻页） */
-export const sgpGetMatchHistorySummary = <T = unknown>(
+export const sgpGetMatchHistorySummary = <T = SgpMatchHistoryLol>(
   puuid: string,
   query: SgpMatchHistoryQuery = {}
 ): Promise<SgpResponse & { data: T | null }> =>
@@ -75,7 +80,7 @@ export const sgpGetMatchHistorySummary = <T = unknown>(
   })
 
 /** 单局摘要（含 156 个字段的 participants / teams.objectives） */
-export const sgpGetGameSummary = <T = unknown>(
+export const sgpGetGameSummary = <T = SgpGameSummaryLol>(
   gameId: number,
   sgpServerId?: string
 ): Promise<SgpResponse & { data: T | null }> =>
@@ -85,7 +90,7 @@ export const sgpGetGameSummary = <T = unknown>(
   })
 
 /** 单局详情（含完整时间轴：技能加点 / 出装 / 视野 / 每分钟伤害与控制） */
-export const sgpGetGameDetails = <T = unknown>(
+export const sgpGetGameDetails = <T = SgpGameDetailsLol>(
   gameId: number,
   sgpServerId?: string
 ): Promise<SgpResponse & { data: T | null }> =>
