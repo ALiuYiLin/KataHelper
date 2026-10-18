@@ -55,6 +55,10 @@ export interface MetricPoint {
   minute: number
   blue: number
   red: number
+  /** 蓝队 5 人平均（设计稿 gSxRz「显示」里的「蓝队平均」） */
+  blueAvg?: number
+  /** 红队 5 人平均（「红队平均」） */
+  redAvg?: number
   diff: number
 }
 

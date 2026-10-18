@@ -71,14 +71,24 @@ export function buildMetricCurves(input: MetricCurvesInput): MetricCurves {
   const indexOf = (participantId: number): number =>
     teamOf.get(participantId) === TEAM_BLUE ? 0 : 1
 
-  const push = (target: MetricPoint[], minute: number, sums: number[]): void => {
+  // 每队人数（算「蓝/红队平均」用；大乱斗/自定义也可能不是 5 人，所以实测人数）
+  const teamSize = { blue: 0, red: 0 }
+  for (const participant of input.participants) {
+    if (participant.teamId === TEAM_BLUE) teamSize.blue += 1
+    else if (participant.teamId === TEAM_RED) teamSize.red += 1
+  }
+  const unitPush = (target: MetricPoint[], minute: number, sums: number[]): void => {
     target.push({
       minute,
       blue: Math.round(sums[0]),
       red: Math.round(sums[1]),
-      diff: Math.round(sums[0] - sums[1])
+      diff: Math.round(sums[0] - sums[1]),
+      // 设计稿 gSxRz 的「显示」里有蓝队平均 / 红队平均两条曲线
+      blueAvg: teamSize.blue ? Math.round((sums[0] / teamSize.blue) * 10) / 10 : 0,
+      redAvg: teamSize.red ? Math.round((sums[1] / teamSize.red) * 10) / 10 : 0
     })
   }
+  const push = unitPush
 
   // 1) LCU 帧：金币 / 补刀 / 经验
   for (const frame of input.timeline?.frames ?? []) {
