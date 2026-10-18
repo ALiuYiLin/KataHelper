@@ -1,0 +1,118 @@
+.team {
+display: flex;
+flex-direction: column;
+gap: 10px;
+padding: 18px;
+border-radius: 18px;
+background: #0b0e149e;
+border: 1px solid var(--border);
+backdrop-filter: blur(18px);
+}
+
+.team__head {
+display: flex;
+align-items: center;
+gap: 10px;
+height: 34px;
+min-width: 0;
+}
+
+.team__bar {
+width: 4px;
+height: 18px;
+border-radius: 2px;
+}
+
+.team__bar--blue {
+background: var(--win);
+}
+
+.team__bar--red {
+background: var(--loss);
+}
+
+.team__name {
+font-family: var(--font-cn);
+font-size: var(--fs-xs);
+font-weight: 600;
+color: var(--text-primary);
+white-space: nowrap;
+}
+
+.team__wr {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+}
+
+.team__wr-label {
+font-family: var(--font-cn);
+font-size: var(--fs-xs);
+color: var(--text-muted);
+}
+
+.team__wr-value {
+font-family: var(--font-body);
+font-size: var(--fs-xs);
+font-weight: 700;
+}
+
+.team__wr-value--win {
+color: var(--win);
+}
+
+.team__wr-value--mid {
+color: #e8a93c;
+}
+
+.team__wr-value--loss {
+color: var(--loss);
+}
+
+.team__vdiv {
+width: 1px;
+height: 14px;
+background: var(--border);
+}
+
+.team__kda {
+font-family: var(--font-body);
+font-size: var(--fs-xs);
+font-weight: 700;
+color: var(--text-primary);
+}
+
+.team__badge {
+display: inline-flex;
+align-items: center;
+height: 20px;
+padding: 0 8px;
+border-radius: 6px;
+font-family: var(--font-cn);
+font-size: var(--fs-xs);
+font-weight: 600;
+color: #0a0d13;
+white-space: nowrap;
+}
+
+.team__badge--soft {
+color: var(--text-secondary);
+font-weight: 500;
+}
+
+.team__flex {
+flex: 1;
+}
+
+.team__bans {
+font-family: var(--font-cn);
+font-size: var(--fs-xs);
+color: var(--text-muted);
+white-space: nowrap;
+}
+
+.team__wall {
+display: grid;
+grid-template-columns: repeat(5, minmax(0, 1fr));
+gap: 10px;
+}
