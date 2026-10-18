@@ -310,6 +310,7 @@ app.whenReady().then(() => {
   if (!app.isPackaged) {
     registerDebugIpc({
       getOverlayWindow: () => overlayWindow,
+      ensureOverlayWindow: () => createOverlayWindow(),
       getLcuState: async () => {
         const result = await discoverLcuCredentials()
         return {

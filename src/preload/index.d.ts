@@ -25,6 +25,7 @@ declare global {
   debugDump: () => Promise<unknown>
   debugLogLevel: (level?: 'normal' | 'verbose') => Promise<{ logLevel: string }>
   debugLcuEvents: (on: boolean) => Promise<{ on: boolean; mode?: string }>
+  debugWindow: (action: 'show' | 'hide' | 'pin' | 'devtools', value?: boolean) => Promise<{ open?: boolean; pinned?: boolean; ok?: boolean }>
   debugLcuEventsRecent: (limit?: number) => Promise<unknown[]>
   onDebugLcuEvent: (handler: (event: unknown) => void) => () => void
       overlayClose: () => Promise<OverlayState>

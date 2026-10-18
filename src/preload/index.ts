@@ -53,6 +53,11 @@ const api = {
     ipcRenderer.invoke('debug:log-level', level),
   debugLcuEvents: (on: boolean): Promise<{ on: boolean; mode?: string }> =>
     ipcRenderer.invoke('debug:lcu-events', on),
+  debugWindow: (
+    action: 'show' | 'hide' | 'pin' | 'devtools',
+    value?: boolean
+  ): Promise<{ open?: boolean; pinned?: boolean; ok?: boolean }> =>
+    ipcRenderer.invoke('debug:window', action, value),
   debugLcuEventsRecent: (limit?: number): Promise<unknown[]> =>
     ipcRenderer.invoke('debug:lcu-events:recent', limit),
   onDebugLcuEvent: (handler: (event: unknown) => void): (() => void) => {

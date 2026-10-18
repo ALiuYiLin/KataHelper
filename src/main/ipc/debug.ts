@@ -38,6 +38,8 @@ interface LcuMirrorEvent {
 export interface DebugIpcOptions {
   /** 当前悬浮窗（可能已销毁） */
   getOverlayWindow: () => BrowserWindow | null
+  /** 创建（或复用）悬浮窗 —— 供 debug:window 的 show 用 */
+  ensureOverlayWindow?: () => BrowserWindow
   /** 拿一次 LCU 发现结果（端口/凭据来源） */
   getLcuState: () => Promise<{ port?: number; source?: string; connected?: boolean }>
 }
@@ -166,6 +168,36 @@ export function registerDebugIpc(options: DebugIpcOptions): void {
   })
 
   ipcMain.handle('debug:lcu-events', (_event, on: boolean) => (on ? startMirror() : stopMirror()))
+
+  /**
+   * 窗口控制：`{ target: 'overlay', action: 'show'|'hide'|'pin'|'devtools', value? }`
+   * 只操作悬浮窗 + 主窗口开关 DevTools，避免调试脚本把应用窗口搞乱。
+   */
+  ipcMain.handle('debug:window', (_event, action: string, value?: boolean) => {
+    const overlay = options.getOverlayWindow()
+    const alive = overlay && !overlay.isDestroyed() ? overlay : null
+    switch (action) {
+      case 'show': {
+        const window = alive ?? options.ensureOverlayWindow?.()
+        window?.show()
+        return { open: window?.isVisible() ?? false, pinned: window?.isAlwaysOnTop() ?? false }
+      }
+      case 'hide':
+        alive?.hide()
+        return { open: alive?.isVisible() ?? false, pinned: alive?.isAlwaysOnTop() ?? false }
+      case 'pin':
+        alive?.setAlwaysOnTop(Boolean(value), 'screen-saver')
+        return { open: alive?.isVisible() ?? false, pinned: alive?.isAlwaysOnTop() ?? false }
+      case 'devtools': {
+        const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+        if (!window) return { ok: false }
+        window.webContents.toggleDevTools()
+        return { ok: true, devtools: window.webContents.isDevToolsOpened() }
+      }
+      default:
+        return { ok: false, error: `未知动作: ${action}` }
+    }
+  })
 
   ipcMain.handle('debug:lcu-events:recent', (_event, limit = 20) => {
     const count = Math.max(1, Math.min(MAX_EVENTS, Number(limit) || 20))

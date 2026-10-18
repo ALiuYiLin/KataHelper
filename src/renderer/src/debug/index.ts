@@ -47,6 +47,11 @@ export interface KataDebugApi {
   lcuMirror(on: boolean): Promise<{ on: boolean; mode?: string }>
   /** 最近 N 条镜像事件 */
   recentEvents(limit?: number): Promise<unknown[]>
+  /** 窗口控制：悬浮窗 show/hide/pin，或开关 DevTools */
+  windowAction(
+    action: 'show' | 'hide' | 'pin' | 'devtools',
+    value?: boolean
+  ): Promise<{ open?: boolean; pinned?: boolean; ok?: boolean }>
 }
 
 export interface Rect {
@@ -129,6 +134,9 @@ function createApi(): KataDebugApi {
     },
     async recentEvents(limit) {
       return await window.api.debugLcuEventsRecent(limit)
+    },
+    async windowAction(action, value) {
+      return await window.api.debugWindow(action, value)
     },
     async when(selector, timeout = 15000) {
       const started = Date.now()

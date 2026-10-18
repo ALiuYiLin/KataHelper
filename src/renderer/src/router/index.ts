@@ -39,7 +39,17 @@ const routes = [
     path: '/settings',
     name: 'settings',
     component: () => import('@renderer/views/settings/index.vue')
-  }
+  },
+  // 调试页只在 dev 注册（生产构建里这条路由根本不存在）
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/debug',
+          name: 'debug',
+          component: () => import('@renderer/views/debug/index.vue')
+        }
+      ]
+    : [])
 ]
 
 const router = createRouter({
