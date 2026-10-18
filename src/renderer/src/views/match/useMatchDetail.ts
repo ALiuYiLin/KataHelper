@@ -15,9 +15,8 @@
  */
 import { computed, ref, watch, type Ref } from 'vue'
 import { getBulkTiers, getGameDetails, getLcuItems } from '@renderer/api'
-import { MAX_BADGES, resolveBadge } from '@renderer/components/ui/badge'
 import { getQueue, platforms } from '@renderer/constant'
-import { getItemIconUrl, getSpellIconUrl, useGameStore } from '@renderer/store'
+import { useGameStore } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
@@ -42,7 +41,6 @@ import type {
   MyPerformance,
   RuneRow,
   RuneVisual,
-  ScoreboardPlayer,
   TeamBlock
 } from './types'
 
@@ -59,6 +57,7 @@ import {
 } from './detailFormat'
 import { buildEventRows, collectRawEvents } from './detailEvents'
 import { buildBuildRows, buildRuneRows, buildTotalText as buildTotalTextOf } from './detailBuild'
+import { buildBadgeLabels, buildTeams } from './detailScoreboard'
 import { buildDetailPlayers } from './detailTable'
 import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
 import { useMatchReplay } from './useMatchReplay'
@@ -252,192 +251,31 @@ export function useMatchDetail(gameId: Ref<number>) {
     return rankBySummonerId.value.get(id) ?? '—'
   }
 
-  /* ----------------------------------------------------------- 战绩标签 */
+  /* --------------------------------- 战绩标签 + 记分板（见 detailScoreboard） */
 
-  /**
-   * 标签全部**真算**（都来自这一局的 stats）：
-   * - MVP：LCU 没有官方 MVP 字段（`totalPlayerScore` / `totalScoreRank` 实测恒为 0），
-   *   这里用「击杀 3 分 + 助攻 1.2 分 - 死亡 1.5 分 + 伤害/2000 + 视野/20 + 补刀/50」
-   *   的启发式评分，只在胜方里选（算法在注释里写清，不假装是官方 MVP）。
-   * - 双杀/三杀/四杀/五杀：`stats.doubleKills` 等真实字段。
-   * - 单杀xN：从总击杀里扣掉多杀占用的人头（kills - 2*双杀 - 3*三杀 - 4*四杀 - 5*五杀）。
-   * - 最高伤害 / 最高承伤 / 最高治疗 / 最高补刀 / 最高参团：全场 10 人里取最大（并列都给）。
-   * - 完美KDA：0 死亡。
-   * 「最高护盾」设计稿里有，但 LCU 对局数据没有护盾字段，所以不做（不编）。
-   */
-  const badgeLabels = computed<Map<number, string[]>>(() => {
-    const list = participants.value
-    const result = new Map<number, string[]>()
-    if (!list.length) return result
+  const badgeLabels = computed(() =>
+    buildBadgeLabels({ participants: participants.value, game: game.value, csOf, participationOf })
+  )
 
-    const damageOf = (item: Participant): number => item.stats?.totalDamageDealtToChampions ?? 0
-    const maxDamage = Math.max(0, ...list.map(damageOf))
-    const maxTaken = Math.max(0, ...list.map((item) => item.stats?.totalDamageTaken ?? 0))
-    const maxHeal = Math.max(0, ...list.map((item) => item.stats?.totalHeal ?? 0))
-    const maxCs = Math.max(0, ...list.map(csOf))
-    const maxParticipation = Math.max(0, ...list.map(participationOf))
-
-    const winTeam = (game.value?.teams ?? []).find(
-      (item) => String(item.win).toLowerCase() === 'win'
-    )?.teamId
-    const pool = winTeam ? list.filter((item) => item.teamId === winTeam) : list
-    const score = (item: Participant): number => {
-      const stats = item.stats
-      return (
-        (stats?.kills ?? 0) * 3 +
-        (stats?.assists ?? 0) * 1.2 -
-        (stats?.deaths ?? 0) * 1.5 +
-        damageOf(item) / 2000 +
-        (stats?.visionScore ?? 0) / 20 +
-        csOf(item) / 50
-      )
-    }
-    const mvp = pool.reduce((best, item) => (score(item) > score(best) ? item : best), pool[0])
-
-    for (const item of list) {
-      const stats = item.stats
-      const labels: string[] = []
-      if (item.participantId === mvp?.participantId) labels.push('MVP')
-
-      const penta = stats?.pentaKills ?? 0
-      const quadra = stats?.quadraKills ?? 0
-      const triple = stats?.tripleKills ?? 0
-      const double = stats?.doubleKills ?? 0
-      if (penta > 0) labels.push(`五杀x${penta}`)
-      else if (quadra > 0) labels.push(`四杀x${quadra}`)
-      else if (triple > 0) labels.push(`三杀x${triple}`)
-      else if (double > 0) labels.push(`双杀x${double}`)
-
-      const singles = (stats?.kills ?? 0) - (double * 2 + triple * 3 + quadra * 4 + penta * 5)
-      if (singles > 0) labels.push(`单杀x${singles}`)
-
-      if (maxDamage > 0 && damageOf(item) === maxDamage) labels.push('最高伤害')
-      if (maxTaken > 0 && (stats?.totalDamageTaken ?? 0) === maxTaken) labels.push('最高承伤')
-      if (maxHeal > 0 && (stats?.totalHeal ?? 0) === maxHeal) labels.push('最高治疗')
-      if (maxCs > 0 && csOf(item) === maxCs) labels.push('最高补刀')
-      if (maxParticipation > 0 && participationOf(item) === maxParticipation)
-        labels.push('最高参团')
-      if ((stats?.deaths ?? 0) === 0) labels.push('完美KDA')
-
-      result.set(item.participantId, labels.slice(0, MAX_BADGES))
-    }
-    return result
-  })
-
-  /* ------------------------------------------------------------- 记分板 */
-
-  function toScoreboardPlayer(
-    participant: Participant,
-    maxDamage: number,
-    maxDamageTaken: number
-  ): ScoreboardPlayer {
-    const stats = participant.stats
-    const identity = identityOf(participant.participantId)
-    const champion = championOf(participant.championId)
-    const damage = stats?.totalDamageDealtToChampions ?? 0
-    const damageTaken = stats?.totalDamageTaken ?? 0
-    const cs = csOf(participant)
-    const gold = stats?.goldEarned ?? 0
-    const duration = game.value?.gameDuration ?? 0
-    const badges = badgeLabels.value.get(participant.participantId) ?? []
-    return {
-      participantId: participant.participantId,
-      puuid: identity?.puuid ?? '',
-      teamId: participant.teamId,
-      isMe: isMe(participant),
-      name: identity?.gameName || identity?.summonerName || '未知玩家',
-      championId: participant.championId,
-      championName: champion?.name ?? '',
-      championIcon: champion?.icon ?? '',
-      initial: champion?.initial ?? '?',
-      level: stats?.champLevel ?? 0,
-      spellIcons: [getSpellIconUrl(participant.spell1Id), getSpellIconUrl(participant.spell2Id)],
-      primaryRune: runeVisual(stats?.perkPrimaryStyle),
-      keystoneRune: runeVisual(stats?.perk0),
-      subRune: runeVisual(stats?.perkSubStyle),
-      rank: rankOf(identity),
-      badges: badges.map((label) => {
-        const style = resolveBadge(label)
-        return {
-          label,
-          icon: style.icon,
-          background: style.background,
-          color: style.color,
-          iconColor: style.iconColor
-        }
-      }),
-      kda: kdaText(stats?.kills, stats?.deaths, stats?.assists),
-      participation: participationOf(participant),
-      damage,
-      damageText: formatDamage(damage),
-      damagePercent: maxDamage ? (damage / maxDamage) * 100 : 0,
-      damageTaken,
-      damageTakenText: formatDamage(damageTaken),
-      damageTakenPercent: maxDamageTaken ? (damageTaken / maxDamageTaken) * 100 : 0,
-      gold,
-      goldText: formatDamage(gold),
-      goldPerMin: `${perMinute(gold, duration).toFixed(0)}/分`,
-      cs,
-      csPerMin: `${perMinute(cs, game.value?.gameDuration ?? 0).toFixed(1)}/分`,
-      vision: stats?.visionScore ?? 0,
-      items: [
-        stats?.item0,
-        stats?.item1,
-        stats?.item2,
-        stats?.item3,
-        stats?.item4,
-        stats?.item5
-      ].map((id) => (id ? getItemIconUrl(id) : null)),
-      trinket: stats?.item6 ? getItemIconUrl(stats.item6) : null
-    }
-  }
-
-  const teams = computed<TeamBlock[]>(() => {
-    const list = participants.value
-    if (!list.length) return []
-    const maxDamage = Math.max(
-      0,
-      ...list.map((item) => item.stats?.totalDamageDealtToChampions ?? 0)
-    )
-    const maxDamageTaken = Math.max(0, ...list.map((item) => item.stats?.totalDamageTaken ?? 0))
-    return [TEAM_BLUE, TEAM_RED].map((teamId) => {
-      const members = teamMembers(teamId)
-      const gold = members.reduce((sum, item) => sum + (item.stats?.goldEarned ?? 0), 0)
-      const team = (game.value?.teams ?? []).find((item) => item.teamId === teamId)
-      const deaths = members.reduce((sum, item) => sum + (item.stats?.deaths ?? 0), 0)
-      const assists = members.reduce((sum, item) => sum + (item.stats?.assists ?? 0), 0)
-      return {
-        teamId,
-        name: teamId === TEAM_BLUE ? '蓝色方' : '红色方',
-        win: teamWin(teamId),
-        kills: teamKills(teamId),
-        deaths,
-        assists,
-        gold,
-        goldText: formatDamage(gold),
-        towerKills: teamStat(teamId, 'towerKills'),
-        // 顺序对齐设计稿：塔 / 水晶 / 小龙 / 大龙 / 巢虫 / 先锋
-        objectives: [
-          { icon: 'castle', label: '防御塔', count: teamStat(teamId, 'towerKills') },
-          { icon: 'gem', label: '水晶', count: teamStat(teamId, 'inhibitorKills') },
-          { icon: 'flame', label: '小龙', count: teamStat(teamId, 'dragonKills') },
-          { icon: 'crown', label: '大龙', count: teamStat(teamId, 'baronKills') },
-          { icon: 'bug', label: '虚空巢虫', count: teamStat(teamId, 'hordeKills') },
-          { icon: 'shield', label: '峡谷先锋', count: teamStat(teamId, 'riftHeraldKills') }
-        ],
-        firstText: firstObjectivesText(teamId),
-        bans: (team?.bans ?? []).map((ban) => {
-          const hit = championOf(ban.championId)
-          return {
-            championId: ban.championId,
-            name: hit?.name ?? '',
-            icon: hit?.icon ?? ''
-          }
-        }),
-        players: members.map((item) => toScoreboardPlayer(item, maxDamage, maxDamageTaken))
-      }
+  const teams = computed<TeamBlock[]>(() =>
+    buildTeams({
+      participants: participants.value,
+      game: game.value,
+      badgeLabels: badgeLabels.value,
+      identityOf,
+      championOf,
+      isMe,
+      runeVisual,
+      rankOf,
+      csOf,
+      participationOf,
+      teamMembers,
+      teamKills,
+      teamWin,
+      teamStat,
+      firstObjectivesText
     })
-  })
+  )
 
   /* --------------------------------------------------------------- 头部 */
 
