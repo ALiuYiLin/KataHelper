@@ -48,3 +48,22 @@ if (import.meta.env.DEV) {
 
 // 系统集成设置（密度等）要等挂载后读一次主进程；失败就用默认值
 void initAppSettings()
+
+/**
+ * DDragon 那几样（版本 / 英雄 / 技能 / 符文）走的是外网，不依赖 LCU。
+ * 挂载后如果还是空的就主动补一次 —— 否则「没连客户端」或「走 IPC 桥的浏览器」
+ * 里所有英雄图标都会是 "?" 占位。
+ */
+void (async () => {
+  const { useChampionStore } = await import('./store/champion')
+  const { useGameStore } = await import('./store/game')
+  const championStore = useChampionStore()
+  const gameStore = useGameStore()
+  const missing =
+    !gameStore.version ||
+    Object.keys(championStore.champions ?? {}).length === 0 ||
+    Object.keys(gameStore.summoner?.data ?? {}).length === 0
+  if (!missing) return
+  const { loadGameData } = await import('./utils/connection')
+  await loadGameData()
+})()

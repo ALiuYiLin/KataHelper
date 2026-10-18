@@ -32,7 +32,13 @@ const HEALTH_MS = 20000
 let retryTimer: number | undefined
 let healthTimer: number | undefined
 
-async function loadGameData(force = false): Promise<void> {
+/**
+ * 拉 DDragon 的版本 / 英雄 / 技能 / 符文。
+ *
+ * 依赖的是**外网**而不是 LCU，所以「没连上客户端」时也应该能加载 ——
+ * 否则页面会一直显示 "?" 占位（实测：走 IPC 桥的浏览器环境里全部图标都缺）。
+ */
+export async function loadGameData(force = false): Promise<void> {
   const gameStore = useGameStore()
   const championStore = useChampionStore()
   const hasChampions = Object.keys(championStore.champions ?? {}).length > 0

@@ -35,6 +35,29 @@ const GRID_LINES = [9, 30, 50, 71, 95]
 
 const teamName = computed(() => (props.averaged ? '队伍平均' : '团队合计'))
 
+/**
+ * 纵轴取值范围：**只看当前屏幕上真的画出来的那些序列**。
+ *
+ * 之前固定用蓝/红团队合计的 maxValue，于是「只勾两个玩家的伤害」时
+ * 曲线会被压在底部（团队合计几万、单人几千）。
+ * 现在把可见序列（团队线 / 队平均 / 玩家曲线）一起取最大值。
+ */
+const axisMaxValue = computed(() => {
+  const values: number[] = []
+  if (props.showTeams !== false) {
+    const divisor = props.averaged ? VALUE_DIVISOR : 1
+    for (const point of props.points) {
+      values.push(point.blue / divisor, point.red / divisor)
+    }
+  }
+  for (const extra of props.extraSeries ?? []) {
+    for (const point of extra.points) values.push(point.value)
+  }
+  const max = Math.max(0, ...values)
+  // 全 0（还没数据）时给个 1，避免除零
+  return max > 0 ? max : 1
+})
+
 /** 归一化后的点（按当前显示模式取值） */
 const series = computed(() => {
   const divisor = props.averaged ? VALUE_DIVISOR : 1
@@ -44,7 +67,7 @@ const series = computed(() => {
     red: point.red / divisor
   }))
   const maxMinute = Math.max(1, ...list.map((item) => item.minute))
-  const maxValue = Math.max(1, ...list.map((item) => Math.max(item.blue, item.red)))
+  const maxValue = axisMaxValue.value
   const minValue = 0
   const span = maxValue - minValue || 1
   const x = (minute: number): number => (minute / maxMinute) * VIEW_W
@@ -71,7 +94,7 @@ const series = computed(() => {
 function extraPath(points: { minute: number; value: number }[]): string {
   if (!points.length) return ''
   const maxMinute = Math.max(1, series.value.maxMinute)
-  const maxValue = Math.max(1, series.value.maxValue)
+  const maxValue = Math.max(1, axisMaxValue.value)
   return points
     .map((point, index) => {
       const x = (Math.min(point.minute, maxMinute) / maxMinute) * VIEW_W
@@ -164,8 +187,10 @@ const ticks = computed(() => {
           :y2="grid"
           class="grid-line"
           vector-effect="non-scaling-stroke" />
-        <path :d="areaPath('b')" class="area area--blue" />
-        <path :d="areaPath('r')" class="area area--red" />
+        <template v-if="showTeams">
+          <path :d="areaPath('b')" class="area area--blue" />
+          <path :d="areaPath('r')" class="area area--red" />
+        </template>
         <template v-if="showTeams">
           <path :d="linePath('b')" class="line line--blue" vector-effect="non-scaling-stroke" />
           <path :d="linePath('r')" class="line line--red" vector-effect="non-scaling-stroke" />
