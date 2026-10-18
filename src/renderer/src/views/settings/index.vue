@@ -838,13 +838,15 @@ async function onStatusAction(key: string): Promise<void> {
 }
 .card__title {
   font-family: var(--font-cn);
-  font-size: var(--fs-sm);
+  /* 设计稿：面板标题 = $fs-lg(18)，副标题 = $fs-sm(14) */
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text-primary);
 }
 .card__sub {
+  margin-top: 2px;
   font-family: var(--font-cn);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 .card__flex {

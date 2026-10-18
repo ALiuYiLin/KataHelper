@@ -403,11 +403,9 @@ onMounted(() => {
   <section class="card card--gap-16 snapshot-card">
     <!-- ===== Head：导入 + 保存当前 ===== -->
     <header class="snapshot-head">
+      <AppIcon name="settings-2" :size="19" class="snapshot-card__icon" />
       <div class="snapshot-titles">
-        <h2 class="snapshot-title">
-          <AppIcon name="settings-2" :size="16" class="snapshot-card__icon" />
-          游戏设置快照
-        </h2>
+        <h2 class="snapshot-title">游戏设置快照</h2>
         <p class="snapshot-sub">把当前账号的游戏内设置存成本地快照，换号后一键恢复</p>
       </div>
       <span class="snapshot-flex" />
@@ -568,239 +566,246 @@ onMounted(() => {
         五组设置；应用会覆盖当前账号的游戏内设置，并自动生成一条「应用前」还原点，可随时回滚。
       </span>
     </footer>
-  </section>
+    <!-- ===== 四个状态弹窗 ===== -->
+    <!-- ===== Panel 1 保存命名 ===== -->
+    <Teleport to="body">
+      <div v-if="saveOpen" class="snap-modal" @click.self="saveOpen = false">
+        <div class="snap-modal__card">
+          <header class="snap-modal__head">
+            <h3 class="snap-modal__title">保存快照：命名 + 选择包含范围</h3>
+            <p class="snap-modal__sub">来源 {{ accountLabel }}</p>
+          </header>
 
-  <!-- ===== Panel 1 保存命名 ===== -->
-  <Teleport to="body">
-    <div v-if="saveOpen" class="snap-modal" @click.self="saveOpen = false">
-      <div class="snap-modal__card">
-        <header class="snap-modal__head">
-          <h3 class="snap-modal__title">保存快照：命名 + 选择包含范围</h3>
-          <p class="snap-modal__sub">来源 {{ accountLabel }}</p>
-        </header>
-
-        <label class="snap-field">
-          <span class="snap-field__label">名称</span>
-          <input v-model="saveName" class="snap-input" type="text" placeholder="直播用 · 高画质" />
-        </label>
-
-        <div class="snap-scope">
-          <label class="snap-scope__row">
-            <input v-model="saveScope.keybinds" type="checkbox" />
-            <span class="snap-scope__body">
-              <span class="snap-scope__name">按键映射</span>
-              <span class="snap-scope__desc">
-                键位 / 快捷施法 / 鼠标灵敏度 —— 同一台电脑换号，键位保持一致
-              </span>
-            </span>
-          </label>
-          <label class="snap-scope__row">
-            <input v-model="saveScope.video" type="checkbox" />
-            <span class="snap-scope__body">
-              <span class="snap-scope__name">视频与画面</span>
-              <span class="snap-scope__desc">分辨率 / 画质 / 帧率上限</span>
-            </span>
-          </label>
-          <label class="snap-scope__row">
-            <input v-model="saveScope.hud" type="checkbox" />
-            <span class="snap-scope__body">
-              <span class="snap-scope__name">HUD 与音频</span>
-              <span class="snap-scope__desc">界面缩放 / 飘字 / 主音量</span>
-            </span>
-          </label>
-          <label class="snap-scope__row">
-            <input v-model="saveScope.chat" type="checkbox" />
-            <span class="snap-scope__body">
-              <span class="snap-scope__name">聊天与社交</span>
-              <span class="snap-scope__desc">屏蔽表情 / 队伍频道</span>
-            </span>
-          </label>
-        </div>
-
-        <footer class="snap-modal__foot">
-          <button class="snap-ghost" type="button" @click="saveOpen = false">取消</button>
-          <button class="snap-primary" type="button" :disabled="saving" @click="doSave">
-            {{ saving ? '保存中…' : '保存快照' }}
-          </button>
-        </footer>
-      </div>
-    </div>
-  </Teleport>
-
-  <!-- ===== Panel 2 应用确认 ===== -->
-  <Teleport to="body">
-    <div v-if="confirmOpen" class="snap-modal" @click.self="confirmOpen = false">
-      <div class="snap-modal__card">
-        <header class="snap-modal__head">
-          <h3 class="snap-modal__title">应用快照</h3>
-          <p class="snap-modal__warn">
-            <AppIcon name="triangle-alert" :size="13" />
-            <span>将覆盖 {{ accountLabel }} 当前的游戏内设置</span>
-          </p>
-        </header>
-
-        <ul class="snap-summary">
-          <li>
-            <span class="snap-summary__label">视频</span>
-            <span class="snap-summary__value">{{ confirmSummary?.video ?? '读取中…' }}</span>
-          </li>
-          <li>
-            <span class="snap-summary__label">按键映射</span>
-            <span class="snap-summary__value">{{ confirmSummary?.keybinds ?? '读取中…' }}</span>
-          </li>
-          <li>
-            <span class="snap-summary__label">HUD / 音频</span>
-            <span class="snap-summary__value">{{ confirmSummary?.hudAudio ?? '读取中…' }}</span>
-          </li>
-        </ul>
-
-        <p class="snap-modal__note">
-          应用后立即生效，无需重启；应用前会自动生成「还原点 · 应用前（自动）」，随时可回滚
-        </p>
-
-        <footer class="snap-modal__foot">
-          <button class="snap-ghost" type="button" @click="confirmOpen = false">取消</button>
-          <button
-            class="snap-primary"
-            type="button"
-            :disabled="applyingId !== null"
-            @click="doApply">
-            应用
-          </button>
-        </footer>
-      </div>
-    </div>
-  </Teleport>
-
-  <!-- ===== Panel 6 左：导出菜单 ===== -->
-  <Teleport to="body">
-    <div v-if="exportOpen" class="snap-modal" @click.self="exportOpen = false">
-      <div class="snap-modal__card snap-modal__card--sm">
-        <h3 class="snap-modal__title">导出快照</h3>
-        <ul class="snap-menu">
-          <li>
-            <button type="button" class="snap-menu__item" @click="doExport('file')">
-              <AppIcon name="download" :size="13" />
-              <span>导出为文件（.kata-snapshot）</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="snap-menu__item" @click="doExport('code')">
-              <AppIcon name="external-link" :size="13" />
-              <span>复制分享码</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="snap-menu__item" @click="doExport('json')">
-              <AppIcon name="scroll-text" :size="13" />
-              <span>复制为 JSON</span>
-            </button>
-          </li>
-        </ul>
-        <footer class="snap-modal__foot">
-          <button class="snap-ghost" type="button" @click="exportOpen = false">取消</button>
-        </footer>
-      </div>
-    </div>
-  </Teleport>
-
-  <!-- ===== Panel 5 导入 ===== -->
-  <Teleport to="body">
-    <div v-if="importOpen" class="snap-modal" @click.self="importOpen = false">
-      <div class="snap-modal__card">
-        <header class="snap-modal__head">
-          <h3 class="snap-modal__title">导入快照</h3>
-          <p class="snap-modal__sub">导入只入库、不自动应用；确认无误后再手动点「应用」</p>
-        </header>
-
-        <button class="snap-drop" type="button" @click="pickImportFile">
-          <AppIcon name="upload" :size="20" />
-          <span class="snap-drop__title">拖拽 .kata-snapshot 到这里，或点击选择文件</span>
-          <span class="snap-drop__sub">{{ importFilePath || '支持 .kata-snapshot / .json' }}</span>
-        </button>
-
-        <div v-if="importing" class="snap-detail__muted">正在解析…</div>
-        <div v-else-if="importPreview && !importPreview.ok" class="snap-report snap-report--warn">
-          <AppIcon name="triangle-alert" :size="13" />
-          <span>{{ importPreview.error }}</span>
-        </div>
-        <div v-else-if="importPreview?.meta" class="snap-preview">
-          <div class="snap-preview__row">
-            <span class="snap-preview__label">名称</span>
-            <span class="snap-preview__value">{{ importPreview.meta.label }}</span>
-          </div>
-          <div class="snap-preview__row">
-            <span class="snap-preview__label">来源账号</span>
-            <span class="snap-preview__value">{{ importPreview.meta.account ?? '未知' }}</span>
-          </div>
-          <div class="snap-preview__row">
-            <span class="snap-preview__label">项数</span>
-            <span class="snap-preview__value">
-              游戏设置 {{ importPreview.meta.settings }} 项 · 按键
-              {{ importPreview.meta.keybinds }} 项
-            </span>
-          </div>
-          <div class="snap-preview__row">
-            <span class="snap-preview__label">大小</span>
-            <span class="snap-preview__value">
-              {{ Math.max(1, Math.round(importPreview.meta.bytes / 1024)) }} KB
-            </span>
-          </div>
-          <div class="snap-preview__row">
-            <span class="snap-preview__label">版本</span>
-            <span class="snap-preview__value">
-              {{ importPreview.meta.clientVersion ?? '未写入' }}
-              <span v-if="importPreview.incompatible" class="snap-preview__warn">
-                （与当前不一致）
-              </span>
-            </span>
-          </div>
           <label class="snap-field">
-            <span class="snap-field__label">保存为</span>
-            <input v-model="importName" class="snap-input" type="text" />
+            <span class="snap-field__label">名称</span>
+            <input
+              v-model="saveName"
+              class="snap-input"
+              type="text"
+              placeholder="直播用 · 高画质" />
           </label>
+
+          <div class="snap-scope">
+            <label class="snap-scope__row">
+              <input v-model="saveScope.keybinds" type="checkbox" />
+              <span class="snap-scope__body">
+                <span class="snap-scope__name">按键映射</span>
+                <span class="snap-scope__desc">
+                  键位 / 快捷施法 / 鼠标灵敏度 —— 同一台电脑换号，键位保持一致
+                </span>
+              </span>
+            </label>
+            <label class="snap-scope__row">
+              <input v-model="saveScope.video" type="checkbox" />
+              <span class="snap-scope__body">
+                <span class="snap-scope__name">视频与画面</span>
+                <span class="snap-scope__desc">分辨率 / 画质 / 帧率上限</span>
+              </span>
+            </label>
+            <label class="snap-scope__row">
+              <input v-model="saveScope.hud" type="checkbox" />
+              <span class="snap-scope__body">
+                <span class="snap-scope__name">HUD 与音频</span>
+                <span class="snap-scope__desc">界面缩放 / 飘字 / 主音量</span>
+              </span>
+            </label>
+            <label class="snap-scope__row">
+              <input v-model="saveScope.chat" type="checkbox" />
+              <span class="snap-scope__body">
+                <span class="snap-scope__name">聊天与社交</span>
+                <span class="snap-scope__desc">屏蔽表情 / 队伍频道</span>
+              </span>
+            </label>
+          </div>
+
+          <footer class="snap-modal__foot">
+            <button class="snap-ghost" type="button" @click="saveOpen = false">取消</button>
+            <button class="snap-primary" type="button" :disabled="saving" @click="doSave">
+              {{ saving ? '保存中…' : '保存快照' }}
+            </button>
+          </footer>
         </div>
+      </div>
+    </Teleport>
 
-        <footer class="snap-modal__foot">
-          <button class="snap-ghost" type="button" @click="importOpen = false">取消</button>
-          <button
-            class="snap-primary"
-            type="button"
-            :disabled="!importPreview?.token || importing"
-            @click="doImport">
-            导入
+    <!-- ===== Panel 2 应用确认 ===== -->
+    <Teleport to="body">
+      <div v-if="confirmOpen" class="snap-modal" @click.self="confirmOpen = false">
+        <div class="snap-modal__card">
+          <header class="snap-modal__head">
+            <h3 class="snap-modal__title">应用快照</h3>
+            <p class="snap-modal__warn">
+              <AppIcon name="triangle-alert" :size="13" />
+              <span>将覆盖 {{ accountLabel }} 当前的游戏内设置</span>
+            </p>
+          </header>
+
+          <ul class="snap-summary">
+            <li>
+              <span class="snap-summary__label">视频</span>
+              <span class="snap-summary__value">{{ confirmSummary?.video ?? '读取中…' }}</span>
+            </li>
+            <li>
+              <span class="snap-summary__label">按键映射</span>
+              <span class="snap-summary__value">{{ confirmSummary?.keybinds ?? '读取中…' }}</span>
+            </li>
+            <li>
+              <span class="snap-summary__label">HUD / 音频</span>
+              <span class="snap-summary__value">{{ confirmSummary?.hudAudio ?? '读取中…' }}</span>
+            </li>
+          </ul>
+
+          <p class="snap-modal__note">
+            应用后立即生效，无需重启；应用前会自动生成「还原点 · 应用前（自动）」，随时可回滚
+          </p>
+
+          <footer class="snap-modal__foot">
+            <button class="snap-ghost" type="button" @click="confirmOpen = false">取消</button>
+            <button
+              class="snap-primary"
+              type="button"
+              :disabled="applyingId !== null"
+              @click="doApply">
+              应用
+            </button>
+          </footer>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ===== Panel 6 左：导出菜单 ===== -->
+    <Teleport to="body">
+      <div v-if="exportOpen" class="snap-modal" @click.self="exportOpen = false">
+        <div class="snap-modal__card snap-modal__card--sm">
+          <h3 class="snap-modal__title">导出快照</h3>
+          <ul class="snap-menu">
+            <li>
+              <button type="button" class="snap-menu__item" @click="doExport('file')">
+                <AppIcon name="download" :size="13" />
+                <span>导出为文件（.kata-snapshot）</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="snap-menu__item" @click="doExport('code')">
+                <AppIcon name="external-link" :size="13" />
+                <span>复制分享码</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="snap-menu__item" @click="doExport('json')">
+                <AppIcon name="scroll-text" :size="13" />
+                <span>复制为 JSON</span>
+              </button>
+            </li>
+          </ul>
+          <footer class="snap-modal__foot">
+            <button class="snap-ghost" type="button" @click="exportOpen = false">取消</button>
+          </footer>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ===== Panel 5 导入 ===== -->
+    <Teleport to="body">
+      <div v-if="importOpen" class="snap-modal" @click.self="importOpen = false">
+        <div class="snap-modal__card">
+          <header class="snap-modal__head">
+            <h3 class="snap-modal__title">导入快照</h3>
+            <p class="snap-modal__sub">导入只入库、不自动应用；确认无误后再手动点「应用」</p>
+          </header>
+
+          <button class="snap-drop" type="button" @click="pickImportFile">
+            <AppIcon name="upload" :size="20" />
+            <span class="snap-drop__title">拖拽 .kata-snapshot 到这里，或点击选择文件</span>
+            <span class="snap-drop__sub">
+              {{ importFilePath || '支持 .kata-snapshot / .json' }}
+            </span>
           </button>
-        </footer>
-      </div>
-    </div>
-  </Teleport>
 
-  <!-- ===== Panel 6 右：版本不兼容 ===== -->
-  <Teleport to="body">
-    <div v-if="versionOpen" class="snap-modal" @click.self="versionOpen = false">
-      <div class="snap-modal__card snap-modal__card--sm">
-        <h3 class="snap-modal__title">这个快照暂时打不开</h3>
-        <p class="snap-modal__sub">
-          快照来自客户端 {{ importPreview?.fileVersion ?? '未知版本' }}，当前是
-          {{ importPreview?.currentVersion ?? '未知版本' }}。继续导入可能会缺项。
-        </p>
-        <footer class="snap-modal__foot">
-          <button class="snap-ghost" type="button" @click="versionOpen = false">查看更新</button>
-          <button @click="attemptAnyway">"> 仍要尝试</button>
-        </footer>
+          <div v-if="importing" class="snap-detail__muted">正在解析…</div>
+          <div v-else-if="importPreview && !importPreview.ok" class="snap-report snap-report--warn">
+            <AppIcon name="triangle-alert" :size="13" />
+            <span>{{ importPreview.error }}</span>
+          </div>
+          <div v-else-if="importPreview?.meta" class="snap-preview">
+            <div class="snap-preview__row">
+              <span class="snap-preview__label">名称</span>
+              <span class="snap-preview__value">{{ importPreview.meta.label }}</span>
+            </div>
+            <div class="snap-preview__row">
+              <span class="snap-preview__label">来源账号</span>
+              <span class="snap-preview__value">{{ importPreview.meta.account ?? '未知' }}</span>
+            </div>
+            <div class="snap-preview__row">
+              <span class="snap-preview__label">项数</span>
+              <span class="snap-preview__value">
+                游戏设置 {{ importPreview.meta.settings }} 项 · 按键
+                {{ importPreview.meta.keybinds }} 项
+              </span>
+            </div>
+            <div class="snap-preview__row">
+              <span class="snap-preview__label">大小</span>
+              <span class="snap-preview__value">
+                {{ Math.max(1, Math.round(importPreview.meta.bytes / 1024)) }} KB
+              </span>
+            </div>
+            <div class="snap-preview__row">
+              <span class="snap-preview__label">版本</span>
+              <span class="snap-preview__value">
+                {{ importPreview.meta.clientVersion ?? '未写入' }}
+                <span v-if="importPreview.incompatible" class="snap-preview__warn">
+                  （与当前不一致）
+                </span>
+              </span>
+            </div>
+            <label class="snap-field">
+              <span class="snap-field__label">保存为</span>
+              <input v-model="importName" class="snap-input" type="text" />
+            </label>
+          </div>
+
+          <footer class="snap-modal__foot">
+            <button class="snap-ghost" type="button" @click="importOpen = false">取消</button>
+            <button
+              class="snap-primary"
+              type="button"
+              :disabled="!importPreview?.token || importing"
+              @click="doImport">
+              导入
+            </button>
+          </footer>
+        </div>
       </div>
-    </div>
-  </Teleport>
+    </Teleport>
+
+    <!-- ===== Panel 6 右：版本不兼容 ===== -->
+    <Teleport to="body">
+      <div v-if="versionOpen" class="snap-modal" @click.self="versionOpen = false">
+        <div class="snap-modal__card snap-modal__card--sm">
+          <h3 class="snap-modal__title">这个快照暂时打不开</h3>
+          <p class="snap-modal__sub">
+            快照来自客户端 {{ importPreview?.fileVersion ?? '未知版本' }}，当前是
+            {{ importPreview?.currentVersion ?? '未知版本' }}。继续导入可能会缺项。
+          </p>
+          <footer class="snap-modal__foot">
+            <button class="snap-ghost" type="button" @click="versionOpen = false">查看更新</button>
+            <button @click="attemptAnyway">"> 仍要尝试</button>
+          </footer>
+        </div>
+      </div>
+    </Teleport>
+  </section>
 </template>
 
 <style scoped>
 .snapshot-card {
   min-width: 0;
 }
+/* 设计稿 Head：Icon 19×19 + Text(gap 2.2) + 右侧按钮，整行 gap $space-4(11) */
 .snapshot-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 .snapshot-titles {
   min-width: 0;
@@ -816,33 +821,39 @@ onMounted(() => {
   color: var(--text-primary);
 }
 .snapshot-sub {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-family: var(--font-cn);
-  font-size: var(--fs-xs);
+  /* 设计稿：副标题 $fs-sm(14) */
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 .snapshot-card__icon {
+  flex: none;
   color: var(--accent);
-  vertical-align: -2px;
-  margin-right: 6px;
 }
 
-/* 按钮：第 25 条视觉修正 —— 内边距补齐（应用 / 删除 27 → 49） */
+/* 按钮基类；头部按钮 36 高（设计稿 SaveBtn），行内按钮按 Btn 的 padding 3.3/8.9 */
 .snap-primary,
 .snap-ghost {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 30px;
+  gap: 7px;
   min-width: 49px;
-  padding: 0 15px;
-  border-radius: var(--r-sm);
+  padding: 3px 9px;
+  border-radius: 6px;
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
+}
+/* 头部两个按钮（设计稿：高 36 · 圆角 radius-2xl(11) · 左右 padding 10） */
+.snapshot-head .snap-primary,
+.snapshot-head .snap-ghost {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 11px;
 }
 .snap-primary {
   border: none;
@@ -870,8 +881,9 @@ onMounted(() => {
 .snap-table__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px 130px 80px;
-  gap: 12px;
-  padding-bottom: 8px;
+  /* $space-6 = 18 */
+  gap: 18px;
+  padding: 3px 0 9px;
   border-bottom: 1px solid var(--border);
   color: var(--text-muted);
   font-family: var(--font-cn);
@@ -888,14 +900,16 @@ onMounted(() => {
 .snap-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 0;
+  /* $space-2 = 6.7 */
+  gap: 7px;
+  padding: 11px 0;
   border-bottom: 1px solid var(--border);
 }
 .snap-row__main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px 130px 80px;
-  gap: 12px;
+  /* $space-6 = 18 */
+  gap: 18px;
   align-items: center;
 }
 .snap-col {
@@ -932,18 +946,18 @@ onMounted(() => {
 .snap-row__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  /* $space-1-5 = 4.4 */
+  gap: 4px;
 }
 .snap-apply {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
   min-width: 49px;
-  padding: 0 15px;
+  padding: 3px 9px;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: 6px;
   background: var(--accent);
   color: #fff;
   font-family: var(--font-cn);
