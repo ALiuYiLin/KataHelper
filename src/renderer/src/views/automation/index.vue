@@ -19,9 +19,13 @@
  *   window.api.relaunchAsAdmin() → 以管理员身份重启
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import AppIcon from '@renderer/components/AppIcon.vue'
-import GlassCard from '@renderer/components/ui/GlassCard.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
+import AutomationMasterCard from '@renderer/business/automation/AutomationMasterCard.vue'
+import AutomationRuleCard from '@renderer/business/automation/AutomationRuleCard.vue'
+import AutomationHotkeysCard from '@renderer/business/automation/AutomationHotkeysCard.vue'
+import AutomationLogCard from '@renderer/business/automation/AutomationLogCard.vue'
+import type { AutomationMasterVm } from '@renderer/business/automation/AutomationMasterCard.vue'
+import type { AutomationLogVm } from '@renderer/business/automation/AutomationLogCard.vue'
 import { useConfigStore } from '@renderer/store/config'
 import { useConnection } from '@renderer/utils/connection'
 
@@ -276,6 +280,25 @@ const {
 } = useConnection()
 
 /** StatusCard 抛出的动作 key：reconnect / pick-path（其余 key 本页没有） */
+/* ---------------- 抽到 business/automation/ 的视图模型 ---------------- */
+
+const masterVm = computed<AutomationMasterVm>(() => ({
+  enabledCount: enabledCount.value,
+  totalCount: totalCount.value,
+  authorityText: authorityText.value,
+  elevated: elevated.value,
+  relaunching: relaunching.value,
+  running: automationRunning.value,
+  masterEnabled: masterEnabled.value
+}))
+
+const logVm = computed<AutomationLogVm>(() => ({
+  connected: connected.value,
+  appPort: configStore.appPort.value,
+  error: connection.value?.error,
+  entries: activityLog.value
+}))
+
 async function onStatusAction(key: string): Promise<void> {
   if (key === 'reconnect') await reconnect()
   if (key === 'pick-path') await pickInstallPath()
@@ -294,637 +317,41 @@ async function onStatusAction(key: string): Promise<void> {
     <template v-else>
       <div class="page__left">
         <!-- MasterCard -->
-        <section class="master">
-          <div class="master__icon">
-            <AppIcon name="zap" :size="20" />
-          </div>
-          <div class="master__text">
-            <span class="master__title">自动化助手</span>
-            <span class="master__sub">
-              已启用 {{ enabledCount }} / {{ totalCount }} 项规则 · 基于 LCU 事件实时触发
-              <span class="master__divider">·</span>
-              <span class="master__authority">{{ authorityText }}</span>
-              <button
-                v-if="!elevated"
-                class="master__elevate"
-                type="button"
-                :disabled="relaunching"
-                @click="relaunchElevated">
-                以管理员身份重启
-              </button>
-            </span>
-          </div>
-          <span
-            class="master__state"
-            :class="automationRunning ? 'master__state--on' : 'master__state--off'">
-            <i class="master__dot" />
-            {{ automationRunning ? '运行中' : '已停止' }}
-          </span>
-          <button
-            class="master__btn"
-            type="button"
-            title="导出规则配置到 userData/automation-export.json"
-            @click="exportConfig">
-            导出配置
-          </button>
-          <button
-            class="master__btn"
-            type="button"
-            title="从同一文件导入规则配置"
-            @click="importConfig">
-            导入配置
-          </button>
-          <span class="master__label">总开关</span>
-          <button
-            class="toggle toggle--master"
-            :class="{ 'toggle--on': masterEnabled }"
-            type="button"
-            role="switch"
-            :aria-checked="masterEnabled"
-            aria-label="总开关"
-            @click="masterEnabled = !masterEnabled">
-            <span class="toggle__knob" />
-          </button>
-        </section>
+        <AutomationMasterCard
+          :vm="masterVm"
+          @elevate="relaunchElevated"
+          @export="exportConfig"
+          @import="importConfig"
+          @toggle-master="masterEnabled = !masterEnabled" />
 
         <!-- AutoGrid：两列 × 4 条规则 -->
+        <!-- AutoGrid：两列 × 4 条规则（规则卡是同一个组件，原来这段标记抄了两遍） -->
         <div class="grid">
           <div class="grid__column">
-            <article
+            <AutomationRuleCard
               v-for="rule in RULES.slice(0, 4)"
               :key="rule.id"
-              class="rule"
-              :class="{ 'rule--on': rule.enabled && masterEnabled }">
-              <header class="rule__head">
-                <div
-                  class="rule__icon"
-                  :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
-                  <AppIcon :name="rule.icon" :size="17" />
-                </div>
-                <div class="rule__titles">
-                  <span
-                    class="rule__title"
-                    :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
-                    {{ rule.title }}
-                  </span>
-                  <span
-                    class="rule__state"
-                    :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
-                    {{
-                      !rule.implemented
-                        ? '未接入'
-                        : rule.enabled && masterEnabled
-                          ? '已启用'
-                          : '已关闭'
-                    }}
-                  </span>
-                </div>
-                <button
-                  class="toggle"
-                  :class="{ 'toggle--on': rule.enabled && masterEnabled }"
-                  type="button"
-                  role="switch"
-                  :aria-checked="rule.enabled && masterEnabled"
-                  :aria-label="rule.title"
-                  :disabled="!masterEnabled || !rule.implemented"
-                  @click="toggleRule(rule)">
-                  <span class="toggle__knob" />
-                </button>
-              </header>
-              <p class="rule__desc">{{ rule.desc }}</p>
-              <div class="rule__config">
-                <AppIcon name="settings-2" :size="11" />
-                <span class="rule__config-text">{{ rule.config }}</span>
-              </div>
-            </article>
+              :vm="{ rule, masterEnabled }"
+              @toggle="toggleRule(rule)" />
           </div>
-
           <div class="grid__column">
-            <article
+            <AutomationRuleCard
               v-for="rule in RULES.slice(4)"
               :key="rule.id"
-              class="rule"
-              :class="{ 'rule--on': rule.enabled && masterEnabled }">
-              <header class="rule__head">
-                <div
-                  class="rule__icon"
-                  :class="{ 'rule__icon--on': rule.enabled && masterEnabled }">
-                  <AppIcon :name="rule.icon" :size="17" />
-                </div>
-                <div class="rule__titles">
-                  <span
-                    class="rule__title"
-                    :class="{ 'rule__title--off': !rule.enabled || !masterEnabled }">
-                    {{ rule.title }}
-                  </span>
-                  <span
-                    class="rule__state"
-                    :class="{ 'rule__state--off': !rule.enabled || !masterEnabled }">
-                    {{
-                      !rule.implemented
-                        ? '未接入'
-                        : rule.enabled && masterEnabled
-                          ? '已启用'
-                          : '已关闭'
-                    }}
-                  </span>
-                </div>
-                <button
-                  class="toggle"
-                  :class="{ 'toggle--on': rule.enabled && masterEnabled }"
-                  type="button"
-                  role="switch"
-                  :aria-checked="rule.enabled && masterEnabled"
-                  :aria-label="rule.title"
-                  :disabled="!masterEnabled || !rule.implemented"
-                  @click="toggleRule(rule)">
-                  <span class="toggle__knob" />
-                </button>
-              </header>
-              <p class="rule__desc">{{ rule.desc }}</p>
-              <div class="rule__config">
-                <AppIcon name="settings-2" :size="11" />
-                <span class="rule__config-text">{{ rule.config }}</span>
-              </div>
-            </article>
+              :vm="{ rule, masterEnabled }"
+              @toggle="toggleRule(rule)" />
           </div>
         </div>
       </div>
 
       <!-- RightRail -->
       <aside class="page__rail">
-        <GlassCard :padding="18" :gap="10">
-          <div class="card-head">
-            <span class="card-head__title">快捷键</span>
-            <span class="card-head__spacer" />
-            <span class="card-head__sub">键位示意（全局快捷键未注册）</span>
-          </div>
+        <AutomationHotkeysCard :hotkeys="HOTKEYS" />
 
-          <div v-for="hotkey in HOTKEYS" :key="hotkey.label" class="hotkey">
-            <span class="hotkey__label">{{ hotkey.label }}</span>
-            <span class="hotkey__spacer" />
-            <span class="hotkey__key">{{ hotkey.keys }}</span>
-          </div>
-        </GlassCard>
-
-        <GlassCard class="log-card" :padding="18" :gap="10">
-          <template #header>
-            <span class="card-head__title">运行日志</span>
-            <span class="card-head__spacer" />
-            <button class="card-head__action" type="button" @click="clearActivityLog">清空</button>
-          </template>
-
-          <!-- 连接 / 权限：真实数据 -->
-          <div class="status">
-            <span class="status__dot" :class="{ 'status__dot--off': !connected }" />
-            <span class="status__text">{{ connected ? '已连接客户端' : '未连接客户端' }}</span>
-            <span class="status__meta">
-              {{
-                configStore.appPort.value
-                  ? `LCU · 端口 ${configStore.appPort.value}`
-                  : 'LCU · 未获取端口'
-              }}
-            </span>
-          </div>
-          <p v-if="connection?.error" class="status__error">{{ connection.error }}</p>
-
-          <div v-for="(entry, index) in activityLog" :key="index" class="log">
-            <span class="log__dot" :class="`log__dot--${entry.tone}`" />
-            <span class="log__text">{{ entry.text }}</span>
-            <span class="log__time">{{ entry.time }}</span>
-          </div>
-        </GlassCard>
+        <AutomationLogCard :vm="logVm" @clear="clearActivityLog" />
       </aside>
     </template>
   </div>
 </template>
 
-<style scoped>
-/* 设计稿 Content: gap 20 padding 24（padding 由 .shell__content 提供）
-   设计稿 LeftColumn / RightRail 都是 fill_container，所以这里撑满内容区高度 */
-.page {
-  flex: 1;
-  display: flex;
-  gap: 20px;
-  min-width: 0;
-  min-height: 0;
-  height: calc(100vh - var(--topbar-h) - 48px);
-}
-/* 未连接态（设计稿 D6h8C）：整页只剩一张状态卡，撑满内容区宽度 */
-.page--status {
-  flex-direction: column;
-  gap: 16px;
-}
-.page__left {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.page__rail {
-  flex: none;
-  width: 300px;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* ---------- MasterCard ---------- */
-.master {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
-  border-radius: var(--r-xl);
-  background: var(--glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-}
-.master__icon {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--blade-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-.master__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.master__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.master__sub {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.master__divider {
-  color: var(--border-strong);
-}
-.master__authority {
-  color: var(--text-secondary);
-}
-.master__elevate {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--blade-strong);
-  text-decoration: underline;
-}
-.master__elevate:disabled {
-  opacity: 0.6;
-}
-.master__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-right: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.master__state--on {
-  background: var(--win-soft);
-  color: var(--win);
-}
-.master__state--off {
-  background: var(--bg-hover);
-  color: var(--text-muted);
-}
-.master__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.master__btn {
-  margin-right: 6px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.master__btn:hover {
-  border-color: var(--blade);
-  color: var(--text-primary);
-}
-.master__label {
-  flex: none;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-
-/* 开关：设计稿 MasterCard 44x24，卡片内 40x22 */
-.toggle {
-  flex: none;
-  position: relative;
-  width: 40px;
-  height: 22px;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--bg-hover);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  transition: background 0.15s ease;
-}
-.toggle--master {
-  width: 44px;
-  height: 24px;
-  border-radius: 12px;
-}
-.toggle--on {
-  background: var(--blade);
-  justify-content: flex-end;
-}
-.toggle:disabled {
-  opacity: 0.5;
-}
-.toggle__knob {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  transition: background 0.15s ease;
-}
-.toggle--master .toggle__knob {
-  width: 18px;
-  height: 18px;
-}
-.toggle--on .toggle__knob {
-  background: #fff;
-}
-
-/* ---------- AutoGrid ---------- */
-.grid {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 12px;
-}
-.grid__column {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.rule {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-}
-.rule--on {
-  border-color: var(--border-strong);
-}
-.rule__head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.rule__icon {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--bg-elevated);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-}
-.rule__icon--on {
-  background: var(--blade-soft);
-  color: var(--blade);
-}
-.rule__titles {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rule__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.rule__title--off {
-  color: var(--text-secondary);
-}
-.rule__state {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-.rule__state--off {
-  color: var(--text-muted);
-}
-.rule__desc {
-  flex: 1;
-  min-height: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-.rule__config {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--text-muted);
-}
-.rule__config-text {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ---------- RightRail ---------- */
-.card-head {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 18px;
-}
-.card-head__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.card-head__spacer {
-  flex: 1;
-}
-.card-head__sub {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.card-head__action {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--blade-strong);
-}
-.card-head__action:hover {
-  text-decoration: underline;
-}
-.card-head__action:disabled {
-  opacity: 0.6;
-}
-.hotkey {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.hotkey__label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.hotkey__spacer {
-  flex: 1;
-}
-.hotkey__key {
-  flex: none;
-  padding: 4px 9px;
-  border-radius: 7px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.log-card {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.status {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-.status__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--win);
-}
-.status__dot--off {
-  background: var(--text-muted);
-}
-.status__text {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.status__meta {
-  flex: 1;
-  min-width: 0;
-  text-align: right;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.status__error {
-  flex: none;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  color: var(--loss);
-}
-.log {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-}
-.log__dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.log__dot--win {
-  background: var(--win);
-}
-.log__dot--blade {
-  background: var(--blade);
-}
-.log__dot--loss {
-  background: var(--loss);
-}
-.log__dot--muted {
-  background: var(--text-muted);
-}
-.log__text {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.log__time {
-  flex: none;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-</style>
+<style scoped src="./automation.css"></style>
