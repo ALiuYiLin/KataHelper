@@ -10,6 +10,7 @@
  * - `Button` / `Modal` / `EmptyState`（通用件）
  */
 import AppIcon from '@renderer/components/AppIcon.vue'
+import SettingsCard from '@renderer/business/settings/SettingsCard.vue'
 import Button from '@renderer/components/Button.vue'
 import { useSnapshots } from './useSnapshots'
 import SnapshotRow from './SnapshotRow.vue'
@@ -41,14 +42,12 @@ const detailMetaText = computed(() => {
 </script>
 
 <template>
-  <section class="card card--gap-16 snapshot-card">
-    <header class="snapshot-head">
-      <AppIcon name="settings-2" :size="19" class="snapshot-card__icon" />
-      <div class="snapshot-titles">
-        <h2 class="snapshot-title">游戏设置快照</h2>
-        <p class="snapshot-sub">把当前账号的游戏内设置存成本地快照，换号后一键恢复</p>
-      </div>
-      <span class="snapshot-flex" />
+  <SettingsCard
+    title="游戏设置快照"
+    sub="把当前账号的游戏内设置存成本地快照，换号后一键恢复"
+    icon="settings-2"
+    :gap="16">
+    <template #actions>
       <Button size="lg" @click="s.openImport()">
         <AppIcon name="upload" :size="13" />
         <span>导入</span>
@@ -62,7 +61,7 @@ const detailMetaText = computed(() => {
         <AppIcon name="download" :size="13" />
         <span>保存当前</span>
       </Button>
-    </header>
+    </template>
 
     <!-- 空态（Panel 4） -->
     <div v-if="!s.snapshots.value.length && !s.loading.value" class="empty">
@@ -177,43 +176,10 @@ const detailMetaText = computed(() => {
       @retry="s.attemptAnyway()"
       @close-export="s.exportOpen.value = false"
       @close-version="s.versionOpen.value = false" />
-  </section>
+  </SettingsCard>
 </template>
 
 <style scoped>
-/* 卡片的玻璃底 / padding / 圆角由设置页的 `.card` 提供（组件必须是单根节点） */
-.snapshot-card {
-  min-width: 0;
-}
-.snapshot-head {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-.snapshot-titles {
-  min-width: 0;
-}
-.snapshot-flex {
-  flex: 1;
-}
-.snapshot-title {
-  margin: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.snapshot-sub {
-  margin: 2px 0 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.snapshot-card__icon {
-  flex: none;
-  color: var(--accent);
-}
-
 .table-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px 130px 80px;

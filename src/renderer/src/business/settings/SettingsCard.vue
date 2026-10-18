@@ -7,20 +7,25 @@
  * 所以本组件用 `:deep(.row)` 编译出来的 `[data-v-本组件] .row` 能命中插槽内容 ——
  * 这样 `.row` / `.row__title` / `.switch` / `.select` / `.ghost-btn` 这些共用样式只写一份。
  */
+import AppIcon from '@renderer/components/AppIcon.vue'
+
 withDefaults(
   defineProps<{
     title: string
     sub?: string
+    /** 标题左侧的图标名（目前只有「游戏设置快照」用） */
+    icon?: string
     /** 卡片内竖向间距：16（分组多）/ 12 / 4（纯行列表） */
     gap?: 4 | 12 | 16
   }>(),
-  { sub: '', gap: 4 }
+  { sub: '', icon: '', gap: 4 }
 )
 </script>
 
 <template>
   <section class="scard" :style="{ gap: `${gap}px` }">
     <header class="scard__head">
+      <AppIcon v-if="icon" :name="icon" :size="19" class="scard__icon" />
       <div class="scard__titles">
         <h2 class="scard__title">{{ title }}</h2>
         <p v-if="sub" class="scard__sub">{{ sub }}</p>
@@ -65,6 +70,10 @@ withDefaults(
 }
 .scard__flex {
   flex: 1;
+}
+.scard__icon {
+  flex: none;
+  color: var(--accent);
 }
 
 /* ---------- 共用：分组标题 / 行 / 开关 / 下拉 / 文字按钮 / 状态点 ---------- */

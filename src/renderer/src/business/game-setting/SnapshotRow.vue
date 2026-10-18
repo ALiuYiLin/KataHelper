@@ -26,11 +26,11 @@ defineEmits<{
 </script>
 
 <template>
-  <li class="row">
-    <div class="row__main">
+  <li class="srow">
+    <div class="srow__main">
       <span class="col col--name">
-        <span class="row__name">{{ item.label }}</span>
-        <span v-if="item.kind === 'restore-point'" class="row__auto">自动</span>
+        <span class="srow__name">{{ item.label }}</span>
+        <span v-if="item.kind === 'restore-point'" class="srow__auto">自动</span>
       </span>
       <span class="col col--account">
         {{ item.sourceAccount?.gameName ?? '未知账号' }}
@@ -40,7 +40,7 @@ defineEmits<{
       <span class="col col--size">{{ sizeText }}</span>
     </div>
 
-    <div class="row__actions">
+    <div class="srow__actions">
       <Button
         variant="primary"
         size="sm"
@@ -59,14 +59,14 @@ defineEmits<{
 
 <style scoped>
 /* 设计稿：行 gap $space-2(6.7)、上下 padding $space-4(11)、下边线 1.1 */
-.row {
+.srow {
   display: flex;
   flex-direction: column;
   gap: 7px;
   padding: 11px 0;
   border-bottom: 1px solid var(--border);
 }
-.row__main {
+.srow__main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px 130px 80px;
   gap: 18px;
@@ -86,7 +86,7 @@ defineEmits<{
   align-items: center;
   gap: 6px;
 }
-.row__name {
+.srow__name {
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
@@ -94,7 +94,7 @@ defineEmits<{
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row__auto {
+.srow__auto {
   flex: none;
   padding: 1px 6px;
   border-radius: 5px;
@@ -103,7 +103,7 @@ defineEmits<{
   font-size: var(--fs-xs);
   font-weight: 600;
 }
-.row__actions {
+.srow__actions {
   display: flex;
   justify-content: flex-end;
   gap: 4px;
