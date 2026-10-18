@@ -14,7 +14,44 @@ import { ATTEMPTS, platformFromLcu, type SgpRequestOptions, type SgpResponse } f
 /** 单次请求的超时（axios 实例里也有，这里显式传一遍便于排查） */
 const TIMEOUT_MS = 15000
 
+/**
+ * 并发闸门：SGP 对突发请求很敏感（实测连续拉同一批对局会开始回 503）。
+ * 限到 3 之后，列表页那种「一次拉 20 局」的批量请求就变成小步快跑。
+ */
+const MAX_CONCURRENT = 3
+let running = 0
+const waiters: (() => void)[] = []
+
+async function acquire(): Promise<void> {
+  if (running < MAX_CONCURRENT) {
+    running += 1
+    return
+  }
+  await new Promise<void>((resolve) => waiters.push(resolve))
+  running += 1
+}
+
+function release(): void {
+  running -= 1
+  const next = waiters.shift()
+  if (next) next()
+}
+
+/** 429 / 5xx 视为可重试（SGP 的限流与抖动大多是这两种） */
+function isRetryable(status: number): boolean {
+  return status === 429 || status >= 500
+}
+
 export async function sgpRequest(options: SgpRequestOptions): Promise<SgpResponse> {
+  await acquire()
+  try {
+    return await requestWithRetry(options)
+  } finally {
+    release()
+  }
+}
+
+async function requestWithRetry(options: SgpRequestOptions): Promise<SgpResponse> {
   const { appPort, remotingAuthToken: auth } = options
   if (!appPort || !auth) {
     return { status: 0, data: null, error: '未连接英雄联盟客户端' }
@@ -50,6 +87,12 @@ export async function sgpRequest(options: SgpRequestOptions): Promise<SgpRespons
       })
       if (response.status === 401 && attempt < ATTEMPTS - 1) {
         lastError = 'SGP 401，已重取 token'
+        continue
+      }
+      // 限流 / 5xx：退避后重试（实测连续批量拉取会开始 503）
+      if (isRetryable(response.status) && attempt < ATTEMPTS - 1) {
+        lastError = `SGP ${response.status}，退避重试`
+        await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)))
         continue
       }
       return { status: response.status, data: response.data, serverId }
