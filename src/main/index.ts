@@ -1,66 +1,22 @@
-import {
-  app,
-  shell,
-  BrowserWindow,
-  ipcMain,
-  session,
-  dialog,
-  screen,
-  Tray,
-  Menu,
-  nativeImage
-} from 'electron'
+import { app, shell, BrowserWindow, screen, Tray, Menu, nativeImage } from 'electron'
 import { join } from 'path'
 import https from 'https'
-import { readdir, stat, writeFile } from 'fs/promises'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { registerAppIpc } from './ipc/app'
+import { registerAutomationIpc } from './ipc/automation'
+import { registerGameSettingsIpc } from './ipc/game-settings'
+import { registerOverlayIpc } from './ipc/overlay'
+import { registerSystemIpc } from './ipc/system'
+import { loadAutomation } from './utils/automation'
+import { startAutomationEngine } from './utils/automationEngine'
+import type { AxiosRequestConfig } from 'axios'
 import icon from '../../resources/icon.png?asset'
-import axios, { AxiosRequestConfig } from 'axios'
-import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu'
-import {
-  applySnapshot,
-  createSnapshot,
-  exportSnapshot,
-  gameSettingsStatus,
-  importSnapshot,
-  inspectSnapshotSource,
-  listSnapshots,
-  previewDiff,
-  readSnapshot,
-  removeSnapshot,
-  snapshotSummary
-} from './utils/gameSettings'
-import {
-  getChampionStats,
-  getChampionStrategy,
-  type StatsLane,
-  type StatsSort
-} from './stats/tencent101'
-import { clearEmblemCache, registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
-import { sgpRequest } from './utils/sgp'
-import {
-  clearLogs,
-  exportAutomation,
-  importAutomation,
-  loadAutomation,
-  readLogs,
-  RULE_TITLES,
-  saveAutomation,
-  setRuleEnabled,
-  type AutomationSettings,
-  type RuleId
-} from './utils/automation'
-import {
-  isAutomationEngineRunning,
-  startAutomationEngine,
-  stopAutomationEngine
-} from './utils/automationEngine'
+import { registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
 import {
   applyLaunchAtLogin,
   getAppSettings,
   loadAppSettings,
   readLaunchAtLogin,
-  saveAppSettings,
   type AppSettings
 } from './utils/appSettings'
 
@@ -330,289 +286,23 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
-  ipcMain.on('window:control', (event, action: 'minimize' | 'toggle-maximize' | 'close') => {
-    const window = BrowserWindow.fromWebContents(event.sender)
-    if (!window) return
-    if (action === 'minimize') {
-      window.minimize()
-    } else if (action === 'toggle-maximize') {
-      if (window.isMaximized()) {
-        window.unmaximize()
-      } else {
-        window.maximize()
-      }
-    } else if (action === 'close') {
-      window.close()
-    }
-  })
-  ipcMain.handle('getGameInfo', () => discoverLcuCredentials())
-  /* 游戏设置快照（设计稿 todo.md 第六节） */
-  ipcMain.handle('gameSettings:status', () => gameSettingsStatus())
-  ipcMain.handle('gameSettings:list', () => listSnapshots())
-  ipcMain.handle('gameSettings:create', (_event, input: { label: string; scope?: unknown }) =>
-    createSnapshot({
-      label: input.label,
-      kind: 'manual',
-      scope: (input.scope ?? undefined) as never
-    })
-  )
-  ipcMain.handle('gameSettings:read', (_event, id: string) => readSnapshot(id))
-  ipcMain.handle('gameSettings:remove', (_event, id: string) => removeSnapshot(id))
-  ipcMain.handle('gameSettings:preview', (_event, id: string) => previewDiff(id))
-  ipcMain.handle('gameSettings:apply', (_event, id: string, options) =>
-    applySnapshot(id, options ?? {})
-  )
-  ipcMain.handle('gameSettings:summary', (_event, id: string) => snapshotSummary(id))
-  ipcMain.handle('gameSettings:export', (_event, id: string, mode: 'file' | 'code' | 'json') =>
-    exportSnapshot(id, mode)
-  )
-  ipcMain.handle('gameSettings:inspect', (_event, source) => inspectSnapshotSource(source))
-  ipcMain.handle('gameSettings:import', (_event, input) => importSnapshot(input))
-  ipcMain.handle('gameSettings:pickFile', async () => {
-    const { dialog } = await import('electron')
-    const result = await dialog.showOpenDialog({
-      title: '选择快照文件',
-      properties: ['openFile'],
-      filters: [{ name: '游戏设置快照', extensions: ['kata-snapshot', 'json'] }]
-    })
-    return result.canceled ? null : (result.filePaths[0] ?? null)
-  })
-  ipcMain.handle('gameSettings:copy', (_event, text: string) => {
-    const { clipboard } = require('electron') as typeof import('electron')
-    clipboard.writeText(text)
-    return true
-  })
-  ipcMain.handle('isElevated', () => isElevated())
-  ipcMain.handle('relaunchAsAdmin', () => relaunchAsAdmin())
-  // ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
-  //   return new Promise((resolve, reject) => {
-  //     axios
-  //       .request(config)
-  //       .then((res) => {
-  //         resolve(res.data)
-  //       })
-  //       .catch((error) => {
-  //         reject(error)
-  //       })
-  //   })
-  // })
-  ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
-    return new Promise((resolve, reject) => {
-      axios
-        .request(withLcuAgent(config))
-        .then((res) => {
-          resolve(res.data)
-        })
-        .catch((error) => {
-          reject(error)
-        })
-    })
-  })
-
-  // 带状态码的请求：LCU 里 404 往往表示「当前没有这个上下文」（例如不在选人时
-  // /lol-champ-select/v1/session），不能当成异常，所以这里把状态码透给渲染层
-  ipcMain.handle('requestRaw', async (_event, config: AxiosRequestConfig) => {
-    try {
-      const response = await axios.request({
-        ...withLcuAgent(config),
-        validateStatus: () => true
-      })
-      return { status: response.status, data: response.data }
-    } catch (error) {
-      return { status: 0, data: null, error: (error as Error).message }
-    }
-  })
-
-  // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
-  ipcMain.handle('sgp:request', (_event, options) => sgpRequest(options))
-
-  /* --------------------------------------------------------- 悬浮小窗 */
-  ipcMain.handle('overlay:toggle', () => {
-    const existing = overlayWindow && !overlayWindow.isDestroyed() ? overlayWindow : null
-    if (existing && existing.isVisible()) {
-      existing.hide()
-      return { open: false, pinned: existing.isAlwaysOnTop() }
-    }
-    const window = createOverlayWindow()
-    window.show()
-    return { open: true, pinned: window.isAlwaysOnTop() }
-  })
-
-  ipcMain.handle('overlay:close', () => {
-    overlayWindow?.close()
-    return { open: false, pinned: false }
-  })
-
-  ipcMain.handle('overlay:minimize', () => {
-    overlayWindow?.minimize()
-    return { open: true, pinned: overlayWindow?.isAlwaysOnTop() ?? false }
-  })
-
-  /** 置顶开关：设计稿 TitleBar 上的 PinBtn */
-  ipcMain.handle('overlay:setPin', (_event, pinned: boolean) => {
-    if (!overlayWindow || overlayWindow.isDestroyed()) return { open: false, pinned: false }
-    overlayWindow.setAlwaysOnTop(Boolean(pinned), 'screen-saver')
-    return { open: overlayWindow.isVisible(), pinned: overlayWindow.isAlwaysOnTop() }
-  })
-
-  ipcMain.handle('overlay:state', () => {
-    const open = Boolean(overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible())
-    return { open, pinned: overlayWindow?.isAlwaysOnTop() ?? false }
-  })
-
-  /* --------------------------------------------- 系统集成设置（设置页的开关） */
+  /* ---------------------------------------------------------------- IPC */
   /*
-   * 这些开关必须由主进程落实：登录项是 OS 的、托盘是进程级资源、
-   * 窗口材质是 BrowserWindow 的方法、关闭行为是窗口事件。
-   * 返回值一律是**主进程这边的真实状态**，界面按它显示，不信本地缓存。
+   * handler 按领域拆在 src/main/ipc/：
+   * - system.ts        窗口控制 / LCU 直通 / SGP / 101 数据站
+   * - game-settings.ts 游戏设置快照（13 个）
+   * - overlay.ts       悬浮小窗（5 个）
+   * - automation.ts    自动化规则 + DEV 开关
+   * - app.ts           应用设置 / 版本 / 缓存
    */
-  ipcMain.handle('app:settings:get', () => {
-    const settings = getAppSettings()
-    return {
-      settings: {
-        ...settings,
-        launchAtLogin: readLaunchAtLogin(app.isPackaged)
-      },
-      trayActive: Boolean(tray && !tray.isDestroyed()),
-      launchAtLoginSupported: app.isPackaged,
-      windowEffectSupported: process.platform === 'win32'
-    }
+  registerSystemIpc({ withLcuAgent })
+  registerGameSettingsIpc()
+  registerOverlayIpc({
+    getWindow: () => overlayWindow,
+    createWindow: createOverlayWindow
   })
-
-  /* ------------------------------------------------------------- 自动化 */
-  ipcMain.handle('automation:get', () => ({
-    settings: loadAutomation(),
-    logs: readLogs(20),
-    running: isAutomationEngineRunning(),
-    /** 哪些规则真的接入了（其余在界面上会标「未接入」，不假装能开） */
-    implemented: ['autoAccept', 'autoBan', 'autoPick', 'autoRunes', 'autoHonor', 'autoChat'],
-    titles: RULE_TITLES
-  }))
-
-  ipcMain.handle('automation:set', (_event, patch: Partial<AutomationSettings>) => {
-    const saved = saveAutomation(patch ?? {})
-    if (saved.master) startAutomationEngine()
-    else stopAutomationEngine()
-    return { settings: saved, running: isAutomationEngineRunning() }
-  })
-
-  ipcMain.handle('automation:toggleRule', (_event, rule: RuleId, enabled: boolean) => {
-    const saved = setRuleEnabled(rule, enabled)
-    return { settings: saved }
-  })
-
-  ipcMain.handle('automation:clearLogs', () => {
-    clearLogs()
-    return { logs: readLogs(20) }
-  })
-
-  ipcMain.handle('automation:logs', () => readLogs(20))
-
-  /** 导出/导入规则配置（固定写到 userData/automation-export.json，不走原生对话框） */
-  /**
-   * DEV 调试开关（只读环境变量，不改任何行为）：KATA_DEV_PREVIEW=1 时
-   * 战绩列表会出现「用这局数据看对局助手」，对局助手页会用一个真实对局造出选人会话。
-   */
-  ipcMain.handle('dev:flags', () => ({ preview: process.env.KATA_DEV_PREVIEW === '1' }))
-
-  ipcMain.handle('automation:export', () => exportAutomation())
-  ipcMain.handle('automation:import', () => {
-    const result = importAutomation()
-    if (result.settings.master) startAutomationEngine()
-    else stopAutomationEngine()
-    return result
-  })
-
-  ipcMain.handle('app:settings:set', (_event, patch: Partial<AppSettings>) => {
-    const saved = saveAppSettings(patch ?? {})
-    const applied = applySystemSettings(saved)
-    return { ...applied, windowEffectSupported: process.platform === 'win32' }
-  })
-
-  // 设置页要用的真实信息：版本号 + 缓存占用 + 清缓存
-  ipcMain.handle('app:version', () => app.getVersion())
-
-  ipcMain.handle('app:cacheStats', async () => {
-    const root = app.getPath('userData')
-    const dirSize = async (dir: string): Promise<number> => {
-      let total = 0
-      try {
-        for (const entry of await readdir(dir, { withFileTypes: true })) {
-          const full = join(dir, entry.name)
-          if (entry.isDirectory()) {
-            total += await dirSize(full)
-          } else {
-            total += (await stat(full)).size
-          }
-        }
-      } catch {
-        // 目录不存在就跳过
-      }
-      return total
-    }
-    let bytes = 0
-    for (const name of [
-      'Cache',
-      'Code Cache',
-      'GPUCache',
-      'DawnCache',
-      'blob_storage',
-      'emblems'
-    ]) {
-      bytes += await dirSize(join(root, name))
-    }
-    return { bytes, path: root }
-  })
-
-  ipcMain.handle('app:clearCache', async () => {
-    try {
-      await session.defaultSession.clearCache()
-      // 只清缓存类存储，不动 localStorage（以后 App 设置可能存那里）
-      await session.defaultSession.clearStorageData({ storages: ['cachestorage', 'shadercache'] })
-      // 段位徽章也一起清：下次进战绩页会重新从 CDragon 拉（顺带成了「换赛季手动更新」的入口）
-      await clearEmblemCache()
-      return true
-    } catch {
-      return false
-    }
-  })
-
-  // 「未连接」卡片上的「手动选择路径」：让用户指定英雄联盟安装目录，
-  // 存到 userData，之后发现 LCU 凭证时会把这里一起算进候选目录
-  ipcMain.handle('lcu:pickPath', async () => {
-    const result = await dialog.showOpenDialog({
-      title: '选择英雄联盟安装目录',
-      properties: ['openDirectory']
-    })
-    if (result.canceled || !result.filePaths.length) return null
-    const chosen = result.filePaths[0]
-    try {
-      await writeFile(
-        join(app.getPath('userData'), 'lcu-path.json'),
-        JSON.stringify({ path: chosen }, null, 2),
-        'utf8'
-      )
-    } catch {
-      // 存不下也返回，至少这次能用它去发现
-    }
-    return chosen
-  })
-
-  // 国服官方英雄统计（101.qq.com）：胜率/登场率/Ban 率/梯队 + 本地每日快照（算涨跌与走势）
-  ipcMain.handle(
-    'championStats',
-    (_event, options: { lane?: StatsLane; sort?: StatsSort; force?: boolean }) =>
-      getChampionStats(options ?? {})
-  )
-
-  // 国服官方推荐出装 / 推荐符文（101 数据站，按英雄 + 分路）
-  ipcMain.handle(
-    'championStrategy',
-    (_event, options: { championId: number; lane?: string; itier?: number }) =>
-      getChampionStrategy(options ?? { championId: 0 })
-  )
+  registerAutomationIpc()
+  registerAppIpc({ getTray: () => tray, applySystemSettings })
 
   // 设置：先读盘再应用，然后建窗口（托盘/登录项要在窗口出现前就位）
   const bootSettings = loadAppSettings()
