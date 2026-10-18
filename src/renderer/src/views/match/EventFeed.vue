@@ -20,7 +20,8 @@ import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import { useChampionStore } from '@renderer/store/champion'
 import { getSpellMetaByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
-import { useGameStore } from '@renderer/store/game'
+import { getItemName, primeItemNames } from '@renderer/utils/itemNames'
+import { getItemIconUrl, useGameStore } from '@renderer/store/game'
 import mapUrl from '@renderer/assets/maps/map11.png'
 import type { EventActor, EventRow } from './types'
 
@@ -106,22 +107,72 @@ const SLOT_NAMES = ['Q', 'W', 'E', 'R']
  * 4) 没有 spellName：SGP 对「装备 / 持续性来源」不给名字，如实标「装备伤害」
  * 5) 都没有 → 原始 spellName
  */
+/** 非英雄单位的中文名（SGP 的 name 是内部代号） */
+const UNIT_NAMES: Record<string, string> = {
+  baron: '大龙',
+  herald: '峡谷先锋',
+  dragon: '小龙',
+  horde: '虚灵',
+  gromp: '石甲虫',
+  blue: '蓝 buff',
+  red: '红 buff',
+  razorbeak: '魔沼蛙',
+  krug: '石甲虫',
+  wolf: '狼',
+  scuttle: '河蟹'
+}
+
+/** 把小兵/野怪/建筑的内部名换成中文；认不出就回退成来源大类 */
+function unitLabel(kind: string, sourceName: string): string {
+  const lower = (sourceName || '').toLowerCase()
+  if (kind === 'turret') return '防御塔'
+  for (const [key, label] of Object.entries(UNIT_NAMES)) {
+    if (lower.includes(key)) return label
+  }
+  if (kind === 'minion') return '小兵'
+  if (kind === 'monster') return '野怪'
+  return '未知单位'
+}
+
+/**
+ * 伤害来源的显示名/图标，按 SGP 给出的信号分类（规则见 `DamageSourceKind`）：
+ * 装备（`6631active` → 装备 id）→ 召唤师技能 → 小兵/野怪/防御塔 → 普攻 → 技能 → 其它
+ */
 function hitDisplay(hit: {
   championId: number
   spellName: string
   championIcon?: string
   slot?: number
   basic?: boolean
+  kind?: string
+  itemId?: number
+  sourceName?: string
 }): { icon: string; name: string; glyph?: string } {
+  // 1) 装备：spellName 是「装备 id + active」，直接取 DDragon 装备图标
+  if (hit.kind === 'item' && hit.itemId) {
+    // spellName 就是「装备 id + active」，图标和名字都能直接对上
+    const itemName = getItemName(hit.itemId)
+    return { icon: getItemIconUrl(hit.itemId), name: itemName || '装备' }
+  }
+  // 2) 召唤师技能（summonerdot / summonersnowball / summonersmite…）
+  if (hit.kind === 'summoner') {
+    const meta = hitMeta(hit)
+    return meta.icon ? meta : { icon: '', name: '召唤师技能' }
+  }
+  // 3) 小兵 / 野怪 / 防御塔：用中文单位名
+  if (hit.kind === 'minion' || hit.kind === 'monster' || hit.kind === 'turret') {
+    return { icon: '', name: unitLabel(hit.kind, hit.sourceName ?? '') }
+  }
+  // 4) 普攻
+  if (hit.kind === 'basic' || hit.basic === true || hit.slot === 63) {
+    return { icon: '', name: '普攻', glyph: 'basic-attack' }
+  }
+  // 5) 技能：DDragon 有就中文名，没有就用 Q/W/E/R
   const meta = hitMeta(hit)
   if (meta.icon) return meta
-  const isBasic = hit.basic === true || hit.slot === 63 || hit.spellName.includes('basicattack')
-  if (isBasic) return { icon: '', name: '普攻', glyph: 'basic-attack' }
-  // DDragon 没收录（新英雄 / 改名技能）：用槽位给出 Q/W/E/R，总比一串小写 id 好读
-  if (typeof hit.slot === 'number' && hit.slot >= 0 && hit.slot <= 3) {
-    return { icon: '', name: `${SLOT_NAMES[hit.slot]} 技能` }
-  }
-  if (!hit.spellName) return { icon: '', name: '装备伤害' }
+  if (typeof hit.slot === 'number' && hit.slot >= 0 && hit.slot <= 3) return { icon: '', name: `${SLOT_NAMES[hit.slot]} 技能` }
+  // 6) 其它（多为装备/符文的持续特效，SGP 不给名字）
+  if (!hit.spellName) return { icon: '', name: '其它来源' }
   return { icon: '', name: hit.spellName }
 }
 
@@ -165,7 +216,11 @@ function percentOf(part: number, total: number): string {
 
 function toggleDamage(index: number, row: EventRow): void {
   openDamage.value = openDamage.value === index ? null : index
-  if (openDamage.value === index) void primeDamageIcons(row)
+  if (openDamage.value === index) {
+    void primeDamageIcons(row)
+    // 装备名与技能图标一样要预热（弹层里显示「挺进破坏者」而不是「装备」）
+    void primeItemNames()
+  }
 }
 
 function togglePosition(index: number): void {

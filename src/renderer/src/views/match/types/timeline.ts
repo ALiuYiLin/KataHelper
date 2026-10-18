@@ -108,6 +108,26 @@ export interface EventActor {
 }
 
 /** 一次击杀里「某个参与者用某个技能打出的伤害」（SGP victimDamageDealt 的一条） */
+/**
+ * 伤害来源分类。实测规则（SGP `victimDamageDealt/Received`）：
+ *
+ * - `item`     ：spellName 形如 `6631active` —— **装备 id + active**（6631 = 挺进破坏者）
+ * - `summoner` ：spellName 以 `summoner` 开头（summonerdot / summonersnowball / summonersmite…）
+ * - `basic`    ：basic 标记，或 spellSlot 63/64/65/73
+ * - `ability`  ：spellSlot 0..3（Q/W/E/R）或 spellName 能与英雄技能对上
+ * - `minion` / `monster` / `turret`：name 是 HA_*Minion* / SRU_* / Turret_*
+ * - `other`    ：其余（多数是装备或符文的持续特效，SGP 不给名字）
+ */
+export type DamageSourceKind =
+  | 'ability'
+  | 'basic'
+  | 'item'
+  | 'summoner'
+  | 'minion'
+  | 'monster'
+  | 'turret'
+  | 'other'
+
 export interface EventDamageHit {
   participantId: number
   /** 英雄 id（前端用它查 DDragon 别名 → 技能图标 / 中文名） */
@@ -120,6 +140,12 @@ export interface EventDamageHit {
   slot?: number
   /** 是否普攻（SGP 的 basic 标记） */
   basic?: boolean
+  /** 来源分类（实测规则见 detailEvents.classifyHit） */
+  kind?: DamageSourceKind
+  /** 装备 id：spellName 形如 `6631active` 时解析出来 */
+  itemId?: number
+  /** SGP 的 name 字段原值（英雄别名 / 小兵 / 野怪 / 建筑 名） */
+  sourceName?: string
   physical: number
   magic: number
   trueDamage: number

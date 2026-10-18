@@ -17,6 +17,7 @@ import type {
   EventDamageGroup,
   EventDamageHit,
   EventRow,
+  DamageSourceKind,
   GameTimeline,
   TimelineEvent
 } from './types'
@@ -202,6 +203,29 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
       spellName?: string
       spellSlot?: number
       basic?: boolean
+      name?: string
+    }
+    /** SGP 只给「名字」，来源类型要靠规则判断（实测规则见 DamageSourceKind 注释） */
+    const classify = (part: RawPart): { kind: DamageSourceKind; itemId?: number } => {
+      const spell = String(part.spellName ?? '')
+      const unit = String(part.name ?? '')
+      const slot = Number(part.spellSlot ?? NaN)
+      // 1) 装备：spellName 就是「装备 id + active」（6631active = 挺进破坏者）
+      const itemMatch = /^(\d+)active$/.exec(spell)
+      if (itemMatch) return { kind: 'item', itemId: Number(itemMatch[1]) }
+      // 2) 召唤师技能
+      if (spell.startsWith('summoner')) return { kind: 'summoner' }
+      // 3) 非英雄单位：小兵 / 野怪 / 建筑（name 就是单位名）
+      if (/^turret/i.test(unit) || /turret/i.test(spell)) return { kind: 'turret' }
+      if (/^sru_(baron|herald|dragon|horde|gromp|blue|red|razorbeak|krug|wolf|scuttle|crab|sru)/i.test(unit) ||
+          /^(sru_|baron|dragon|herald)/i.test(unit)) return { kind: 'monster' }
+      if (/minion/i.test(unit) || /minion/i.test(spell)) return { kind: 'minion' }
+      // 4) 普攻：basic 标记或攻击类槽位
+      if (part.basic || slot === 63 || slot === 64 || slot === 65 || slot === 73) return { kind: 'basic' }
+      // 5) 有 spellName 且不是英雄自身技能名的情况交给上层（能查到 DDragon 就是技能）
+      if (spell) return { kind: 'ability' }
+      // 6) 其余（多为装备/符文持续特效，SGP 不给名字）
+      return { kind: 'other' }
     }
     const dealt = (sgp.victimDamageDealt as RawPart[] | undefined) ?? []
     const received = (sgp.victimDamageReceived as RawPart[] | undefined) ?? []
@@ -235,6 +259,8 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
             spellName,
             slot: Number(part.spellSlot ?? NaN),
             basic: Boolean(part.basic),
+            ...classify(part),
+            sourceName: String(part.name ?? ''),
             physical,
             magic,
             trueDamage,
