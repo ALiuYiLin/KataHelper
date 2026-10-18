@@ -19,7 +19,7 @@ import {
 import { discoverLcuCredentials } from '../utils/lcu'
 import { sgpRequest } from '../utils/sgp'
 import { fetchTeamPositions } from '../utils/sgp/positions'
-import { probeLcu } from '../utils/lcu/probe'
+import { lcuGetRaw } from '../utils/lcu/raw'
 import { fetchCurrentSummoner } from '../utils/lcu/summoner'
 import { fetchGameflowPhase } from '../utils/lcu/gameflow'
 import { fetchChampSelect, type ChampSelectKind } from '../utils/lcu/champSelect'
@@ -88,8 +88,10 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
 
   // SGP（客户端→后端的私有 HTTP）：token / 主机表 / 重试都在 main 里，token 不下发渲染层
   ipcMain.handle('sgp:request', (_event, requestOptions) => sgpRequest(requestOptions))
-  // 验证移植的 LCU 端点类（当前召唤师 + 对局阶段）
-  ipcMain.handle('lcu:probe', () => probeLcu())
+  // 通用 LCU GET（未建专门通道的调用点用；同一个 axios 客户端）
+  ipcMain.handle('lcu:get', (_event, path: string, params?: Record<string, unknown>) =>
+    lcuGetRaw(path, params)
+  )
   // 当前召唤师（走移植的 LeagueClientHttpApiAxiosHelper.summoner）
   ipcMain.handle('lcu:summoner', () => fetchCurrentSummoner())
   // 对局阶段（走移植的 gameflow 端点类）

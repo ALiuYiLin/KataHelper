@@ -83,10 +83,22 @@ export const requestRaw = async <T = unknown>(
 }
 
 /** 便捷 GET；`params` 里的数组/对象会被 JSON 序列化（LCU 的 vector 参数要求 JSON 数组格式） */
-export const lcuGet = <T = unknown>(
+/**
+ * LCU GET。
+ *
+ * 走主进程的通用通道（`lcu:get` → 移植的 axios 客户端），让所有调用点统一到同一个
+ * 客户端（自签证书 + Basic 认证 + 超时策略），不再是渲染层自己拼请求。
+ */
+export const lcuGet = async <T = unknown>(
   url: string,
   config: Omit<AxiosRequestConfig, 'auth' | 'baseURL' | 'url' | 'method'> = {}
-): Promise<LcuResponse<T>> => requestRaw<T>({ ...config, url, method: 'get' })
+): Promise<LcuResponse<T>> => {
+  const result = await window.api.lcuGet(
+    url,
+    (config.params ?? undefined) as Record<string, unknown> | undefined
+  )
+  return { status: result.status, data: result.data as T } as LcuResponse<T>
+}
 
 /**
  * LCU 的 vector 类型查询参数必须是 JSON 数组，例如

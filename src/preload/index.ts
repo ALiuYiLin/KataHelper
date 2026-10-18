@@ -149,8 +149,9 @@ const api = {
   /** 对局阶段（主进程用移植的 gameflow 端点类取） */
   lcuGameflow: (): Promise<{ phase: string; error?: string }> =>
     ipcRenderer.invoke('lcu:gameflow'),
-  /** 验证用：读当前召唤师 + 对局阶段（走移植的 LCU 端点类） */
-  lcuProbe: (): Promise<unknown> => ipcRenderer.invoke('lcu:probe'),
+  /** 通用 LCU GET（同一 axios 客户端；未建专门通道的端点用） */
+  lcuGet: (path: string, params?: Record<string, unknown>): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:get', path, params),
   /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */
   sgpPositions: (
     gameId: number,
