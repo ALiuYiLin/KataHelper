@@ -48,7 +48,11 @@ export function formatDamage(value: number): string {
 }
 
 /** 详情 → Roster 一列（按 teamId 过滤，名字取 gameName/summonerName） */
-export function rosterOf(detail: Game, teamId: number): { icon?: string; name: string }[] {
+export function rosterOf(
+  detail: Game,
+  teamId: number,
+  viewerPuuid = ''
+): { icon?: string; name: string; isMe?: boolean }[] {
   return (detail.participants ?? [])
     .filter((item) => Number(item.teamId) === teamId)
     .map((item) => {
@@ -56,7 +60,9 @@ export function rosterOf(detail: Game, teamId: number): { icon?: string; name: s
         (entry) => entry.participantId === item.participantId
       )
       const name = identity?.player?.gameName || identity?.player?.summonerName || '未知玩家'
-      return { icon: getChampionIconUrl(item.championId), name }
+      // 记录主人那一行要高亮（设计稿要求「自己的召唤师名」在 Roster 里可辨认）
+      const isMe = Boolean(viewerPuuid) && identity?.player?.puuid === viewerPuuid
+      return { icon: getChampionIconUrl(item.championId), name, isMe }
     })
 }
 
@@ -200,7 +206,10 @@ export function useMatchRows(options: UseMatchRowsOptions): {
         value: myDamage > 0 ? formatDamage(myDamage) : undefined
       }
       const roster = detail
-        ? { blue: rosterOf(detail, 100), red: rosterOf(detail, 200) }
+        ? {
+        blue: rosterOf(detail, 100, options.viewerPuuid.value),
+        red: rosterOf(detail, 200, options.viewerPuuid.value)
+      }
         : undefined
       // 参团率 + 战绩列表项标签（多杀 / 全场·队内第一 / 单杀）
       const teamPlayers = (detail?.participants ?? [])

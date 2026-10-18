@@ -3,6 +3,7 @@
 export interface RosterPlayerVm {
   icon?: string
   name: string
+  isMe?: boolean
 }
 
 defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
@@ -15,7 +16,7 @@ defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
         <span class="mrow__roster-av">
           <img v-if="player.icon" :src="player.icon" alt="" />
         </span>
-        <span class="mrow__roster-name" :title="player.name">{{ player.name }}</span>
+        <span class="mrow__roster-name" :class="{ 'mrow__roster-name--me': player.isMe }" :title="player.name">{{ player.name }}</span>
       </div>
     </div>
     <span class="mrow__roster-div" />
@@ -24,7 +25,7 @@ defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
         <span class="mrow__roster-av">
           <img v-if="player.icon" :src="player.icon" alt="" />
         </span>
-        <span class="mrow__roster-name" :title="player.name">{{ player.name }}</span>
+        <span class="mrow__roster-name" :class="{ 'mrow__roster-name--me': player.isMe }" :title="player.name">{{ player.name }}</span>
       </div>
     </div>
   </div>
@@ -71,6 +72,13 @@ defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
   object-fit: cover;
 }
 
+.mrow__roster-name {
+/* 记录主人那一行高亮（设计稿要求能一眼认出自己的名字） */
+}
+.mrow__roster-name--me {
+color: var(--text-primary) !important;
+font-weight: 600;
+}
 .mrow__roster-name {
   font-family: var(--font-body);
   font-size: var(--fs-xs);

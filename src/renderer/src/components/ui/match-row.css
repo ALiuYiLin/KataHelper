@@ -57,8 +57,9 @@ padding-left: 2px;
 .mrow__l1 {
 display: flex;
 align-items: center;
-gap: 10px;
-height: 44px;
+/* 设计稿 L1：height 51 · gap space-4(11.1) */
+gap: 11.1px;
+height: 51px;
 min-width: 0;
 }
 
@@ -98,21 +99,25 @@ gap: 1px;
 
 .mrow__config {
 flex: none;
-width: 40px;
+/* 设计稿 Config：Spells 一列 + Runes 一列并排（gap space-1 = 3.3） */
 display: flex;
-flex-direction: column;
-gap: 3px;
+flex-direction: row;
+align-items: center;
+gap: 3.3px;
 }
 
 .mrow__spells {
+/* 设计稿 Spells：竖排两个 18.9×18.9 */
 display: flex;
+flex-direction: column;
+align-items: center;
 gap: 2px;
 }
 
 .mrow__spell {
-width: 17px;
-height: 17px;
-border-radius: 5px;
+width: 18.9px;
+height: 18.9px;
+border-radius: 6px;
 overflow: hidden;
 background: var(--bg-elevated);
 border: 1px solid var(--border);
@@ -128,13 +133,16 @@ object-fit: cover;
 }
 
 .mrow__runes {
+/* 设计稿 Runes：竖排（基石 18.9 / 副系 15.6） */
 display: flex;
+flex-direction: column;
 align-items: center;
 gap: 2px;
 }
 
 .mrow__rune {
-border-radius: 50%;
+/* 设计稿：符文是圆角方块，不是正圆（基石 radius-md2 / 副系 radius-sm2） */
+border-radius: 10px;
 overflow: hidden;
 display: inline-flex;
 align-items: center;
@@ -143,13 +151,16 @@ background: var(--bg-elevated);
 }
 
 .mrow__rune--k {
-width: 17px;
-height: 17px;
+/* 设计稿 RuneK 18.9 */
+width: 18.9px;
+height: 18.9px;
 }
 
 .mrow__rune--s {
-width: 14px;
-height: 14px;
+/* 设计稿 RuneS 15.6，圆角 6 */
+width: 15.6px;
+height: 15.6px;
+border-radius: 6px;
 }
 
 .mrow__rune img {
@@ -160,7 +171,8 @@ object-fit: cover;
 
 .mrow__champ {
 flex: none;
-width: 104px;
+/* 设计稿 ChampCol 115.6 */
+width: 115.6px;
 min-width: 0;
 }
 
@@ -242,18 +254,19 @@ color: var(--text-muted);
 .mrow__l2 {
 display: flex;
 align-items: center;
-gap: 8px;
-height: 26px;
+/* 设计稿 L2：height 28.9 · gap space-3(8.9) */
+gap: 8.9px;
+height: 28.9px;
 min-width: 0;
 }
 
 .mrow__result {
 flex: none;
+/* 设计稿 MatchRow · L2：胜负是这一行的第一个元素，紧贴 Left 左边缘；字号 fs-base(16) semibold */
+min-width: 48.9px;
 font-family: var(--font-cn);
-font-size: var(--fs-xs);
+font-size: var(--fs-base);
 font-weight: 600;
-/* 设计稿里「胜利/失败」与头像左对齐 */
-padding-left: 44px;
 }
 
 .mrow--win .mrow__result {
