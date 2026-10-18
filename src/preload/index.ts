@@ -71,7 +71,17 @@ const api = {
   gameSettings: {
     status: () => ipcRenderer.invoke('gameSettings:status'),
     list: () => ipcRenderer.invoke('gameSettings:list'),
-    create: (label: string) => ipcRenderer.invoke('gameSettings:create', label),
+    create: (input: { label: string; scope?: Record<string, boolean> }) =>
+      ipcRenderer.invoke('gameSettings:create', input),
+    summary: (id: string) => ipcRenderer.invoke('gameSettings:summary', id),
+    export: (id: string, mode: 'file' | 'code' | 'json') =>
+      ipcRenderer.invoke('gameSettings:export', id, mode),
+    inspect: (source: { filePath?: string; text?: string }) =>
+      ipcRenderer.invoke('gameSettings:inspect', source),
+    importSnapshot: (input: { token: string; label?: string }) =>
+      ipcRenderer.invoke('gameSettings:import', input),
+    pickFile: () => ipcRenderer.invoke('gameSettings:pickFile'),
+    copy: (text: string) => ipcRenderer.invoke('gameSettings:copy', text),
     read: (id: string) => ipcRenderer.invoke('gameSettings:read', id),
     remove: (id: string) => ipcRenderer.invoke('gameSettings:remove', id),
     preview: (id: string) => ipcRenderer.invoke('gameSettings:preview', id),

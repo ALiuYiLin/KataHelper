@@ -51,7 +51,37 @@ declare global {
           error?: string
         }>
         list: () => Promise<GameSettingsSnapshotMeta[]>
-        create: (label: string) => Promise<GameSettingsSnapshotMeta>
+        create: (input: {
+          label: string
+          scope?: Record<string, boolean>
+        }) => Promise<GameSettingsSnapshotMeta>
+        summary: (id: string) => Promise<{ video: string; keybinds: string; hudAudio: string }>
+        export: (
+          id: string,
+          mode: 'file' | 'code' | 'json'
+        ) => Promise<{ mode: string; path?: string; text?: string }>
+        inspect: (source: { filePath?: string; text?: string }) => Promise<{
+          ok: boolean
+          incompatible?: boolean
+          fileVersion?: string
+          currentVersion?: string
+          error?: string
+          token?: string
+          meta?: {
+            label: string
+            account?: string
+            settings: number
+            keybinds: number
+            bytes: number
+            clientVersion?: string
+          }
+        }>
+        importSnapshot: (input: {
+          token: string
+          label?: string
+        }) => Promise<GameSettingsSnapshotMeta>
+        pickFile: () => Promise<string | null>
+        copy: (text: string) => Promise<boolean>
         read: (id: string) => Promise<{ meta: GameSettingsSnapshotMeta; payload: unknown }>
         remove: (id: string) => Promise<void>
         preview: (id: string) => Promise<{

@@ -29,11 +29,39 @@ import { discoverLcuCredentials } from './lcu'
 
 /* ------------------------------------------------------------------ 类型 */
 
+/** 快照格式版本（设计稿：单条 60–67 KB、格式 v2、版本号写进文件） */
+export const SNAPSHOT_FORMAT = 2
+
+/** 保存时的「包含范围」——设计稿 Panel 1 的四组勾选 */
+export interface SnapshotScope {
+  /** 按键映射（默认勾选，同一台电脑换号键位必须一致） */
+  keybinds: boolean
+  /** 视频与画面：分辨率 / 画质 / 帧率上限 */
+  video: boolean
+  /** HUD 与音频：界面缩放 / 飘字 / 主音量 */
+  hud: boolean
+  /** 聊天与社交：屏蔽表情 / 队伍频道 */
+  chat: boolean
+}
+
+export const DEFAULT_SCOPE: SnapshotScope = {
+  keybinds: true,
+  video: true,
+  hud: true,
+  chat: true
+}
+
 export interface SnapshotMeta {
   id: string
+  /** 格式版本（v2 起写入） */
+  format?: number
   label: string
   kind: 'manual' | 'restore-point'
   createdAt: number
+  /** 保存时勾选的包含范围 */
+  scope?: SnapshotScope
+  /** 文件字节数（设计稿：单条 60–67 KB） */
+  bytes?: number
   sourceAccount?: { gameName?: string; tagLine?: string; puuid?: string; summonerLevel?: number }
   clientVersion?: string
   counts: { gameSettings: number; inputSettings: number; sections: number }
@@ -182,6 +210,22 @@ const PERSISTED_SECTIONS_INPUT = [
   'PracticeToolEvents'
 ]
 
+/** 每个「包含范围」覆盖的分区（设计稿四组：按键 / 视频 / HUD 音频 / 聊天） */
+const SCOPE_SECTIONS: Record<keyof SnapshotScope, string[]> = {
+  keybinds: ['GameEvents', 'HUDEvents', 'Quickbinds', 'ShopEvents', 'WASD', 'PracticeToolEvents'],
+  video: ['General', 'Performance', 'Highlights'],
+  hud: [
+    'HUD',
+    'TFTHUD',
+    'FloatingText',
+    'LossOfControl',
+    'Accessibility',
+    'ColorPalette',
+    'Replay'
+  ],
+  chat: ['Chat', 'TFTChat', 'ItemShop']
+}
+
 function pickSections(
   ini: Record<string, Record<string, string>>,
   sections: string[]
@@ -191,6 +235,25 @@ function pickSections(
     if (ini[name]) out[name] = ini[name]
   }
   return out
+}
+
+/** 按勾选的包含范围裁剪（`keybinds` 作用在 input 上，其余作用在 game） */
+function filterByScope(payload: SnapshotPayload, scope: SnapshotScope): SnapshotPayload {
+  const gameSections = new Set<string>()
+  for (const group of ['video', 'hud', 'chat'] as const) {
+    if (scope[group]) for (const name of SCOPE_SECTIONS[group]) gameSections.add(name)
+  }
+  const gameSettings: Record<string, Record<string, string>> = {}
+  for (const [name, kv] of Object.entries(payload.gameSettings)) {
+    if (gameSections.has(name)) gameSettings[name] = kv
+  }
+  const inputSettings: Record<string, Record<string, string>> = {}
+  if (scope.keybinds) {
+    for (const name of SCOPE_SECTIONS.keybinds) {
+      if (payload.inputSettings[name]) inputSettings[name] = payload.inputSettings[name]
+    }
+  }
+  return { gameSettings, inputSettings }
 }
 
 function countKeys(payload: SnapshotPayload): number {
@@ -229,16 +292,19 @@ async function sha256(file: string): Promise<string> {
 export async function createSnapshot(input: {
   label: string
   kind?: 'manual' | 'restore-point'
+  scope?: SnapshotScope
 }): Promise<SnapshotMeta> {
   const dir = await resolveConfigDir()
   if (!dir) throw new Error('找不到游戏配置目录（game.cfg / input.ini），请确认客户端已安装')
 
   const gameCfgText = await readFile(join(dir, 'game.cfg'), 'utf8').catch(() => '')
   const inputIniText = await readFile(join(dir, 'input.ini'), 'utf8').catch(() => '')
-  const payload: SnapshotPayload = {
+  const scope = input.scope ?? DEFAULT_SCOPE
+  const full: SnapshotPayload = {
     gameSettings: pickSections(parseIni(gameCfgText), PERSISTED_SECTIONS_GAME),
     inputSettings: pickSections(parseIni(inputIniText), PERSISTED_SECTIONS_INPUT)
   }
+  const payload = filterByScope(full, scope)
 
   // 账号 / 版本（拿不到不影响采集）
   let account: SnapshotMeta['sourceAccount']
@@ -269,11 +335,15 @@ export async function createSnapshot(input: {
   }
 
   const id = newId()
+  const settingsJson = JSON.stringify(payload, null, 2)
   const meta: SnapshotMeta = {
     id,
+    format: SNAPSHOT_FORMAT,
     label: input.label.trim() || '未命名快照',
     kind: input.kind ?? 'manual',
     createdAt: Date.now(),
+    scope,
+    bytes: Buffer.byteLength(settingsJson, 'utf8'),
     sourceAccount: account,
     clientVersion,
     counts: {
@@ -298,7 +368,7 @@ export async function createSnapshot(input: {
   await rm(tmp, { recursive: true, force: true })
   await mkdir(tmp, { recursive: true })
   await writeFile(join(tmp, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8')
-  await writeFile(join(tmp, 'settings.json'), JSON.stringify(payload, null, 2), 'utf8')
+  await writeFile(join(tmp, 'settings.json'), settingsJson, 'utf8')
   await rename(tmp, snapshotDir(id))
 
   // 自动还原点最多保留 5 个
@@ -517,4 +587,240 @@ export async function previewDiff(id: string): Promise<{
   collect(liveGame.status === 200 ? liveGame.data : undefined, payload.gameSettings)
   collect(liveInput.status === 200 ? liveInput.data : undefined, payload.inputSettings)
   return { count, samples }
+}
+
+/* -------------------------------------------------- 摘要 / 导入导出 */
+
+/** 应用确认弹窗的三项摘要（设计稿 Panel 2） */
+export interface SnapshotSummary {
+  video: string
+  keybinds: string
+  hudAudio: string
+}
+
+const QUALITY_LABELS: Record<string, string> = {
+  '1': '很低',
+  '2': '低',
+  '3': '中',
+  '4': '高',
+  '5': '极高'
+}
+
+export function summarizePayload(payload: SnapshotPayload): SnapshotSummary {
+  const general = payload.gameSettings.General ?? {}
+  const performance = payload.gameSettings.Performance ?? {}
+  const hud = payload.gameSettings.HUD ?? {}
+  const volume = payload.gameSettings.Volume ?? {}
+  const gameEvents = payload.inputSettings.GameEvents ?? {}
+
+  const width = general.Width ?? '?'
+  const height = general.Height ?? '?'
+  const quality = QUALITY_LABELS[String(performance.ShadowQuality ?? '')] ?? '—'
+  // 帧率：优先具体值，其次档位（`Performance.FrameCapType`）
+  const rawFps = performance.FPS ?? payload.gameSettings.Highlights?.VideoFrameRate
+  const frameCapType = performance.FrameCapType
+  const fpsText = rawFps
+    ? `${rawFps} 帧`
+    : frameCapType
+      ? `上限档 ${frameCapType}`
+      : '—'
+  const boundKeys = Object.values(gameEvents).filter(
+    (value) => normalizeValue(value) !== '<unbound>'
+  ).length
+
+  return {
+    video: `${width}×${height} · ${quality} · ${fpsText}`,
+    keybinds: `${boundKeys} 项键位`,
+    hudAudio: `缩放 ${Math.round(Number(hud.GlobalScale ?? 0) * 100)}% · 主音量 ${Math.round(
+      Number(volume.MasterVolume ?? 0) * 100
+    )}`
+  }
+}
+
+export async function snapshotSummary(id: string): Promise<SnapshotSummary> {
+  const { payload } = await readSnapshot(id)
+  return summarizePayload(payload)
+}
+
+/** 导出文件的外层信封（设计稿：格式 v2、版本号写进文件） */
+interface SnapshotFile {
+  kind: 'kata-snapshot'
+  format: number
+  meta: SnapshotMeta
+  payload: SnapshotPayload
+  exportedAt: number
+  clientVersion?: string
+}
+
+export interface ExportResult {
+  mode: 'file' | 'code' | 'json'
+  path?: string
+  text?: string
+}
+
+/** 导出：文件 / 分享码（base64）/ 纯 JSON */
+export async function exportSnapshot(
+  id: string,
+  mode: 'file' | 'code' | 'json'
+): Promise<ExportResult> {
+  const { meta, payload } = await readSnapshot(id)
+  const info = await gameSettingsStatus().catch(() => undefined)
+  const file: SnapshotFile = {
+    kind: 'kata-snapshot',
+    format: SNAPSHOT_FORMAT,
+    meta: {
+      ...meta,
+      clientVersion:
+        (meta.clientVersion ?? info?.configDir) ? meta.clientVersion : meta.clientVersion
+    },
+    payload,
+    exportedAt: Date.now(),
+    clientVersion: meta.clientVersion
+  }
+  const text = JSON.stringify(file)
+
+  if (mode === 'code') {
+    return { mode, text: Buffer.from(text, 'utf8').toString('base64') }
+  }
+  if (mode === 'json') {
+    return { mode, text: JSON.stringify(file, null, 2) }
+  }
+
+  const { dialog } = await import('electron')
+  const safeName = meta.label.replace(/[\\/:*?"<>|]/g, '_')
+  const result = await dialog.showSaveDialog({
+    title: '导出游戏设置快照',
+    defaultPath: `${safeName}.kata-snapshot`,
+    filters: [{ name: '游戏设置快照', extensions: ['kata-snapshot', 'json'] }]
+  })
+  if (result.canceled || !result.filePath) return { mode, path: undefined }
+  await writeFile(result.filePath, JSON.stringify(file, null, 2), 'utf8')
+  return { mode, path: result.filePath }
+}
+
+export interface ImportPreview {
+  ok: boolean
+  incompatible?: boolean
+  fileVersion?: string
+  currentVersion?: string
+  error?: string
+  meta?: {
+    label: string
+    account?: string
+    settings: number
+    keybinds: number
+    bytes: number
+    clientVersion?: string
+  }
+  /** 内部使用：解析后的内容（导入时直接存，避免二次读文件） */
+  token?: string
+}
+
+const importCache = new Map<string, { meta: SnapshotMeta; payload: SnapshotPayload }>()
+
+function parseSnapshotText(text: string): SnapshotFile {
+  let raw = text.trim()
+  // 允许直接贴分享码（base64）
+  if (!raw.startsWith('{')) {
+    raw = Buffer.from(raw, 'base64').toString('utf8')
+  }
+  const parsed = JSON.parse(raw) as SnapshotFile
+  if (parsed?.kind !== 'kata-snapshot' || !parsed.payload) {
+    throw new Error('不是有效的快照文件（缺少 kata-snapshot 标识）')
+  }
+  return parsed
+}
+
+/** 读文件或分享码 → 预览（**只入库前的检查，不写任何东西**） */
+export async function inspectSnapshotSource(source: {
+  filePath?: string
+  text?: string
+}): Promise<ImportPreview> {
+  try {
+    const text = source.filePath ? await readFile(source.filePath, 'utf8') : (source.text ?? '')
+    const file = parseSnapshotText(text)
+    const currentVersion = (await gameSettingsStatus().catch(() => undefined))
+      ? await lcuClient()
+          .then(({ client }) => client.get('/lol-patch/v1/game-version'))
+          .then((response) => (response.status === 200 ? String(response.data) : undefined))
+          .catch(() => undefined)
+      : undefined
+    const fileVersion = file.clientVersion ?? file.meta?.clientVersion
+    const incompatible = Boolean(
+      fileVersion && currentVersion && fileVersion.split('.')[0] !== currentVersion.split('.')[0]
+    )
+    const counts = {
+      settings: Object.values(file.payload.gameSettings ?? {}).reduce(
+        (sum, kv) => sum + Object.keys(kv).length,
+        0
+      ),
+      keybinds: Object.values(file.payload.inputSettings ?? {}).reduce(
+        (sum, kv) => sum + Object.keys(kv).length,
+        0
+      )
+    }
+    const token = `import-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    importCache.set(token, { meta: file.meta, payload: file.payload })
+    return {
+      ok: true,
+      incompatible,
+      fileVersion,
+      currentVersion,
+      token,
+      meta: {
+        label: file.meta?.label ?? '导入的快照',
+        account: file.meta?.sourceAccount
+          ? `${file.meta.sourceAccount.gameName ?? ''}#${file.meta.sourceAccount.tagLine ?? ''}`
+          : undefined,
+        settings: counts.settings,
+        keybinds: counts.keybinds,
+        bytes: Buffer.byteLength(text, 'utf8'),
+        clientVersion: fileVersion
+      }
+    }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/** 入库（设计稿：导入只入库、不自动应用） */
+export async function importSnapshot(input: {
+  token: string
+  label?: string
+}): Promise<SnapshotMeta> {
+  const cached = importCache.get(input.token)
+  if (!cached) throw new Error('导入内容已过期，请重新选择文件')
+  const id = newId()
+  const meta: SnapshotMeta = {
+    ...cached.meta,
+    id,
+    format: SNAPSHOT_FORMAT,
+    kind: 'manual',
+    label: (input.label ?? cached.meta.label ?? '导入的快照').trim(),
+    createdAt: Date.now()
+  }
+  const settingsJson = JSON.stringify(cached.payload, null, 2)
+  meta.bytes = Buffer.byteLength(settingsJson, 'utf8')
+  meta.counts = {
+    gameSettings: Object.values(cached.payload.gameSettings ?? {}).reduce(
+      (sum, kv) => sum + Object.keys(kv).length,
+      0
+    ),
+    inputSettings: Object.values(cached.payload.inputSettings ?? {}).reduce(
+      (sum, kv) => sum + Object.keys(kv).length,
+      0
+    ),
+    sections:
+      Object.keys(cached.payload.gameSettings ?? {}).length +
+      Object.keys(cached.payload.inputSettings ?? {}).length
+  }
+  await mkdir(snapshotsRoot(), { recursive: true })
+  const tmp = join(snapshotsRoot(), `.tmp-${id}`)
+  await rm(tmp, { recursive: true, force: true })
+  await mkdir(tmp, { recursive: true })
+  await writeFile(join(tmp, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8')
+  await writeFile(join(tmp, 'settings.json'), settingsJson, 'utf8')
+  await rename(tmp, snapshotDir(id))
+  importCache.delete(input.token)
+  return meta
 }
