@@ -5,10 +5,11 @@ import { SummonerIdAndIcon, SummonerIdAndName, SummonerProfile } from '@renderer
  * 当前用户信息
  */
 export const getCurrentSummoner = async <T>(): Promise<T> => {
-  return request({
-    url: '/lol-summoner/v1/current-summoner',
-    method: 'get'
-  })
+  // 走主进程的移植端点类（LeagueClientHttpApiAxiosHelper.summoner），
+  // 不再是渲染层自己拼 LCU REST 路径
+  const result = (await window.api.lcuSummoner()) as { summoner: T | null; error?: string }
+  if (!result?.summoner) throw new Error(result?.error ?? '拿不到当前召唤师')
+  return result.summoner
 }
 
 /**
