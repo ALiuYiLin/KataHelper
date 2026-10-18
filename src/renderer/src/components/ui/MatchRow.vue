@@ -15,6 +15,7 @@ import { computed } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Avatar from './Avatar.vue'
 import { MAX_BADGES, resolveBadge } from './badge'
+import { MATCH_MAX_VISIBLE, hiddenTagText, matchHardStyle, matchSoftStyle } from './matchTags'
 import type { MatchRowData } from './types'
 
 const props = withDefaults(defineProps<{ match: MatchRowData; expanded?: boolean }>(), {
@@ -36,6 +37,27 @@ const badges = computed(() =>
     .slice(0, MAX_BADGES)
     .map((label) => ({ label, style: resolveBadge(label) }))
 )
+
+/**
+ * 战绩列表项标签（设计稿 `OdKLm` / `todo.md` 第四节）：
+ * 一行最多 3 枚 + 「+2」折叠；多杀是实心硬标签、全场/队内第一是软标签。
+ * 没有 `matchTags` 时退回旧的 `badges` 字符串（兼容）。
+ */
+const visibleTags = computed(() => {
+  if (props.match.matchTags?.length) return props.match.matchTags.slice(0, MATCH_MAX_VISIBLE)
+  return []
+})
+
+const hiddenTags = computed(() => {
+  const all = props.match.matchTags ?? []
+  return all.length > MATCH_MAX_VISIBLE ? all.slice(MATCH_MAX_VISIBLE) : []
+})
+
+const hiddenText = computed(() => hiddenTagText(hiddenTags.value))
+
+function tagStyle(tag: { kind: string; color: string }): Record<string, string> {
+  return tag.kind === 'hard' ? matchHardStyle(tag.color) : matchSoftStyle(tag.color)
+}
 
 /** Config 里的双招（设计稿是两格 17×17） */
 const spells = computed(() => {
@@ -98,7 +120,12 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 
         <div class="mrow__col mrow__col--kda">
           <span class="mrow__strong tnum">{{ match.kda }}</span>
-          <span class="mrow__muted tnum">{{ match.kdaRatio }}</span>
+          <span class="mrow__muted tnum">
+            {{ match.kdaRatio }}
+            <template v-if="match.killParticipation !== undefined">
+              · 参团 {{ match.killParticipation }}%
+            </template>
+          </span>
         </div>
 
         <div class="mrow__col mrow__col--dmg">
@@ -123,7 +150,24 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
             <img v-if="item" :src="item" alt="" />
           </span>
         </span>
-        <span v-if="badges.length" class="mrow__tags">
+        <!-- 战绩列表项标签：一行最多 3 枚 + 「+2」（设计稿 第四节） -->
+        <span v-if="visibleTags.length" class="mrow__tags">
+          <span
+            v-for="tag in visibleTags"
+            :key="tag.id"
+            class="mrow__tag"
+            :class="[`mrow__tag--${tag.kind}`]"
+            :style="tagStyle(tag)"
+            :title="tag.hint">
+            <AppIcon v-if="tag.icon" :name="tag.icon" />
+            <span>{{ tag.text }}</span>
+          </span>
+          <span v-if="hiddenTags.length" class="mrow__more" :title="hiddenText">
+            +{{ hiddenTags.length }}
+          </span>
+        </span>
+        <!-- 兼容：只有旧 badges 时仍按旧样式渲染 -->
+        <span v-else-if="badges.length" class="mrow__tags">
           <span
             v-for="item in badges"
             :key="item.label"
@@ -186,11 +230,12 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 .mrow:hover {
   filter: brightness(1.12);
 }
+/* 设计稿（当前版）：行底色改实色混色（18% 压面板色），胜负一眼能看出来 */
 .mrow--win {
-  background: var(--win-soft);
+  background: var(--row-win);
 }
 .mrow--loss {
-  background: var(--loss-soft);
+  background: var(--row-loss);
 }
 .mrow--expanded.mrow--win {
   background: #35c08a1f;
@@ -315,6 +360,7 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   object-fit: cover;
 }
 
+/* 设计稿排版参数：Left 550（L1 子项 495 + 5×11 gap），ChampCol 104 */
 .mrow__champ {
   flex: none;
   width: 104px;
@@ -347,16 +393,18 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   flex: none;
   min-width: 0;
 }
+/* 设计稿：KdaCol 129 → 136（KDA + 参团率 实测 135 宽） */
 .mrow__col--kda {
-  width: 104px;
+  width: 136px;
   gap: 3px;
 }
 .mrow__col--dmg {
   width: 84px;
   gap: 2px;
 }
+/* 设计稿：DmgCol 93 → 84、CsCol 78 → 64 */
 .mrow__col--cs {
-  width: 70px;
+  width: 64px;
   gap: 3px;
 }
 
@@ -431,16 +479,37 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   min-width: 0;
   overflow: hidden;
 }
-.mrow__badge {
+/* 设计稿：标签高 23 · 圆角 radius-lg · 内边距 2/9 · 字号 fs-xs · 间距 4 */
+.mrow__tag {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
-  border-radius: 5px;
+  gap: 3px;
+  height: 23px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
+}
+.mrow__tag--hard {
+  font-weight: 700;
+}
+/* 「+2」折叠 chip：44 × 23 中性底（对应设计稿的 44px 预留宽度） */
+.mrow__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 23px;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: default;
 }
 
 /* ---------- L3（18 高）：队列 / 时长 / 时间 / 地图 ---------- */
@@ -473,9 +542,10 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
 }
 
 /* ---------- Roster：整局 10 人 ---------- */
+/* 设计稿：Roster 211 → 320（两列各 151，名字列可用 127，16 字符不换行） */
 .mrow__roster {
   flex: none;
-  width: 190px;
+  width: 320px;
   height: 88px;
   display: flex;
   gap: 8px;
@@ -512,9 +582,10 @@ const rosterRed = computed(() => props.match.roster?.red ?? [])
   font-family: var(--font-body);
   font-size: var(--fs-xs);
   color: var(--text-secondary);
+  /* 设计稿：Nm 用 textGrowth:auto 永不换行，超出按可用宽度截断 + 省略号 */
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   min-width: 0;
 }
 .mrow__roster-div {

@@ -7,6 +7,7 @@ import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import GlassCard from '@renderer/components/ui/GlassCard.vue'
 import MatchRow from '@renderer/components/ui/MatchRow.vue'
+import { buildMatchTags } from '@renderer/components/ui/matchTags'
 import MatchDetail from './MatchDetail.vue'
 import MiniBarChart from '@renderer/components/ui/MiniBarChart.vue'
 import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
@@ -14,7 +15,7 @@ import SectionHeader from '@renderer/components/ui/SectionHeader.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
 import WinRateDonut from '@renderer/components/ui/WinRateDonut.vue'
 import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/ui/types'
-import { MAX_BADGES } from '@renderer/components/ui/badge'
+
 import {
   countOnlineFriends,
   getFriends,
@@ -573,25 +574,8 @@ async function ensureGameDetails(gameIds: number[]): Promise<void> {
 }
 
 /** 拿「全场 10 人」里的第一名；全场都没数据（全 0）时返回 undefined，不硬给标签 */
-function leaderValue(
-  detail: Game | undefined,
-  pick: (stats: Stat, participantId: number) => number
-): number | undefined {
-  let best: number | undefined
-  for (const participant of detail?.participants ?? []) {
-    const stats = participant.stats
-    if (!stats) continue
-    const value = pick(stats, participant.participantId)
-    if (!Number.isFinite(value)) continue
-    if (best === undefined || value > best) best = value
-  }
-  return best !== undefined && best > 0 ? best : undefined
-}
 
 /** 补刀 = 线上补刀 + 野怪 */
-function csOf(stats: Stat): number {
-  return (stats.totalMinionsKilled ?? 0) + (stats.neutralMinionsKilled ?? 0)
-}
 
 /** 某个参与者的击杀参与率（他参团击杀 / 他所在队伍总击杀） */
 function killParticipation(detail: Game, teamId: number, stats: Stat): number {
@@ -638,63 +622,6 @@ function isMvp(detail: Game, stats: Stat): boolean {
  * `MVP` > 多杀 > `最高伤害` > `完美KDA` > 其它（最高承伤/治疗/补刀）。
  * 详情没拉到（`detail` 为 undefined）时只有多杀和完美KDA 这类自身标签。
  */
-function badgesOf(detail: Game | undefined, stats: Stat): string[] {
-  const badges: string[] = []
-  if (detail && isMvp(detail, stats)) badges.push('MVP')
-  if ((stats.doubleKills ?? 0) > 0) badges.push(`双杀x${stats.doubleKills}`)
-  if ((stats.tripleKills ?? 0) > 0) badges.push(`三杀x${stats.tripleKills}`)
-  if ((stats.quadraKills ?? 0) > 0) badges.push(`四杀x${stats.quadraKills}`)
-  if ((stats.pentaKills ?? 0) > 0) badges.push(`五杀x${stats.pentaKills}`)
-  // `单杀xN`：这一档是「单杀/双杀/三杀/四杀/五杀」的多杀递进，
-  // 所以单杀 = 没有进入多杀的击杀数 = kills - (2×双 + 3×三 + 4×四 + 5×五)。
-  // （LCU 实测没有 soloKills 字段，这里不是 1v1 单杀的意思）
-  const multiKills =
-    2 * (stats.doubleKills ?? 0) +
-    3 * (stats.tripleKills ?? 0) +
-    4 * (stats.quadraKills ?? 0) +
-    5 * (stats.pentaKills ?? 0)
-  const singleKills = (stats.kills ?? 0) - multiKills
-  if (singleKills > 0) badges.push(`单杀x${singleKills}`)
-  if (
-    detail &&
-    (stats.totalDamageDealtToChampions ?? 0) > 0 &&
-    stats.totalDamageDealtToChampions ===
-      leaderValue(detail, (each) => each.totalDamageDealtToChampions ?? 0)
-  ) {
-    badges.push('最高伤害')
-  }
-  if ((stats.deaths ?? 0) === 0) badges.push('完美KDA')
-  if (
-    detail &&
-    (stats.totalDamageTaken ?? 0) > 0 &&
-    stats.totalDamageTaken === leaderValue(detail, (each) => each.totalDamageTaken ?? 0)
-  ) {
-    badges.push('最高承伤')
-  }
-  if (
-    detail &&
-    (stats.totalHeal ?? 0) > 0 &&
-    stats.totalHeal === leaderValue(detail, (each) => each.totalHeal ?? 0)
-  ) {
-    badges.push('最高治疗')
-  }
-  if (detail && csOf(stats) > 0 && csOf(stats) === leaderValue(detail, (each) => csOf(each))) {
-    badges.push('最高补刀')
-  }
-  // TODO(party): 开黑组队角标需要按 game 统计同队开黑人数，本轮只做标签
-  return badges.slice(0, MAX_BADGES)
-}
-
-/** 当前筛选出的行发生变化（首屏 / 切筛选）就把这些局的详情补齐 */
-watch(
-  () => filteredGames.value.map((game) => game.gameId),
-  (gameIds) => {
-    void ensureGameDetails((gameIds ?? []).filter((gameId): gameId is number => Boolean(gameId)))
-  },
-  { immediate: true }
-)
-
-/** 某个人在某一局的 participant（按 puuid 认人；认不出来返回 undefined，不猜） */
 function participantOf(game: Game, puuid?: string): Game['participants'][number] | undefined {
   if (!puuid) return undefined
   const identity = (game.participantIdentities ?? []).find((item) => item.player?.puuid === puuid)
@@ -818,6 +745,26 @@ const matchRows = computed<MatchRowData[]>(() => {
     }
     // 整局 10 人名单（详情里的 participantIdentities 带 gameName）
     const roster = detail ? { blue: rosterOf(detail, 100), red: rosterOf(detail, 200) } : undefined
+    // 参团率 + 战绩列表项标签（设计稿 OdKLm：多杀 / 全场·队内第一 / 单杀）
+    const teamPlayers = (detail?.participants ?? [])
+      .filter((item) => Number(item.teamId) === Number(myTeamId))
+      .map((item) => item.stats ?? {})
+    const allPlayers = (detail?.participants ?? []).map((item) => item.stats ?? {})
+    const teamKills = teamPlayers.reduce((sum, each) => sum + (each.kills ?? 0), 0)
+    const killParticipation =
+      teamKills > 0 && stats
+        ? Math.round((((stats.kills ?? 0) + (stats.assists ?? 0)) / teamKills) * 100)
+        : undefined
+    const matchTags = stats
+      ? buildMatchTags({
+          stats,
+          teamKills,
+          allPlayers,
+          teamPlayers,
+          mvp: detail ? isMvp(detail, stats) : false,
+          formatDamage
+        })
+      : []
     return {
       win: Boolean(stats?.win),
       championName: champion?.name ?? '未知英雄',
@@ -833,7 +780,10 @@ const matchRows = computed<MatchRowData[]>(() => {
       timeAgo: timeAgo(
         game.gameCreationDate ? Date.parse(game.gameCreationDate) : game.gameCreation
       ),
-      badges: stats ? badgesOf(detail, stats) : [],
+      // 设计稿（当前版）：L2 只渲染战绩列表项标签，旧 badges 停用
+      badges: [],
+      matchTags,
+      killParticipation,
       spells: spellIcons,
       runes: runeIcons,
       damage,

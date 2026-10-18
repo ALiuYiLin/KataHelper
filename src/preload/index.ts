@@ -66,6 +66,18 @@ const api = {
   automationLogs: (): Promise<AutomationLogEntry[]> => ipcRenderer.invoke('automation:logs'),
   /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
   devFlags: (): Promise<{ preview: boolean }> => ipcRenderer.invoke('dev:flags'),
+
+  /* 游戏设置快照（设计稿 todo.md 第六节） */
+  gameSettings: {
+    status: () => ipcRenderer.invoke('gameSettings:status'),
+    list: () => ipcRenderer.invoke('gameSettings:list'),
+    create: (label: string) => ipcRenderer.invoke('gameSettings:create', label),
+    read: (id: string) => ipcRenderer.invoke('gameSettings:read', id),
+    remove: (id: string) => ipcRenderer.invoke('gameSettings:remove', id),
+    preview: (id: string) => ipcRenderer.invoke('gameSettings:preview', id),
+    apply: (id: string, options?: { saveRestorePoint?: boolean }) =>
+      ipcRenderer.invoke('gameSettings:apply', id, options)
+  },
   automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
     ipcRenderer.invoke('automation:clearLogs'),
   automationExport: (): Promise<{ path: string; value: AutomationSettings }> =>

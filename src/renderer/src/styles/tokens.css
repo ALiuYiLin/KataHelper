@@ -76,6 +76,9 @@
   --accent-gold: #c8aa6e;
 
   --win: #35c08a;
+  /* 对局行底色：实色混色（win/loss 18% 压 bg-panel）—— 原来的 8% alpha 整行发飘、胜负看不出来 */
+  --row-win: color-mix(in srgb, #35c08a 18%, #0d1117);
+  --row-loss: color-mix(in srgb, #e05568 18%, #0d1117);
   --win-soft: #35c08a14;
   --loss: #e05568;
   --loss-soft: #e0556814;
@@ -151,6 +154,8 @@
   --accent-gold: #9a7b3a;
 
   --win: #12996a;
+  --row-win: color-mix(in srgb, #12996a 18%, #ffffff);
+  --row-loss: color-mix(in srgb, #d3374e 18%, #ffffff);
   --win-soft: #12996a12;
   --loss: #d3374e;
   --loss-soft: #d3374e12;

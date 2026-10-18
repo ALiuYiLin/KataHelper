@@ -13,6 +13,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import GameSettingsSnapshotCard from './GameSettingsSnapshotCard.vue'
 import Avatar from '@renderer/components/ui/Avatar.vue'
 import Chip from '@renderer/components/ui/Chip.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
@@ -401,6 +402,9 @@ async function onStatusAction(key: string): Promise<void> {
           </div>
         </section>
 
+        <!-- 游戏设置快照（设计稿 todo.md 第六节：Appearance 之后、General 之前） -->
+        <GameSettingsSnapshotCard />
+
         <!-- General -->
         <section class="card card--gap-4">
           <header class="card__head">
@@ -763,11 +767,29 @@ async function onStatusAction(key: string): Promise<void> {
   gap: 16px;
 }
 .page__left {
+  /* 设计稿（当前版）：左栏改滚动容器（LeftScroll clip + 覆盖式 ScrollBar），
+     卡片总高 1161 > 视口 893，必须滚 */
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+  padding-right: 4px;
+}
+.page__left::-webkit-scrollbar {
+  width: 3px;
+}
+.page__left::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.page__left::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
 }
 .page__rail {
   flex: none;

@@ -40,6 +40,42 @@ declare global {
       automationLogs: () => Promise<AutomationLogEntry[]>
       /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
       devFlags: () => Promise<{ preview: boolean }>
+
+      /* 游戏设置快照 */
+      gameSettings: {
+        status: () => Promise<{
+          ready: boolean
+          phase: string
+          configDir: string | null
+          account?: { gameName?: string; tagLine?: string }
+          error?: string
+        }>
+        list: () => Promise<GameSettingsSnapshotMeta[]>
+        create: (label: string) => Promise<GameSettingsSnapshotMeta>
+        read: (id: string) => Promise<{ meta: GameSettingsSnapshotMeta; payload: unknown }>
+        remove: (id: string) => Promise<void>
+        preview: (id: string) => Promise<{
+          count: number
+          samples: Array<{ section: string; key: string; from: string | null; to: string }>
+        }>
+        apply: (
+          id: string,
+          options?: { saveRestorePoint?: boolean }
+        ) => Promise<{
+          ok: boolean
+          changed: number
+          rejected: Array<{
+            section: string
+            key: string
+            wanted: string | null
+            got: string | null
+          }>
+          verified: { gameSettings: boolean; inputSettings: boolean }
+          needsClientRestart: boolean
+          durationMs: number
+          message?: string
+        }>
+      }
       automationClearLogs: () => Promise<{ logs: AutomationLogEntry[] }>
       automationExport: () => Promise<{ path: string; value: AutomationSettings }>
       automationImport: () => Promise<{ ok: boolean; settings: AutomationSettings; error?: string }>

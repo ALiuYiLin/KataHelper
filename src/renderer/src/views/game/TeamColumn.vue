@@ -268,7 +268,6 @@ async function copyName(player: PlayerView): Promise<void> {
               <span class="hist__kda tnum">{{ row.kda }}</span>
             </div>
           </div>
-
         </div>
       </article>
     </div>

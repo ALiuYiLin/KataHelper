@@ -1,3 +1,4 @@
+import type { MatchTag } from './matchTags'
 /** 复用组件的视图模型类型（`<script setup>` 里不能 export，统一放这里） */
 
 /** 战绩行视图模型：页面负责把 LCU 数据映射成它 */
@@ -40,6 +41,12 @@ export interface MatchRowData {
   map?: string
   /** 右侧 Roster：整局 10 人（蓝 5 + 红 5） */
   roster?: MatchRowRoster
+
+  /* ---- 设计稿（当前版）新增 ---- */
+  /** 参团率（0~100），KdaCol 第二行显示成 `KDA 10.0 · 参团 45%` */
+  killParticipation?: number
+  /** 战绩列表项标签（多杀 / 全场·队内第一 / 单杀…），优先于 badges */
+  matchTags?: MatchTag[]
 }
 
 export interface MatchRowRoster {

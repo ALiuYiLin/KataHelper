@@ -18,6 +18,15 @@ import icon from '../../resources/icon.png?asset'
 import axios, { AxiosRequestConfig } from 'axios'
 import { discoverLcuCredentials, isElevated, relaunchAsAdmin } from './utils/lcu'
 import {
+  applySnapshot,
+  createSnapshot,
+  gameSettingsStatus,
+  listSnapshots,
+  previewDiff,
+  readSnapshot,
+  removeSnapshot
+} from './utils/gameSettings'
+import {
   getChampionStats,
   getChampionStrategy,
   type StatsLane,
@@ -335,6 +344,18 @@ app.whenReady().then(() => {
     }
   })
   ipcMain.handle('getGameInfo', () => discoverLcuCredentials())
+  /* 游戏设置快照（设计稿 todo.md 第六节） */
+  ipcMain.handle('gameSettings:status', () => gameSettingsStatus())
+  ipcMain.handle('gameSettings:list', () => listSnapshots())
+  ipcMain.handle('gameSettings:create', (_event, label: string) =>
+    createSnapshot({ label, kind: 'manual' })
+  )
+  ipcMain.handle('gameSettings:read', (_event, id: string) => readSnapshot(id))
+  ipcMain.handle('gameSettings:remove', (_event, id: string) => removeSnapshot(id))
+  ipcMain.handle('gameSettings:preview', (_event, id: string) => previewDiff(id))
+  ipcMain.handle('gameSettings:apply', (_event, id: string, options) =>
+    applySnapshot(id, options ?? {})
+  )
   ipcMain.handle('isElevated', () => isElevated())
   ipcMain.handle('relaunchAsAdmin', () => relaunchAsAdmin())
   // ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
