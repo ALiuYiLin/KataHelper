@@ -23,16 +23,9 @@ import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
 import type { LcuItem } from '@renderer/types/lcu'
 import type { Game, Participant, Player } from '@renderer/types/match'
-import { getChampionIconUrl, lcuGet, requestRaw } from '@renderer/utils'
+import { getChampionIconUrl, lcuGet } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
-import {
-  formatDuration,
-  groupNumber,
-  kdaRatio,
-  kdaText,
-  perMinute,
-  timeAgo
-} from '@renderer/utils/format'
+import { groupNumber, kdaRatio, kdaText, perMinute, timeAgo } from '@renderer/utils/format'
 import { rankLabel } from '@renderer/utils/rank'
 import { PERCENTILE_NOTE_MOCK, RATING_MOCK } from './mock'
 import { computeMatchAkariScores, type AkariScore } from './details-table/score'
@@ -47,8 +40,6 @@ import type {
   LaneRow,
   MetricCurves,
   MyPerformance,
-  ReplayConfiguration,
-  ReplayMetadata,
   RuneRow,
   RuneVisual,
   ScoreboardPlayer,
@@ -67,8 +58,10 @@ import {
   versionLabel
 } from './detailFormat'
 import { buildEventRows, collectRawEvents } from './detailEvents'
+import { buildBuildRows, buildRuneRows, buildTotalText as buildTotalTextOf } from './detailBuild'
 import { buildDetailPlayers } from './detailTable'
 import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
+import { useMatchReplay } from './useMatchReplay'
 import { useMatchSgp } from './useMatchSgp'
 
 /** 装备表只拉一次（870 条），组件卸载不清 */
@@ -675,7 +668,7 @@ export function useMatchDetail(gameId: Ref<number>) {
     })
   )
 
-  /* ------------------------------------------------------- 出装顺序（真 + mock 时间） */
+  /* ---------------------------------------------------- 出装顺序（见 detailBuild） */
 
   const itemById = computed<Map<number, LcuItem>>(() => {
     const map = new Map<number, LcuItem>()
@@ -699,150 +692,31 @@ export function useMatchDetail(gameId: Ref<number>) {
     buildSteps
   } = useMatchSgp({ gameId, participants, itemById })
 
-  const buildRows = computed<BuildRow[]>(() => {
-    const participant = me.value
-    const stats = participant?.stats
-    if (!stats || !participant) return []
-    const slots = [stats.item0, stats.item1, stats.item2, stats.item3, stats.item4, stats.item5]
-    const rows: BuildRow[] = []
-    slots.forEach((id, index) => {
-      if (!id) return
-      const item = itemById.value.get(id)
-      // 购买时间来自 SGP 的 ITEM_PURCHASED（LCU 时间轴里没有）；还没拉到就显示 —
-      const at = purchaseTimes.value.get(`${participant.participantId}:${id}`)
-      rows.push({
-        key: `${id}-${index}`,
-        time: at ? formatDuration(at / 1000) : '—',
-        icon: getItemIconUrl(id),
-        // 装备名/金币是真的（LCU items.json）；拿不到就退回 id
-        name: item?.name ?? `装备 #${id}`,
-        gold: item?.priceTotal ?? 0,
-        isTrinket: false
-      })
+  const buildRows = computed<BuildRow[]>(() =>
+    buildBuildRows({
+      me: me.value,
+      itemById: itemById.value,
+      purchaseTimes: purchaseTimes.value
     })
-    if (stats.item6) {
-      const trinket = itemById.value.get(stats.item6)
-      const at = purchaseTimes.value.get(`${participant.participantId}:${stats.item6}`)
-      rows.push({
-        key: `${stats.item6}-trinket`,
-        time: at ? formatDuration(at / 1000) : '—',
-        icon: getItemIconUrl(stats.item6),
-        name: trinket?.name ?? `装备 #${stats.item6}`,
-        gold: trinket?.priceTotal ?? 0,
-        isTrinket: true
-      })
-    }
-    return rows
-  })
+  )
 
-  const buildTotalText = computed(() => {
-    // 设计稿的「总价」是 6 件装备之和（不含饰品）
-    const total = buildRows.value
-      .filter((row) => !row.isTrinket)
-      .reduce((sum, row) => sum + row.gold, 0)
-    return groupNumber(total)
-  })
+  const buildTotalText = computed(() => buildTotalTextOf(buildRows.value))
 
   /* --------------------------------------------------- 符文配置（真） */
 
   const runeRows = computed<RuneRow[]>(() =>
-    participants.value.map((participant) => {
-      const identity = identityOf(participant.participantId)
-      const champion = championOf(participant.championId)
-      const stats = participant.stats
-      return {
-        participantId: participant.participantId,
-        isMe: isMe(participant),
-        name: identity?.gameName || identity?.summonerName || '未知玩家',
-        championIcon: champion?.icon ?? '',
-        initial: champion?.initial ?? '?',
-        primary: runeVisual(stats?.perkPrimaryStyle),
-        keystone: runeVisual(stats?.perk0),
-        sub: runeVisual(stats?.perkSubStyle),
-        detail: runeNames(stats)
-      }
+    buildRuneRows({
+      participants: participants.value,
+      identityOf,
+      championOf,
+      isMe,
+      runeVisual,
+      runeNames
     })
   )
 
-  /* ------------------------------------------------------------- 回放 */
-
-  const replayBusy = ref(false)
-  const replayMessage = ref('')
-  const replayTone = ref<'muted' | 'win' | 'loss'>('muted')
-
-  function replayFail(message: string): void {
-    replayMessage.value = message
-    replayTone.value = 'loss'
-  }
-
-  function replayOk(message: string): void {
-    replayMessage.value = message
-    replayTone.value = 'win'
-  }
-
-  /**
-   * 「查看重播」：先**只读**确认这一局到底能不能播（客户端开关 + 回放元数据），
-   * 拿不到就明确说原因，不假装能播。
-   *
-   * 确认通过后调 `POST /lol-replays/v1/rofls/{gameId}/watch`（用户主动点击触发的唯一一次非 GET）。
-   * 这个 body 的 DTO（`LolReplaysReplayContextData`）没有字段定义，实测只确认了路径存在，
-   * 所以失败时把 LCU 的状态码/原因原样显示出来。
-   */
-  async function playReplay(): Promise<void> {
-    const id = gameId.value
-    if (!id || replayBusy.value) return
-    replayBusy.value = true
-    replayMessage.value = ''
-    try {
-      const config = await lcuGet<ReplayConfiguration>('/lol-replays/v1/configuration')
-      if (!config.ok || !config.data) {
-        replayFail(`读取回放配置失败（HTTP ${config.status}）`)
-        return
-      }
-      if (!config.data.isReplaysEnabled) {
-        replayFail('客户端没有启用回放功能')
-        return
-      }
-      if (!config.data.isReplaysForMatchHistoryEnabled) {
-        replayFail('客户端「对局记录回放」是关闭的')
-        return
-      }
-      if (config.data.isPlayingReplay) {
-        replayFail('客户端正在播放另一个回放')
-        return
-      }
-      const metadata = await lcuGet<ReplayMetadata>(`/lol-replays/v1/metadata/${id}`)
-      if (!metadata.ok || !metadata.data) {
-        replayFail(`这一局没有回放记录（HTTP ${metadata.status}）`)
-        return
-      }
-      const state = metadata.data.state ?? ''
-      if (state === 'lost') {
-        replayFail('这一局的回放已经过期，客户端不再保留')
-        return
-      }
-      if (state === 'incompatible') {
-        replayFail('这一局的回放与当前客户端版本不兼容')
-        return
-      }
-      const result = await requestRaw({
-        url: `/lol-replays/v1/rofls/${id}/watch`,
-        method: 'post',
-        data: {}
-      })
-      if (result.status >= 200 && result.status < 300) {
-        replayOk(
-          state === 'download' ? '已交给客户端下载并播放这一局回放' : '已交给客户端播放这一局回放'
-        )
-        return
-      }
-      replayFail(`启动回放失败：HTTP ${result.status}${result.error ? ` · ${result.error}` : ''}`)
-    } catch (err) {
-      replayFail(err instanceof Error ? err.message : String(err))
-    } finally {
-      replayBusy.value = false
-    }
-  }
+  /* 回放（只读预检 → 明确失败原因 → 最后才 POST）已抽到 ./useMatchReplay */
+  const { replayBusy, replayMessage, replayTone, playReplay } = useMatchReplay(gameId)
 
   /* ------------------------------------------------------------- 加载 */
 
