@@ -29,6 +29,8 @@ export interface SgpClientOptions {
   /** 大区 id（如 `TENCENT_HN10` / `NA1`），空则从 LCU 里问 */
   sgpServerId?: string
   platformId?: string
+  /** 401 重试时置 true：绕过 token 缓存重新取一次 */
+  forceToken?: boolean
 }
 
 const TIMEOUT_MS = 15000
@@ -72,7 +74,12 @@ export function createSgpClient(options: SgpClientOptions): {
 
     // 2) token：按头里的类型挑，缺省 entitlements
     const tokenType = (readHeader(KATA_HEADER_TOKEN_TYPE) as SgpTokenType | null) ?? 'entitlements'
-    const token = await getToken(tokenType, options.appPort, options.remotingAuthToken)
+    const token = await getToken(
+      tokenType,
+      options.appPort,
+      options.remotingAuthToken,
+      options.forceToken === true
+    )
     config.headers.set('Authorization', `Bearer ${token}`)
 
     // 3) URL：补 baseURL + 替换子区占位符
