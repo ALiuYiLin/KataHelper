@@ -143,12 +143,17 @@ function openSaveDialog(): void {
   saveOpen.value = true
 }
 
+/** IPC 只能传结构化可克隆的数据，Vue 的响应式代理必须先拍平成纯对象 */
+function toPlain<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
 async function doSave(): Promise<void> {
   if (!api || saving.value) return
   saving.value = true
   errorText.value = ''
   try {
-    await api.create({ label: saveName.value, scope: saveScope.value })
+    await api.create({ label: saveName.value, scope: toPlain(saveScope.value) })
     saveOpen.value = false
     await refresh()
   } catch (error) {
