@@ -317,7 +317,8 @@
  */
 :root,
 [data-density='standard'] {
-  --density-row-gap: 8px;
+  /* 设计稿 MatchSection gap = space-3 = 8.9 */
+  --density-row-gap: 8.9px;
   --density-card-pad: 16px;
   --density-page-pad: 24px;
 }

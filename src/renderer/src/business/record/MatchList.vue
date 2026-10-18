@@ -88,7 +88,8 @@ const emit = defineEmits<{ toggle: [gameId?: number]; preview: [gameId?: number]
 .matches__list {
   display: flex;
   flex-direction: column;
-  gap: var(--density-row-gap, 8px);
+  /* 设计稿 MatchSection：gap space-3(8.9) */
+  gap: var(--density-row-gap, 8.9px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--text-muted) var(--bg-panel);

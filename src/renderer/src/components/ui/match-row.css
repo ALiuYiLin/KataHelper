@@ -1,10 +1,11 @@
 .mrow {
 display: flex;
 align-items: center;
-gap: 10px;
+/* 设计稿 MatchRow（p2C2xR）：gap space-5(13.3) · padding 11.1/15.6 · radius-3xl(13.3) */
+gap: 13.3px;
 min-height: 98px;
-padding: 0 12px 0 0;
-border-radius: 12px;
+padding: 11.1px 15.6px;
+border-radius: 13.3px;
 cursor: pointer;
 transition: filter 0.15s ease;
 min-width: 0;
