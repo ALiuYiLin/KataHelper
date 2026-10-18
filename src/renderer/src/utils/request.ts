@@ -97,7 +97,13 @@ export const lcuGet = async <T = unknown>(
     url,
     (config.params ?? undefined) as Record<string, unknown> | undefined
   )
-  return { status: result.status, data: result.data as T } as LcuResponse<T>
+  // `ok` 是必须的：有些调用点（时间线加载）用 `value.ok` 判断是否拿到了数据
+  return {
+    status: result.status,
+    data: (result.data as T) ?? null,
+    ok: result.status >= 200 && result.status < 300,
+    error: result.error
+  }
 }
 
 /**
