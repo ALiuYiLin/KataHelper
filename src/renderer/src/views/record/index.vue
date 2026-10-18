@@ -10,6 +10,7 @@ import MatchList from '@renderer/business/record/MatchList.vue'
 import MatchToolbar from '@renderer/business/record/MatchToolbar.vue'
 import { useMatchRows } from '@renderer/business/record/useMatchRows'
 import { useMatchList } from '@renderer/business/record/useMatchList'
+import { useCollect } from '@renderer/business/record/useCollect'
 import type { MatchToolbarVm } from '@renderer/business/record/MatchToolbar.vue'
 import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
 import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
@@ -24,8 +25,7 @@ import {
   getLpChangeNotification,
   getRecentlyPlayedSummoners,
   getSummonerByPuuid,
-  getSummonerMatches,
-  sgpGetMatchHistorySummary
+  getSummonerMatches
 } from '@renderer/api'
 import { getProfileIconUrl } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
@@ -45,8 +45,6 @@ import { useConnection } from '@renderer/utils/connection'
 import { groupNumber, timeAgo } from '@renderer/utils/format'
 import { rankEmblem, rankLabel } from '@renderer/utils/rank'
 import { routerPush } from '@renderer/router'
-import { sgpGamesToLcu } from '@renderer/utils/sgp-game'
-import type { SgpGameSummary } from '@renderer/types/sgp'
 
 /**
  * `RankedLpNotification` 在 `types/lcu.ts` 里按未知字段兜底写成了索引签名，
@@ -165,6 +163,9 @@ const otherProfile = ref<SummonerProfile | null>(null)
 /** 被查看的人的段位：queueType → 已达成段位（来自 `/lol-ranked/v2/tiers`） */
 const otherTierByQueue = ref<Map<string, { tier: string; division: number }>>(new Map())
 
+/** 采集结果（页面持有：`games` computed 依赖它；采集状态机在 useCollect 里） */
+const collectedGames = ref<Game[] | null>(null)
+
 /** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore；采集模式下 = SGP 扫回来的那批 */
 const games = computed<Game[]>(() => {
   if (collectedGames.value) return collectedGames.value
@@ -206,120 +207,6 @@ onBeforeUnmount(() => {
   sentinelObserver?.disconnect()
   sentinelObserver = null
 })
-/* ---------------------------------------------------- 采集模式（设计稿 zRdg0） */
-/*
- * 常规页走 LCU（一页 20 场）；**采集模式用 SGP**，一次 100 场、连拉几页，
- * 用来「把一个英雄/一个队列的历史一次扫出来」。所以：
- * - 采集中：分页与筛选禁用（设计稿 DisabledToolbar），顶部换成采集横幅
- * - 横幅显示「已收集 N 页 / 已扫描 M 场 / 命中 K 场」，可中止，也可回到常规页
- */
-const SGP_PAGE_SIZE = 100
-const COLLECT_MAX_PAGES = 12
-
-const collectedGames = ref<Game[] | null>(null)
-const collecting = ref(false)
-const collectPages = ref(0)
-const collectScanned = ref(0)
-const collectError = ref('')
-/** 每次开始采集递增；异步回来的旧批次发现代际不一致就丢弃 */
-let collectToken = 0
-
-/** 命中数 = 当前筛选条件下这批采集结果里有几场 */
-const collectHits = computed(() => filteredGames.value.length)
-
-/**
- * 采集模式下**客户端分页**：一次可能扫回来七八百场，全塞进 DOM 会卡死，
- * 而且设计稿 zRdg0 的工具栏本来就带 `3 / 12` 这种页码。
- */
-const COLLECT_PAGE_SIZE = 100
-const collectPage = ref(1)
-const collectPageCount = computed(() =>
-  Math.max(1, Math.ceil(filteredGames.value.length / COLLECT_PAGE_SIZE))
-)
-/** 采集模式下当前页的 100 场；常规模式就是全部 20 场 */
-const collectPageStart = computed(() => (collectPage.value - 1) * COLLECT_PAGE_SIZE)
-const visibleGames = computed(() => {
-  if (!collectedGames.value) return filteredGames.value
-  return filteredGames.value.slice(
-    collectPageStart.value,
-    collectPageStart.value + COLLECT_PAGE_SIZE
-  )
-})
-const visibleRows = computed(() => {
-  if (!collectedGames.value) return matchRows.value
-  return matchRows.value.slice(collectPageStart.value, collectPageStart.value + COLLECT_PAGE_SIZE)
-})
-
-/** 筛选变化后回到第一页（否则可能停在一个空页） */
-watch(filter, () => {
-  collectPage.value = 1
-})
-
-async function startCollect(): Promise<void> {
-  if (collecting.value) return
-  const puuid = viewerPuuid.value
-  if (!puuid) {
-    collectError.value = '还没拿到召唤师 puuid，无法采集'
-    return
-  }
-  const token = ++collectToken
-  collecting.value = true
-  collectError.value = ''
-  collectPages.value = 0
-  collectScanned.value = 0
-  collectedGames.value = []
-
-  try {
-    for (let page = 0; page < COLLECT_MAX_PAGES; page++) {
-      if (token !== collectToken) return
-      const result = await sgpGetMatchHistorySummary<{ games?: unknown[] }>(puuid, {
-        startIndex: page * SGP_PAGE_SIZE,
-        count: SGP_PAGE_SIZE,
-        // 他人模式且跨区时才要显式给服务器（腾讯服是 TENCENT_<platform>）
-        sgpServerId: otherPlatformId.value ? `TENCENT_${otherPlatformId.value}` : undefined
-      })
-      if (token !== collectToken) return
-      if (result.status !== 200 || !Array.isArray(result.data?.games)) {
-        collectError.value =
-          result.error ||
-          `SGP 返回 ${result.status}，采集停止（已拿到的 ${collectScanned.value} 场仍可看）`
-        return
-      }
-      const batch = sgpGamesToLcu(result.data.games as SgpGameSummary[])
-      if (!batch.length) {
-        // 翻到头了
-        return
-      }
-      collectedGames.value = [...(collectedGames.value ?? []), ...batch]
-      collectPages.value = page + 1
-      collectScanned.value += batch.length
-      if (batch.length < SGP_PAGE_SIZE) return
-    }
-  } catch (error) {
-    collectError.value = (error as Error).message
-  } finally {
-    if (token === collectToken) collecting.value = false
-  }
-}
-
-/** 中止：只停循环，已经采到的仍留在列表里 */
-function stopCollect(): void {
-  collectToken += 1
-  collecting.value = false
-}
-
-/** 回常规页：丢掉采集结果，重新拉 LCU 的第一页 */
-async function backToNormal(): Promise<void> {
-  collectToken += 1
-  collecting.value = false
-  collectedGames.value = null
-  collectPages.value = 0
-  collectScanned.value = 0
-  collectError.value = ''
-  expandedGameId.value = null
-  await refresh()
-}
-
 /**
  * 当前档案卡/对局属于谁：他人模式就是 query 里的那个人。
  * 对局展开态的内嵌 `MatchDetail` 也用它当 `my-puuid`，
@@ -1052,6 +939,33 @@ const profileVm = computed<ProfileCardVm>(() => ({
   refreshing: refreshing.value,
   disconnected: disconnected.value
 }))
+
+/* 采集状态机 + 客户端分页已抽到 business/record/useCollect */
+const {
+  collecting,
+  collectPages,
+  collectScanned,
+  collectError,
+  collectHits,
+  collectPage,
+  collectPageCount,
+  visibleGames,
+  visibleRows,
+  startCollect,
+  stopCollect,
+  backToNormal
+} = useCollect({
+  collectedGames,
+  viewerPuuid,
+  filteredGames,
+  matchRows,
+  filter,
+  otherPlatformId,
+  onBackToNormal: refresh,
+  onResetExpanded: () => {
+    expandedGameId.value = null
+  }
+})
 
 const toolbarVm = computed<MatchToolbarVm>(() => ({
   collecting: collecting.value,
