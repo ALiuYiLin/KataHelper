@@ -20,8 +20,8 @@ import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import { useChampionStore } from '@renderer/store/champion'
 import { getSpellMetaByName, primeAbilityIcons } from '@renderer/utils/abilityIcon'
-import { getItemName, primeItemNames } from '@renderer/utils/itemNames'
-import { getItemIconUrl, useGameStore } from '@renderer/store/game'
+import { getItemIcon, getItemName, primeItemNames } from '@renderer/utils/itemNames'
+import { useGameStore } from '@renderer/store/game'
 import mapUrl from '@renderer/assets/maps/map11.png'
 import type { EventActor, EventRow } from './types'
 
@@ -152,7 +152,7 @@ function hitDisplay(hit: {
   if (hit.kind === 'item' && hit.itemId) {
     // spellName 就是「装备 id + active」，图标和名字都能直接对上
     const itemName = getItemName(hit.itemId)
-    return { icon: getItemIconUrl(hit.itemId), name: itemName || '装备' }
+    return { icon: getItemIcon(hit.itemId), name: itemName || '装备' }
   }
   // 2) 召唤师技能（summonerdot / summonersnowball / summonersmite…）
   if (hit.kind === 'summoner') {
@@ -161,11 +161,12 @@ function hitDisplay(hit: {
   }
   // 3) 小兵 / 野怪 / 防御塔：用中文单位名
   if (hit.kind === 'minion' || hit.kind === 'monster' || hit.kind === 'turret') {
-    return { icon: '', name: unitLabel(hit.kind, hit.sourceName ?? '') }
+    // 官方没有这三类的图标，用自绘 sprite（assets/icons/common/{minion,monster,turret}.svg）
+    return { icon: '', name: unitLabel(hit.kind, hit.sourceName ?? ''), glyph: hit.kind }
   }
   // 4) 普攻
   if (hit.kind === 'basic' || hit.basic === true || hit.slot === 63) {
-    return { icon: '', name: '普攻', glyph: 'basic-attack' }
+    return { icon: '', name: '普攻', glyph: 'basicattack' }
   }
   // 5) 技能：DDragon 有就中文名，没有就用 Q/W/E/R
   const meta = hitMeta(hit)
@@ -375,7 +376,7 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
           <i class="dmgpop__sicon">
             <img v-if="hitDisplay(hit).icon" :src="hitDisplay(hit).icon" alt="" />
             <svg v-else-if="hitDisplay(hit).glyph" class="dmgpop__sicon-glyph" viewBox="0 0 24 24">
-              <use href="#icon-common-basicattack" />
+              <use :href="`#icon-common-${hitDisplay(hit).glyph}`" />
             </svg>
           </i>
           <span class="dmgpop__sname" :title="hit.spellName ? hitDisplay(hit).name : 'SGP 未提供来源名（这类条目通常是装备或持续性伤害特效，实测常混合物理/魔法/真实三种）'">{{ hitDisplay(hit).name }}</span>

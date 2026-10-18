@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  防御塔图标（turret）
+  官方没有「防御塔」图标资源，自绘。
+  风格对齐 basicattack.svg：24 网格 / 2px 描边 / 圆角端点 / stroke=currentColor。
+  含义：塔身 + 顶部炮口 + 基座，三笔就能在 17px 下读出「建筑」。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 顶部炮口 -->
+  <path d="M9.5 6.5h5l1 3h-7l1-3Z" />
+  <path d="M12 3v3.5" />
+  <!-- 塔身 -->
+  <path d="M8.5 9.5 9 17h6l.5-7.5" />
+  <!-- 基座 -->
+  <path d="M6.5 20h11" />
+  <path d="M8 17h8l1.5 3h-11L8 17Z" />
+</svg>

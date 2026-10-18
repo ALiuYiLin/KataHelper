@@ -1,22 +1,42 @@
 /**
- * 装备 id → 中文名（用于「伤害明细」里装备来源的显示）。
+ * 装备 id → 中文名 / 图标（用于「伤害明细」里装备来源的显示）。
  *
- * 为什么不复用 `getLcuItems()`：那是给对局助手页用的完整物品表（含属性/价格），
- * 这里只要 id → name，一次请求就够，而且要用响应式缓存让弹层能自动更新。
+ * 为什么自带版本号：`getItemIconUrl()` 依赖 `gameStore.version`，在事件流这条
+ * 渲染路径里可能还没赋值，结果名字出来了、图标是空的。这里自己拉一次
+ * `api/versions.json` 并缓存，彻底摆脱这个耦合。
  *
- * 数据源：LCU 的 `lol-game-data/assets/v1/items.json`（zh_CN，与客户端一致）。
+ * 名字来源：LCU 的 `lol-game-data/assets/v1/items.json`（zh_CN，与客户端一致）。
  */
 import { ref } from 'vue'
+import { useGameStore } from '@renderer/store/game'
 
 const names = ref<Record<number, string>>({})
-let requested = false
-const pending: Promise<void>[] = []
+const iconBase = ref('')
+let pending: Promise<void> | null = null
 
-/** 触发一次加载；已经加载过就立即返回 */
 export function primeItemNames(): Promise<void> {
-  if (requested) return pending[0] ?? Promise.resolve()
-  requested = true
-  const task = (async () => {
+  if (pending) return pending
+  pending = (async () => {
+    try {
+      // 版本号：DDragon 的 versions.json（不带版本号拿不到 img/item）
+      if (!iconBase.value) {
+        // 1) 应用里已经有 DDragon 版本号就直接用（最省事）
+        const known = useGameStore().version
+        let version = known
+        // 2) 没有就走主进程请求（渲染层的 fetch 会被 CSP 拦掉）
+        if (!version) {
+          const res = await window.api.request({
+            baseURL: 'https://ddragon.leagueoflegends.com',
+            url: '/api/versions.json',
+            method: 'get'
+          })
+          version = Array.isArray(res) ? String(res[0] ?? '') : ''
+        }
+        if (version) iconBase.value = `https://ddragon.leagueoflegends.com/cdn/${version}/img/item/`
+      }
+    } catch {
+      // 版本拿不到：图标留空，名字照常
+    }
     try {
       const result = await window.api.lcuGet('/lol-game-data/assets/v1/items.json')
       const list = (result.data ?? []) as { id?: number; name?: string }[]
@@ -26,16 +46,19 @@ export function primeItemNames(): Promise<void> {
       }
       names.value = next
     } catch {
-      // 拿不到就退回显示「装备」，不影响伤害数字
-      requested = false
+      // 拿不到名字：显示「装备」即可
     }
   })()
-  pending.push(task)
-  return task
+  return pending
 }
 
-/** 同步取名字；未加载时返回空串 */
 export function getItemName(itemId?: number): string {
   if (!itemId) return ''
   return names.value[itemId] ?? ''
+}
+
+/** 装备图标 URL；未加载完返回空串（调用方按「没有图标」处理） */
+export function getItemIcon(itemId?: number): string {
+  if (!itemId || !iconBase.value) return ''
+  return `${iconBase.value}${itemId}.png`
 }
