@@ -128,6 +128,9 @@ const api = {
   /** 当前召唤师（主进程用移植的端点类取，字段见 SummonerInfo） */
   lcuSummoner: (): Promise<{ summoner: unknown; error?: string }> =>
     ipcRenderer.invoke('lcu:summoner'),
+  /** 对局阶段（主进程用移植的 gameflow 端点类取） */
+  lcuGameflow: (): Promise<{ phase: string; error?: string }> =>
+    ipcRenderer.invoke('lcu:gameflow'),
   /** 验证用：读当前召唤师 + 对局阶段（走移植的 LCU 端点类） */
   lcuProbe: (): Promise<unknown> => ipcRenderer.invoke('lcu:probe'),
   /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */

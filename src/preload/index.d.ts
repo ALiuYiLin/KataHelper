@@ -123,6 +123,7 @@ declare global {
       /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
       sgpRequest: (options: SgpRequestOptions) => Promise<SgpResponse>
   lcuSummoner: () => Promise<{ summoner: unknown; error?: string }>
+  lcuGameflow: () => Promise<{ phase: string; error?: string }>
   lcuProbe: () => Promise<unknown>
   sgpPositions: (
     gameId: number,
