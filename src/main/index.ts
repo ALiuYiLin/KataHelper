@@ -6,6 +6,8 @@ import { registerAppIpc } from './ipc/app'
 import { registerAutomationIpc } from './ipc/automation'
 import { registerGameSettingsIpc } from './ipc/game-settings'
 import { registerOverlayIpc } from './ipc/overlay'
+import { registerDebugIpc } from './ipc/debug'
+import { discoverLcuCredentials } from './utils/lcu/credentials'
 import { registerSystemIpc } from './ipc/system'
 import { loadAutomation } from './utils/automation'
 import { startAutomationEngine } from './utils/automationEngine'
@@ -303,6 +305,21 @@ app.whenReady().then(() => {
   })
   registerAutomationIpc()
   registerAppIpc({ getTray: () => tray, applySystemSettings })
+
+  // 调试面（仅 dev）：LCU 事件镜像 / 日志级别 / 运行时转储
+  if (!app.isPackaged) {
+    registerDebugIpc({
+      getOverlayWindow: () => overlayWindow,
+      getLcuState: async () => {
+        const result = await discoverLcuCredentials()
+        return {
+          port: result.credentials ? Number(result.credentials.appPort) : undefined,
+          source: result.credentials?.source,
+          connected: Boolean(result.credentials)
+        }
+      }
+    })
+  }
 
   // 设置：先读盘再应用，然后建窗口（托盘/登录项要在窗口出现前就位）
   const bootSettings = loadAppSettings()

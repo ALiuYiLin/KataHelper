@@ -37,6 +37,16 @@ export interface KataDebugApi {
   style(selector: string, props: string[]): Record<string, string> | null
   /** 自定义事件总线：页面想在探针前准备好状态（如展开某一局）可 await 它 */
   when(selector: string, timeout?: number): Promise<boolean>
+  /** 主进程运行时信息（版本 / LCU / overlay / 镜像状态） */
+  info(): Promise<Record<string, unknown>>
+  /** 主进程状态转储（目录 / LCU / watch 列表） */
+  dump(): Promise<Record<string, unknown>>
+  /** 日志级别读写 */
+  logLevel(level?: 'normal' | 'verbose'): Promise<{ logLevel: string }>
+  /** LCU 状态镜像开关（轮询模式，见 main/ipc/debug.ts 注释） */
+  lcuMirror(on: boolean): Promise<{ on: boolean; mode?: string }>
+  /** 最近 N 条镜像事件 */
+  recentEvents(limit?: number): Promise<unknown[]>
 }
 
 export interface Rect {
@@ -104,6 +114,21 @@ function createApi(): KataDebugApi {
       const out: Record<string, string> = {}
       for (const prop of props) out[prop] = computed.getPropertyValue(prop)
       return out
+    },
+    async info() {
+      return (await window.api.debugInfo()) as Record<string, unknown>
+    },
+    async dump() {
+      return (await window.api.debugDump()) as Record<string, unknown>
+    },
+    async logLevel(level) {
+      return await window.api.debugLogLevel(level)
+    },
+    async lcuMirror(on) {
+      return await window.api.debugLcuEvents(on)
+    },
+    async recentEvents(limit) {
+      return await window.api.debugLcuEventsRecent(limit)
     },
     async when(selector, timeout = 15000) {
       const started = Date.now()

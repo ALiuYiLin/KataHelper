@@ -45,6 +45,21 @@ const api = {
     ipcRenderer.send('window:control', action),
   /* ---- 悬浮小窗（设计稿 cffUE / Nnhun） ---- */
   overlayToggle: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:toggle'),
+
+  /* ---------- 调试面（主进程只在 dev 注册 handler） ---------- */
+  debugInfo: (): Promise<unknown> => ipcRenderer.invoke('debug:info'),
+  debugDump: (): Promise<unknown> => ipcRenderer.invoke('debug:dump'),
+  debugLogLevel: (level?: 'normal' | 'verbose'): Promise<{ logLevel: string }> =>
+    ipcRenderer.invoke('debug:log-level', level),
+  debugLcuEvents: (on: boolean): Promise<{ on: boolean; mode?: string }> =>
+    ipcRenderer.invoke('debug:lcu-events', on),
+  debugLcuEventsRecent: (limit?: number): Promise<unknown[]> =>
+    ipcRenderer.invoke('debug:lcu-events:recent', limit),
+  onDebugLcuEvent: (handler: (event: unknown) => void): (() => void) => {
+    const listener = (_e: unknown, payload: unknown): void => handler(payload)
+    ipcRenderer.on('debug:lcu-event', listener)
+    return () => ipcRenderer.removeListener('debug:lcu-event', listener)
+  },
   overlayClose: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:close'),
   overlayMinimize: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:minimize'),
   overlaySetPin: (pinned: boolean): Promise<OverlayState> =>

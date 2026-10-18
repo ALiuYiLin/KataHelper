@@ -21,6 +21,12 @@ declare global {
       windowControl: (action: 'minimize' | 'toggle-maximize' | 'close') => void
       /* ---- 悬浮小窗（设计稿 cffUE / Nnhun） ---- */
       overlayToggle: () => Promise<OverlayState>
+  debugInfo: () => Promise<unknown>
+  debugDump: () => Promise<unknown>
+  debugLogLevel: (level?: 'normal' | 'verbose') => Promise<{ logLevel: string }>
+  debugLcuEvents: (on: boolean) => Promise<{ on: boolean; mode?: string }>
+  debugLcuEventsRecent: (limit?: number) => Promise<unknown[]>
+  onDebugLcuEvent: (handler: (event: unknown) => void) => () => void
       overlayClose: () => Promise<OverlayState>
       overlayMinimize: () => Promise<OverlayState>
       overlaySetPin: (pinned: boolean) => Promise<OverlayState>
