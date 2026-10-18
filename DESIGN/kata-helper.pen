@@ -20295,6 +20295,45 @@
                                 },
                                 {
                                   "type": "frame",
+                                  "id": "R8uZE1",
+                                  "name": "Btn 导入",
+                                  "height": 36,
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": "$radius-2xl",
+                                  "stroke": "$border",
+                                  "strokeWidth": 1.1,
+                                  "strokeAlignment": "inner",
+                                  "gap": "$space-2",
+                                  "padding": [
+                                    0,
+                                    "$space-4"
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "jgNBV",
+                                      "name": "Icon",
+                                      "width": 13.3,
+                                      "height": 13.3,
+                                      "icon": "upload",
+                                      "library": "lucide",
+                                      "fill": "$text-secondary"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HEZ4O",
+                                      "name": "Label",
+                                      "fill": "$text-secondary",
+                                      "content": "导入",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-sm",
+                                      "fontWeight": "semibold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
                                   "id": "Xk8La",
                                   "name": "SaveBtn",
                                   "height": 36,
@@ -126411,6 +126450,424 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Iq7R2",
+                  "name": "Panel 5 · 导入文件",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$bg-panel",
+                  "cornerRadius": "$radius-2xl2",
+                  "stroke": "$border",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Y5Co6",
+                      "name": "CardHead",
+                      "width": "fill_container",
+                      "fill": "$bg-elevated",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1.1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": "$space-4",
+                      "padding": [
+                        "$doc-space-5",
+                        "$space-6"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Yf4Uj",
+                          "name": "Chip",
+                          "fill": "$accent-blade-soft",
+                          "cornerRadius": "$radius-lg",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-4"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "HSrZa",
+                              "name": "T",
+                              "fill": "$accent-blade-strong",
+                              "content": "5 · 导入文件",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "EYnk0",
+                          "name": "S",
+                          "width": "fill_container",
+                          "height": 1.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "Oyg9z",
+                          "name": "Desc",
+                          "fill": "$text-muted",
+                          "content": "把 .kata-snapshot 拖进来：先预览再入库，不自动应用",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nF8Fz",
+                      "name": "CardBody",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "padding": "$space-6",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HWszK",
+                          "name": "Backdrop",
+                          "width": "fill_container",
+                          "height": 430,
+                          "fill": "#00000066",
+                          "cornerRadius": "$radius-xl",
+                          "layout": "vertical",
+                          "padding": "$space-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dOKFk",
+                              "name": "Dialog",
+                              "width": 470,
+                              "fill": "$bg-panel",
+                              "cornerRadius": "$radius-2xl",
+                              "stroke": "$border",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#00000099",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 16
+                                },
+                                "blur": 40
+                              },
+                              "layout": "vertical",
+                              "gap": "$space-4",
+                              "padding": "$space-6",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "SqM4V",
+                                  "name": "DHead",
+                                  "width": "fill_container",
+                                  "gap": "$space-4",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "P7W4K",
+                                      "name": "T",
+                                      "fill": "$text-primary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "导入快照",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-md",
+                                      "fontWeight": "bold"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "wajEL",
+                                      "name": "Close",
+                                      "width": 14.7,
+                                      "height": 14.7,
+                                      "icon": "x",
+                                      "library": "lucide",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d5Enc4",
+                                  "name": "Dropzone",
+                                  "width": "fill_container",
+                                  "height": 112,
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": "$radius-md",
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": 1.1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": "$space-1",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "K3DU1",
+                                      "name": "I",
+                                      "width": 22,
+                                      "height": 22,
+                                      "icon": "upload",
+                                      "library": "lucide",
+                                      "fill": "$accent-blade"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "nYMxE",
+                                      "name": "T",
+                                      "fill": "$text-primary",
+                                      "content": "拖入 .kata-snapshot 文件",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-sm",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HzyXu",
+                                      "name": "S",
+                                      "fill": "$text-muted",
+                                      "content": "或点击选择文件 · 也可以粘分享码",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "O3ylU",
+                                  "name": "FileRow",
+                                  "width": "fill_container",
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": "$radius-md",
+                                  "gap": "$space-3",
+                                  "padding": [
+                                    "$space-2",
+                                    "$space-3"
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "R1c66u",
+                                      "name": "I",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "file-text",
+                                      "library": "lucide",
+                                      "fill": "$accent-blade"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "FM5Qy",
+                                      "name": "C",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": "$space-0-5",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pPYJ0",
+                                          "name": "N",
+                                          "fill": "$text-primary",
+                                          "content": "夏福涛-直播用.kata-snapshot",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": "$fs-xs",
+                                          "fontWeight": "semibold"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "JZGTC",
+                                          "name": "M",
+                                          "fill": "$text-muted",
+                                          "content": "夏福涛#32170 · 42 项 · 60 KB · 版本 v2",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-xs",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "i9cOmY",
+                                      "name": "R",
+                                      "width": 13.3,
+                                      "height": 13.3,
+                                      "icon": "x",
+                                      "library": "lucide",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IlCJN",
+                                  "name": "Field",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$space-1-5",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QCoMK",
+                                      "name": "Label",
+                                      "fill": "$text-muted",
+                                      "content": "保存为",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vLAz2",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "fill": "$bg-elevated",
+                                      "cornerRadius": "$radius-md",
+                                      "stroke": "$border",
+                                      "strokeWidth": 1.1,
+                                      "padding": [
+                                        "$space-2",
+                                        "$space-3"
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "r5WYwL",
+                                          "name": "V",
+                                          "fill": "$text-primary",
+                                          "content": "夏福涛 · 直播用",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-sm",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "uhy0Z",
+                                  "name": "Note",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Ilzx4",
+                                      "name": "I",
+                                      "width": 12,
+                                      "height": 12,
+                                      "icon": "info",
+                                      "library": "lucide",
+                                      "fill": "$text-muted"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IPWZi",
+                                      "name": "T",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "导入只加入列表，不会自动应用到当前账号；需要时再点「应用」",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "V0cRP",
+                                  "name": "Actions",
+                                  "width": "fill_container",
+                                  "gap": "$space-1-5",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "h1wuS",
+                                      "name": "Btn 取消",
+                                      "height": 33,
+                                      "fill": "$bg-elevated",
+                                      "cornerRadius": "$radius-lg",
+                                      "stroke": "$border",
+                                      "strokeWidth": 1.1,
+                                      "strokeAlignment": "inner",
+                                      "padding": [
+                                        0,
+                                        "$space-3"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DtQLf",
+                                          "name": "L",
+                                          "fill": "$text-secondary",
+                                          "content": "取消",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-xs",
+                                          "fontWeight": "semibold"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "t5oML",
+                                      "name": "Btn 导入",
+                                      "height": 33,
+                                      "fill": "$accent-blade",
+                                      "cornerRadius": "$radius-lg",
+                                      "padding": [
+                                        0,
+                                        "$space-3"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "C2UADM",
+                                          "name": "L",
+                                          "fill": "#FFFFFF",
+                                          "content": "导入",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-xs",
+                                          "fontWeight": "semibold"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -126574,6 +127031,45 @@
                                   "name": "L",
                                   "fill": "#FFFFFF",
                                   "content": "应用",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pbuqp",
+                              "name": "Btn 导出",
+                              "height": 30,
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-lg",
+                              "stroke": "$border",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "gap": "$space-1-5",
+                              "padding": [
+                                0,
+                                "$space-3"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "QwPxM",
+                                  "name": "I",
+                                  "width": 11,
+                                  "height": 11,
+                                  "icon": "download",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "x1vmfG",
+                                  "name": "L",
+                                  "fill": "$text-secondary",
+                                  "content": "导出",
                                   "fontFamily": "$font-cn",
                                   "fontSize": "$fs-xs",
                                   "fontWeight": "semibold"
@@ -127711,6 +128207,454 @@
                               "fontFamily": "$font-cn",
                               "fontSize": "$fs-xs",
                               "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OQGaS",
+                  "name": "Panel 6 · 导出与兼容",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$bg-panel",
+                  "cornerRadius": "$radius-2xl2",
+                  "stroke": "$border",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Z4xIb",
+                      "name": "CardHead",
+                      "width": "fill_container",
+                      "fill": "$bg-elevated",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1.1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": "$space-4",
+                      "padding": [
+                        "$doc-space-5",
+                        "$space-6"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "g01fU6",
+                          "name": "Chip",
+                          "fill": "$accent-blade-soft",
+                          "cornerRadius": "$radius-lg",
+                          "padding": [
+                            "$space-1",
+                            "$doc-space-4"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KJdHo",
+                              "name": "T",
+                              "fill": "$accent-blade-strong",
+                              "content": "6 · 导出与兼容",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CQEap",
+                          "name": "S",
+                          "width": "fill_container",
+                          "height": 1.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "F33BF",
+                          "name": "Desc",
+                          "fill": "$text-muted",
+                          "content": "导出入口在详情面板；版本不兼容要有可执行的下一步",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EZna9",
+                      "name": "CardBody",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "padding": "$space-6",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "szcAf",
+                          "name": "Two",
+                          "width": "fill_container",
+                          "gap": "$space-5",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zmKdm",
+                              "name": "L",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$space-2",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PNXqY",
+                                  "name": "Cap",
+                                  "fill": "$text-muted",
+                                  "content": "导出菜单",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xwzYr",
+                                  "name": "Menu",
+                                  "width": "fill_container",
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": "$radius-md",
+                                  "stroke": "$border",
+                                  "strokeWidth": 1.1,
+                                  "strokeAlignment": "inner",
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000006B",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 10
+                                    },
+                                    "blur": 24
+                                  },
+                                  "layout": "vertical",
+                                  "gap": "$space-0-5",
+                                  "padding": "$space-1",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Ov5Ao",
+                                      "name": "MI 导出为文件",
+                                      "width": "fill_container",
+                                      "cornerRadius": "$radius-sm2",
+                                      "gap": "$space-2",
+                                      "padding": [
+                                        "$space-2",
+                                        "$space-3"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "kEhNB",
+                                          "name": "I",
+                                          "width": 13.3,
+                                          "height": 13.3,
+                                          "icon": "file-down",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "pDwX4",
+                                          "name": "C",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": "$space-0-5",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "YVpHA",
+                                              "name": "T",
+                                              "fill": "$text-primary",
+                                              "content": "导出为文件",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "semibold"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "nip1m",
+                                              "name": "S",
+                                              "fill": "$text-muted",
+                                              "content": "生成 .kata-snapshot，可发给队友或备份",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "m8GZf",
+                                      "name": "MI 复制分享码",
+                                      "width": "fill_container",
+                                      "cornerRadius": "$radius-sm2",
+                                      "gap": "$space-2",
+                                      "padding": [
+                                        "$space-2",
+                                        "$space-3"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "hnNOj",
+                                          "name": "I",
+                                          "width": 13.3,
+                                          "height": 13.3,
+                                          "icon": "copy",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "g5NYn",
+                                          "name": "C",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": "$space-0-5",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "w6YmB",
+                                              "name": "T",
+                                              "fill": "$text-primary",
+                                              "content": "复制分享码",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "semibold"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "mlBdK",
+                                              "name": "S",
+                                              "fill": "$text-muted",
+                                              "content": "一段文本，粘进聊天即可分享",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "MGHcm",
+                                      "name": "MI 复制为 JSON",
+                                      "width": "fill_container",
+                                      "cornerRadius": "$radius-sm2",
+                                      "gap": "$space-2",
+                                      "padding": [
+                                        "$space-2",
+                                        "$space-3"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Oj03a",
+                                          "name": "I",
+                                          "width": 13.3,
+                                          "height": 13.3,
+                                          "icon": "clipboard",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "tIILJ",
+                                          "name": "C",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": "$space-0-5",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "y12KN",
+                                              "name": "T",
+                                              "fill": "$text-primary",
+                                              "content": "复制为 JSON",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "semibold"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "cIbAh",
+                                              "name": "S",
+                                              "fill": "$text-muted",
+                                              "content": "给高级用户 / 调试用",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GwhAP",
+                              "name": "R",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$space-2",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "n359G0",
+                                  "name": "Cap",
+                                  "fill": "$text-muted",
+                                  "content": "版本不兼容",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NEIEd",
+                                  "name": "ErrCard",
+                                  "width": "fill_container",
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": "$radius-md",
+                                  "stroke": "$border",
+                                  "strokeWidth": 1.1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": "$space-2",
+                                  "padding": "$space-3",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "qmS14",
+                                      "name": "EH",
+                                      "gap": "$space-2",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "HXhII",
+                                          "name": "I",
+                                          "width": 14.7,
+                                          "height": 14.7,
+                                          "icon": "triangle-alert",
+                                          "library": "lucide",
+                                          "fill": "$loss"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "iJg0X",
+                                          "name": "T",
+                                          "fill": "$text-primary",
+                                          "content": "这个快照暂时打不开",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-sm",
+                                          "fontWeight": "bold"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "TBG0A",
+                                      "name": "V",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "来自更新的客户端（v3），当前版本只支持到 v2。升级后即可导入；文件不会损坏。",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "NRqpE",
+                                      "name": "EA",
+                                      "gap": "$space-1-5",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "O2X3m",
+                                          "name": "Btn 查看更新",
+                                          "height": 33,
+                                          "fill": "$accent-blade",
+                                          "cornerRadius": "$radius-lg",
+                                          "padding": [
+                                            0,
+                                            "$space-3"
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "W21LM",
+                                              "name": "L",
+                                              "fill": "#FFFFFF",
+                                              "content": "查看更新",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "semibold"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "YcG2Z",
+                                          "name": "Btn 仍要尝试",
+                                          "height": 33,
+                                          "fill": "$bg-elevated",
+                                          "cornerRadius": "$radius-lg",
+                                          "stroke": "$border",
+                                          "strokeWidth": 1.1,
+                                          "strokeAlignment": "inner",
+                                          "padding": [
+                                            0,
+                                            "$space-3"
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "KBB7R",
+                                              "name": "L",
+                                              "fill": "$text-secondary",
+                                              "content": "仍要尝试",
+                                              "fontFamily": "$font-cn",
+                                              "fontSize": "$fs-xs",
+                                              "fontWeight": "semibold"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
