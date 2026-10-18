@@ -25,28 +25,6 @@ const gameStore = useGameStore()
  * 图标 URL 规则与 `getChampionIconUrl` 同一个 CDN（设计稿 d0Ve37 的 Sq 方块就是它）。
  * 拿不到（没走过 /connect、数据里没有 spells）时返回空串，格子里退回键位字母。
  */
-function championAlias(championId: number): string {
-  const champions = (championStore.champions ?? {}) as Record<string, { key?: string; id?: string }>
-  const hit = Object.values(champions).find((item) => String(item.key) === String(championId))
-  return hit?.id ?? ''
-}
-
-/**
- * 技能图标：文件名必须查英雄详情 JSON（见 docs/image-resources.md §4.5），
- * 所以这里先 `primeAbilityIcons(alias)` 拉一次（带内存缓存），拿到后 URL 是同步拼的。
- * `iconTick` 用来触发重算 —— 详情回来时字母格子会自动变成图标。
- */
-const iconTick = ref(0)
-watch(
-  () => [selectedId.value, gameStore.version] as const,
-  async () => {
-    const alias = championAlias(selected.value?.championId ?? 0)
-    if (!alias) return
-    await primeAbilityIcons(alias)
-    iconTick.value += 1
-  },
-  { immediate: true }
-)
 
 
 const props = defineProps<{
@@ -90,6 +68,29 @@ const selected = computed<ScoreboardPlayer | undefined>(() =>
 )
 
 /** 18 个技能点格子（不足 18 也能正常显示） */
+function championAlias(championId: number): string {
+  const champions = (championStore.champions ?? {}) as Record<string, { key?: string; id?: string }>
+  const hit = Object.values(champions).find((item) => String(item.key) === String(championId))
+  return hit?.id ?? ''
+}
+
+/**
+ * 技能图标：文件名必须查英雄详情 JSON（见 docs/image-resources.md §4.5），
+ * 所以这里先 `primeAbilityIcons(alias)` 拉一次（带内存缓存），拿到后 URL 是同步拼的。
+ * `iconTick` 用来触发重算 —— 详情回来时字母格子会自动变成图标。
+ */
+const iconTick = ref(0)
+watch(
+  () => [selectedId.value, gameStore.version] as const,
+  async () => {
+    const alias = championAlias(selected.value?.championId ?? 0)
+    if (!alias) return
+    await primeAbilityIcons(alias)
+    iconTick.value += 1
+  },
+  { immediate: true }
+)
+
 const skillCells = computed(() => {
   const order = props.skillOrders.get(selectedId.value) ?? []
   const alias = championAlias(selected.value?.championId ?? 0)
