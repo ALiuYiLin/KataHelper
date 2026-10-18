@@ -57192,6 +57192,451 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Bg9Hp",
+                  "layoutPosition": "absolute",
+                  "x": 268.7,
+                  "y": 588.7,
+                  "name": "DamagePop",
+                  "width": 360,
+                  "height": 272,
+                  "fill": "$bg-panel",
+                  "cornerRadius": "$radius-2xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1.1,
+                  "strokeAlignment": "inner",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#00000099",
+                    "offset": {
+                      "x": 0,
+                      "y": 14
+                    },
+                    "blur": 36
+                  },
+                  "layout": "vertical",
+                  "gap": "$space-3",
+                  "padding": "$space-4",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Tf93z",
+                      "name": "Head",
+                      "width": "fill_container",
+                      "gap": "$space-3",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dEkdG",
+                          "name": "I",
+                          "width": 13.3,
+                          "height": 13.3,
+                          "icon": "swords",
+                          "library": "lucide",
+                          "fill": "$accent-blade"
+                        },
+                        {
+                          "type": "text",
+                          "id": "l59n3L",
+                          "name": "T",
+                          "fill": "$text-primary",
+                          "content": "伤害明细",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-sm",
+                          "fontWeight": "bold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yaWvg",
+                          "name": "S",
+                          "width": "fill_container",
+                          "height": 1.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "Y5Jhy",
+                          "name": "Time",
+                          "fill": "$text-muted",
+                          "content": "02:14:320",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZDDY1",
+                      "name": "Sub",
+                      "width": "fill_container",
+                      "gap": "$space-1",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "HvQAT",
+                          "name": "K",
+                          "fill": "$text-secondary",
+                          "content": "劫",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "j1My8",
+                          "name": "V",
+                          "fill": "$text-muted",
+                          "content": "击杀 亚托克斯 · 合计 1,847 · 3.2 秒",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "twoeh",
+                      "name": "Bar",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": 8,
+                      "cornerRadius": "$radius-2xs",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "mtycg",
+                          "name": "Seg",
+                          "fill": "$loss",
+                          "width": 203,
+                          "height": 8
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "YfHih",
+                          "name": "Seg",
+                          "fill": "$tag-dive",
+                          "width": 81,
+                          "height": 8
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "PdoB0",
+                          "name": "Seg",
+                          "fill": "$tag-gold-first",
+                          "width": 28,
+                          "height": 8
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qg3f8",
+                      "name": "L 劫",
+                      "width": "fill_container",
+                      "gap": "$space-2",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ja1qK",
+                          "name": "Av",
+                          "width": 20,
+                          "height": 20,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "kata-helper-assets/champions/Zed.png",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": "$radius-13"
+                        },
+                        {
+                          "type": "text",
+                          "id": "geDUQ",
+                          "name": "N",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "劫",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "MpDJ3",
+                          "name": "V",
+                          "fill": "$text-primary",
+                          "content": "1,203",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "o7H5I",
+                          "name": "P",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": 34,
+                          "content": "65%",
+                          "textAlign": "right",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A1qUeI",
+                      "name": "L 李青",
+                      "width": "fill_container",
+                      "gap": "$space-2",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NWTZD",
+                          "name": "Av",
+                          "width": 20,
+                          "height": 20,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "kata-helper-assets/champions/LeeSin.png",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": "$radius-13"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rcvbw",
+                          "name": "N",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "李青",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xJ7uF",
+                          "name": "V",
+                          "fill": "$text-primary",
+                          "content": "486",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iNlW3",
+                          "name": "P",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": 34,
+                          "content": "26%",
+                          "textAlign": "right",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g2c7VO",
+                      "name": "L 点燃",
+                      "width": "fill_container",
+                      "gap": "$space-2",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "feDfS",
+                          "name": "Av",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-13",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "c09xQ",
+                              "name": "I",
+                              "width": 11,
+                              "height": 11,
+                              "icon": "flame",
+                              "library": "lucide",
+                              "fill": "$tag-gold-first"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "w2KCo",
+                          "name": "N",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "点燃",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "H0vxXG",
+                          "name": "V",
+                          "fill": "$text-primary",
+                          "content": "158",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ARY0W",
+                          "name": "P",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": 34,
+                          "content": "9%",
+                          "textAlign": "right",
+                          "fontFamily": "$font-body",
+                          "fontSize": "$fs-xs",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OHCXY",
+                      "name": "Div",
+                      "width": "fill_container",
+                      "height": 1.1,
+                      "fill": "$border"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V3dP7r",
+                      "name": "Types",
+                      "width": "fill_container",
+                      "gap": "$space-1-5",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "J1Spj",
+                          "name": "Chip 物理",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-sm2",
+                          "gap": "$space-1",
+                          "padding": [
+                            "$space-1",
+                            "$space-2"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "rg8JS",
+                              "name": "Dot",
+                              "fill": "$tag-struct-first-fg",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "X42VAm",
+                              "name": "T",
+                              "fill": "$text-muted",
+                              "content": "物理 62%",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uPPMH",
+                          "name": "Chip 魔法",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-sm2",
+                          "gap": "$space-1",
+                          "padding": [
+                            "$space-1",
+                            "$space-2"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "nuwzj",
+                              "name": "Dot",
+                              "fill": "$tag-cc-first-fg",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "mEwDV",
+                              "name": "T",
+                              "fill": "$text-muted",
+                              "content": "魔法 21%",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ijY54",
+                          "name": "Chip 真实",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-sm2",
+                          "gap": "$space-1",
+                          "padding": [
+                            "$space-1",
+                            "$space-2"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "AGtSV",
+                              "name": "Dot",
+                              "fill": "$tag-gold-first-fg",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "BkaYZ",
+                              "name": "T",
+                              "fill": "$text-muted",
+                              "content": "真实 17%",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
