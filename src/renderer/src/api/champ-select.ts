@@ -1,5 +1,5 @@
 import { ChampSelectSession, ChampSelectTimer, LcuChampionSummary } from '@renderer/types/lcu'
-import { LcuResponse, request } from '@renderer/utils'
+import { LcuResponse } from '@renderer/utils'
 
 /**
  * 选人会话。
@@ -40,19 +40,12 @@ export const patchChampSelectAction = async (
   actionId: number,
   data: { championId?: number; completed?: boolean }
 ): Promise<unknown> =>
-  request({
-    url: `/lol-champ-select/v1/session/actions/${actionId}`,
-    method: 'patch',
-    data
-  })
+  // 走主进程的 LCU 写通道（同一个 axios 客户端）
+  window.api.lcuWrite('PATCH', `/lol-champ-select/v1/session/actions/${actionId}`, data)
 
 /** 锁定/完成选人动作 */
 export const completeChampSelectAction = async (actionId: number): Promise<unknown> =>
-  request({
-    url: `/lol-champ-select/v1/session/actions/${actionId}/complete`,
-    method: 'post',
-    data: {}
-  })
+  window.api.lcuWrite('POST', `/lol-champ-select/v1/session/actions/${actionId}/complete`, {})
 
 /** 预选自己的英雄（改召唤师技能同理） */
 export const setMyChampSelectSelection = async (selection: {
@@ -62,8 +55,4 @@ export const setMyChampSelectSelection = async (selection: {
   selectedSkinId?: number
   wardSkinId?: number
 }): Promise<unknown> =>
-  request({
-    url: '/lol-champ-select/v1/session/my-selection',
-    method: 'patch',
-    data: selection
-  })
+  window.api.lcuWrite('PATCH', '/lol-champ-select/v1/session/my-selection', selection)

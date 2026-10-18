@@ -130,6 +130,7 @@ declare global {
   lcuGameTimeline: (gameId: number) => Promise<{ status: number; data: unknown; error?: string }>
   lcuChampSelect: (kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer') => Promise<{ status: number; data: unknown; error?: string }>
   lcuGet: (path: string, params?: Record<string, unknown>) => Promise<{ status: number; data: unknown; error?: string }>
+  lcuWrite: (method: 'PATCH' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown) => Promise<{ status: number; data: unknown; error?: string }>
   sgpPositions: (
     gameId: number,
     context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }

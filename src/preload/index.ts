@@ -152,6 +152,13 @@ const api = {
   /** 通用 LCU GET（同一 axios 客户端；未建专门通道的端点用） */
   lcuGet: (path: string, params?: Record<string, unknown>): Promise<{ status: number; data: unknown; error?: string }> =>
     ipcRenderer.invoke('lcu:get', path, params),
+  /** 通用 LCU 写操作（同一 axios 客户端） */
+  lcuWrite: (
+    method: 'PATCH' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    body?: unknown
+  ): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:write', method, path, body),
   /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */
   sgpPositions: (
     gameId: number,

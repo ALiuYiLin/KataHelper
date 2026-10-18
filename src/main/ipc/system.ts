@@ -20,6 +20,7 @@ import { discoverLcuCredentials } from '../utils/lcu'
 import { sgpRequest } from '../utils/sgp'
 import { fetchTeamPositions } from '../utils/sgp/positions'
 import { lcuGetRaw } from '../utils/lcu/raw'
+import { lcuWrite, type LcuWriteMethod } from '../utils/lcu/write'
 import { fetchCurrentSummoner } from '../utils/lcu/summoner'
 import { fetchGameflowPhase } from '../utils/lcu/gameflow'
 import { fetchChampSelect, type ChampSelectKind } from '../utils/lcu/champSelect'
@@ -91,6 +92,10 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
   // 通用 LCU GET（未建专门通道的调用点用；同一个 axios 客户端）
   ipcMain.handle('lcu:get', (_event, path: string, params?: Record<string, unknown>) =>
     lcuGetRaw(path, params)
+  )
+  // 通用 LCU 写操作（选人改动作 / 完成 / 改我的选择）
+  ipcMain.handle('lcu:write', (_event, method: LcuWriteMethod, path: string, body?: unknown) =>
+    lcuWrite(method, path, body)
   )
   // 当前召唤师（走移植的 LeagueClientHttpApiAxiosHelper.summoner）
   ipcMain.handle('lcu:summoner', () => fetchCurrentSummoner())
