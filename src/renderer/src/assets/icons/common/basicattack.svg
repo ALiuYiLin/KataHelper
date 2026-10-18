@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  普攻图标（basic attack）
+  官方没有这张资源：DDragon 的 img/spell/SummonerBasicAttack.png 是 403，
+  LCU 里也没有独立的「普攻」图，所以这里自绘一个，风格对齐 lucide（24 网格 / 2px 描边 / 圆角端点）。
+  含义：一把剑 + 两道挥砍弧，读作「普通攻击」而不是「技能」。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 剑身 -->
+  <path d="M13.5 15.5 20.5 8.5V4h-4.5l-7 7" />
+  <!-- 剑柄 -->
+  <path d="M12 14 4 22" />
+  <!-- 护手 -->
+  <path d="M9.5 11.5 12.5 14.5" />
+  <!-- 挥砍弧（两道，表示「普攻」的挥击） -->
+  <path d="M3 9c1.2-2.6 3.1-4.5 5.6-5.7" opacity="0.9" />
+  <path d="M2.5 14c.9-1.6 2-3 3.4-4.1" opacity="0.7" />
+</svg>

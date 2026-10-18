@@ -99,11 +99,13 @@ function summonerSpellMeta(spellName: string): { icon: string; name: string } {
 function hitDisplay(hit: { championId: number; spellName: string; championIcon?: string }): {
   icon: string
   name: string
+  glyph?: string
 } {
   const meta = hitMeta(hit)
   if (meta.icon) return meta
   if (hit.spellName.includes('basicattack')) {
-    return { icon: hit.championIcon ?? '', name: '普攻' }
+    // 官方没有普攻图标 → 用自绘的 sprite（assets/icons/common/basicattack.svg）
+    return { icon: '', name: '普攻', glyph: 'basic-attack' }
   }
   if (!hit.spellName) return { icon: '', name: '未知来源' }
   return { icon: '', name: hit.spellName }
@@ -303,6 +305,9 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
         <div v-for="hit in group.hits" :key="`${hit.participantId}-${hit.spellName}`" class="dmgpop__skill">
           <i class="dmgpop__sicon">
             <img v-if="hitDisplay(hit).icon" :src="hitDisplay(hit).icon" alt="" />
+            <svg v-else-if="hitDisplay(hit).glyph" class="dmgpop__sicon-glyph" viewBox="0 0 24 24">
+              <use href="#icon-common-basicattack" />
+            </svg>
           </i>
           <span class="dmgpop__sname">{{ hitDisplay(hit).name }}</span>
           <i class="dmgpop__tdot" :style="{ background: TYPE_COLOR[hit.type] }" />
@@ -497,6 +502,17 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.dmgpop__sicon-glyph {
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .dmgpop__sname {
