@@ -95,6 +95,20 @@ function summonerSpellMeta(spellName: string): { icon: string; name: string } {
   return { icon: '', name: '' }
 }
 
+/** 普攻（xerathbasicattack2 等）在 DDragon 没有资源：用英雄头像 + 「普攻」兜底 */
+function hitDisplay(hit: { championId: number; spellName: string; championIcon?: string }): {
+  icon: string
+  name: string
+} {
+  const meta = hitMeta(hit)
+  if (meta.icon) return meta
+  if (hit.spellName.includes('basicattack')) {
+    return { icon: hit.championIcon ?? '', name: '普攻' }
+  }
+  if (!hit.spellName) return { icon: '', name: '未知来源' }
+  return { icon: '', name: hit.spellName }
+}
+
 function hitMeta(hit: { championId: number; spellName: string }): { icon: string; name: string } {
   const key = `${hit.championId}:${hit.spellName}`
   const cached = spellMeta.value[key]
@@ -288,9 +302,9 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
         </div>
         <div v-for="hit in group.hits" :key="`${hit.participantId}-${hit.spellName}`" class="dmgpop__skill">
           <i class="dmgpop__sicon">
-            <img v-if="hitMeta(hit).icon" :src="hitMeta(hit).icon" alt="" />
+            <img v-if="hitDisplay(hit).icon" :src="hitDisplay(hit).icon" alt="" />
           </i>
-          <span class="dmgpop__sname">{{ hitMeta(hit).name || hit.spellName }}</span>
+          <span class="dmgpop__sname">{{ hitDisplay(hit).name }}</span>
           <i class="dmgpop__tdot" :style="{ background: TYPE_COLOR[hit.type] }" />
           <span class="dmgpop__sval tnum">{{ hit.total.toLocaleString('en-US') }}</span>
           <span class="dmgpop__spct tnum">{{ percentOf(hit.total, row.damage.total) }}</span>

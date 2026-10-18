@@ -15,13 +15,21 @@ type AbilityKey = 'Q' | 'W' | 'E' | 'R'
 const SLOT_INDEX: Record<AbilityKey, number> = { Q: 0, W: 1, E: 2, R: 3 }
 
 interface ChampionDetailPayload {
-  data?: Record<string, { spells?: { image?: { full?: string } }[] }>
+  data?: Record<
+    string,
+    {
+      spells?: { id?: string; name?: string; image?: { full?: string } }[]
+      passive?: { name?: string; image?: { full?: string } }
+    }
+  >
 }
 
 /** alias → 四个技能的文件名 */
 const spellFiles = new Map<string, Partial<Record<AbilityKey, string>>>()
 /** alias → 完整 spell 列表（id + 文件名），供「按技能名查图标」用（伤害明细） */
 const spellList = new Map<string, { id: string; file: string; name: string }[]>()
+/** alias → 被动（文件名在 img/passive/ 下，不是 img/spell/） */
+const passiveMap = new Map<string, { file: string; name: string }>()
 /** 已经发过请求的别名（失败也记，避免每次重试打接口） */
 const requested = new Set<string>()
 
@@ -45,6 +53,11 @@ export async function primeAbilityIcons(alias: string): Promise<void> {
     // 否则这个英雄会被永久标记为「已问过」，之后再也拿不到技能图标与中文名
     if (!files.Q && !files.W && !files.E && !files.R) requested.delete(alias)
     spellFiles.set(alias, files)
+    // 被动：`passive.image.full` 在 img/passive/ 目录（塞进 img/spell/ 会 403，见脚本注释）
+    const passive = payload?.data?.[alias]?.passive
+    if (passive?.image?.full) {
+      passiveMap.set(alias, { file: String(passive.image.full), name: String(passive.name ?? '') })
+    }
     spellList.set(
       alias,
       spells
@@ -97,6 +110,16 @@ export function getSpellMetaByName(
   const version = gameStore.version
   if (!version || !alias || !spellName) return { icon: '', name: '' }
   const target = spellName.toLowerCase()
+  // 被动：SGP 里是 `kaisapassive` 这种，DDragon 在 passive.image.full / img/passive/
+  if (target.endsWith('passive')) {
+    const passive = passiveMap.get(alias)
+    if (passive) {
+      return {
+        icon: `https://ddragon.leagueoflegends.com/cdn/${version}/img/passive/${passive.file}`,
+        name: passive.name || '被动'
+      }
+    }
+  }
   const hit = (spellList.get(alias) ?? []).find((spell) => spell.id.toLowerCase() === target)
   if (!hit) return { icon: '', name: '' }
   return {
