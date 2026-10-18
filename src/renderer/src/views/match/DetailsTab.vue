@@ -9,7 +9,7 @@
  * 同一套 17 组口径）；取值在 `useMatchDetail.detailPlayers`（LCU stats + SGP participant）；
  * 其中 `akariScore` 一行是我们自己按 Akari 口径算的，见 [`details-table/score.ts`](./details-table/score.ts)。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import { formatDuration } from '@renderer/utils/format'
 import { DETAIL_GROUPS, type DetailItem, type DetailRender } from './details-table/groups'
@@ -22,6 +22,27 @@ const props = defineProps<{
 }>()
 
 const mePuuid = computed(() => props.mePuuid ?? '')
+
+/** 收起的组（默认全展开；设计稿的分组头是可以点开的） */
+const collapsedGroups = ref<Set<string>>(new Set())
+
+function isCollapsed(slug: string): boolean {
+  return collapsedGroups.value.has(slug)
+}
+
+function toggleGroup(slug: string): void {
+  const next = new Set(collapsedGroups.value)
+  if (next.has(slug)) next.delete(slug)
+  else next.add(slug)
+  collapsedGroups.value = next
+}
+
+/** 全部收起 / 全部展开（表头右侧的按钮） */
+const allCollapsed = computed(() => collapsedGroups.value.size === DETAIL_GROUPS.length)
+
+function toggleAll(): void {
+  collapsedGroups.value = allCollapsed.value ? new Set() : new Set(DETAIL_GROUPS.map((g) => g.slug))
+}
 
 const groupCount = computed(() => DETAIL_GROUPS.length)
 const itemCount = computed(() => DETAIL_GROUPS.reduce((sum, group) => sum + group.items.length, 0))
@@ -100,6 +121,9 @@ function isHighlight(item: DetailItem): boolean {
   <div class="details">
     <div class="details__head">
       <span class="details__caption">统计项（共 {{ itemCount }} 项 · {{ groupCount }} 组）</span>
+      <button class="details__toggle-all" type="button" @click="toggleAll">
+        {{ allCollapsed ? '全部展开' : '全部收起' }}
+      </button>
       <span
         v-for="player in players"
         :key="player.puuid"
@@ -116,16 +140,25 @@ function isHighlight(item: DetailItem): boolean {
 
     <div class="details__scroll">
       <template v-for="(group, groupIndex) in DETAIL_GROUPS" :key="group.slug">
-        <div class="group" :class="groupIndex % 2 === 0 ? 'group--odd' : 'group--even'">
-          <AppIcon :name="groupIndex === 0 ? 'chevron-down' : 'chevron-right'" :size="12" class="group__chev" />
+        <button
+          class="group"
+          :class="groupIndex % 2 === 0 ? 'group--odd' : 'group--even'"
+          type="button"
+          :aria-expanded="!isCollapsed(group.slug)"
+          :title="isCollapsed(group.slug) ? '展开这一组' : '收起这一组'"
+          @click="toggleGroup(group.slug)">
+          <AppIcon
+            :name="isCollapsed(group.slug) ? 'chevron-right' : 'chevron-down'"
+            :size="12"
+            class="group__chev" />
           <i class="group__dot" :style="{ background: groupDotColor(groupIndex) }" />
           <span class="group__label">{{ group.label }}</span>
           <span class="group__slug">{{ group.slug }}</span>
           <span class="group__spacer" />
           <span class="group__count">{{ group.items.length }} 项</span>
-        </div>
+        </button>
         <div
-          v-for="item in group.items"
+          v-for="item in isCollapsed(group.slug) ? [] : group.items"
           :key="`${group.slug}-${item.key}`"
           class="row"
           :class="{ 'row--highlight': isHighlight(item) }">
@@ -171,6 +204,24 @@ function isHighlight(item: DetailItem): boolean {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.details__toggle-all {
+  flex: none;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #212a38;
+  background: #1a2230;
+  color: var(--text-secondary);
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.details__toggle-all:hover {
+  color: var(--text-primary);
+  border-color: var(--blade);
+}
+
 .details__col {
   flex: none;
   /* 设计稿 PCol 66.7 */
@@ -222,6 +273,12 @@ function isHighlight(item: DetailItem): boolean {
 }
 .group {
   display: flex;
+  width: 100%;
+  border: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   /* 关键：滚动容器是纵向 flex，不加 flex:none 会被压缩（实测 20px 被压成 18.2） */
   flex: none;
   align-items: center;
