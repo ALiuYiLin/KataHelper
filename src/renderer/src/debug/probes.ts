@@ -44,6 +44,9 @@ export function registerOverviewProbe(api: DebugApi): void {
       ...base(),
       tab: 'overview',
       tabBar: api.rect('.detail__bar'),
+      tabFontSize: api.style('.detail .segmented__item', ['font-size'])?.['font-size'] ?? null,
+      replay: api.rect('.detail__replay'),
+      replayFontSize: api.style('.detail__replay', ['font-size'])?.['font-size'] ?? null,
       tabs: countAll(document, '.detail .segmented__item'),
       tabIcons: countAll(document, '.detail .segmented__icon'),
       activeTab: (document.querySelector('.detail .segmented__item--active')?.textContent ?? '').trim(),
@@ -56,9 +59,11 @@ export function registerOverviewProbe(api: DebugApi): void {
       teamGold: colors(api, '.detail .team__gold', ['color']),
       banLabel: colors(api, '.detail .team__bans-label', ['color']),
       ban: api.rect('.detail .ban'),
+      banOpacity: api.style('.detail .ban', ['opacity'])?.['opacity'] ?? null,
       objectives: countAll(document, '.detail .obj'),
       objLabel: colors(api, '.detail .objectives__label', ['color']),
       objIcon: colors(api, '.detail .obj__icon', ['color']),
+      objIconBox: api.rect('.detail .obj__icon'),
       objNum: colors(api, '.detail .obj b', ['color']),
       players: countAll(document, '.detail .player'),
       playerRow: api.rect('.detail .player'),
@@ -76,12 +81,15 @@ export function registerOverviewProbe(api: DebugApi): void {
       dmgDealt: colors(api, '.detail .dmg:not(.dmg--taken) .dmg__num', ['color']),
       dmgTaken: colors(api, '.detail .dmg--taken .dmg__num', ['color']),
       dmgSegs: countAll(document, '.detail .dmg__seg'),
+      dmgBar: api.rect('.detail .dmg__bar'),
       dmgBarBg: colors(api, '.detail .dmg__bar', ['background-color']),
       csValue: colors(api, '.detail .cell--cs .cell__main', ['color']),
       csMeta: colors(api, '.detail .cell--cs .cell__sub', ['color']),
       goldValue: colors(api, '.detail .cell--gold .cell__main', ['color']),
       goldMeta: colors(api, '.detail .cell--gold .cell__sub', ['color']),
       items: countAll(document, '.detail .item'),
+      itemBox: api.rect('.detail .item'),
+      itemsRow: api.rect('.detail .items'),
       sampleTexts: texts(document, '.detail .team__kda', 2)
     }
   })
@@ -106,6 +114,8 @@ export function registerEventsProbe(api: DebugApi): void {
       assistAvatars: countAll(document, '.detail .ev .ev__av--assist'),
       chip: api.rect('.detail .ev .ev__chip'),
       chipBg: colors(api, '.detail .ev .ev__chip', ['background-color', 'color']),
+      chipRadius: api.style('.detail .ev .ev__chip', ['border-radius'])?.['border-radius'] ?? null,
+      nameFontSize: api.style('.detail .ev__name', ['font-size'])?.['font-size'] ?? null,
       names: texts(document, '.detail .ev__name', 3),
       victims: texts(document, '.detail .ev__victim', 3),
       tags: countAll(document, '.detail .ev__tag')
@@ -125,6 +135,8 @@ export function registerBuildsProbe(api: DebugApi): void {
       ...base(),
       tab: 'builds',
       picker: countAll(document, '.detail .picker__av'),
+      pickerAvatar: api.rect('.detail .picker__av'),
+      meBadgeBox: api.rect('.detail .picker__me'),
       meBadge: (document.querySelector('.detail .picker__me')?.textContent ?? '').trim(),
       current: (document.querySelector('.detail .picker__current')?.textContent ?? '')
         .replace(/\s+/g, ' ')
@@ -136,6 +148,7 @@ export function registerBuildsProbe(api: DebugApi): void {
       skillIconsLoaded: icons.filter((img) => img.complete && img.naturalWidth > 0).length,
       keyBadge: api.rect('.detail .skill__key'),
       keyBadgeBg: colors(api, '.detail .skill__key', ['background-color']),
+      keyBadgeRadius: api.style('.detail .skill__key', ['border-radius'])?.['border-radius'] ?? null,
       maxOrder: (document.querySelector('.detail .section__note')?.textContent ?? '').trim(),
       buyIcons: countAll(document, '.detail .buy__icon')
     }
@@ -151,6 +164,7 @@ export function registerTimelineProbe(api: DebugApi): void {
       tab: 'timeline',
       side: api.rect('.detail .side'),
       sideRows: countAll(document, '.detail .side__row'),
+      sideRowBox: api.rect('.detail .side__row'),
       sideLabels: texts(document, '.detail .side__label', 3),
       chartPaths: countAll(document, '.detail .timeline svg path'),
       chartHeight: api.rect('.detail .timeline svg')?.height ?? null,
@@ -177,6 +191,8 @@ export function registerDetailsProbe(api: DebugApi): void {
       groupBg: groups.slice(0, 2).map((g) => getComputedStyle(g).backgroundColor),
       groupChev: countAll(document, '.detail .group__chev'),
       groupDot: api.rect('.detail .group__dot'),
+      groupSlugColor: colors(api, '.detail .group__slug', ['color']),
+      rowLabelWidth: api.rect('.detail .row__label')?.width ?? null,
       rows: countAll(document, '.detail .row'),
       row: api.rect('.detail .row')
     }

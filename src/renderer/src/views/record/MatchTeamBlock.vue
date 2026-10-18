@@ -155,6 +155,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 
 /* 设计稿 Ban 22.2×22.2、opacity 0.42 */
 .ban {
+  /* 关键：禁用行是 flex，不加 flex:none 会被压到 19.9（设计 22.2） */
+  flex: none;
   width: 22px;
   height: 22px;
   border-radius: 4px;

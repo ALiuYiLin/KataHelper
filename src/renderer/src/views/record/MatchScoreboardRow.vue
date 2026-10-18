@@ -387,8 +387,9 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 }
 
 .item {
-  width: 18px;
-  height: 18px;
+  /* 设计稿装备格 20×20（7 格 = 160） */
+  width: 20px;
+  height: 20px;
   border-radius: 4px;
   overflow: hidden;
   background: var(--slot);

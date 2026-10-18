@@ -43,17 +43,24 @@ const walk = (node) => {
 }
 for (const child of doc.children ?? []) walk(child)
 
-/** 设计稿里的 $token 要按暗色主题解析成真实色值（与 pen-dump.cjs 同口径） */
+/** 设计稿里的 $token 要按暗色主题解析（颜色 / 字号 / 圆角都用它，与 pen-dump.cjs 同口径） */
 function resolveToken(value) {
-  if (typeof value !== 'string' || !value.startsWith('$')) return value
+  if (value === undefined || value === null) return value
+  if (typeof value === 'number') return value
+  const DOLLAR = String.fromCharCode(36)
+  if (typeof value !== 'string' || !value.startsWith(DOLLAR)) return value
   const def = doc.variables?.[value.slice(1)]
   if (!def) return value
   if (def.type === 'string') return def.value
   const list = Array.isArray(def.value) ? def.value : [def.value]
   const dark = list.find((v) => v && v.theme && v.theme.mode === 'dark')
   if (dark) return dark.value
-  const plain = list.find((v) => v && typeof v.value === 'string')
-  return plain ? plain.value : value
+  // 数值型变量（字号 / 圆角）可能是 number，也可能是 { value: number }
+  const withValue = list.find((v) => v && typeof v.value !== 'undefined')
+  if (withValue) return withValue.value
+  const bare = list.find((v) => typeof v === 'number')
+  if (typeof bare === 'number') return bare
+  return typeof def.value !== 'undefined' ? def.value : value
 }
 
 function fillToColor(fill) {
@@ -209,7 +216,7 @@ const SPECS = {
     { path: 'head.height', node: 'TableHead', prop: 'height', tol: 1 },
     { path: 'groupHead.height', node: 'GroupHead', prop: 'height', tol: 1 },
     { path: 'row.height', node: 'R', prop: 'height', tol: 1 },
-    { path: 'groupDot.width', node: 'Dot', prop: 'width', tol: 1 }
+    { path: 'groupDot.width', node: 'Dot', parent: 'GroupHead', prop: 'width', tol: 1 }
   ]
 }
 
