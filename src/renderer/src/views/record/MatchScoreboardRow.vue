@@ -26,12 +26,12 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
         <i class="avatar__lv">{{ vm.player.level }}</i>
       </span>
       <span class="cfg">
-        <span class="cfg__row">
+        <span class="cfg__col">
           <i v-for="(icon, index) in vm.player.spellIcons" :key="index" class="cfg__spell">
             <img v-if="icon" :src="icon" alt="" />
           </i>
         </span>
-        <span class="cfg__row">
+        <span class="cfg__col">
           <i
             class="cfg__rune cfg__rune--k"
             :style="{ background: vm.player.keystoneRune?.tone ?? 'var(--slot)' }">
@@ -188,13 +188,15 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 
 .cfg {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
   flex: none;
 }
-/* 设计稿 Config 是两行：召唤师技能一行、符文一行 */
-.cfg__row {
+/* 左列召唤师技能（竖排 2 个）｜右列符文（竖排 2 个） */
+.cfg__col {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 2px;
 }
