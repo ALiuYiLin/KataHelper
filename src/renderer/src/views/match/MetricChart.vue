@@ -118,7 +118,8 @@ const option = computed(() => {
         type: 'line',
         smooth: 0.25,
         showSymbol: false,
-        areaStyle: { opacity: 0.18 },
+        // 面积用显式半透明队伍色；蓝红叠加时不会糊成一片灰
+        areaStyle: { color: 'rgba(53, 192, 138, 0.16)' },
         lineStyle: { width: 2.8 },
         itemStyle: { color: '#35c08a' },
         data: teamSeries.value.map((point) => point.blue)
@@ -128,7 +129,7 @@ const option = computed(() => {
         type: 'line',
         smooth: 0.25,
         showSymbol: false,
-        areaStyle: { opacity: 0.18 },
+        areaStyle: { color: 'rgba(224, 85, 104, 0.16)' },
         lineStyle: { width: 2.8, color: '#e05568' },
         itemStyle: { color: '#e05568' },
         data: teamSeries.value.map((point) => point.red)
@@ -246,16 +247,19 @@ const plotHeight = computed(() => `${props.height}px`)
   <div class="chart">
     <header class="chart__head">
       <span v-if="title" class="chart__title">{{ title }}</span>
-      <span class="chart__legend">
-        <i class="dot dot--blue" />
-        蓝色方
-      </span>
-      <span class="chart__legend">
-        <i class="dot dot--red" />
-        红色方
-      </span>
-      <span class="chart__team">{{ teamName }}</span>
-      <span class="chart__diff tnum" :class="diffTone">{{ diffText }}</span>
+      <!-- 团队线关掉后，图例与差值也一起隐藏（它们都只对团队合计有意义） -->
+      <template v-if="showTeams">
+        <span class="chart__legend">
+          <i class="dot dot--blue" />
+          蓝色方
+        </span>
+        <span class="chart__legend">
+          <i class="dot dot--red" />
+          红色方
+        </span>
+        <span class="chart__team">{{ teamName }}</span>
+        <span class="chart__diff tnum" :class="diffTone">{{ diffText }}</span>
+      </template>
     </header>
 
     <!-- 容器必须一直在：之前用 v-if 会在切到没数据的指标时卸载，
