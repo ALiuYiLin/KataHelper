@@ -57195,374 +57195,268 @@
                 },
                 {
                   "type": "frame",
-                  "id": "Bg9Hp",
+                  "id": "AhT0a",
                   "layoutPosition": "absolute",
-                  "x": 268.7,
-                  "y": 588.7,
-                  "name": "DamagePop",
-                  "width": 360,
-                  "height": 272,
-                  "fill": "$bg-panel",
-                  "cornerRadius": "$radius-2xl",
-                  "stroke": "$border",
-                  "strokeWidth": 1.1,
-                  "strokeAlignment": "inner",
-                  "effect": {
-                    "type": "shadow",
-                    "shadowType": "outer",
-                    "color": "#00000099",
-                    "offset": {
-                      "x": 0,
-                      "y": 14
-                    },
-                    "blur": 36
-                  },
-                  "layout": "vertical",
-                  "gap": "$space-3",
-                  "padding": "$space-4",
+                  "x": 228.7,
+                  "y": 204,
+                  "name": "DamageLayer",
+                  "width": 400,
+                  "height": 370,
+                  "layout": "none",
                   "children": [
                     {
                       "type": "frame",
-                      "id": "Tf93z",
-                      "name": "Head",
-                      "width": "fill_container",
-                      "gap": "$space-3",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "dEkdG",
-                          "name": "I",
-                          "width": 13.3,
-                          "height": 13.3,
-                          "icon": "swords",
-                          "library": "lucide",
-                          "fill": "$accent-blade"
+                      "id": "f8EI4S",
+                      "x": 0,
+                      "y": 0,
+                      "name": "DamagePop",
+                      "width": 400,
+                      "fill": "$bg-panel",
+                      "cornerRadius": "$radius-2xl",
+                      "stroke": "$border",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000099",
+                        "offset": {
+                          "x": 0,
+                          "y": 14
                         },
-                        {
-                          "type": "text",
-                          "id": "l59n3L",
-                          "name": "T",
-                          "fill": "$text-primary",
-                          "content": "伤害明细",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-sm",
-                          "fontWeight": "bold"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "yaWvg",
-                          "name": "S",
-                          "width": "fill_container",
-                          "height": 1.1
-                        },
-                        {
-                          "type": "text",
-                          "id": "Y5Jhy",
-                          "name": "Time",
-                          "fill": "$text-muted",
-                          "content": "02:14:320",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ZDDY1",
-                      "name": "Sub",
-                      "width": "fill_container",
-                      "gap": "$space-1",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "HvQAT",
-                          "name": "K",
-                          "fill": "$text-secondary",
-                          "content": "劫",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "semibold"
-                        },
-                        {
-                          "type": "text",
-                          "id": "j1My8",
-                          "name": "V",
-                          "fill": "$text-muted",
-                          "content": "击杀 亚托克斯 · 合计 1,847 · 3.2 秒",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "twoeh",
-                      "name": "Bar",
-                      "clip": true,
-                      "width": "fill_container",
-                      "height": 8,
-                      "cornerRadius": "$radius-2xs",
-                      "children": [
-                        {
-                          "type": "rectangle",
-                          "id": "mtycg",
-                          "name": "Seg",
-                          "fill": "$loss",
-                          "width": 203,
-                          "height": 8
-                        },
-                        {
-                          "type": "rectangle",
-                          "id": "YfHih",
-                          "name": "Seg",
-                          "fill": "$tag-dive",
-                          "width": 81,
-                          "height": 8
-                        },
-                        {
-                          "type": "rectangle",
-                          "id": "PdoB0",
-                          "name": "Seg",
-                          "fill": "$tag-gold-first",
-                          "width": 28,
-                          "height": 8
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Qg3f8",
-                      "name": "L 劫",
-                      "width": "fill_container",
+                        "blur": 36
+                      },
+                      "layout": "vertical",
                       "gap": "$space-2",
-                      "alignItems": "center",
+                      "padding": "$space-4",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "ja1qK",
-                          "name": "Av",
-                          "width": 20,
-                          "height": 20,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/champions/Zed.png",
-                            "mode": "cover"
-                          },
-                          "cornerRadius": "$radius-13"
-                        },
-                        {
-                          "type": "text",
-                          "id": "geDUQ",
-                          "name": "N",
-                          "fill": "$text-secondary",
-                          "textGrowth": "fixed-width",
+                          "id": "sk8PI",
+                          "name": "Head",
                           "width": "fill_container",
-                          "content": "劫",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "text",
-                          "id": "MpDJ3",
-                          "name": "V",
-                          "fill": "$text-primary",
-                          "content": "1,203",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "semibold"
-                        },
-                        {
-                          "type": "text",
-                          "id": "o7H5I",
-                          "name": "P",
-                          "fill": "$text-muted",
-                          "textGrowth": "fixed-width",
-                          "width": 34,
-                          "content": "65%",
-                          "textAlign": "right",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "A1qUeI",
-                      "name": "L 李青",
-                      "width": "fill_container",
-                      "gap": "$space-2",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "NWTZD",
-                          "name": "Av",
-                          "width": 20,
-                          "height": 20,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/champions/LeeSin.png",
-                            "mode": "cover"
-                          },
-                          "cornerRadius": "$radius-13"
-                        },
-                        {
-                          "type": "text",
-                          "id": "rcvbw",
-                          "name": "N",
-                          "fill": "$text-secondary",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "李青",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "text",
-                          "id": "xJ7uF",
-                          "name": "V",
-                          "fill": "$text-primary",
-                          "content": "486",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "semibold"
-                        },
-                        {
-                          "type": "text",
-                          "id": "iNlW3",
-                          "name": "P",
-                          "fill": "$text-muted",
-                          "textGrowth": "fixed-width",
-                          "width": 34,
-                          "content": "26%",
-                          "textAlign": "right",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "g2c7VO",
-                      "name": "L 点燃",
-                      "width": "fill_container",
-                      "gap": "$space-2",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "feDfS",
-                          "name": "Av",
-                          "width": 20,
-                          "height": 20,
-                          "fill": "$bg-elevated",
-                          "cornerRadius": "$radius-13",
-                          "justifyContent": "center",
+                          "gap": "$space-2",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "c09xQ",
+                              "id": "q0Yzsi",
                               "name": "I",
-                              "width": 11,
-                              "height": 11,
-                              "icon": "flame",
+                              "width": 13.3,
+                              "height": 13.3,
+                              "icon": "swords",
                               "library": "lucide",
-                              "fill": "$tag-gold-first"
+                              "fill": "$accent-blade"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lLozg",
+                              "name": "T",
+                              "fill": "$text-primary",
+                              "content": "伤害明细",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-sm",
+                              "fontWeight": "bold"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xeR5n",
+                              "name": "S",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "u4eCg",
+                              "name": "Time",
+                              "fill": "$text-muted",
+                              "content": "02:14:320 · 3.2 秒",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
                             }
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "w2KCo",
-                          "name": "N",
-                          "fill": "$text-secondary",
-                          "textGrowth": "fixed-width",
+                          "type": "frame",
+                          "id": "ECf7P",
+                          "name": "Target",
                           "width": "fill_container",
-                          "content": "点燃",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
+                          "gap": "$space-1-5",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e3zSDr",
+                              "name": "Av Zed",
+                              "width": 22,
+                              "height": 22,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/champions/Zed.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-13"
+                            },
+                            {
+                              "type": "text",
+                              "id": "IODWJ",
+                              "name": "K",
+                              "fill": "$text-primary",
+                              "content": "劫",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "C7Cryr",
+                              "name": "Arrow",
+                              "width": 12,
+                              "height": 12,
+                              "icon": "arrow-right",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fKXbz",
+                              "name": "Av Aatrox",
+                              "width": 22,
+                              "height": 22,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/champions/Aatrox.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-13"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uN7nj",
+                              "name": "V",
+                              "fill": "$text-primary",
+                              "content": "亚托克斯",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "L1bbbY",
+                              "name": "S",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZGhUd",
+                              "name": "Total",
+                              "fill": "$text-primary",
+                              "content": "1,847",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-sm",
+                              "fontWeight": "bold"
+                            }
+                          ]
                         },
-                        {
-                          "type": "text",
-                          "id": "H0vxXG",
-                          "name": "V",
-                          "fill": "$text-primary",
-                          "content": "158",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "semibold"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ARY0W",
-                          "name": "P",
-                          "fill": "$text-muted",
-                          "textGrowth": "fixed-width",
-                          "width": 34,
-                          "content": "9%",
-                          "textAlign": "right",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "OHCXY",
-                      "name": "Div",
-                      "width": "fill_container",
-                      "height": 1.1,
-                      "fill": "$border"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "V3dP7r",
-                      "name": "Types",
-                      "width": "fill_container",
-                      "gap": "$space-1-5",
-                      "alignItems": "center",
-                      "children": [
                         {
                           "type": "frame",
-                          "id": "J1Spj",
-                          "name": "Chip 物理",
-                          "fill": "$bg-elevated",
-                          "cornerRadius": "$radius-sm2",
-                          "gap": "$space-1",
+                          "id": "O2DHON",
+                          "name": "Bar",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 8,
+                          "cornerRadius": "$radius-2xs",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "Jisch",
+                              "name": "Seg",
+                              "fill": "$dmg-physical",
+                              "width": 306,
+                              "height": 8
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "pTI5R",
+                              "name": "Seg",
+                              "fill": "$dmg-magic",
+                              "width": 38,
+                              "height": 8
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "bAYPH",
+                              "name": "Seg",
+                              "fill": "$dmg-true",
+                              "width": 34,
+                              "height": 8
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m5TXIk",
+                          "name": "Group 劫",
+                          "width": "fill_container",
+                          "gap": "$space-1-5",
                           "padding": [
                             "$space-1",
-                            "$space-2"
+                            0,
+                            0,
+                            0
                           ],
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "ellipse",
-                              "id": "rg8JS",
-                              "name": "Dot",
-                              "fill": "$tag-struct-first-fg",
-                              "width": 5.3,
-                              "height": 5.3
+                              "type": "frame",
+                              "id": "V9sl10",
+                              "name": "Av Zed",
+                              "width": 22,
+                              "height": 22,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/champions/Zed.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-13"
                             },
                             {
                               "type": "text",
-                              "id": "X42VAm",
-                              "name": "T",
-                              "fill": "$text-muted",
-                              "content": "物理 62%",
+                              "id": "g3BAJ",
+                              "name": "N",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "劫",
                               "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CJ6rZ",
+                              "name": "D",
+                              "fill": "$text-primary",
+                              "content": "1,361",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q4bvM",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "74%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
                               "fontSize": "$fs-xs",
                               "fontWeight": "normal"
                             }
@@ -57570,32 +57464,72 @@
                         },
                         {
                           "type": "frame",
-                          "id": "uPPMH",
-                          "name": "Chip 魔法",
-                          "fill": "$bg-elevated",
-                          "cornerRadius": "$radius-sm2",
-                          "gap": "$space-1",
+                          "id": "yUBWw",
+                          "name": "Skill Q 影奥义！诸刃",
+                          "width": "fill_container",
+                          "gap": "$space-2",
                           "padding": [
-                            "$space-1",
-                            "$space-2"
+                            0,
+                            0,
+                            0,
+                            "$space-5"
                           ],
                           "alignItems": "center",
                           "children": [
                             {
+                              "type": "frame",
+                              "id": "qhS8K",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/Zed/Q.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "XNtyt",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "影奥义！诸刃",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "ellipse",
-                              "id": "nuwzj",
-                              "name": "Dot",
-                              "fill": "$tag-cc-first-fg",
+                              "id": "T0h67E",
+                              "name": "TypeDot",
+                              "fill": "$dmg-physical",
                               "width": 5.3,
                               "height": 5.3
                             },
                             {
                               "type": "text",
-                              "id": "mEwDV",
-                              "name": "T",
+                              "id": "KAbNB",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "402",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "p7otbw",
+                              "name": "P",
                               "fill": "$text-muted",
-                              "content": "魔法 21%",
-                              "fontFamily": "$font-cn",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "22%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
                               "fontSize": "$fs-xs",
                               "fontWeight": "normal"
                             }
@@ -57603,34 +57537,627 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ijY54",
-                          "name": "Chip 真实",
-                          "fill": "$bg-elevated",
-                          "cornerRadius": "$radius-sm2",
-                          "gap": "$space-1",
+                          "id": "ZGixO",
+                          "name": "Skill E 影奥义！鬼斩",
+                          "width": "fill_container",
+                          "gap": "$space-2",
                           "padding": [
-                            "$space-1",
-                            "$space-2"
+                            0,
+                            0,
+                            0,
+                            "$space-5"
                           ],
                           "alignItems": "center",
                           "children": [
                             {
+                              "type": "frame",
+                              "id": "ac93l",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/Zed/E.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fiNmS",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "影奥义！鬼斩",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "ellipse",
-                              "id": "AGtSV",
-                              "name": "Dot",
-                              "fill": "$tag-gold-first-fg",
+                              "id": "aQRBb",
+                              "name": "TypeDot",
+                              "fill": "$dmg-physical",
                               "width": 5.3,
                               "height": 5.3
                             },
                             {
                               "type": "text",
-                              "id": "BkaYZ",
-                              "name": "T",
+                              "id": "R8hGGK",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "486",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hQTFO",
+                              "name": "P",
                               "fill": "$text-muted",
-                              "content": "真实 17%",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "27%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RVIKs",
+                          "name": "Skill W 影奥义！分身",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            "$space-5"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "K39dBB",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/Zed/W.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "S7J1C6",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "影奥义！分身",
                               "fontFamily": "$font-cn",
                               "fontSize": "$fs-xs",
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "ywk1q",
+                              "name": "TypeDot",
+                              "fill": "$dmg-physical",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "Rv91k",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "126",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FCTXF",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "7%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WVJdf",
+                          "name": "Skill R 禁奥义！瞬狱影杀阵",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            "$space-5"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "akJdc",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/Zed/R.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "p11piP",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "禁奥义！瞬狱影杀阵",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "epk8X",
+                              "name": "TypeDot",
+                              "fill": "$dmg-physical",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "wwXsU",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "189",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zGpZF",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "10%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sfA9M",
+                          "name": "Skill 点燃",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            "$space-5"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YzaYv",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/spells/SummonerDot.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WvB2l",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "点燃（召唤师技能）",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "dDYSW",
+                              "name": "TypeDot",
+                              "fill": "$dmg-true",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "uoqtR",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "158",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lzzRl",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "9%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x6LDf",
+                          "name": "Group 李青",
+                          "width": "fill_container",
+                          "gap": "$space-1-5",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "L6YhO",
+                              "name": "Av LeeSin",
+                              "width": 22,
+                              "height": 22,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/champions/LeeSin.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-13"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zOxwU",
+                              "name": "N",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "李青",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "adQGk",
+                              "name": "D",
+                              "fill": "$text-primary",
+                              "content": "486",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "b7920a",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "26%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yjKvx",
+                          "name": "Skill Q 天音波 / 回音击",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            "$space-5"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "anBz2",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/LeeSin/Q.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kTKpa",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "天音波 / 回音击",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "e8eA06",
+                              "name": "TypeDot",
+                              "fill": "$dmg-physical",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "S4MUNs",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "300",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "K6Ww7d",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "16%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "np0mo",
+                          "name": "Skill E 天雷破 / 摧筋断骨",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            "$space-5"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "xxze0",
+                              "name": "Icon",
+                              "width": 17.8,
+                              "height": 17.8,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "kata-helper-assets/abilities/LeeSin/E.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": "$radius-sm2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EnIWx",
+                              "name": "N",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "天雷破 / 摧筋断骨",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "v19Deq",
+                              "name": "TypeDot",
+                              "fill": "$dmg-magic",
+                              "width": 5.3,
+                              "height": 5.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "YwRPt",
+                              "name": "D",
+                              "fill": "$text-secondary",
+                              "content": "186",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hMzS0",
+                              "name": "P",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 34,
+                              "content": "10%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "a5Qyc5",
+                          "name": "Div",
+                          "width": "fill_container",
+                          "height": 1.1,
+                          "fill": "$border",
+                          "padding": [
+                            0,
+                            0,
+                            "$space-1",
+                            0
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u5b6ds",
+                          "name": "Types",
+                          "width": "fill_container",
+                          "gap": "$space-1-5",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "CY2mF",
+                              "name": "Chip 物理",
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-sm2",
+                              "gap": "$space-1",
+                              "padding": [
+                                "$space-1",
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "Emauh",
+                                  "name": "Dot",
+                                  "fill": "$dmg-physical",
+                                  "width": 5.3,
+                                  "height": 5.3
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "xts9l",
+                                  "name": "T",
+                                  "fill": "$text-muted",
+                                  "content": "物理 81%",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Kj7kg",
+                              "name": "Chip 魔法",
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-sm2",
+                              "gap": "$space-1",
+                              "padding": [
+                                "$space-1",
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "v971uy",
+                                  "name": "Dot",
+                                  "fill": "$dmg-magic",
+                                  "width": 5.3,
+                                  "height": 5.3
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "FUgWH",
+                                  "name": "T",
+                                  "fill": "$text-muted",
+                                  "content": "魔法 10%",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZJ6j1",
+                              "name": "Chip 真实",
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-sm2",
+                              "gap": "$space-1",
+                              "padding": [
+                                "$space-1",
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "isV2Z",
+                                  "name": "Dot",
+                                  "fill": "$dmg-true",
+                                  "width": 5.3,
+                                  "height": 5.3
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "v1tPwD",
+                                  "name": "T",
+                                  "fill": "$text-muted",
+                                  "content": "真实 9%",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -133915,6 +134442,75 @@
         },
         {
           "value": "#334155",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "dmg-physical": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E05568",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#E05568",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#C02B3D",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "dmg-magic": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#4C8DFF",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#4C8DFF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#2E6FE0",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "dmg-true": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F1F5F9",
+          "theme": {
+            "mode": "blade"
+          }
+        },
+        {
+          "value": "#F1F5F9",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#4B5563",
           "theme": {
             "mode": "light"
           }
