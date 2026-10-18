@@ -1,6 +1,5 @@
 import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import {
-  acceptReadyCheck,
   getBulkTiers,
   getChampSelectGridChampions,
   getChampSelectSession,
@@ -11,7 +10,6 @@ import {
   getLocalChampionMastery,
   getPerkInventory,
   getPerkPages,
-  getReadyCheck,
   getRecommendedPerkPages,
   getSummonersByPuuids,
   importRunePage,
@@ -59,82 +57,22 @@ import type {
   TeamView
 } from './types'
 
-/** LCU 的字段全是可选的，统一走这里取数字，缺字段给 0 */
-const num = (value: unknown): number =>
-  typeof value === 'number' && Number.isFinite(value) ? value : 0
-
-const str = (value: unknown): string => (typeof value === 'string' ? value : '')
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message
-  if (typeof error === 'string') return error
-  try {
-    return JSON.stringify(error)
-  } catch {
-    return '未知错误'
-  }
-}
-
-/** LCU 的 assignedPosition → 设计稿的中文分路（设计稿里中路写作「中路」） */
-const POSITION_LABEL: Record<string, string> = {
-  TOP: '上路',
-  JUNGLE: '打野',
-  MIDDLE: '中路',
-  BOTTOM: '下路',
-  UTILITY: '辅助'
-}
-
-/** timer.phase → 设计稿四个步骤的下标（禁用英雄 / 选用英雄 / 符文调整 / 进入对局） */
-const PHASE_STEP: Record<string, number> = {
-  PLANNING: 0,
-  BAN_PICK: 1,
-  FINALIZATION: 2
-}
-
-const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }
-
-/** 符文系的展示名（LCU /lol-perks/v1/styles 实测：8000 精密 / 8100 主宰 / 8200 巫术 / 8300 启迪 / 8400 坚决） */
-const STYLE_LABEL: Record<number, string> = {
-  8000: '精密',
-  8100: '主宰',
-  8200: '巫术',
-  8300: '启迪',
-  8400: '坚决'
-}
-
-/** 图标名取设计稿风格（AppIcon 的 Lucide 名），颜色沿用设计稿/令牌 */
-const STYLE_ICON: Record<number, string> = {
-  8000: 'flame',
-  8100: 'droplet',
-  8200: 'sparkles',
-  8300: 'gem',
-  8400: 'shield'
-}
-
-/**
- * 设计稿给「主系 · 精密」「副系 · 主宰」定了两个色值，tokens.css 里没有对应变量
- * （与 views/rank 的 TIER_COLOR 同样处理：集中在常量里，其余颜色一律走 token）。
- */
-const STYLE_COLOR: Record<number, string> = {
-  8000: '#c89b3c',
-  8100: '#b34ae0',
-  8200: 'var(--blade-strong)',
-  8300: 'var(--blade-gold)',
-  8400: 'var(--win)'
-}
-
-/** 推荐符文页的 perks 元素（types 里是 unknown[]，这里收窄成用得上的字段） */
-interface PerkEntry {
-  id?: number
-  name?: string
-  styleId?: number
-}
-
-interface ChampionEntry {
-  key?: string
-  name?: string
-  title?: string
-}
+import { useAutoAccept } from './useAutoAccept'
+import {
+  PHASE_STEP,
+  POSITION_LABEL,
+  ROMAN,
+  STYLE_COLOR,
+  STYLE_ICON,
+  STYLE_LABEL,
+  TIER_NAME,
+  TIER_SCORE,
+  errorMessage,
+  num,
+  str,
+  type ChampionEntry,
+  type PerkEntry
+} from './champSelectMeta'
 
 /**
  * 对局助手 · 选人阶段的真实数据。
@@ -211,10 +149,6 @@ export function useChampSelect(): ChampSelectState {
   const runeError = ref('')
   const build = ref<BuildView | null>(null)
   const importState = ref<ImportState>({ status: 'idle', message: '' })
-
-  const autoAccept = ref(false)
-  const autoAcceptMessage = ref('')
-  const autoAcceptFailed = ref(false)
 
   /* ------------------------------------------------------------------ 基础取数 */
 
@@ -557,32 +491,6 @@ export function useChampSelect(): ChampSelectState {
     const size = premadePuuids.value.size
     return `${platform} · ${size >= 2 ? `与 ${size - 1} 位好友组队` : '单排'}`
   })
-
-  const TIER_SCORE: Record<string, number> = {
-    IRON: 1,
-    BRONZE: 2,
-    SILVER: 3,
-    GOLD: 4,
-    PLATINUM: 5,
-    EMERALD: 6,
-    DIAMOND: 7,
-    MASTER: 8,
-    GRANDMASTER: 9,
-    CHALLENGER: 10
-  }
-
-  const TIER_NAME: Record<number, string> = {
-    1: '黑铁',
-    2: '青铜',
-    3: '白银',
-    4: '黄金',
-    5: '铂金',
-    6: '翡翠',
-    7: '钻石',
-    8: '大师',
-    9: '宗师',
-    10: '王者'
-  }
 
   function scoreOf(player: ChampSelectPlayer): number {
     const summonerId = num(player.summonerId) || num(profiles.value[str(player.puuid)]?.summonerId)
@@ -1243,52 +1151,8 @@ export function useChampSelect(): ChampSelectState {
 
   const sessionPolling = usePolling(pollSession, 1000)
 
-  /* ------------------------------------------------------------------ 自动接受对局 */
-
-  /** 同一次准备确认只接受一次 */
-  const accepted = ref(false)
-
-  async function pollReadyCheck(): Promise<void> {
-    const response = await getReadyCheck()
-    // 用户可能在请求在途时关掉了开关：这里再确认一次，关掉后绝不接受对局
-    if (!autoAccept.value || !readyCheckPolling.active.value) return
-    if (!response.ok || !response.data) {
-      accepted.value = false
-      return
-    }
-    if (str(response.data.state) !== 'InProgress') {
-      accepted.value = false
-      return
-    }
-    if (accepted.value) return
-    accepted.value = true
-    try {
-      await acceptReadyCheck()
-      autoAcceptFailed.value = false
-      autoAcceptMessage.value = '已自动接受对局'
-    } catch (error) {
-      // 失败后放开重试（下一轮还在 InProgress 就再试一次）
-      accepted.value = false
-      autoAcceptFailed.value = true
-      autoAcceptMessage.value = `自动接受失败：${errorMessage(error)}`
-    }
-  }
-
-  /** 只在开关打开时启动；stop() 会清掉定时器，在途的那一次请求回来后也会被上面的判断挡掉 */
-  const readyCheckPolling = usePolling(pollReadyCheck, 1000)
-
-  watch(autoAccept, (on) => {
-    if (on) {
-      autoAcceptMessage.value = ''
-      autoAcceptFailed.value = false
-      readyCheckPolling.start()
-    } else {
-      readyCheckPolling.stop()
-      autoAcceptMessage.value = ''
-      autoAcceptFailed.value = false
-      accepted.value = false
-    }
-  })
+  /* 自动接受对局（轮询 ready-check）已抽到 ./useAutoAccept */
+  const { autoAccept, autoAcceptMessage, autoAcceptFailed } = useAutoAccept()
 
   /** 英雄换了才重新拉推荐符文 + 出装（不要把 1s 轮询变成 20 局历史请求） */
   watch(
