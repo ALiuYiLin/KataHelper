@@ -64,6 +64,19 @@ export interface MetricPoint {
 
 export type MetricCurves = Record<MetricKey, MetricPoint[]>
 
+/** 单个玩家的某个指标序列（设计稿 gSxRz「玩家（可多选对比曲线）」用） */
+export interface PlayerMetricSeries {
+  participantId: number
+  name: string
+  championIcon: string
+  /** 该玩家在主色系里的区分色 */
+  color: string
+  points: { minute: number; value: number }[]
+}
+
+/** participantId → 5 种指标各自的序列 */
+export type PlayerMetricMap = Record<MetricKey, PlayerMetricSeries[]>
+
 export interface LaneSide {
   participantId: number
   name: string

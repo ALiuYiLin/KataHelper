@@ -153,6 +153,76 @@ export function frameAt(timeline: GameTimeline | null, targetMs: number): Timeli
   )
 }
 
+/** 10 位玩家在主色系里的区分色（与设计稿的多选曲线同一套观感） */
+const PLAYER_SERIES_COLORS = [
+  '#35c08a',
+  '#e05568',
+  '#4c8dff',
+  '#e8a93c',
+  '#b34ae0',
+  '#38bdf8',
+  '#f472b6',
+  '#a3e635',
+  '#fb923c',
+  '#22d3ee'
+]
+
+export interface PlayerSeriesInput {
+  timeline: GameTimeline | null
+  participants: Participant[]
+  identityOf: (participantId: number) => Player | undefined
+  championOf: (championId?: number) => { icon: string; initial: string } | null | undefined
+}
+
+/**
+ * 每位玩家各自的指标序列（设计稿「玩家（可多选对比曲线）」的数据源）。
+ * LCU 时间线帧里有每人每分钟的 totalGold / 补刀 / xp，所以金币·补刀·经验是真的；
+ * 伤害两项 LCU 帧里没有，这里给空数组（与团队曲线同一口径）。
+ */
+export function buildPlayerMetricSeries(input: PlayerSeriesInput): PlayerMetricMap {
+  const result: PlayerMetricMap = {
+    gold: [],
+    cs: [],
+    xp: [],
+    damageDealt: [],
+    damageTaken: []
+  }
+  const participants = input.participants
+  const frames = input.timeline?.frames ?? []
+  if (!participants.length || !frames.length) return result
+
+  participants.forEach((participant, index) => {
+    const identity = input.identityOf(participant.participantId)
+    const champion = input.championOf(participant.championId)
+    const base = {
+      participantId: participant.participantId,
+      name: identity?.gameName || identity?.summonerName || '未知玩家',
+      championIcon: champion?.icon ?? '',
+      color: PLAYER_SERIES_COLORS[index % PLAYER_SERIES_COLORS.length]
+    }
+    const gold: { minute: number; value: number }[] = []
+    const cs: { minute: number; value: number }[] = []
+    const xp: { minute: number; value: number }[] = []
+    for (const frame of frames) {
+      const point = frame.participantFrames?.[String(participant.participantId)]
+      if (!point) continue
+      const minute = Math.round((frame.timestamp ?? 0) / 60000)
+      gold.push({ minute, value: point.totalGold ?? 0 })
+      cs.push({
+        minute,
+        value: (point.minionsKilled ?? 0) + (point.jungleMinionsKilled ?? 0)
+      })
+      xp.push({ minute, value: point.xp ?? 0 })
+    }
+    result.gold.push({ ...base, points: gold })
+    result.cs.push({ ...base, points: cs })
+    result.xp.push({ ...base, points: xp })
+    result.damageDealt.push({ ...base, points: [] })
+    result.damageTaken.push({ ...base, points: [] })
+  })
+  return result
+}
+
 export interface LaneRowsInput {
   participants: Participant[]
   timeline: GameTimeline | null
