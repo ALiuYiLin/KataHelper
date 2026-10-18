@@ -222,6 +222,8 @@ function isHighlight(item: DetailItem): boolean {
 }
 .group {
   display: flex;
+  /* 关键：滚动容器是纵向 flex，不加 flex:none 会被压缩（实测 20px 被压成 18.2） */
+  flex: none;
   align-items: center;
   gap: 6px;
   /* 设计稿 GroupHead 高 20、无外边距 */
@@ -272,6 +274,7 @@ function isHighlight(item: DetailItem): boolean {
 }
 .row {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
   /* 设计稿数据行高 21.1 */
