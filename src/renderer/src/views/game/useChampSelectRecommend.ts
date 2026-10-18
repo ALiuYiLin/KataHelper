@@ -43,6 +43,7 @@ export interface UseChampSelectRecommendOptions {
   champView: (id: number) => ChampView | undefined
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useChampSelectRecommend(options: UseChampSelectRecommendOptions) {
   const summoner = useSummonerStore()
 

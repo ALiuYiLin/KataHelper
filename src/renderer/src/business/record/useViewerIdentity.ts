@@ -19,6 +19,7 @@ export interface UseViewerIdentityOptions {
   otherProfile: Ref<SummonerProfile | null>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useViewerIdentity(options: UseViewerIdentityOptions) {
   const summoner = useSummonerStore()
 

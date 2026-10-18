@@ -30,6 +30,7 @@ export interface UseMatchLoaderOptions {
   gameId: Ref<number>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useMatchLoader(options: UseMatchLoaderOptions) {
   const summoner = useSummonerStore()
   const { connected } = useConnection()

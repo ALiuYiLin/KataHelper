@@ -59,6 +59,7 @@ export interface UseRecordRailOptions {
   championEntry: (championId?: number) => { name: string; icon: string } | null
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useRecordRail(options: UseRecordRailOptions) {
   /** gameId → 被查看的人这局的胜负；「最近队友」用它给队友算胜场 */
   const winByGameId = computed<Map<number, boolean>>(() => {

@@ -53,6 +53,7 @@ export interface UseRecordDataOptions {
   resetExpanded: () => void
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useRecordData(options: UseRecordDataOptions) {
   const recordStore = useRecordStore()
   const summoner = useSummonerStore()

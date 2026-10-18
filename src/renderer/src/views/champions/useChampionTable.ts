@@ -87,6 +87,7 @@ interface SummaryMetric {
   muted?: boolean
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useChampionTable() {
   const championStore = useChampionStore()
   const gameStore = useGameStore()

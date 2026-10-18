@@ -25,6 +25,7 @@ export interface UseRankCardsOptions {
   queue: Ref<string | number>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useRankCards(options: UseRankCardsOptions) {
   const summoner = useSummonerStore()
   const configStore = useConfigStore()

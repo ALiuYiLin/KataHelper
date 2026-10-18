@@ -24,6 +24,7 @@ export interface UseMatchSgpOptions {
   itemById: Ref<Map<number, LcuItem>>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useMatchSgp(options: UseMatchSgpOptions) {
   const sgpDetail = ref<SgpGameDetails | null>(null)
   const sgpLoading = ref(false)

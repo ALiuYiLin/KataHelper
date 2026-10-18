@@ -51,6 +51,7 @@ export interface UseLadderOptions {
   page: Ref<number>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useLadder(options: UseLadderOptions) {
   const summoner = useSummonerStore()
   const gameStore = useGameStore()

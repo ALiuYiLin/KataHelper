@@ -15,6 +15,7 @@ import type {
   SnapshotStatus
 } from './types'
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useSnapshots() {
   const api = window.api?.gameSettings
 

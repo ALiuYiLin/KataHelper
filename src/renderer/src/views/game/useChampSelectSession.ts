@@ -31,6 +31,7 @@ export interface UseChampSelectSessionOptions {
   myChampionId?: ComputedRef<number>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useChampSelectSession(options: UseChampSelectSessionOptions) {
   /** 网格补拉只做一次（选人结束/新一局时复位） */
   let gridRetried = false

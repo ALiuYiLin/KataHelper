@@ -39,6 +39,7 @@ export interface UseCollectOptions {
   onResetExpanded?: () => void
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useCollect(options: UseCollectOptions) {
   const collectedGames = options.collectedGames
   const collecting = ref(false)

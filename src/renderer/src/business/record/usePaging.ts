@@ -28,6 +28,7 @@ export interface UsePagingOptions {
   resetExpanded: () => void
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function usePaging(options: UsePagingOptions) {
   const recordStore = useRecordStore()
 

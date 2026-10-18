@@ -60,6 +60,7 @@ function tierColor(tier?: string | null): string {
   return TIER_COLOR[(tier ?? '').toUpperCase()] ?? 'var(--text-secondary)'
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useFriendTiers(options: { friendRows: Ref<FriendRow[]> }) {
   const tierDistribution = computed<DistributionRow[]>(() => {
     const list = options.friendRows.value

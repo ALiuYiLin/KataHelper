@@ -37,6 +37,7 @@ export interface UseProfileCardsOptions {
   otherTierByQueue: Ref<Map<string, { tier: string; division: number }>>
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useProfileCards(options: UseProfileCardsOptions) {
   const summoner = useSummonerStore()
 

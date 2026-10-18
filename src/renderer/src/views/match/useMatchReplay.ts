@@ -11,6 +11,7 @@ import { ref, type Ref } from 'vue'
 import { lcuGet, requestRaw } from '@renderer/utils'
 import type { ReplayConfiguration, ReplayMetadata } from './types'
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useMatchReplay(gameId: Ref<number>) {
   const replayBusy = ref(false)
   const replayMessage = ref('')

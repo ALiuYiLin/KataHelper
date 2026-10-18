@@ -10,6 +10,7 @@ import { acceptReadyCheck, getReadyCheck } from '@renderer/api'
 import { usePolling } from '@renderer/utils/polling'
 import { errorMessage, str } from './champSelectMeta'
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useAutoAccept() {
   const autoAccept = ref(false)
   const autoAcceptMessage = ref('')

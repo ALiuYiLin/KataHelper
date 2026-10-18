@@ -4,7 +4,7 @@
  * 从 `main/index.ts` 抽出来；实现仍在 `main/game-settings/*`，这里只做
  * 「渲染层调用 → 主进程实现」的接线与参数兜底。
  */
-import { ipcMain } from 'electron'
+import { clipboard, ipcMain } from 'electron'
 import {
   applySnapshot,
   createSnapshot,
@@ -51,7 +51,6 @@ export function registerGameSettingsIpc(): void {
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
   ipcMain.handle('gameSettings:copy', (_event, text: string) => {
-    const { clipboard } = require('electron') as typeof import('electron')
     clipboard.writeText(text)
     return true
   })

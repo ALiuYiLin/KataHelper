@@ -40,6 +40,7 @@ export const SOURCE_LABEL: Record<SearchSource, string> = {
 const DEBOUNCE_MS = 250
 const MAX_RESULTS = 12
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useTopBarSearch() {
   const { connected } = useConnection()
 

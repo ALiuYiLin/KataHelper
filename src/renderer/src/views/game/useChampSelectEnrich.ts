@@ -38,6 +38,7 @@ export interface UseChampSelectEnrichOptions {
   playersOf: (current: ChampSelectSession) => ChampSelectPlayer[]
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useChampSelectEnrich(options: UseChampSelectEnrichOptions) {
   /** 拉过 SGP 的 puuid（1 秒轮询不会重复打） */
   const summaryRequested = new Set<string>()

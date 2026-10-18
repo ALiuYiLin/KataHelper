@@ -31,6 +31,7 @@ export interface UseChampSelectPickOptions {
   ddragonEntry: (id: number) => { name?: string; title?: string; key?: string } | undefined
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useChampSelectPick(options: UseChampSelectPickOptions) {
   const gameStore = useGameStore()
 

@@ -285,6 +285,7 @@ async function onStatusAction(key: string): Promise<void> {
 }
 
 /** 设置页所有状态与动作（单例）：7 张卡片和 index.vue 都调这个 */
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useSettingsPage() {
   return {
     settings,
