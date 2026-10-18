@@ -119,6 +119,18 @@ export function buildTeams(input: TeamsInput): TeamBlock[] {
   const maxDamage = Math.max(0, ...list.map((item) => item.stats?.totalDamageDealtToChampions ?? 0))
   const maxDamageTaken = Math.max(0, ...list.map((item) => item.stats?.totalDamageTaken ?? 0))
 
+  /** LCU 的 timeline.lane → 中文分路（拿不到就是空串，界面上不显示） */
+  function laneLabelOf(participant: Participant): string {
+    const lane = String(participant.timeline?.lane ?? '').toUpperCase()
+    const role = String(participant.timeline?.role ?? '').toUpperCase()
+    if (lane === 'JUNGLE') return '打野'
+    if (lane === 'TOP') return '上单'
+    if (lane === 'MIDDLE' || lane === 'MID') return '中路'
+    if (lane === 'UTILITY') return '辅助'
+    if (lane === 'BOTTOM' || lane === 'BOT') return role.includes('SUPPORT') ? '辅助' : '下路'
+    return ''
+  }
+
   /** LCU stats 里的三项伤害 → 百分比（合计为 0 时全 0） */
   function partsOf(
     stats: Participant['stats'] | undefined,
@@ -176,6 +188,7 @@ export function buildTeams(input: TeamsInput): TeamBlock[] {
         }
       }),
       kda: kdaText(stats?.kills, stats?.deaths, stats?.assists),
+      lane: laneLabelOf(participant),
       participation: input.participationOf(participant),
       damage,
       damageText: formatDamage(damage),

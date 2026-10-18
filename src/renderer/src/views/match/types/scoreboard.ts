@@ -37,6 +37,8 @@ export interface ScoreboardPlayer {
   rank: string
   badges: PlayerBadge[]
   kda: string
+  /** 中文分路（上单 / 打野 / 中路 / 下路 / 辅助），来自 LCU 的 timeline.lane */
+  lane: string
   participation: number
   damage: number
   damageText: string

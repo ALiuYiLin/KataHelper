@@ -12,7 +12,30 @@
  */
 import { computed, ref, watch } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { useChampionStore } from '@renderer/store/champion'
+import { useGameStore } from '@renderer/store/game'
 import type { BuildStep, ScoreboardPlayer } from './types'
+
+const championStore = useChampionStore()
+const gameStore = useGameStore()
+
+/**
+ * 技能图标：DDragon 的英雄数据里 `spells[0..3]` 就是 Q/W/E/R，
+ * 图标 URL 规则与 `getChampionIconUrl` 同一个 CDN（设计稿 d0Ve37 的 Sq 方块就是它）。
+ * 拿不到（没走过 /connect、数据里没有 spells）时返回空串，格子里退回键位字母。
+ */
+function abilityIconUrl(championId: number, key: string): string {
+  const version = gameStore.version
+  if (!version) return ''
+  const champions = (championStore.champions ?? {}) as Record<
+    string,
+    { spells?: { image?: { full?: string } }[] }
+  >
+  const entry = Object.values(champions).find((item) => String((item as { key?: string }).key) === String(championId))
+  const index = ['Q', 'W', 'E', 'R'].indexOf(key)
+  const file = entry?.spells?.[index]?.image?.full
+  return file ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/spell/${file}` : ''
+}
 
 const props = defineProps<{
   players: ScoreboardPlayer[]
@@ -57,7 +80,11 @@ const selected = computed<ScoreboardPlayer | undefined>(() =>
 /** 18 个技能点格子（不足 18 也能正常显示） */
 const skillCells = computed(() => {
   const order = props.skillOrders.get(selectedId.value) ?? []
-  return order.map((key, index) => ({ key, level: index + 1 }))
+  const championId = selected.value?.championId ?? 0
+  // 图标按英雄取一次，18 个格子复用（同一个技能会重复出现）
+  const icons: Record<string, string> = {}
+  for (const key of ['Q', 'W', 'E', 'R']) icons[key] = abilityIconUrl(championId, key)
+  return order.map((key, index) => ({ key, level: index + 1, icon: icons[key] ?? '' }))
 })
 
 const maxOrderText = computed(() => {
@@ -95,13 +122,13 @@ const totalText = computed(() => {
           <span class="picker__av">
             <img v-if="player.championIcon" :src="player.championIcon" alt="" />
             <span v-else>{{ player.initial }}</span>
+            <span v-if="player.participantId === selectedId" class="picker__me">本人</span>
           </span>
-          <span class="picker__name">{{ player.name }}</span>
         </button>
       </div>
       <span v-if="selected" class="picker__current">
         {{ selected.name }} · {{ selected.championName || '未知英雄' }} ·
-        {{ selected.rank || '未定级' }}
+        {{ selected.lane || '分路未知' }}
       </span>
     </div>
 
@@ -113,10 +140,11 @@ const totalText = computed(() => {
       </header>
       <div v-if="skillCells.length" class="skill__cells">
         <div v-for="cell in skillCells" :key="cell.level" class="skill__cell">
-          <span class="skill__sq" :style="{ borderColor: SKILL_TONE[cell.key] ?? 'var(--border)' }">
+          <span class="skill__sq">
+            <img v-if="cell.icon" :src="cell.icon" alt="" />
             <span
               class="skill__key"
-              :style="{ color: SKILL_TONE[cell.key] ?? 'var(--text-secondary)' }">
+              :style="{ background: SKILL_TONE[cell.key] ?? 'var(--bg-hover)' }">
               {{ cell.key }}
             </span>
           </span>
@@ -200,11 +228,29 @@ const totalText = computed(() => {
   border-color: var(--blade);
   background: var(--blade-soft);
 }
+.picker__me {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--blade);
+  color: #fff;
+  font-family: var(--font-cn);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* 设计稿 PlayerPicker 的头像 36.1、圆角 radius-md2、选中项 2px 赤刃描边 */
 .picker__av {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  overflow: hidden;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  overflow: visible;
   background: var(--slot);
   display: inline-flex;
   align-items: center;
@@ -286,20 +332,35 @@ const totalText = computed(() => {
   align-items: center;
   gap: 2px;
 }
+/* 设计稿 Sq 37.8×37.8：技能图标铺满 + 右下角键位徽标 */
+/* 设计稿 Sq 37.8×37.8：技能图标铺满 + 右下角彩色键位徽标 */
 .skill__sq {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--slot);
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .skill__key {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-elevated);
   font-family: var(--font-body);
-  font-size: var(--fs-xs);
+  font-size: 10px;
   font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .skill__lv {
   font-family: var(--font-body);
