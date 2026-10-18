@@ -84,6 +84,59 @@ app.whenReady().then(async () => {
     return
   }
 
+  /*
+   * 安全写入探测：--replay <METHOD> <path1,path2>
+   * 先 GET 拿到当前内容，再用指定方法把它原样送回去（幂等，不会改变现状），
+   * 用来确定「哪个路径 + 哪个方法」才是真正的写入通道。
+   */
+  const replayIndex = argv.indexOf('--replay')
+  if (replayIndex >= 0) {
+    const method = (argv[replayIndex + 1] || 'POST').toUpperCase()
+    const targets = argv[replayIndex + 2].split(',').filter(Boolean)
+    const results = []
+    for (const target of targets) {
+      const before = await client.get(target)
+      const body = before.status === 200 ? before.data : undefined
+      const response = await client.request({ url: target, method, data: body })
+      results.push({
+        path: target,
+        getStatus: before.status,
+        method,
+        status: response.status,
+        message: String(response.data?.message ?? '').slice(0, 60),
+        body: JSON.stringify(response.data ?? null).slice(0, 100)
+      })
+    }
+    console.log(JSON.stringify({ ok: true, results }, null, 2))
+    app.exit(0)
+    return
+  }
+
+  // 安全写入探测：GET → PUT 同样的内容（幂等，不会改变现状），用来确认端点是否可写
+  const putSameIndex = argv.indexOf('--put-same')
+  if (putSameIndex >= 0) {
+    const targets = argv[putSameIndex + 1].split(',').filter(Boolean)
+    const results = []
+    for (const target of targets) {
+      const before = await client.get(target)
+      if (before.status !== 200) {
+        results.push({ path: target, getStatus: before.status, putStatus: null })
+        continue
+      }
+      const put = await client.put(target, before.data)
+      results.push({
+        path: target,
+        getStatus: 200,
+        bytes: JSON.stringify(before.data).length,
+        putStatus: put.status,
+        putBody: JSON.stringify(put.data ?? null).slice(0, 120)
+      })
+    }
+    console.log(JSON.stringify({ ok: true, results }, null, 2))
+    app.exit(0)
+    return
+  }
+
   // 通用调用：--call <METHOD> <path> [jsonBody]，用来核对/清理（例如符文页 DELETE）
   const callIndex = argv.indexOf('--call')
   if (callIndex >= 0) {
