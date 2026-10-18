@@ -45,24 +45,18 @@ import type {
   GameTimeline,
   GoldCurvePoint,
   LaneRow,
-  LaneSide,
   MetricCurves,
-  MetricPoint,
   MyPerformance,
   ReplayConfiguration,
   ReplayMetadata,
   RuneRow,
   RuneVisual,
   ScoreboardPlayer,
-  TeamBlock,
-  TimelineFrame
+  TeamBlock
 } from './types'
 
 import {
   DDRAGON_RUNE_IMG,
-  LANE_DIFF_MS,
-  LANE_LABEL,
-  LANE_ORDER,
   ROMAN,
   RUNE_STYLE_TONE,
   SUMMONER_RIFT_MAP_ID,
@@ -73,6 +67,7 @@ import {
   versionLabel
 } from './detailFormat'
 import { buildEventRows, collectRawEvents } from './detailEvents'
+import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
 import { useMatchSgp } from './useMatchSgp'
 
 /** 装备表只拉一次（870 条），组件卸载不清 */
@@ -478,25 +473,11 @@ export function useMatchDetail(gameId: Ref<number>) {
     }
   })
 
-  /* ------------------------------------------------------ 经济差曲线（真） */
+  /* ------------------------------------------- 经济差曲线（真，见 detailTimeline） */
 
-  const goldCurve = computed<GoldCurvePoint[]>(() => {
-    const frames = timeline.value?.frames ?? []
-    const teamOf = new Map<number, number>()
-    for (const item of participants.value) teamOf.set(item.participantId, item.teamId)
-    return frames.map((frame) => {
-      let blue = 0
-      let red = 0
-      for (const key of Object.keys(frame.participantFrames ?? {})) {
-        const point = frame.participantFrames[key]
-        const teamId = teamOf.get(Number(key))
-        const gold = point?.totalGold ?? 0
-        if (teamId === TEAM_RED) red += gold
-        else blue += gold
-      }
-      return { minute: Math.round((frame.timestamp ?? 0) / 60000), blue, red, diff: blue - red }
-    })
-  })
+  const goldCurve = computed<GoldCurvePoint[]>(() =>
+    buildGoldCurve(timeline.value, participants.value)
+  )
 
   const hasTimeline = computed(() => (timeline.value?.frames?.length ?? 0) > 0)
 
@@ -628,89 +609,21 @@ export function useMatchDetail(gameId: Ref<number>) {
   /** 设计稿头部写的「18 个事件」= 这一局时间线里的全部事件 */
   const eventCount = computed(() => eventRows.value.length)
 
-  /* ------------------------------------------------------ 对线差（真，近似） */
-
-  function positionOf(participant: Participant): string {
-    const lane = (participant.timeline?.lane ?? '').toUpperCase()
-    const role = (participant.timeline?.role ?? '').toUpperCase()
-    if (lane === 'TOP') return 'TOP'
-    if (lane === 'JUNGLE') return 'JUNGLE'
-    if (lane === 'MIDDLE' || lane === 'MID') return 'MIDDLE'
-    if (lane === 'UTILITY') return 'UTILITY'
-    if (lane === 'BOTTOM' || lane === 'BOT') return role.includes('SUPPORT') ? 'UTILITY' : 'BOTTOM'
-    return ''
-  }
-
-  const frameAt15 = computed<TimelineFrame | null>(() => {
-    const frames = timeline.value?.frames ?? []
-    if (!frames.length) return null
-    return frames.reduce((best, frame) =>
-      Math.abs((frame.timestamp ?? 0) - LANE_DIFF_MS) <
-      Math.abs((best.timestamp ?? 0) - LANE_DIFF_MS)
-        ? frame
-        : best
-    )
-  })
-
-  function laneSide(participant: Participant): LaneSide {
-    const identity = identityOf(participant.participantId)
-    const champion = championOf(participant.championId)
-    return {
-      participantId: participant.participantId,
-      name: identity?.gameName || identity?.summonerName || '未知玩家',
-      championIcon: champion?.icon ?? '',
-      initial: champion?.initial ?? '?'
-    }
-  }
+  /* --------------------------------------- 对线差（真，近似，见 detailTimeline） */
 
   /** 设计稿的 5 个位置行，顺序固定 */
-  const laneRows = computed<LaneRow[]>(() => {
-    const myTeam = myTeamId.value
-    if (myTeam === undefined || !laneSupported.value) return []
-    const enemyTeam = myTeam === TEAM_BLUE ? TEAM_RED : TEAM_BLUE
-    const buckets = new Map<string, { mine?: Participant; enemy?: Participant }>()
-    for (const participant of participants.value) {
-      const position = positionOf(participant)
-      if (!position) continue
-      const bucket = buckets.get(position) ?? {}
-      // 同一位置有多人（换线 / 双打野）时只取第一个进表，不猜
-      if (participant.teamId === myTeam && !bucket.mine) bucket.mine = participant
-      else if (participant.teamId === enemyTeam && !bucket.enemy) bucket.enemy = participant
-      buckets.set(position, bucket)
-    }
-    const frame = frameAt15.value
-    const pointOf = (participant?: Participant): { gold: number; cs: number } | null => {
-      if (!frame || !participant) return null
-      const point = frame.participantFrames?.[String(participant.participantId)]
-      if (!point) return null
-      return {
-        gold: point.totalGold ?? 0,
-        cs: (point.minionsKilled ?? 0) + (point.jungleMinionsKilled ?? 0)
-      }
-    }
-    /** 设计稿里经济差带千分位（+1,460），补刀差是纯数字（+12） */
-    const signed = (value: number, grouped = false): string => {
-      const text = grouped ? groupNumber(value) : String(value)
-      return value > 0 ? `+${text}` : text
-    }
-    return LANE_ORDER.map((position) => {
-      const bucket = buckets.get(position) ?? {}
-      const minePoint = pointOf(bucket.mine)
-      const enemyPoint = pointOf(bucket.enemy)
-      const goldDiff = minePoint && enemyPoint ? minePoint.gold - enemyPoint.gold : null
-      const csDiff = minePoint && enemyPoint ? minePoint.cs - enemyPoint.cs : null
-      return {
-        position: LANE_LABEL[position],
-        mine: bucket.mine ? laneSide(bucket.mine) : null,
-        enemy: bucket.enemy ? laneSide(bucket.enemy) : null,
-        goldDiff,
-        csDiff,
-        goldText: goldDiff === null ? '—' : signed(goldDiff, true),
-        csText: csDiff === null ? '—' : signed(csDiff),
-        isMe: Boolean(bucket.mine && isMe(bucket.mine))
-      }
+  const laneRows = computed<LaneRow[]>(() =>
+    buildLaneRows({
+      participants: participants.value,
+      timeline: timeline.value,
+      myTeamId: myTeamId.value,
+      laneSupported: laneSupported.value,
+      identityOf,
+      championOf,
+      isMe,
+      groupNumber
     })
-  })
+  )
 
   /* ------------------------------------------------- SGP 详情（技能加点 / 出装） */
   /*
@@ -719,77 +632,18 @@ export function useMatchDetail(gameId: Ref<number>) {
    * 只有打开「构建」/「详尽」tab 时才拉（见 `loadSgp`）。
    */
 
-  /* ------------------------------------------------- 时间线的 5 种数据类型 */
-  /*
-   * 设计稿 `gSxRz` 的右侧「数据类型」：金币 / 补刀 / 经验 / 已造成英雄伤害 / 已承受伤害。
-   * 前三种来自 LCU `game-timelines` 的每分钟帧；后两种**只有 SGP 的 `damageStats` 有**
-   * （LCU 的帧里根本没有伤害字段），所以 SGP 没拉到之前这两条是空数组。
-   */
+  /* ------------------------------------ 时间线的 5 种数据类型（见 detailTimeline） */
 
-  const metricCurves = computed<MetricCurves>(() => {
-    const result: MetricCurves = {
-      gold: [],
-      cs: [],
-      xp: [],
-      damageDealt: [],
-      damageTaken: []
-    }
-
-    const teamOf = new Map<number, number>()
-    for (const participant of participants.value) {
-      teamOf.set(participant.participantId, participant.teamId)
-    }
-    const indexOf = (participantId: number): number =>
-      teamOf.get(participantId) === TEAM_BLUE ? 0 : 1
-
-    const push = (target: MetricPoint[], minute: number, sums: number[]): void => {
-      target.push({
-        minute,
-        blue: Math.round(sums[0]),
-        red: Math.round(sums[1]),
-        diff: Math.round(sums[0] - sums[1])
-      })
-    }
-
-    // 1) LCU 帧：金币 / 补刀 / 经验
-    for (const frame of timeline.value?.frames ?? []) {
-      const gold = [0, 0]
-      const cs = [0, 0]
-      const xp = [0, 0]
-      for (const key of Object.keys(frame.participantFrames ?? {})) {
-        const snapshot = frame.participantFrames[key]
-        if (!snapshot) continue
-        const index = indexOf(snapshot.participantId)
-        gold[index] += snapshot.totalGold ?? 0
-        cs[index] += (snapshot.minionsKilled ?? 0) + (snapshot.jungleMinionsKilled ?? 0)
-        xp[index] += snapshot.xp ?? 0
-      }
-      const minute = Math.round((frame.timestamp ?? 0) / 60000)
-      push(result.gold, minute, gold)
-      push(result.cs, minute, cs)
-      push(result.xp, minute, xp)
-    }
-
-    // 2) SGP 帧：每分钟伤害（累计值，所以曲线是单调上升的）
-    for (const frame of sgpDetail.value?.json?.frames ?? []) {
-      const dealt = [0, 0]
-      const taken = [0, 0]
-      for (const [key, value] of Object.entries(frame.participantFrames ?? {})) {
-        const participantId = Number(key)
-        if (!participantId) continue
-        const stats = (value as { damageStats?: Record<string, number> })?.damageStats
-        if (!stats) continue
-        const index = indexOf(participantId)
-        dealt[index] += stats.totalDamageDoneToChampions ?? 0
-        taken[index] += stats.totalDamageTaken ?? 0
-      }
-      const minute = Math.round((frame.timestamp ?? 0) / 60000)
-      push(result.damageDealt, minute, dealt)
-      push(result.damageTaken, minute, taken)
-    }
-
-    return result
-  })
+  const metricCurves = computed<MetricCurves>(() =>
+    buildMetricCurves({
+      timeline: timeline.value,
+      participants: participants.value,
+      sgpFrames: (sgpDetail.value?.json?.frames ?? []) as {
+        timestamp?: number
+        participantFrames?: Record<string, unknown>
+      }[]
+    })
+  )
 
   /* ------------------------------------------------ 详尽 tab 的一行行数据 */
   /*
