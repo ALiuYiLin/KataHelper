@@ -18,6 +18,17 @@ import {
   type StatsLane,
   type StatsSort
 } from '@renderer/api'
+import {
+  ROLE_LABELS,
+  ROLE_BY_LANE,
+  formatDelta,
+  formatPercent,
+  rankChange,
+  roleOf,
+  sparkHeights,
+  type ChampionEntry,
+  type RoleKey
+} from './championMapping'
 import { getChampionInfo, getGameVersion } from '@renderer/api/ddragon'
 import type { SegmentOption } from '@renderer/components/ui/types'
 import { useChampionStore } from '@renderer/store/champion'
@@ -29,18 +40,9 @@ import { groupNumber } from '@renderer/utils/format'
 
 /** DDragon 英雄条目（championStore.champions 推断出来是 {}，这里收窄成用得到的字段） */
 
-interface ChampionEntry {
-  key?: string
-  name?: string
-  title?: string
-  tags?: string[]
-}
-
 interface ChampionData {
   data: Record<string, ChampionEntry>
 }
-
-type RoleKey = 'top' | 'jungle' | 'mid' | 'bot' | 'support'
 
 /** 统计列（真实数据，来自国服官方 101.qq.com） */
 interface StatColumns {
@@ -102,23 +104,7 @@ export function useChampionTable() {
     { label: '辅助', value: 'support' }
   ]
 
-  const ROLE_LABELS: Record<RoleKey, string> = {
-    top: '上单',
-    jungle: '打野',
-    mid: '中路',
-    bot: '下路',
-    support: '辅助'
-  }
-
   /** DDragon tags -> 位置：第 9 名之后的位置列用真实标签推出来 */
-  const TAG_ROLES: { tag: string; role: RoleKey }[] = [
-    { tag: 'Support', role: 'support' },
-    { tag: 'Marksman', role: 'bot' },
-    { tag: 'Mage', role: 'mid' },
-    { tag: 'Assassin', role: 'mid' },
-    { tag: 'Fighter', role: 'top' },
-    { tag: 'Tank', role: 'top' }
-  ]
 
   /* ---------------- 国服官方统计（101.qq.com，真实数据） ---------------- */
 
@@ -136,13 +122,6 @@ export function useChampionTable() {
   }
 
   /** 接口的位置名 → 页面位置 key */
-  const ROLE_BY_LANE: Record<string, RoleKey> = {
-    top: 'top',
-    jungle: 'jungle',
-    middle: 'mid',
-    bottom: 'bot',
-    support: 'support'
-  }
 
   /** 101 的四个榜＝同一批英雄按不同指标排序，所以「排序」直接换榜 */
   const SORT_OPTIONS: { label: string; value: StatsSort }[] = [
@@ -256,12 +235,6 @@ export function useChampionTable() {
     return entryByChampionId.value[championId]
   }
 
-  function roleOf(tags?: string[]): { roleKey: RoleKey; roleLabel: string } {
-    const hit = TAG_ROLES.find((item) => (tags ?? []).includes(item.tag))
-    const roleKey = hit?.role ?? 'mid'
-    return { roleKey, roleLabel: ROLE_LABELS[roleKey] }
-  }
-
   /** 位置：优先用接口给的常见位置，兜底才用 DDragon 的 tags */
   function roleOfChampion(
     championId: number,
@@ -274,33 +247,6 @@ export function useChampionTable() {
     return roleOf(entry?.tags)
   }
 
-  function formatPercent(value: number): string {
-    return `${value.toFixed(1)}%`
-  }
-
-  function formatDelta(delta: number): string {
-    return `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`
-  }
-
-  /** 胜率序列 → 柱高（px）：按行内极值归一化，只表达相对高低 */
-  function sparkHeights(history: number[]): number[] {
-    if (history.length < 2) return []
-    const min = Math.min(...history)
-    const max = Math.max(...history)
-    const span = max - min || 1
-    return history.map((value) => Math.round(7 + ((value - min) / span) * 15))
-  }
-
-  /** 名次变化文案（接口原生字段） */
-  function rankChange(change: number): string {
-    if (!change) return '—'
-    return `${change > 0 ? '↑' : '↓'}${Math.abs(change)}`
-  }
-
-  /**
-   * 梯队表：整张表就是 101 的榜（接口已按所选指标排好序）。
-   * 英雄身份 / 图标来自 DDragon，位置来自 jade_hero_lane，熟练度来自 LCU。
-   */
   const tierRows = computed<TierRow[]>(() => {
     const lane = (stats.value?.lane ?? 'all') as StatsLane
     return (stats.value?.champions ?? []).map((row, index) => {
