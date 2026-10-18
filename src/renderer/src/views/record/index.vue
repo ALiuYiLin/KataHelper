@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@renderer/components/AppIcon.vue'
 import StatusCard from '@renderer/components/ui/StatusCard.vue'
-import type { MatchRowData, SegmentOption } from '@renderer/components/ui/types'
+import type { SegmentOption } from '@renderer/components/ui/types'
 import ProfileCard from '@renderer/business/record/ProfileCard.vue'
 import RecordRail from '@renderer/business/record/RecordRail.vue'
 import CollectBanner from '@renderer/business/record/CollectBanner.vue'
@@ -15,27 +15,23 @@ import { useCollect } from '@renderer/business/record/useCollect'
 import { useRecordData } from '@renderer/business/record/useRecordData'
 import { useRecordRail } from '@renderer/business/record/useRecordRail'
 import { usePaging } from '@renderer/business/record/usePaging'
+import { useViewerIdentity } from '@renderer/business/record/useViewerIdentity'
+import { useProfileCards } from '@renderer/business/record/useProfileCards'
 import type { MatchToolbarVm } from '@renderer/business/record/MatchToolbar.vue'
 import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
 import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
 import type { ProfileVm as ProfileCardVm } from '@renderer/business/record/ProfileCard.vue'
 import type { RailVm } from '@renderer/business/record/RecordRail.vue'
-import { getProfileIconUrl } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
 import { groupNumber } from '@renderer/utils/format'
 import type { Game } from '@renderer/types/match'
-import type { HighestRankedEntry } from '@renderer/types/rank'
-import { rankEmblem, rankLabel } from '@renderer/utils/rank'
 import { routerPush } from '@renderer/router'
 
 const recordStore = useRecordStore()
-const summoner = useSummonerStore()
-/** 我的召唤师头像（DDragon profileicon）；拿不到就空串，`Avatar` 会退回首字占位 */
-const myAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
 const configStore = useConfigStore()
-
+const summoner = useSummonerStore()
 /* ------------------------------------------------------------------ *
  * 查看他人（路由契约：`/record?puuid=<puuid>&name=<gameName>`）
  *
@@ -107,6 +103,16 @@ const {
 })
 
 const filter = ref<string | number>('all')
+
+/* 「当前在看谁」的身份信息已抽到 business/record/useViewerIdentity */
+const { viewerPuuid, viewedName, viewedTagLine, viewedLevel, viewedInitial, viewedAvatarUrl } =
+  useViewerIdentity({
+    viewingOther,
+    queryPuuid,
+    queryName,
+    otherProfile
+  })
+
 /** 最近一次拉取失败的真实原因（`StatusCard` 的 error 态 sub 直接展示它） */
 
 const FILTERS: SegmentOption[] = [
@@ -115,15 +121,6 @@ const FILTERS: SegmentOption[] = [
   { label: '灵活组排', value: 440 },
   { label: '大乱斗', value: 450 }
 ]
-
-/** 段位卡的两个排位队列（顺序和设计稿一致） */
-const RANK_CARDS = [
-  { queue: '单双排位', key: 'RANKED_SOLO_5x5' },
-  { queue: '灵活组排', key: 'RANKED_FLEX_SR' }
-] as const
-
-/** LCU 的 `division` 是数字 1-4，`rankLabel` 要罗马数字（和对局详情页同一个做法） */
-const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }
 
 /** 好友列表接口失败 / 未连接时的兜底文案（照抄设计稿） */
 const FRIENDS_ONLINE_MOCK = 12
@@ -172,30 +169,6 @@ onBeforeUnmount(() => {
   sentinelObserver?.disconnect()
   sentinelObserver = null
 })
-/**
- * 当前档案卡/对局属于谁：他人模式就是 query 里的那个人。
- * 对局展开态的内嵌 `MatchDetail` 也用它当 `my-puuid`，
- * 这样记分板里高亮的「我方」就是被查看的人（而不是我）。
- */
-const viewerPuuid = computed(() =>
-  viewingOther.value ? queryPuuid.value : (summoner.profile?.puuid ?? '')
-)
-const viewedName = computed(() => {
-  if (!viewingOther.value) return summoner.gameName || '未获取到召唤师'
-  const profile = otherProfile.value
-  return profile?.gameName || profile?.displayName || queryName.value || '未知召唤师'
-})
-const viewedTagLine = computed(() =>
-  viewingOther.value ? (otherProfile.value?.tagLine ?? '') : summoner.tagLine
-)
-const viewedLevel = computed(() =>
-  viewingOther.value ? (otherProfile.value?.summonerLevel ?? 0) : summoner.level
-)
-const viewedInitial = computed(() => viewedName.value.slice(0, 1))
-const viewedAvatarUrl = computed(() =>
-  viewingOther.value ? getProfileIconUrl(otherProfile.value?.profileIconId) : myAvatarUrl.value
-)
-
 /* --------------------------------------------------------------- DEV 预览通道 */
 /*
  * `KATA_DEV_PREVIEW=1` 时，每条对局右侧会出现「看对局助手」：
@@ -287,27 +260,6 @@ function backToMine(): void {
   routerPush({ path: '/record' })
 }
 
-/** 胜率环形图：用当前筛选出的对局算，不写死 */
-const summary = computed(() => {
-  const rows = matchRows.value
-  const wins = rows.filter((row) => row.win).length
-  const losses = rows.length - wins
-  const percent = rows.length ? Math.round((wins / rows.length) * 100) : 0
-  // 趋势：把对局对半分，比较前后半段胜率
-  let trend = ''
-  if (rows.length >= 6) {
-    const half = Math.floor(rows.length / 2)
-    const older = rows.slice(half)
-    const newer = rows.slice(0, half)
-    const rate = (list: MatchRowData[]): number =>
-      list.length ? (list.filter((row) => row.win).length / list.length) * 100 : 0
-    const diff = Math.round(rate(newer) - rate(older))
-    trend =
-      diff === 0 ? '与上期持平' : `${diff > 0 ? '↑' : '↓'} 较上期 ${diff > 0 ? '+' : ''}${diff}%`
-  }
-  return { wins, losses, percent, trend }
-})
-
 /**
  * 常用英雄：按**已经拉到的这些对局**现算（他人模式就是用 TA 的对局聚合，不需要额外请求）。
  * 场次 / 胜率都来自 `games` 里被查看的人那一份 `stats`，不是编的。
@@ -341,14 +293,6 @@ const summary = computed(() => {
 /** 手动刷新 / 重试：拉一次真实数据，失败的接口不阻塞其它接口 */
 
 /** 段位卡：设计稿里两张（单双 / 灵活），没打过的显示未定级 */
-interface RankCard {
-  queue: string
-  tier: string
-  record: string
-  /** 他人模式拿不到 LP，用 '—' 占位（不编数字） */
-  lp: number | string
-  emblem: string
-}
 
 /**
  * 徽章图是主进程按需下载的（`kata-emblem://`，见 `src/main/utils/emblems.ts`），
@@ -356,37 +300,11 @@ interface RankCard {
  * 模板退回 shield 占位，别留裂图。
  */
 
-function rankDisplay(entry: HighestRankedEntry | null): Omit<RankCard, 'queue'> {
-  const ranked = Boolean(entry && entry.tier && !entry.isProvisional)
-  const total = entry ? entry.wins + entry.losses : 0
-  return {
-    tier: ranked ? rankLabel(entry?.tier, entry?.division) : '未定级',
-    record: total ? `${entry?.wins}胜 ${entry?.losses}负` : '暂无对局',
-    lp: entry?.leaguePoints ?? 0,
-    emblem: ranked ? rankEmblem(entry?.tier) : ''
-  }
-}
-
-const rankCards = computed<RankCard[]>(() => {
-  // 自己：`useSummonerStore` 里那份真实排位数据
-  if (!viewingOther.value) {
-    return RANK_CARDS.map((card) => ({
-      queue: card.queue,
-      ...rankDisplay(card.key === 'RANKED_SOLO_5x5' ? summoner.solo : summoner.flex)
-    }))
-  }
-  // 他人：`/lol-ranked/v2/tiers` 只给段位（没有 LP / 赛季胜负），拿不到的位置留 '—'
-  return RANK_CARDS.map((card) => {
-    const entry = otherTierByQueue.value.get(card.key)
-    const tier = entry?.tier
-    return {
-      queue: card.queue,
-      tier: tier ? rankLabel(tier, ROMAN[entry?.division ?? 0] ?? '') : '未定级',
-      record: tier ? '—' : '暂无对局',
-      lp: '—',
-      emblem: tier ? rankEmblem(tier) : ''
-    }
-  })
+/* 胜率环 + 段位卡已抽到 business/record/useProfileCards */
+const { summary, rankCards } = useProfileCards({
+  matchRows,
+  viewingOther,
+  otherTierByQueue
 })
 
 /* ---------------- 抽到 business/record/ 两个组件的视图模型 ---------------- */
