@@ -80,9 +80,19 @@ export interface LaneRow {
   isMe: boolean
 }
 
+/** 事件里的一位英雄（击杀者 / 受害者 / 助攻） */
+export interface EventActor {
+  participantId: number
+  name: string
+  championIcon: string
+  initial: string
+}
+
 export interface EventRow {
   time: string
   text: string
+  /** 事件类型：击杀 / 中立资源 / 建筑（设计稿 z56QY8 的行结构按它分支） */
+  kind: 'kill' | 'monster' | 'building' | 'other'
   /** 蓝 = 100 / 红 = 200 / 0 = 判不出来 */
   teamId: number
   tone: 'win' | 'loss' | 'muted'
@@ -93,4 +103,10 @@ export interface EventRow {
    * 一血 / 双杀 / 三杀 / 四杀 / 五杀 / 团灭 —— 全部从时间线事件流推算
    */
   tags?: string[]
+  /** 击杀者（只有 CHAMPION_KILL 有） */
+  killer?: EventActor
+  /** 受害者 */
+  victim?: EventActor
+  /** 助攻者（LCU 的 assistingParticipantIds，实测 0~4 个） */
+  assists?: EventActor[]
 }

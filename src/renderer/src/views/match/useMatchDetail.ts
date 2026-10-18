@@ -339,7 +339,8 @@ export function useMatchDetail(gameId: Ref<number>) {
       raw: rawEvents.value,
       participants: participants.value,
       teamIdOf,
-      nameOf
+      nameOf,
+      championOf
     })
   )
 

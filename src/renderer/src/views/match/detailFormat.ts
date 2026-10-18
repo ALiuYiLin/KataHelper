@@ -78,6 +78,19 @@ export function clock(ms: number): string {
   return formatDuration(Math.round(ms / 1000))
 }
 
+/**
+ * 事件时间轴的时间戳：设计稿写的是 `02:14:320`（分:秒:毫秒）。
+ * 时间线事件本来就带毫秒级 timestamp，所以这里是真实精度，不是补零凑数。
+ */
+export function eventClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms))
+  const minutes = Math.floor(total / 60000)
+  const seconds = Math.floor((total % 60000) / 1000)
+  const millis = total % 1000
+  const pad = (value: number, size = 2): string => String(value).padStart(size, '0')
+  return `${pad(minutes)}:${pad(seconds)}:${pad(millis, 3)}`
+}
+
 /** 设计稿文案是「32 分 14 秒」，和 formatDuration 的 "32:14" 不同，这里单独拼 */
 export function durationCn(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds))

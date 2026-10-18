@@ -11,7 +11,7 @@
  * - `BUILDING_KILL` 的 `teamId` 是**被推**的一方，动手方是另一边
  */
 import type { Participant } from '@renderer/types/match'
-import type { EventRow, GameTimeline, TimelineEvent } from './types'
+import type { EventActor, EventRow, GameTimeline, TimelineEvent } from './types'
 import {
   DRAGON_NAME,
   LANE_TYPE_NAME,
@@ -19,7 +19,7 @@ import {
   TEAM_BLUE,
   TEAM_RED,
   TOWER_NAME,
-  clock
+  eventClock
 } from './detailFormat'
 
 export interface RawEvent {
@@ -34,6 +34,8 @@ export interface EventBuildInput {
   teamIdOf: (participantId: number) => number
   /** participantId → 召唤师名 */
   nameOf: (participantId?: number) => string
+  /** championId → 头像/首字（事件行里要显示击杀者与受害者头像） */
+  championOf: (championId?: number) => { icon: string; initial: string } | null | undefined
 }
 
 /** 把时间线每帧里的事件摊平成一条按时间排序的列表 */
@@ -89,7 +91,29 @@ export function eventText(
 
 /** 事件列表（含多杀 / 团灭 / 一血标签与队伍配色） */
 export function buildEventRows(input: EventBuildInput): EventRow[] {
-  const { raw, participants, teamIdOf, nameOf } = input
+  const { raw, participants, teamIdOf, nameOf, championOf } = input
+  // participantId → championId（事件里只给 participantId，头像要自己映射）
+  const championOfParticipant = new Map<number, number>()
+  for (const participant of participants) {
+    championOfParticipant.set(participant.participantId, participant.championId ?? 0)
+  }
+  const actorOf = (participantId?: number): EventActor | undefined => {
+    const id = Number(participantId ?? 0)
+    if (!id) return undefined
+    const champion = championOf(championOfParticipant.get(id))
+    return {
+      participantId: id,
+      name: nameOf(id),
+      championIcon: champion?.icon ?? '',
+      initial: champion?.initial ?? '?'
+    }
+  }
+  const kindOf = (type: string): EventRow['kind'] => {
+    if (type === 'CHAMPION_KILL') return 'kill'
+    if (type === 'ELITE_MONSTER_KILL') return 'monster'
+    if (type === 'BUILDING_KILL') return 'building'
+    return 'other'
+  }
   if (!raw.length) return []
   const firstBlood = raw.find((entry) => entry.event.type === 'CHAMPION_KILL')?.timestamp
 
@@ -144,13 +168,23 @@ export function buildEventRows(input: EventBuildInput): EventRow[] {
     if (event.type === 'ELITE_MONSTER_KILL' && event.monsterType === 'DRAGON') dragonCount += 1
     const teamId = eventTeam(event, teamIdOf)
     const isFirstBlood = firstBlood !== undefined && entry.timestamp === firstBlood
+    const isKill = event.type === 'CHAMPION_KILL'
     return {
-      time: clock(entry.timestamp),
+      // 设计稿写的是 02:14:320（分:秒:毫秒）
+      time: eventClock(entry.timestamp),
+      kind: kindOf(event.type),
       text: eventText(event, isFirstBlood, dragonCount, nameOf),
       teamId,
       tone: teamId === TEAM_BLUE ? 'win' : teamId === TEAM_RED ? 'loss' : 'muted',
       objective: event.type !== 'CHAMPION_KILL' || isFirstBlood,
-      tags: [...(isFirstBlood ? ['一血'] : []), ...(tagsByIndex.get(index) ?? [])]
+      tags: [...(isFirstBlood ? ['一血'] : []), ...(tagsByIndex.get(index) ?? [])],
+      killer: isKill ? actorOf(event.killerId) : undefined,
+      victim: isKill ? actorOf(event.victimId) : undefined,
+      assists: isKill
+        ? (event.assistingParticipantIds ?? [])
+            .map((id) => actorOf(Number(id)))
+            .filter((actor): actor is EventActor => Boolean(actor))
+        : undefined
     }
   })
 }
