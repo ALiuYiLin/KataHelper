@@ -1,0 +1,186 @@
+<script setup lang="ts">
+/** 记分板的一队（设计稿 MatchDetail · 概览）：表头（胜负/团队 KDA/总经济/禁用）+ 战略点 + 5 行。 */
+import AppIcon from '@renderer/components/AppIcon.vue'
+import MatchScoreboardRow from './MatchScoreboardRow.vue'
+import type { ScoreboardPlayer, TeamBlock } from '@renderer/views/match/types'
+import type { ScoreboardRowVm } from './MatchScoreboardRow.vue'
+
+export interface TeamBlockVm {
+  team: TeamBlock
+  teamKdaText: string
+  visibleBans: TeamBlock['bans']
+  extraBans: number
+  rowVmOf: (player: ScoreboardPlayer) => ScoreboardRowVm
+}
+
+defineProps<{ vm: TeamBlockVm }>()
+const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
+</script>
+
+<template>
+  <section class="team">
+    <header class="team__head" :class="vm.team.win ? 'team__head--win' : 'team__head--loss'">
+      <span class="team__name">{{ vm.team.name }}</span>
+      <span class="team__result" :class="vm.team.win ? 'is-win' : 'is-loss'">
+        {{ vm.team.win ? '胜利' : '失败' }}
+      </span>
+      <span class="team__kda">团队 {{ vm.teamKdaText }}</span>
+      <span class="team__gold">总经济 {{ vm.team.goldText }}</span>
+      <span v-if="vm.team.bans.length" class="team__bans">
+        <span class="team__bans-label">禁用</span>
+        <i v-for="ban in vm.visibleBans" :key="ban.championId" class="ban" :title="ban.name">
+          <img v-if="ban.icon" :src="ban.icon" alt="" />
+        </i>
+        <span v-if="vm.extraBans" class="ban ban--more">+{{ vm.extraBans }}</span>
+      </span>
+    </header>
+
+    <div class="team__objectives">
+      <span class="objectives__label">战略点</span>
+      <span v-for="cell in vm.team.objectives" :key="cell.label" class="obj" :title="cell.label">
+        <AppIcon :name="cell.icon" :size="12" />
+        <b>{{ cell.count }}</b>
+      </span>
+      <span v-if="vm.team.firstText" class="objectives__first">{{ vm.team.firstText }}</span>
+    </div>
+
+    <MatchScoreboardRow
+      v-for="player in vm.team.players"
+      :key="player.participantId"
+      :vm="vm.rowVmOf(player)"
+      @open="emit('open', $event)" />
+  </section>
+</template>
+
+<style scoped>
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--bg-elevated);
+}
+
+.team__name {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.team__result {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.team__result.is-win {
+  background: var(--win-soft, #35c08a1f);
+  color: var(--win);
+}
+
+.team__result.is-loss {
+  background: var(--loss-soft, #e055681f);
+  color: var(--loss);
+}
+
+.team__kda,
+.team__gold {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.team__gold {
+  color: var(--accent-gold);
+}
+
+.team__bans {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.team__bans-label {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.ban {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--slot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ban img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.ban--more {
+  width: auto;
+  padding: 0 5px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.team__objectives {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-top: none;
+}
+
+.objectives__label {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.obj {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-secondary);
+}
+
+.obj b {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-primary);
+}
+
+.objectives__first {
+  margin-left: auto;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+</style>
