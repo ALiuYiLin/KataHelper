@@ -14,6 +14,7 @@ import type {
   GoldCurvePoint,
   MetricCurves,
   MetricPoint,
+  PlayerMetricMap,
   TimelineFrame
 } from './types'
 import type { LaneRow, LaneSide } from './types'
