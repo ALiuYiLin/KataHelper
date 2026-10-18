@@ -11,6 +11,8 @@ import OverlayPanel from './views/overlay/index.vue'
 import router from './router'
 import { initTheme } from './store/theme'
 import { initAppSettings } from './store/settings'
+import { installDebugApi } from './debug'
+import { registerAllProbes } from './debug/probes'
 
 /**
  * 悬浮小窗（设计稿 `cffUE` / `Nnhun`）和主窗口**共用这一个入口**，
@@ -29,6 +31,16 @@ app.use(createPinia())
 if (!isOverlay) app.use(router)
 
 app.mount('#app')
+
+/**
+ * 调试面（仅 dev）：挂 `window.__KATA_DEBUG__` 并注册各界面探针，
+ * 供 `scripts/dev/probe.mjs` / `scripts/design-parity.mjs` 读取真实渲染结果。
+ * 生产构建里 `import.meta.env.DEV` 为 false，整段被摇掉。
+ */
+if (import.meta.env.DEV) {
+  installDebugApi()
+  if (window.__KATA_DEBUG__) registerAllProbes(window.__KATA_DEBUG__)
+}
 
 // 系统集成设置（密度等）要等挂载后读一次主进程；失败就用默认值
 void initAppSettings()
