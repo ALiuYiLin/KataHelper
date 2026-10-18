@@ -9,6 +9,7 @@ import CollectBanner from '@renderer/business/record/CollectBanner.vue'
 import MatchList from '@renderer/business/record/MatchList.vue'
 import MatchToolbar from '@renderer/business/record/MatchToolbar.vue'
 import { useMatchRows } from '@renderer/business/record/useMatchRows'
+import { useMatchList } from '@renderer/business/record/useMatchList'
 import type { MatchToolbarVm } from '@renderer/business/record/MatchToolbar.vue'
 import type { CollectVm as CollectBannerVm } from '@renderer/business/record/CollectBanner.vue'
 import type { MatchListVm } from '@renderer/business/record/MatchList.vue'
@@ -20,7 +21,6 @@ import type { MatchRowData, MiniBar, SegmentOption } from '@renderer/components/
 import {
   countOnlineFriends,
   getFriends,
-  getGameDetails,
   getLpChangeNotification,
   getRecentlyPlayedSummoners,
   getSummonerByPuuid,
@@ -28,7 +28,6 @@ import {
   sgpGetMatchHistorySummary
 } from '@renderer/api'
 import { getProfileIconUrl } from '@renderer/store'
-import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
@@ -39,7 +38,7 @@ import type {
   RecentlyPlayedSummoner,
   SummonerProfile
 } from '@renderer/types/lcu'
-import type { Game, Matches, Participant } from '@renderer/types/match'
+import type { Game, Matches } from '@renderer/types/match'
 import type { HighestRankedEntry } from '@renderer/types/rank'
 import { lcuGet, lcuVector } from '@renderer/utils'
 import { useConnection } from '@renderer/utils/connection'
@@ -56,7 +55,6 @@ import type { SgpGameSummary } from '@renderer/types/sgp'
 type LpChange = RankedLpNotification & { division?: string }
 
 const recordStore = useRecordStore()
-const championStore = useChampionStore()
 const summoner = useSummonerStore()
 /** 我的召唤师头像（DDragon profileicon）；拿不到就空串，`Avatar` 会退回首字占位 */
 const myAvatarUrl = computed(() => getProfileIconUrl(summoner.profile?.profileIconId))
@@ -434,80 +432,6 @@ async function changePageSize(value: string | number): Promise<void> {
   }
 }
 
-/** 展开中的对局：点某一行展开设计稿 i7WJ81 的「对局展开态」 */
-const expandedGameId = ref<number | null>(null)
-
-function toggleDetail(gameId?: number): void {
-  if (!gameId) return
-  expandedGameId.value = expandedGameId.value === gameId ? null : gameId
-}
-
-/*
- * 筛选（设计稿 MatchHeader 的「筛选」按钮）：队列（Segmented）+ 结果 + 英雄，全部前端过滤。
- * 队列走 `filter`，结果/英雄走下面的两项，二者可叠加。
- */
-const resultFilter = ref<'all' | 'win' | 'lose'>('all')
-const championFilter = ref<number>(0)
-const filterOpen = ref(false)
-
-/** 当前列表里出现过的英雄（用来做英雄筛选的下拉） */
-const championOptions = computed(() => {
-  const seen = new Map<number, string>()
-  for (const game of games.value) {
-    const me = myParticipantOf(game)
-    if (!me?.championId || seen.has(me.championId)) continue
-    const champions = (championStore.champions ?? {}) as Record<
-      string,
-      { key: string; name: string }
-    >
-    const hit = Object.values(champions).find((item) => String(item.key) === String(me.championId))
-    seen.set(me.championId, hit?.name ?? `英雄 ${me.championId}`)
-  }
-  return [...seen.entries()].map(([id, name]) => ({ id, name }))
-})
-
-const activeFilterCount = computed(
-  () => (resultFilter.value === 'all' ? 0 : 1) + (championFilter.value ? 1 : 0)
-)
-
-function clearFilters(): void {
-  resultFilter.value = 'all'
-  championFilter.value = 0
-}
-
-/** 某一局里「被查看的那个人」对应的 participant（列表接口只返回他自己那一份） */
-function myParticipantOf(game: Game): Participant | undefined {
-  const puuid = viewerPuuid.value
-  const identity = (game.participantIdentities ?? []).find((item) => item.player?.puuid === puuid)
-  if (!identity) {
-    // 兜底：列表接口通常只给一条 participant，直接用它
-    return (game.participants ?? [])[0]
-  }
-  return (game.participants ?? []).find((item) => item.participantId === identity.participantId)
-}
-
-/** 某一局里我自己的胜负与英雄 */
-function myResultOf(game: Game): { win: boolean; championId: number } | null {
-  const me = myParticipantOf(game)
-  if (!me) return null
-  return { win: Boolean(me.stats?.win), championId: Number(me.championId ?? 0) }
-}
-
-const filteredGames = computed<Game[]>(() => {
-  let list = games.value
-  if (filter.value !== 'all') list = list.filter((game) => game.queueId === filter.value)
-  if (resultFilter.value !== 'all') {
-    list = list.filter((game) => {
-      const mine = myResultOf(game)
-      return mine ? mine.win === (resultFilter.value === 'win') : false
-    })
-  }
-  if (championFilter.value) {
-    list = list.filter((game) => myResultOf(game)?.championId === championFilter.value)
-  }
-  return list
-})
-
 /* ------------------------------------------------------------------ *
  * 战绩标签（设计稿 todo.md §4）
  *
@@ -522,14 +446,23 @@ const filteredGames = computed<Game[]>(() => {
  *   而那个口径已经用在 MVP 上了，不重复出标签）。
  * ------------------------------------------------------------------ */
 
-/** gameId → 全场详情（拉失败的不进缓存，之后重试还能补上） */
-const gameDetailCache = ref<Map<number, Game>>(new Map())
-/** 已经发起过请求的 gameId，避免重复请求 */
-const detailRequested = new Set<number>()
-/** 详情缓存版本号：`Map` 原地 set 也会变，但显式版本号让依赖关系更清楚 */
-const detailVersion = ref(0)
-
 /* 行映射（双招/符文/伤害占比/参团/标签/roster）已抽到 business/record/useMatchRows */
+/* 筛选 / 详情缓存 / 展开态已抽到 business/record/useMatchList */
+const {
+  resultFilter,
+  championFilter,
+  filterOpen,
+  championOptions,
+  activeFilterCount,
+  clearFilters,
+  filteredGames,
+  gameDetailCache,
+  detailVersion,
+  ensureGameDetails,
+  expandedGameId,
+  toggleDetail
+} = useMatchList({ games, viewerPuuid, filter })
+
 const { matchRows, viewerParticipant, championEntry } = useMatchRows({
   games: filteredGames,
   viewerPuuid,
@@ -537,45 +470,7 @@ const { matchRows, viewerParticipant, championEntry } = useMatchRows({
   detailVersion,
   viewingOther
 })
-/** 同时最多几个详情请求（20 局一次性并发会打爆 LCU） */
-const DETAIL_CONCURRENCY = 4
 
-/** 并发拉取对局详情（失败只跳过，不影响其它局） */
-async function ensureGameDetails(gameIds: number[]): Promise<void> {
-  const queue = [...new Set(gameIds)].filter((gameId) => {
-    if (!gameId || gameDetailCache.value.has(gameId)) return false
-    if (detailRequested.has(gameId)) return false
-    detailRequested.add(gameId)
-    return true
-  })
-  if (!queue.length) return
-  let cursor = 0
-  const worker = async (): Promise<void> => {
-    while (cursor < queue.length) {
-      const gameId = queue[cursor++]
-      try {
-        const detail = await getGameDetails<Game>(gameId)
-        if (detail?.participants?.length) {
-          gameDetailCache.value.set(gameId, detail)
-        } else {
-          detailRequested.delete(gameId) // 没拿到有效数据，允许下次重试
-        }
-      } catch {
-        detailRequested.delete(gameId)
-      }
-      detailVersion.value += 1
-    }
-  }
-  await Promise.all(
-    Array.from({ length: Math.min(DETAIL_CONCURRENCY, queue.length) }, () => worker())
-  )
-}
-
-/** 拿「全场 10 人」里的第一名；全场都没数据（全 0）时返回 undefined，不硬给标签 */
-
-/** 补刀 = 线上补刀 + 野怪 */
-
-/** 某个参与者的击杀参与率（他参团击杀 / 他所在队伍总击杀） */
 /**
  * **MVP 启发式**（LCU 没有 MVP 字段，这里不做假字段）。
  * 口径：`击杀参与率(%) + KDA × 8 + 输出伤害占比(%) × 0.6`，在**全场 10 人**里取第一；
@@ -679,11 +574,8 @@ function onStatusAction(key: string): void {
   // 其它 key（region / logs）本页没有对应能力，忽略即可
 }
 
-/** 错误态的「立即重试」：清掉失败的详情缓存，重新拉一次 */
+/** 错误态的「立即重试」：重新拉一次（详情缓存的清理在 useMatchList 里做） */
 async function retryLoad(): Promise<void> {
-  for (const gameId of [...detailRequested]) {
-    if (!gameDetailCache.value.has(gameId)) detailRequested.delete(gameId)
-  }
   await refresh()
 }
 
