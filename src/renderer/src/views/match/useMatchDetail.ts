@@ -67,6 +67,7 @@ import {
   versionLabel
 } from './detailFormat'
 import { buildEventRows, collectRawEvents } from './detailEvents'
+import { buildDetailPlayers } from './detailTable'
 import { buildGoldCurve, buildLaneRows, buildMetricCurves } from './detailTimeline'
 import { useMatchSgp } from './useMatchSgp'
 
@@ -662,64 +663,17 @@ export function useMatchDetail(gameId: Ref<number>) {
     })
   })
 
-  const detailPlayers = computed<DetailPlayer[]>(() => {
-    const sgpByPuuid = new Map<string, Record<string, unknown>>()
-    // 优先用 SUMMARY（带 challenges/missions/PlayerBehavior），没有就退回 DETAILS
-    const sgpParticipants =
-      sgpSummary.value?.json?.participants ??
-      (sgpDetail.value?.json?.participants as unknown as Record<string, unknown>[] | undefined) ??
-      []
-    for (const participant of sgpParticipants) {
-      const record = participant as unknown as Record<string, unknown>
-      sgpByPuuid.set(String(record.puuid ?? ''), record)
-    }
-
-    return participants.value.map((participant) => {
-      const identity = identityOf(participant.participantId)
-      const puuid = identity?.puuid ?? ''
-      const champion = championOf(participant.championId)
-      const sgp = sgpByPuuid.get(puuid)
-      const sgpChallenges = (sgp?.challenges ?? {}) as Record<string, unknown>
-      const sgpMissions = (sgp?.missions ?? {}) as Record<string, unknown>
-      const sgpBehavior = (sgp?.PlayerBehavior ?? {}) as Record<string, unknown>
-      const stats = (participant.stats ?? {}) as unknown as Record<string, unknown>
-      // 顺序：SGP 的杂项 → LCU stats（对局详情，两者重名时以 LCU 为准）
-      const values: Record<string, unknown> = {
-        ...sgpChallenges,
-        ...sgpMissions,
-        ...sgpBehavior,
-        ...(sgp ?? {}),
-        ...stats
-      }
-
-      // 我们自己补的字段
-      const damage = Number(stats.totalDamageDealtToChampions ?? 0)
-      const gold = Number(stats.goldEarned ?? 0)
-      values.damageGoldEfficiency = gold > 0 ? damage / gold : 0
-      const score = akariScores.value.get(puuid)
-      if (score) {
-        values.akariScore = score.total
-        values.akariKdaScore = score.kdaScore
-        values.akariWinRateScore = score.winRateScore
-        values.akariDmgScore = score.dmgScore
-        values.akariDmgTakenScore = score.dmgTakenScore
-        values.akariHealingScore = score.healingScore
-        values.akariCsScore = score.csScore
-        values.akariGoldScore = score.goldScore
-        values.akariParticipationScore = score.participationScore
-        values.akariVisionScore = score.visionScore
-      }
-
-      return {
-        participantId: participant.participantId,
-        puuid,
-        name: identity?.gameName || identity?.summonerName || '未知玩家',
-        championIcon: champion?.icon ?? '',
-        initial: champion?.initial ?? '?',
-        values
-      }
+  const detailPlayers = computed<DetailPlayer[]>(() =>
+    buildDetailPlayers({
+      participants: participants.value,
+      sgpSummaryParticipants: sgpSummary.value?.json?.participants,
+      sgpDetailParticipants: sgpDetail.value?.json?.participants as
+        Record<string, unknown>[] | undefined,
+      identityOf,
+      championOf,
+      akariScores: akariScores.value
     })
-  })
+  )
 
   /* ------------------------------------------------------- 出装顺序（真 + mock 时间） */
 
