@@ -196,6 +196,15 @@ async function doApply(): Promise<void> {
   }
 }
 
+const detailMeta = computed(
+  () => snapshots.value.find((item) => item.id === detailId.value) ?? null
+)
+
+function closeDetail(): void {
+  detailId.value = null
+  detail.value = null
+}
+
 async function toggleDetail(id: string): Promise<void> {
   if (!api) return
   if (detailId.value === id) {
@@ -350,27 +359,119 @@ const KEY_LABELS: Record<string, string> = {
   'FloatingText.Experience_Enabled': '经验飘字',
   'GameEvents.evtSmartCastSpell1': '快捷施法 Q',
   'GameEvents.evtSmartCastSpell2': '快捷施法 W',
-  'GameEvents.evtPlayerPing': '快速信号'
+  'GameEvents.evtSmartCastSpell3': '快捷施法 E',
+  'GameEvents.evtSmartCastSpell4': '快捷施法 R',
+  'GameEvents.evtPlayerPing': '快速信号',
+  'GameEvents.evtPushToTalk': '按键说话',
+  'GameEvents.evtPushToTalkTeam': '队伍按键说话',
+  'GameEvents.evtEmote': '表情',
+  'GameEvents.evtShowOff': '秀成就',
+  'GameEvents.evtOpenShop': '打开商店',
+  'GameEvents.evtReciprocate': '回应队友',
+  'GameEvents.evtChatHistory': '聊天历史',
+  'HUDEvents.evtToggleMinimap': '小地图开关',
+  'Quickbinds.evtSmartCastSpell1': '快捷施法 Q'
 }
 
+/** 键位事件的兜底文案：`evtPushToTalkTeam` → `键位 · Push To Talk Team` */
+function keybindLabel(name: string): string {
+  const stripped = name.replace(/^evt/, '')
+  const spaced = stripped.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+  return `键位 · ${spaced}`
+}
+
+/** 单行元信息（避免模板换行产生多余空格） */
+const detailMetaText = computed(() => {
+  const meta = detailMeta.value
+  if (!meta) return ''
+  const account = meta.sourceAccount?.gameName
+    ? `${meta.sourceAccount.gameName}#${meta.sourceAccount.tagLine ?? ''}`
+    : '未知账号'
+  const parts = [account, formatTime(meta.createdAt), formatSize(meta), `${totalItems(meta)} 项`]
+  if (detail.value) parts.push(`${detail.value.count} 项差异`)
+  return parts.join(' · ')
+})
+
+/** 画质档位（`Performance.ShadowQuality` 的值是 1–5） */
+const QUALITY_LABELS: Record<string, string> = {
+  '1': '很低',
+  '2': '低',
+  '3': '中',
+  '4': '高',
+  '5': '极高'
+}
+
+interface DetailRow {
+  key: string
+  label: string
+  from: string
+  to: string
+}
+
+function sampleOf(samples: DiffSample[], section: string, key: string): DiffSample | undefined {
+  return samples.find((each) => each.section === section && each.key === key)
+}
+
+/**
+ * 详情表数据（设计稿 Panel 3）：分组 → 项目行。
+ * - `General.Width` + `General.Height` 合成一行「分辨率」（1920×1080 → 2560×1440）
+ * - `Performance.ShadowQuality` 的值翻成档位中文（中 / 高 / 极高）
+ * - 其余按 KEY_LABELS 取中文名，取不到退回 `分区.键`
+ */
 const groupedDiff = computed(() => {
   const samples = detail.value?.samples ?? []
-  const groups = new Map<string, DiffSample[]>()
-  for (const sample of samples) {
-    const group = GROUP_OF_SECTION[sample.section] ?? '其他'
+  const groups = new Map<string, DetailRow[]>()
+  const push = (group: string, row: DetailRow): void => {
     const list = groups.get(group) ?? []
-    list.push(sample)
+    list.push(row)
     groups.set(group, list)
   }
+
+  const width = sampleOf(samples, 'General', 'Width')
+  const height = sampleOf(samples, 'General', 'Height')
+  const mergedResolution = Boolean(width && height)
+  if (width && height) {
+    push('视频', {
+      key: 'General.Resolution',
+      label: '分辨率',
+      from: `${width.from ?? '?'}×${height.from ?? '?'}`,
+      to: `${width.to}×${height.to}`
+    })
+  }
+
+  for (const sample of samples) {
+    if (
+      mergedResolution &&
+      sample.section === 'General' &&
+      (sample.key === 'Width' || sample.key === 'Height')
+    ) {
+      continue
+    }
+    const group = GROUP_OF_SECTION[sample.section] ?? '其他'
+    const label =
+      KEY_LABELS[`${sample.section}.${sample.key}`] ??
+      (sample.section === 'GameEvents'
+        ? keybindLabel(sample.key)
+        : `${sample.section}.${sample.key}`)
+    const isQuality = sample.section === 'Performance' && sample.key === 'ShadowQuality'
+    push(group, {
+      key: `${sample.section}.${sample.key}`,
+      label,
+      from:
+        sample.from === null
+          ? '（无）'
+          : isQuality
+            ? (QUALITY_LABELS[sample.from] ?? sample.from)
+            : sample.from,
+      to: isQuality ? (QUALITY_LABELS[sample.to] ?? sample.to) : sample.to
+    })
+  }
+
   const order = ['视频', '按键映射', 'HUD', '音频', '聊天', '其他']
   return order
     .filter((name) => groups.has(name))
     .map((name) => ({ name, rows: groups.get(name) ?? [] }))
 })
-
-function labelOf(sample: DiffSample): string {
-  return KEY_LABELS[`${sample.section}.${sample.key}`] ?? `${sample.section}.${sample.key}`
-}
 
 function formatTime(createdAt: number): string {
   const date = new Date(createdAt)
@@ -479,58 +580,6 @@ onMounted(() => {
             <button class="snap-ghost snap-ghost--danger" type="button" @click="remove(item)">
               删除
             </button>
-          </div>
-
-          <!-- ===== Panel 3 详情：当前 vs 快照，按分组只列差异 ===== -->
-          <div v-if="detailId === item.id" class="snap-detail">
-            <header class="snap-detail__head">
-              <div class="snap-detail__titles">
-                <span class="snap-detail__name">{{ item.label }}</span>
-                <span class="snap-detail__meta">
-                  {{ item.sourceAccount?.gameName ?? '未知账号' }} ·
-                  {{ formatTime(item.createdAt) }} · {{ formatSize(item) }} ·
-                  {{ totalItems(item) }} 项
-                </span>
-              </div>
-              <span class="snapshot-flex" />
-              <button class="snap-apply" type="button" @click="openConfirm(item)">应用</button>
-              <button class="snap-ghost" type="button" @click="openExport(item.id)">导出</button>
-              <button class="snap-ghost snap-ghost--danger" type="button" @click="remove(item)">
-                删除
-              </button>
-            </header>
-
-            <p v-if="!detail" class="snap-detail__muted">正在比对当前设置…</p>
-            <p v-else-if="detail.count === 0" class="snap-detail__muted">
-              当前设置与该快照一致，无需应用。
-            </p>
-            <template v-else>
-              <p class="snap-detail__muted">
-                与当前相比有
-                <b>{{ detail.count }}</b>
-                项不同（只列差异，按分组）
-              </p>
-              <div class="snap-diff">
-                <div class="snap-diff__head">
-                  <span class="snap-diff__col">项目</span>
-                  <span class="snap-diff__col">当前（{{ accountLabel }}）</span>
-                  <span class="snap-diff__col">快照</span>
-                </div>
-                <template v-for="group in groupedDiff" :key="group.name">
-                  <div class="snap-diff__group">{{ group.name }}</div>
-                  <div
-                    v-for="sample in group.rows"
-                    :key="`${sample.section}.${sample.key}`"
-                    class="snap-diff__row">
-                    <span class="snap-diff__col snap-diff__key">{{ labelOf(sample) }}</span>
-                    <span class="snap-diff__col snap-diff__from">
-                      {{ sample.from ?? '（无）' }}
-                    </span>
-                    <span class="snap-diff__col snap-diff__to">{{ sample.to }}</span>
-                  </div>
-                </template>
-              </div>
-            </template>
           </div>
         </li>
       </ul>
@@ -789,8 +838,77 @@ onMounted(() => {
           </p>
           <footer class="snap-modal__foot">
             <button class="snap-ghost" type="button" @click="versionOpen = false">查看更新</button>
-            <button @click="attemptAnyway">"> 仍要尝试</button>
+            <button class="snap-primary" type="button" @click="attemptAnyway">仍要尝试</button>
           </footer>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ===== Panel 3 快照详情（设计稿 fAd8B Panel 3） ===== -->
+    <Teleport to="body">
+      <div v-if="detailId" class="snap-modal" @click.self="closeDetail">
+        <div class="snap-dialog">
+          <!-- CardHead：bg-elevated + 下边线 + 标题 / 说明 -->
+          <header class="snap-dialog__head">
+            <span class="snap-dialog__chip">快照详情</span>
+            <span class="snap-dialog__flex" />
+            <span class="snap-dialog__desc">当前与快照按分组对比，只高亮有差异的项</span>
+          </header>
+
+          <div class="snap-dialog__body">
+            <!-- Top：名称 / 元信息 + 应用·导出·删除 -->
+            <div class="snap-dialog__top">
+              <div class="snap-dialog__titles">
+                <span class="snap-dialog__name">{{ detailMeta?.label }}</span>
+                <span class="snap-dialog__meta">{{ detailMetaText }}</span>
+              </div>
+              <span class="snap-dialog__flex" />
+              <button
+                class="snap-btn snap-btn--primary"
+                type="button"
+                @click="detailMeta && openConfirm(detailMeta)">
+                应用
+              </button>
+              <button
+                class="snap-btn"
+                type="button"
+                @click="detailMeta && openExport(detailMeta.id)">
+                <AppIcon name="download" :size="11" />
+                <span>导出</span>
+              </button>
+              <button class="snap-btn" type="button" @click="detailMeta && remove(detailMeta)">
+                删除
+              </button>
+            </div>
+
+            <!-- THead：项目 / 当前（账号） / 快照 -->
+            <div class="snap-dialog__thead">
+              <span class="snap-dialog__h snap-dialog__h--item">项目</span>
+              <span class="snap-dialog__h snap-dialog__h--cur">当前（{{ accountLabel }}）</span>
+              <span class="snap-dialog__h snap-dialog__h--snap">快照</span>
+            </div>
+
+            <p v-if="!detail" class="snap-dialog__empty">正在比对当前设置…</p>
+            <p v-else-if="detail.count === 0" class="snap-dialog__empty">
+              当前设置与该快照一致，没有需要高亮的差异。
+            </p>
+            <template v-else>
+              <template v-for="group in groupedDiff" :key="group.name">
+                <div class="snap-dialog__group">
+                  <span class="snap-dialog__group-name">{{ group.name }}</span>
+                  <span class="snap-dialog__group-line" />
+                </div>
+                <div v-for="row in group.rows" :key="row.key" class="snap-dialog__row">
+                  <span class="snap-dialog__k">
+                    <span class="snap-dialog__dot" />
+                    <span class="snap-dialog__label">{{ row.label }}</span>
+                  </span>
+                  <span class="snap-dialog__cur">{{ row.from }}</span>
+                  <span class="snap-dialog__snap">{{ row.to }}</span>
+                </div>
+              </template>
+            </template>
+          </div>
         </div>
       </div>
     </Teleport>
@@ -998,84 +1116,205 @@ onMounted(() => {
   margin-top: 4px;
 }
 
-/* 详情（Panel 3） */
-.snap-detail {
+/* ---------- Panel 3 快照详情（设计稿 fAd8B Panel 3） ---------- */
+.snap-dialog {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--r-md);
+  width: 760px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 80px);
+  overflow: hidden;
+  /* $bg-panel + $radius-2xl2(17.8) + 1.1 描边 */
   background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 20px 52px #000000b3;
 }
-.snap-detail__head {
+/* CardHead：$bg-elevated + 下边线，padding 12 / 18，gap 11 */
+.snap-dialog__head {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
+  padding: 12px 18px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
 }
-.snap-detail__titles {
+.snap-dialog__chip {
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.snap-dialog__flex {
+  flex: 1;
+}
+.snap-dialog__desc {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+/* CardBody：padding 18 */
+.snap-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-panel);
+}
+.snap-dialog__body::-webkit-scrollbar {
+  width: 3px;
+}
+.snap-dialog__body::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+  border-radius: 2px;
+}
+.snap-dialog__body::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}
+/* Top：名称/元信息 + 三个按钮，gap 9，下边线 */
+.snap-dialog__top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.snap-dialog__titles {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
-.snap-detail__name {
+.snap-dialog__name {
   font-family: var(--font-cn);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
-.snap-detail__meta {
+.snap-dialog__meta {
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
-.snap-detail__muted {
-  margin: 0;
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
-.snap-diff {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-}
-.snap-diff__head,
-.snap-diff__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+/* Top 里的按钮：高 30 · 圆角 7 · padding 3/10 */
+.snap-btn {
+  flex: none;
+  display: inline-flex;
   align-items: center;
-  padding: 3px 0;
-}
-.snap-diff__head {
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 6px;
-}
-.snap-diff__group {
-  margin-top: 6px;
-  color: var(--text-muted);
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
   font-family: var(--font-cn);
+  font-size: var(--fs-xs);
   font-weight: 600;
+  cursor: pointer;
 }
-.snap-diff__col {
-  min-width: 0;
+.snap-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.snap-btn--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+/* THead：项目 / 当前 190 / 快照 150，gap 9，padding 7/0 */
+.snap-dialog__thead,
+.snap-dialog__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 150px;
+  gap: 9px;
+  align-items: center;
+}
+.snap-dialog__thead {
+  padding: 7px 0;
+}
+.snap-dialog__h {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.snap-diff__key {
+/* 分组标题：粗体 + 右侧补一条分隔线 */
+.snap-dialog__group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 0 3px;
+}
+.snap-dialog__group-name {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  font-weight: 700;
   color: var(--text-secondary);
 }
-.snap-diff__from {
-  color: var(--text-muted);
+.snap-dialog__group-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }
-.snap-diff__to {
-  color: var(--win);
+/* 项目行：圆点 + 名称 / 当前（muted）/ 快照（primary semibold） */
+.snap-dialog__row {
+  padding: 3px 0;
+}
+.snap-dialog__k {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.snap-dialog__dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.snap-dialog__label {
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snap-dialog__cur {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snap-dialog__snap {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
   font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snap-dialog__empty {
+  margin: 12px 0 0;
+  font-family: var(--font-cn);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
 }
 
 /* 结果 / 提示 */
