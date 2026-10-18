@@ -190,28 +190,50 @@ function render(): void {
 
 let observer: ResizeObserver | null = null
 
+/**
+ * 拿到可用的图表实例：
+ * - 没实例 → init
+ * - 实例绑的是**别的 DOM**（v-if / 重挂载后）→ dispose 后重建
+ * 这就是「切换数据类型多次后不出线」的根因修复。
+ */
+function ensureChart(): ECharts | null {
+  if (!host.value) return null
+  if (chart && chart.getDom() !== host.value) {
+    chart.dispose()
+    chart = null
+  }
+  if (!chart) {
+    chart = init(host.value, undefined, { renderer: 'svg', height: props.height })
+  }
+  return chart
+}
+
 onMounted(() => {
-  if (!host.value) return
-  // SVG renderer：DOM 里仍是 <svg>，探针/对差器可以继续按 svg 量尺寸
-  chart = init(host.value, undefined, { renderer: 'svg', height: props.height })
+  ensureChart()
   render()
-  // init 时容器可能还没被 flex 撑开，用 ResizeObserver 跟随宽度变化
+  // 跟随容器宽度：不传参数，ECharts 会重新读容器的宽高
   observer = new ResizeObserver(() => {
-    chart?.resize({ height: props.height })
+    chart?.resize()
   })
-  observer.observe(host.value)
-  window.addEventListener('resize', render)
+  if (host.value) observer.observe(host.value)
+  window.addEventListener('resize', onWindowResize)
 })
 
-watch([option, () => props.height], () => {
-  chart?.resize({ height: props.height })
+function onWindowResize(): void {
+  chart?.resize()
+  render()
+}
+
+watch([option, () => props.height, () => host.value], () => {
+  if (!ensureChart()) return
+  chart?.resize()
   render()
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
   observer = null
-  window.removeEventListener('resize', render)
+  window.removeEventListener('resize', onWindowResize)
   chart?.dispose()
   chart = null
 })
@@ -236,8 +258,12 @@ const plotHeight = computed(() => `${props.height}px`)
       <span class="chart__diff tnum" :class="diffTone">{{ diffText }}</span>
     </header>
 
-    <div v-if="hasData" ref="host" class="chart__plot" :style="{ height: plotHeight }" />
-    <div v-else class="chart__empty">没有这一项的数据</div>
+    <!-- 容器必须一直在：之前用 v-if 会在切到没数据的指标时卸载，
+         而 ECharts 实例仍指向旧节点，切回来就什么都画不出来 -->
+    <div class="chart__plot-wrap" :style="{ height: plotHeight }">
+      <div ref="host" class="chart__plot" />
+      <div v-if="!hasData" class="chart__empty">没有这一项的数据</div>
+    </div>
 
     <div class="chart__axis">
       <span v-for="tick in ticks" :key="tick" class="tnum">{{ tick }}</span>
@@ -251,6 +277,8 @@ const plotHeight = computed(() => `${props.height}px`)
 .chart {
   display: flex;
   flex-direction: column;
+  /* 关键：.timeline__body 是 flex 行，不写 flex:1 时卡片只有内容宽度（右侧留一大片空白） */
+  flex: 1 1 auto;
   gap: 8.9px;
   min-width: 0;
   padding: 13.3px 15.6px;
@@ -313,11 +341,19 @@ const plotHeight = computed(() => `${props.height}px`)
   font-size: var(--fs-base);
   font-weight: 700;
 }
-.chart__plot {
+.chart__plot-wrap {
+  position: relative;
   width: 100%;
   min-width: 0;
 }
+
+.chart__plot {
+  width: 100%;
+  height: 100%;
+}
 .chart__empty {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
