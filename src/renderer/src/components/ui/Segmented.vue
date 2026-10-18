@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** 分段筛选器：设计稿 bg-panel 容器 + bg-hover 选中项 */
+import AppIcon from '@renderer/components/AppIcon.vue'
 import type { SegmentOption } from './types'
 
 defineProps<{
@@ -19,7 +20,8 @@ defineEmits<{ 'update:modelValue': [string | number] }>()
       :class="{ 'segmented__item--active': option.value === modelValue }"
       type="button"
       @click="$emit('update:modelValue', option.value)">
-      {{ option.label }}
+      <AppIcon v-if="option.icon" :name="option.icon" :size="14" class="segmented__icon" />
+      <span>{{ option.label }}</span>
     </button>
   </div>
 </template>
@@ -35,6 +37,10 @@ defineEmits<{ 'update:modelValue': [string | number] }>()
   border: 1px solid var(--border);
 }
 .segmented__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 5px 12px;
   border-radius: var(--r-sm);
   font-family: var(--font-cn);
@@ -44,6 +50,10 @@ defineEmits<{ 'update:modelValue': [string | number] }>()
   transition:
     background 0.15s ease,
     color 0.15s ease;
+}
+.segmented__icon {
+  flex: none;
+  opacity: 0.85;
 }
 .segmented__item:hover {
   color: var(--text-secondary);

@@ -57,6 +57,8 @@ export interface MatchRowRoster {
 export interface SegmentOption {
   label: string
   value: string | number
+  /** 设计稿的 tab 是「图标 + 文字」（对局详情的 5 个 tab 就是这样） */
+  icon?: string
 }
 
 export interface MiniBar {

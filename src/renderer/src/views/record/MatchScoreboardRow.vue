@@ -56,11 +56,31 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
     <div class="cell cell--dmg">
       <div class="dmg">
         <span class="dmg__num">{{ vm.player.damageText }}</span>
-        <i class="dmg__bar"><b :style="{ width: `${vm.player.damagePercent}%` }" /></i>
+        <i class="dmg__bar">
+          <b
+            class="dmg__seg dmg__seg--phys"
+            :style="{ width: `${vm.player.damagePercent * (vm.player.damageParts.physical / 100)}%` }" />
+          <b
+            class="dmg__seg dmg__seg--magic"
+            :style="{ width: `${vm.player.damagePercent * (vm.player.damageParts.magic / 100)}%` }" />
+          <b
+            class="dmg__seg dmg__seg--true"
+            :style="{ width: `${vm.player.damagePercent * (vm.player.damageParts.true / 100)}%` }" />
+        </i>
       </div>
       <div class="dmg dmg--taken">
-        <span class="dmg__num">{{ vm.player.damageTakenText }}</span>
-        <i class="dmg__bar"><b :style="{ width: `${vm.player.damageTakenPercent}%` }" /></i>
+        <span class="dmg__num dmg__num--taken">{{ vm.player.damageTakenText }}</span>
+        <i class="dmg__bar">
+          <b
+            class="dmg__seg dmg__seg--phys"
+            :style="{ width: `${vm.player.damageTakenPercent * (vm.player.takenParts.physical / 100)}%` }" />
+          <b
+            class="dmg__seg dmg__seg--magic"
+            :style="{ width: `${vm.player.damageTakenPercent * (vm.player.takenParts.magic / 100)}%` }" />
+          <b
+            class="dmg__seg dmg__seg--true"
+            :style="{ width: `${vm.player.damageTakenPercent * (vm.player.takenParts.true / 100)}%` }" />
+        </i>
       </div>
     </div>
 
@@ -90,7 +110,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
+  /* 设计稿 PlayerRow 高 51.1 */
+  height: 51px;
   padding: 0 8px;
   border-radius: var(--r-md);
   cursor: pointer;
@@ -116,8 +137,9 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 .avatar {
   position: relative;
   flex: none;
-  width: 34px;
-  height: 34px;
+  /* 设计稿 Av 37.8 × 39 */
+  width: 38px;
+  height: 39px;
   border-radius: 9px;
   overflow: hidden;
   background: var(--slot);
@@ -228,7 +250,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 }
 
 .cell--kda {
-  width: 104px;
+  /* 设计稿 KdaCell 117 */
+  width: 117px;
 }
 
 .kda-row {
@@ -249,13 +272,15 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 }
 
 .kda-sub {
+  white-space: nowrap;
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .cell--dmg {
-  width: 188px;
+  /* 设计稿 DmgCell 208.9 */
+  width: 209px;
   gap: 3px;
 }
 
@@ -282,11 +307,19 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   overflow: hidden;
 }
 
-.dmg__bar b {
+.dmg__seg {
   display: block;
   height: 100%;
-  border-radius: 2px;
-  background: var(--blade);
+}
+/* 设计稿的三段颜色：物理 #E05568 / 魔法 #4C8DFF / 真实 #FFFFFF */
+.dmg__seg--phys {
+  background: #e05568;
+}
+.dmg__seg--magic {
+  background: #4c8dff;
+}
+.dmg__seg--true {
+  background: #fff;
 }
 
 .dmg--taken .dmg__bar b {
@@ -294,12 +327,14 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 }
 
 .cell--cs {
-  width: 64px;
+  /* 设计稿 CsCell 71.1 */
+  width: 71px;
   align-items: flex-end;
 }
 
 .cell--gold {
-  width: 74px;
+  /* 设计稿 GoldCell 82.2 */
+  width: 82px;
   align-items: flex-end;
 }
 
@@ -319,6 +354,8 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   flex: none;
   display: flex;
   gap: 2px;
+  /* 设计稿 Items 160：7 格 × 20 + 6 × gap */
+  width: 160px;
 }
 
 .item {

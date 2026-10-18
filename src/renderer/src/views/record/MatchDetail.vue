@@ -36,12 +36,13 @@ const props = defineProps<{
 
 type TabKey = 'overview' | 'builds' | 'events' | 'timeline' | 'detail'
 
+/** 图标照设计稿 i7WJ81 的 TabBar：layout-dashboard / hammer / zap / activity / table */
 const TABS: SegmentOption[] = [
-  { value: 'overview', label: '概览' },
-  { value: 'builds', label: '构建' },
-  { value: 'events', label: '事件' },
-  { value: 'timeline', label: '时间线' },
-  { value: 'detail', label: '详尽' }
+  { value: 'overview', label: '概览', icon: 'layout-dashboard' },
+  { value: 'builds', label: '构建', icon: 'hammer' },
+  { value: 'events', label: '事件', icon: 'zap' },
+  { value: 'timeline', label: '时间线', icon: 'activity' },
+  { value: 'detail', label: '详尽', icon: 'table' }
 ]
 
 const activeTab = ref<TabKey>('overview')

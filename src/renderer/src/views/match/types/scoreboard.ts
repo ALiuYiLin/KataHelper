@@ -46,6 +46,10 @@ export interface ScoreboardPlayer {
   damageTaken: number
   damageTakenText: string
   damageTakenPercent: number
+  /** 伤害构成（设计稿 PlayerRow 的伤害条是三段：物理 / 魔法 / 真实） */
+  damageParts: { physical: number; magic: number; true: number }
+  /** 承伤构成（同一套三段口径） */
+  takenParts: { physical: number; magic: number; true: number }
   /** 经济与分均（设计稿概览的 GoldCell） */
   gold: number
   goldText: string

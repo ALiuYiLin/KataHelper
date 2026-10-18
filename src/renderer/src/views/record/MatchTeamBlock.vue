@@ -20,6 +20,7 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 <template>
   <section class="team">
     <header class="team__head" :class="vm.team.win ? 'team__head--win' : 'team__head--loss'">
+      <i class="team__bar" :class="vm.team.win ? 'team__bar--win' : 'team__bar--loss'" />
       <span class="team__name">{{ vm.team.name }}</span>
       <span class="team__result" :class="vm.team.win ? 'is-win' : 'is-loss'">
         {{ vm.team.win ? '胜利' : '失败' }}
@@ -59,11 +60,27 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   gap: 4px;
 }
 
+/* 设计稿 TeamHead 高 42.2，左侧 4.4×20 竖条 + 实心 Result pill */
+.team__bar {
+  flex: none;
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+}
+
+.team__bar--win {
+  background: var(--win);
+}
+
+.team__bar--loss {
+  background: var(--loss);
+}
+
 .team__head {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
+  height: 42px;
   padding: 0 8px;
   border-radius: var(--r-md) var(--r-md) 0 0;
   background: var(--bg-elevated);
@@ -77,21 +94,22 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 }
 
 .team__result {
-  padding: 1px 7px;
-  border-radius: 999px;
+  /* 设计稿 Result 是实色块 + 白字 */
+  padding: 1px 8px;
+  border-radius: var(--r-sm);
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   font-weight: 600;
 }
 
 .team__result.is-win {
-  background: var(--win-soft, #35c08a1f);
-  color: var(--win);
+  background: var(--win);
+  color: #fff;
 }
 
 .team__result.is-loss {
-  background: var(--loss-soft, #e055681f);
-  color: var(--loss);
+  background: var(--loss);
+  color: #fff;
 }
 
 .team__kda,
@@ -118,9 +136,10 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
   color: var(--text-muted);
 }
 
+/* 设计稿 Ban 22.2×22.2、opacity 0.42 */
 .ban {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   border-radius: 4px;
   overflow: hidden;
   background: var(--slot);

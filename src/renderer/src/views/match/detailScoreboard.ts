@@ -119,6 +119,22 @@ export function buildTeams(input: TeamsInput): TeamBlock[] {
   const maxDamage = Math.max(0, ...list.map((item) => item.stats?.totalDamageDealtToChampions ?? 0))
   const maxDamageTaken = Math.max(0, ...list.map((item) => item.stats?.totalDamageTaken ?? 0))
 
+  /** LCU stats 里的三项伤害 → 百分比（合计为 0 时全 0） */
+  function partsOf(
+    stats: Participant['stats'] | undefined,
+    suffix: 'DealtToChampions' | 'Taken'
+  ): { physical: number; magic: number; true: number } {
+    const physical = Number(stats?.[`physicalDamage${suffix}` as keyof typeof stats] ?? 0)
+    const magic = Number(stats?.[`magicDamage${suffix}` as keyof typeof stats] ?? 0)
+    const trueDamage = Number(stats?.[`trueDamage${suffix}` as keyof typeof stats] ?? 0)
+    const total = physical + magic + trueDamage || 1
+    return {
+      physical: (physical / total) * 100,
+      magic: (magic / total) * 100,
+      true: (trueDamage / total) * 100
+    }
+  }
+
   function toScoreboardPlayer(
     participant: Participant,
     maxDamageValue: number,
@@ -167,6 +183,9 @@ export function buildTeams(input: TeamsInput): TeamBlock[] {
       damageTaken,
       damageTakenText: formatDamage(damageTaken),
       damageTakenPercent: maxDamageTakenValue ? (damageTaken / maxDamageTakenValue) * 100 : 0,
+      // 设计稿的伤害条按「物理 / 魔法 / 真实」三段着色，占比按各自合计归一
+      damageParts: partsOf(stats, 'DealtToChampions'),
+      takenParts: partsOf(stats, 'Taken'),
       gold,
       goldText: formatDamage(gold),
       goldPerMin: `${perMinute(gold, duration).toFixed(0)}/分`,

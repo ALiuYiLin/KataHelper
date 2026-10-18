@@ -25,7 +25,7 @@ const emit = defineEmits<{ replay: [] }>()
       :disabled="replayBusy"
       :title="replayMessage || '在客户端里播放这一局的回放'"
       @click="emit('replay')">
-      <AppIcon name="play" :size="11" />
+      <AppIcon name="play" :size="13" />
       <span>重播</span>
     </button>
   </div>
@@ -36,7 +36,17 @@ const emit = defineEmits<{ replay: [] }>()
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  /* 设计稿 TabBar 高 35.6、Segmented 高 35.6、Tab 高 28.9 */
+  height: 36px;
+}
+
+/* 设计稿的选中 tab 是实心赤刃 + 白字（其余 tab 灰度图标/文字） */
+.detail__bar :deep(.segmented__item--active) {
+  background: var(--blade);
+  color: #fff;
+}
+.detail__bar :deep(.segmented__item--active .segmented__icon) {
+  opacity: 1;
 }
 
 .detail__meta {
@@ -54,12 +64,13 @@ const emit = defineEmits<{ replay: [] }>()
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
+  gap: 4px;
+  /* 设计稿 ReplayBtn：高 31.1、圆角 radius-xl、底色 #1A2230 + 描边 */
+  height: 31px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
-  background: var(--bg-hover);
+  background: var(--bg-panel);
   font-family: var(--font-cn);
   font-size: var(--fs-xs);
   color: var(--text-secondary);
