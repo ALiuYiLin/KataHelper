@@ -1,0 +1,59 @@
+.page {
+flex: 1;
+min-width: 0;
+min-height: 0;
+display: flex;
+flex-direction: column;
+gap: 16px;
+/* 设计稿这屏内容高约 1012px（> 900），整页滚动而不是压缩卡片 */
+overflow-y: auto;
+padding-right: 4px;
+}
+
+.empty {
+flex: 1;
+min-height: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 10px;
+padding: 24px;
+border-radius: var(--r-xl);
+background: var(--glass);
+border: 1px solid var(--border);
+}
+
+.empty__icon {
+width: 56px;
+height: 56px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+background: var(--blade-soft);
+color: var(--blade-strong);
+}
+
+.empty__title {
+font-family: var(--font-cn);
+font-size: var(--fs-sm);
+font-weight: 700;
+color: var(--text-primary);
+}
+
+.empty__sub {
+max-width: 420px;
+text-align: center;
+font-family: var(--font-cn);
+font-size: var(--fs-xs);
+color: var(--text-muted);
+}
+
+.teams {
+flex: none;
+display: flex;
+/* 设计稿 TeamsRow 是**纵向**：蓝色方一块、红色方一块，每块里 5 张卡横排 */
+flex-direction: column;
+gap: 16px;
+}
