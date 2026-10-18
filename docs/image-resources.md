@@ -308,6 +308,29 @@ export function rankEmblem(tier?: string | null): string {
 
 ---
 
+### 4.8 地图底图（事件「查看位置」用）
+
+| 用途 | URL | 实测 |
+| --- | --- | --- |
+| 峡谷地图预览图 | `https://ddragon.leagueoflegends.com/cdn/{version}/img/map/map11.png` | 200 · 69KB · **512×512** |
+
+- 这是**客户端同款的「地图预览图」**（风格化，带河道/两座基地，没有车道细节），
+  拿来当「事件位置」小窗的底图够用
+- 已下载到 `src/renderer/src/assets/maps/map11.png`（Riot 素材，走 DDragon 官方 CDN）
+- 想要带车道纹理的**真·小地图**：DDragon 没有；CommunityDragon 的
+  `game/assets/maps/info/map11/` 只有 fog/装饰件（`2dlevelminimap_*_sticker.png`、
+  `fogofwaroverlay*.png`、`grasstint*.png`），没有基础底图。要真图得从客户端本地
+  `/lol-game-data/assets/` 里取，或自行拼装
+
+**坐标变换**（LCU 事件里的 `position` 是峡谷世界坐标，实测 x/y 各约 0~15000）：
+
+```
+px = x / 15000 * 512
+py = 512 - (y / 15000) * 512      // 世界坐标 y 向上，图片 y 向下
+```
+
+校验：蓝方基地 ≈ (400,400) → (13.6, 498) 落在图**左下**；红方 ≈ (14000,14000) → (478, 34) 落在**右上** —— 与地图朝向一致。
+
 ## 5. 图片的加载与缓存链路
 
 ```
