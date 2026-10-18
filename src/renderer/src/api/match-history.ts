@@ -37,10 +37,12 @@ export const getSummonerMatches = async <T>(
  * 获取对局详情
  */
 export const getGameDetails = async <T>(gameId: number): Promise<T> => {
-  return request({
-    url: `/lol-match-history/v1/games/${gameId}`,
-    method: 'get'
-  })
+  // 走主进程的移植端点类（match-history.getGame）
+  const result = await window.api.lcuGameDetail(gameId)
+  if (result.status !== 200 && !result.data) {
+    throw new Error(result.error ?? `获取对局详情失败（status ${result.status}）`)
+  }
+  return result.data as T
 }
 
 /**

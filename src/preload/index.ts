@@ -128,6 +128,19 @@ const api = {
   /** 当前召唤师（主进程用移植的端点类取，字段见 SummonerInfo） */
   lcuSummoner: (): Promise<{ summoner: unknown; error?: string }> =>
     ipcRenderer.invoke('lcu:summoner'),
+  /** 战绩读接口（主进程用移植的 match-history 端点类取） */
+  lcuMatchesCurrent: (): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:matches-current'),
+  lcuMatches: (
+    puuid: string,
+    begIndex: number,
+    endIndex: number
+  ): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:matches', puuid, begIndex, endIndex),
+  lcuGameDetail: (gameId: number): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:game-detail', gameId),
+  lcuGameTimeline: (gameId: number): Promise<{ status: number; data: unknown; error?: string }> =>
+    ipcRenderer.invoke('lcu:game-timeline', gameId),
   /** 选人读接口（主进程用移植的 champ-select 端点类取） */
   lcuChampSelect: (
     kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer'
