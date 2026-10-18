@@ -36,5 +36,15 @@ export default tseslint.config(
       ]
     }
   },
+  {
+    // 移植自 League Akari 的接口层（src/shared/sgp、src/shared/lcu）：
+    // 上游几千行方法都是隐式返回类型写法，逐行加 disable 反而更脏，这里整体放宽
+    files: ['src/shared/**/*.ts'],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
+      'prettier/prettier': 'off'
+    }
+  },
   eslintConfigPrettier
 )
