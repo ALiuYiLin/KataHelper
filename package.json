@@ -41,6 +41,7 @@
     "eslint-plugin-vue": "^10.3.0",
     "fast-glob": "^3.3.3",
     "pinia": "^3.0.3",
+    "playwright-core": "^1.64.1",
     "prettier": "^3.6.2",
     "sass": "^1.90.0",
     "typescript": "^5.8.3",

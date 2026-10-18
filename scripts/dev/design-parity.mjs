@@ -22,6 +22,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withPage } from './cdp.mjs'
+import { withBrowser, openMatchDetail } from './pw.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../..')
@@ -321,7 +322,16 @@ let currentProbe = probeArg ?? 'overview'
 const probes = all ? Object.keys(SPECS) : [currentProbe]
 const TAB_LABEL = { overview: '概览', builds: '构建', events: '事件', timeline: '时间线', details: '详尽' }
 
-await withPage('localhost:5173', async (page) => {
+/**
+ * 默认用 **Playwright** 驱动页面：它自己起浏览器、自己关，不用记 PID，
+ * 也不会碰到使用者自己的浏览器窗口。加 `--cdp` 则改为连已开着的浏览器（9333/9334）。
+ */
+const useCdp = args.includes('--cdp')
+const runOnPage = useCdp
+  ? (fn) => withPage('localhost:5173', fn)
+  : (fn) => withBrowser(async (page) => { await openMatchDetail(page); return await fn(page) })
+
+await runOnPage(async (page) => {
   if (!(await page.evaluate('Boolean(window.__KATA_DEBUG__)'))) {
     throw new Error('页面没有 window.__KATA_DEBUG__（dev 启动 + 刷新过页面？）')
   }
