@@ -41,343 +41,117 @@ function markEmblemFailed(url?: string): void {
 </script>
 
 <template>
-  <section v-if="!vm.disconnected" class="profile">
-    <div class="profile__identity">
-      <div class="profile__avatar">
-        <img v-if="vm.avatarUrl" class="profile__avatar-img" :src="vm.avatarUrl" :alt="vm.name" />
-        <span v-else class="profile__initial">{{ vm.initial || '?' }}</span>
-        <span class="profile__level">{{ vm.level }}</span>
+  <section
+    v-if="!vm.disconnected"
+    class="profile flex flex-col gap-[18px] rounded-xl border border-border-glass-strong bg-glass p-5 backdrop-blur-[10px]">
+    <div class="profile__identity flex items-center gap-4">
+      <div
+        class="profile__avatar relative flex size-[72px] flex-none items-center justify-center rounded-[20px] bg-[var(--blade-gradient)]">
+        <img
+          v-if="vm.avatarUrl"
+          class="profile__avatar-img size-full rounded-[20px] object-cover"
+          :src="vm.avatarUrl"
+          :alt="vm.name" />
+        <span v-else class="profile__initial font-cjk text-xl font-bold text-white">
+          {{ vm.initial || '?' }}
+        </span>
+        <span
+          class="profile__level absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border-2 border-border-strong bg-app font-sans text-xs font-bold text-muted-foreground">
+          {{ vm.level }}
+        </span>
       </div>
-      <div class="profile__name-block">
-        <div class="profile__name-row">
-          <span class="profile__name">{{ vm.name }}</span>
-          <span v-if="vm.tagLine" class="profile__tag">#{{ vm.tagLine }}</span>
+      <div class="profile__name-block flex min-w-0 flex-1 flex-col gap-2">
+        <div class="profile__name-row flex min-w-0 items-center gap-2">
+          <span
+            class="profile__name overflow-hidden text-ellipsis whitespace-nowrap font-sans text-xl font-bold text-foreground">
+            {{ vm.name }}
+          </span>
+          <span v-if="vm.tagLine" class="profile__tag font-sans text-sm text-subtle">
+            #{{ vm.tagLine }}
+          </span>
         </div>
-        <div class="profile__chips">
+        <div class="profile__chips flex flex-wrap gap-2">
           <Chip icon="server" :text="vm.platformName || '未知大区'" />
           <Chip icon="history" :text="`${vm.updatedText}更新`" />
           <!-- 好友在线数是「我的」，看别人时不显示 -->
           <Chip v-if="!vm.viewingOther" icon="users" :text="vm.friendsOnlineText" />
         </div>
       </div>
-      <div class="profile__actions">
+      <div class="profile__actions flex items-center gap-2">
         <button
-          class="profile__refresh"
+          class="profile__refresh flex h-[38px] items-center gap-[7px] rounded-md bg-[var(--blade)] px-4 font-cjk text-xs font-semibold text-white transition-[filter] duration-150 ease-[cubic-bezier(.25,.1,.25,1)] hover:brightness-[1.08] disabled:opacity-[0.6]"
           type="button"
           :disabled="vm.refreshing || vm.disconnected"
           @click="emit('refresh')">
           <AppIcon name="refresh-cw" :size="15" />
           <span>刷新战绩</span>
         </button>
-        <button class="profile__more" type="button">
+        <button
+          class="profile__more flex size-[38px] items-center justify-center rounded-md border border-border bg-elevated text-muted-foreground"
+          type="button">
           <AppIcon name="ellipsis" :size="16" />
         </button>
       </div>
     </div>
 
-    <span class="profile__divider" />
+    <span class="profile__divider h-px bg-border" />
 
-    <div class="profile__stats">
-      <div class="profile__winrate">
+    <div class="profile__stats flex items-center gap-5">
+      <div class="profile__winrate flex items-center gap-[14px]">
         <WinRateDonut
           :percent="vm.summary.percent"
           :tone="vm.summary.percent >= 50 ? 'win' : 'loss'" />
-        <div class="profile__wr-info">
-          <span class="profile__wr-label">近 {{ vm.gamesCount }} 场</span>
-          <span class="profile__wr-value">{{ vm.summary.wins }} 胜 {{ vm.summary.losses }} 负</span>
-          <span v-if="vm.summary.trend" class="profile__wr-trend">{{ vm.summary.trend }}</span>
+        <div class="profile__wr-info flex flex-col gap-1">
+          <span class="profile__wr-label font-cjk text-xs text-subtle">
+            近 {{ vm.gamesCount }} 场
+          </span>
+          <span class="profile__wr-value font-cjk text-xs font-semibold text-foreground">
+            {{ vm.summary.wins }} 胜 {{ vm.summary.losses }} 负
+          </span>
+          <span v-if="vm.summary.trend" class="profile__wr-trend font-cjk text-xs text-win">
+            {{ vm.summary.trend }}
+          </span>
         </div>
       </div>
 
-      <span class="profile__vdivider" />
+      <span class="profile__vdivider h-[52px] w-px bg-border" />
 
-      <div v-for="card in vm.rankCards" :key="card.queue" class="rank-card">
-        <div class="rank-card__emblem">
+      <div
+        v-for="card in vm.rankCards"
+        :key="card.queue"
+        class="rank-card flex min-w-0 flex-1 items-center gap-3 rounded-lg bg-elevated px-[14px] py-3">
+        <div
+          class="rank-card__emblem flex size-[46px] flex-none items-center justify-center overflow-hidden rounded-[13px] bg-accent-soft text-accent-strong">
           <img
             v-if="card.emblem && !failedEmblems[card.emblem]"
+            class="size-full object-contain"
             :src="card.emblem"
             alt=""
             @error="markEmblemFailed(card.emblem)" />
           <AppIcon v-else name="shield" :size="22" />
         </div>
-        <div class="rank-card__info">
-          <span class="rank-card__queue">{{ card.queue }}</span>
-          <span class="rank-card__tier">{{ card.tier }}</span>
-          <span class="rank-card__record">{{ card.record }}</span>
+        <div class="rank-card__info flex min-w-0 flex-1 flex-col gap-[3px]">
+          <span class="rank-card__queue font-cjk text-xs text-subtle">{{ card.queue }}</span>
+          <span class="rank-card__tier font-cjk text-base font-bold text-foreground">
+            {{ card.tier }}
+          </span>
+          <span class="rank-card__record font-sans text-xs text-muted-foreground">
+            {{ card.record }}
+          </span>
         </div>
-        <div class="rank-card__lp">
-          <span class="rank-card__lp-value">{{ card.lp }}</span>
+        <div class="rank-card__lp flex flex-col items-end gap-0.5">
+          <span class="rank-card__lp-value font-sans text-sm font-bold text-accent-strong">
+            {{ card.lp }}
+          </span>
           <!-- 他人模式的 LP 拿不到（ranked-stats 对别人 500、对自己返回 NA），
                这时值是 '—'，就别再挂一个孤零零的 LP 单位 -->
-          <span v-if="typeof card.lp === 'number'" class="rank-card__lp-label">LP</span>
+          <span
+            v-if="typeof card.lp === 'number'"
+            class="rank-card__lp-label font-sans text-xs text-subtle">
+            LP
+          </span>
         </div>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.profile {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 20px;
-  border-radius: var(--r-xl);
-  background: var(--glass);
-  border: 1px solid var(--border-glass-strong);
-  backdrop-filter: blur(10px);
-}
-
-.profile__identity {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.profile__avatar {
-  position: relative;
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  background: var(--blade-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.profile__avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  object-fit: cover;
-}
-
-.profile__initial {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: #fff;
-}
-
-.profile__level {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg-app);
-  border: 2px solid var(--border-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.profile__name-block {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.profile__name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.profile__name {
-  font-family: var(--font-body);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.profile__tag {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-
-.profile__chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.profile__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.profile__refresh {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: var(--r-md);
-  background: var(--blade);
-  color: #fff;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  transition: filter 0.15s ease;
-}
-
-.profile__refresh:hover {
-  filter: brightness(1.08);
-}
-
-.profile__refresh:disabled {
-  opacity: 0.6;
-}
-
-.profile__more {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-}
-
-.profile__divider {
-  height: 1px;
-  background: var(--border);
-}
-
-.profile__stats {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.profile__winrate {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.profile__wr-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.profile__wr-label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.profile__wr-value {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.profile__wr-trend {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--win);
-}
-
-.profile__vdivider {
-  width: 1px;
-  height: 52px;
-  background: var(--border);
-}
-
-.rank-card {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--r-lg);
-  background: var(--bg-elevated);
-}
-
-.rank-card__emblem {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: var(--blade-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: var(--blade-strong);
-}
-
-.rank-card__emblem img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.rank-card__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.rank-card__queue {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.rank-card__tier {
-  font-family: var(--font-cn);
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.rank-card__record {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-
-.rank-card__lp {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.rank-card__lp-value {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--blade-strong);
-}
-
-.rank-card__lp-label {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-</style>
