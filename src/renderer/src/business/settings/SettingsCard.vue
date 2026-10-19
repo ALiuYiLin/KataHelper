@@ -136,33 +136,6 @@ withDefaults(
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
-.scard :deep(.switch) {
-  flex: none;
-  position: relative;
-  width: 38px;
-  height: 21px;
-  border: none;
-  border-radius: 11px;
-  background: var(--bg-hover);
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.scard :deep(.switch--on) {
-  background: var(--accent);
-}
-.scard :deep(.switch__knob) {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.15s ease;
-}
-.scard :deep(.switch--on .switch__knob) {
-  transform: translateX(17px);
-}
 .scard :deep(.select) {
   position: relative;
   display: inline-flex;

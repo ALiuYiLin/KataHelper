@@ -31,7 +31,13 @@ node DESIGN/pen-dump.cjs <frameId> --depth 8
 ```bash
 node scripts/dev/design-parity.mjs --all          # 目标：❌ 0
 node scripts/dev/design-parity.mjs overview --open-match --json
+node scripts/dev/visual-guard.mjs capture         # 改动**前**存视觉基线（%TEMP%/kata-visual）
+node scripts/dev/visual-guard.mjs check           # 改动后比：DOM 逐元素 + 样式像素，0 差异才算过
 ```
+
+视觉守卫是「看起来没变」的机器判据（细节见 `docs/shadcn-tailwind.md` §5）：
+DOM 快照抓每个可见元素的 rect 与关键计算样式，样式像素图会先抹掉文字/图片/canvas，
+所以真实数据每轮变化不会污染门禁。
 
 判定：`✅` 一致 / `⚠️` 接近 / `❌` 不一致 / `➖` 实测缺值 / `❓` 缺设计节点 / `⏭️` 不可比。
 `❓` 不是通过：要么补规格表，要么显式 `skip + note`。
@@ -55,6 +61,7 @@ node scripts/dev/design-parity.mjs overview --open-match --json
 | 目录 | 放什么 |
 | --- | --- |
 | `components/ui/` | 设计稿级原子组件（`MatchRow`、`StatusCard`、`AppIcon`、`Avatar`），不含业务取数 |
+| `components/shadcn/` | shadcn 原语（Button/Dialog/Select…），**视觉必须与设计稿一致**；加组件用 `node scripts/dev/shadcn.mjs add <name>` |
 | `views/<page>/` | 页面与其业务组合（`useMatchRows`、`useMatchDetail`） |
 | `business/` | 跨页面业务逻辑（`record/recordSource`、`record/usePaging`） |
 

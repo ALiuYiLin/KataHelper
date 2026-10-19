@@ -3,6 +3,7 @@ import path, { resolve } from 'path'
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import type { Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 /**
@@ -70,12 +71,23 @@ export default defineConfig({
   renderer: {
     resolve: {
       alias: {
-        '@renderer': resolve('src/renderer/src')
+        '@renderer': resolve('src/renderer/src'),
+        // shadcn-vue 生成的组件固定 `import { X } from 'lucide-vue-next'`；
+        // 本仓库已装新的包名 `@lucide/vue`（同一套 lucide 图标、同名导出），
+        // 用它挡掉重复依赖，生成的组件不用改一行 import。
+        'lucide-vue-next': '@lucide/vue',
+        // shadcn 生态里 `@/lib/utils` 是硬编码的老路径，这里给 `@` 一个等价别名兜住
+        '@': resolve('src/renderer/src')
       }
     },
     plugins: [
       kataBridgeProxy(),
       vue(),
+      // Tailwind v4 走 Vite 插件（不再是 postcss + tailwind.config.js）。
+      // 注意必须展开：`tailwindcss()` 返回的是**插件数组**，直接塞进 plugins 数组
+      // 会被 electron-vite 的 mergeConfig 当成一个嵌套数组丢掉（实测：CSS 里
+      // `@source` / `@theme` 原样保留、`@layer utilities {}` 为空 —— 插件根本没跑）。
+      ...tailwindcss(),
       createSvgIconsPlugin({
         iconDirs: [path.resolve(__dirname, 'src/renderer/src/assets/icons')],
         symbolId: 'icon-[dir]-[name]'

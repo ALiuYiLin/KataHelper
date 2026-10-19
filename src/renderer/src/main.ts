@@ -1,3 +1,7 @@
+// tailwind.css 必须第一个：它声明 `@layer theme, base, components, utilities;` 的层顺序，
+// 后面 base/scroll 里的 `@layer base|utilities` 才会落到既定位置上。
+// 它同时是 shadcn 的语义色桥接层（`@theme inline` → tokens.css 的主题变量）。
+import './styles/tailwind.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/scroll.css'

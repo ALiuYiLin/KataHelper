@@ -7,41 +7,14 @@ defineProps<{
 </script>
 
 <template>
-  <div class="section-head">
-    <div class="section-head__col">
-      <span v-if="title" class="section-head__title">{{ title }}</span>
-      <span v-if="sub" class="section-head__sub">{{ sub }}</span>
+  <div class="section-head flex items-center gap-3 min-w-0">
+    <div class="section-head__col flex flex-col gap-[2px] min-w-0">
+      <span v-if="title" class="section-head__title font-cjk text-base font-bold text-foreground">
+        {{ title }}
+      </span>
+      <span v-if="sub" class="section-head__sub font-cjk text-xs text-subtle">{{ sub }}</span>
     </div>
-    <span class="section-head__spacer" />
+    <span class="section-head__spacer flex-1" />
     <slot />
   </div>
 </template>
-
-<style scoped>
-.section-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.section-head__col {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.section-head__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.section-head__sub {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.section-head__spacer {
-  flex: 1;
-}
-</style>

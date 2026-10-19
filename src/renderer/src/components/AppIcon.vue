@@ -155,13 +155,21 @@ const icon = computed<Component | null>(() => REGISTRY[props.name] ?? null)
 </template>
 
 <style scoped>
-.app-icon {
-  display: block;
-  flex: none;
-}
-.app-icon--missing {
-  border: 1px dashed currentColor;
-  border-radius: 3px;
-  opacity: 0.4;
+/*
+ * 注意这一层 `@layer components`：没有它，这里的 `.app-icon--missing { opacity: .4 }`
+ * 是无层 CSS，会**永久压死**所有工具类（无层 > 任何层）。
+ * 放进 components 层后，外面用 `opacity-85` 这类工具类就能覆盖它 —— 设计稿里
+ * 「分段器图标是 0.85」正是被这条规则挡住的那个（实测 0.85 → 0.4）。
+ */
+@layer components {
+  .app-icon {
+    display: block;
+    flex: none;
+  }
+  .app-icon--missing {
+    border: 1px dashed currentColor;
+    border-radius: 3px;
+    opacity: 0.4;
+  }
 }
 </style>

@@ -1,0 +1,149 @@
+/**
+ * Tailwind v4 + shadcn-vue 地基 —— **只接线，不改视觉**。
+ *
+ * 三条设计决定（都有代价，所以写清为什么）：
+ *
+ * 1. **不引 Preflight**。`tailwindcss/preflight.css` 会重置 `h1..h6` 字号、`border-width`、
+ *    `button` 背景、`img` 尺寸……和本仓库 `styles/base.css` 的 reset 重叠且冲突，
+ *    是「零视觉变化」最大的风险源。这里只取 `theme` + `utilities` 两层，
+ *    reset 继续由 `base.css`（已收进 `@layer base`）负责。
+ *
+ * 2. **样式层顺序**：`theme → base → components → utilities`。
+ *    现有 SFC 的 `<style scoped>` 是**无层** CSS，无层永远赢过任何层 ——
+ *    迁移期正好用它兜住「还没重写的组件」：重写完一个组件就删掉它那段 scoped 样式，
+ *    否则工具类会静默失效（这是最容易踩的坑）。
+ *
+ * 3. **不覆盖 Tailwind 的 `--spacing-N` 刻度**。shadcn 原语内部靠 `h-9 / p-4 / size-4`
+ *    定位尺寸，若把 `--spacing-3` 改成设计稿的 8.9px，`h-9` 会变成 7.8px，整套原语塌掉。
+ *    设计稿间距在迁移时用 `gap-2`（=8px，与现状一致）或 `gap-[8.9px]` 表达；
+ *    `design-parity` 的容差是 1px，8 vs 8.9 本来就算一致，不必为此改刻度。
+ *
+ * 主题切换：所有颜色都 `inline` 指向 `styles/tokens.css` 里按 `[data-theme]` 定义的变量，
+ * 因此 6 套主题（dark / light / blade / ember / gold）自动跟随，组件里**不要写 `dark:` 分支**。
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tw-animate-css';
+
+/**
+ * 扫哪些文件里的类名。
+ *
+ * 用 `theme.css` + `utilities.css` 分片导入时**不会**自动开内容扫描（实测生成结果里
+ * `@layer utilities {}` 是空的，`bg-primary` 一个都没有），所以这里显式声明。
+ * 只扫渲染层：根目录还有 `DESIGN/*.pen`（10MB JSON）和 `docs/`，扫它们纯属浪费 + 误报。
+ */
+@source '../';
+
+/**
+ * `dark:` 变体重定义：Tailwind 默认把它绑在 `prefers-color-scheme` 上，
+ * 而本应用的主题是 `<html data-theme>`（跟操作系统无关）。不重定义的话，
+ * 深色系统上任何 `dark:` 类都会在**浅色主题**里也生效 —— 这类 bug 极难查。
+ * 这里把它绑定到「深色系主题」，P2 迁原语时再逐处删掉 `dark:`（token 已经处理了）。
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, [data-theme='blade'], [data-theme='blade'] *, [data-theme='ember'], [data-theme='ember'] *, [data-theme='gold'], [data-theme='gold'] *));
+
+/**
+ * shadcn 的语义色 ← 本仓库设计 token。
+ *
+ * 用 `inline`：变量不会被复制到 `:root`，工具类里直接内联 `var(--bg-app)` 这类引用，
+ * 所以 `[data-theme]` 一变，`bg-card / text-muted-foreground / border-border` 全部跟着变。
+ *
+ * 命名映射（shadcn 的语义 ≠ 我们的语义，容易混，记一下）：
+ * | shadcn | 含义 | 本仓库 |
+ * | --- | --- | --- |
+ * | `primary` | 主色（按钮底） | `--accent`（= `--blade`） |
+ * | `accent` | **hover 面**（不是主色！） | `--bg-hover` |
+ * | `muted` / `muted-foreground` | 次级底 / 次级字 | `--bg-elevated` / `--text-secondary` |
+ * | `border` / `input` / `ring` | 分隔线 / 输入框边 / 焦点环 | `--border` / `--border-strong` / `--accent` |
+ */
+@theme inline {
+  /* ---------------- shadcn 语义层 ---------------- */
+  --color-background: var(--bg-app);
+  --color-foreground: var(--text-primary);
+
+  --color-card: var(--bg-panel);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--text-primary);
+
+  --color-primary: var(--accent);
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: var(--bg-elevated);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-elevated);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--bg-hover);
+  --color-accent-foreground: var(--text-primary);
+
+  --color-destructive: var(--loss);
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+
+  /* ---------------- 设计稿语义层（直接照 tokens.css 的词汇，写工具类时更好找） ---------------- */
+  --color-app: var(--bg-app);
+  --color-sidebar: var(--bg-sidebar);
+  --color-panel: var(--bg-panel);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-deep: var(--glass-deep);
+  --color-glass-topbar: var(--glass-topbar);
+  --color-glass-sidebar: var(--glass-sidebar);
+
+  --color-border-strong: var(--border-strong);
+  --color-border-glass: var(--border-glass);
+  --color-border-glass-soft: var(--border-glass-soft);
+  --color-border-glass-strong: var(--border-glass-strong);
+
+  --color-strong: var(--text-primary);
+  --color-subtle: var(--text-muted);
+
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--accent-gold);
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+  --color-win-soft: var(--win-soft);
+  --color-loss-soft: var(--loss-soft);
+  --color-slot: var(--slot);
+
+  /* ---------------- 字体 ---------------- */
+  /* 注意：`--font-cn` 是 tokens.css 里已有的变量，这里**必须换名**（`--font-cjk`），
+     否则 `--font-cn: var(--font-cn)` 是自引用 → 整条失效 → 全站中文字体会掉。 */
+  --font-sans: var(--font-body);
+  --font-cjk: var(--font-cn);
+
+  /* ---------------- 圆角：与设计稿对齐，shadcn 原语和工具类说同一套话 ---------------- */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  /* ---------------- 字号 + 行高 ----------------
+   * 字号取设计稿的 6 档（13/14/16/17/18/20）。
+   * **行高必须一起钉成 1.4**：现有 CSS 里几乎没人写 line-height，全靠 body 的 1.4 继承；
+   * 而 Tailwind 的 `text-sm/base` 默认是 20px/24px（≈1.43/1.5），`text-xs` 默认 1.333。
+   * 不钉的话每处文字都会矮 0.5~1px —— 实测 40 张截图里 6 张报几何差，全是这个原因。
+   */
+  --text-xs: 13px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.4;
+  --text-base: 16px;
+  --text-base--line-height: 1.4;
+  --text-md: 17px;
+  --text-md--line-height: 1.4;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.4;
+}

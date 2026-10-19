@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** 常规卡：开机自启 / 托盘 / 关闭行为 / 语言。 */
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { Switch } from '@renderer/components/shadcn/switch'
 import SettingsCard from './SettingsCard.vue'
 import { useSettingsPage } from './useSettingsPage'
 
@@ -30,15 +31,7 @@ const {
         </p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': launchAtLogin }"
-        type="button"
-        role="switch"
-        :aria-checked="launchAtLogin"
-        @click="launchAtLogin = !launchAtLogin">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="launchAtLogin" aria-label="开机自动启动" />
     </div>
 
     <div class="row">
@@ -49,15 +42,7 @@ const {
         </p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': minimizeToTray }"
-        type="button"
-        role="switch"
-        :aria-checked="minimizeToTray"
-        @click="minimizeToTray = !minimizeToTray">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="minimizeToTray" aria-label="最小化到系统托盘" />
     </div>
 
     <div class="row">
@@ -66,15 +51,7 @@ const {
         <p class="row__desc">关闭即结束进程，不再驻留后台</p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': quitOnClose }"
-        type="button"
-        role="switch"
-        :aria-checked="quitOnClose"
-        @click="quitOnClose = !quitOnClose">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="quitOnClose" aria-label="关闭窗口时退出程序" />
     </div>
 
     <div class="row">

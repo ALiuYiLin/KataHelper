@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** 数据与缓存卡：缓存占用 / 自动检查更新 / 刷新间隔。 */
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { Switch } from '@renderer/components/shadcn/switch'
 import SettingsCard from './SettingsCard.vue'
 import { useSettingsPage } from './useSettingsPage'
 
@@ -39,15 +40,7 @@ const {
         <h3 class="row__title">自动检查更新</h3>
         <p class="row__desc">发现新版本时在托盘提示</p>
       </div>
-      <button
-        class="switch"
-        :class="{ 'switch--on': autoCheckUpdate }"
-        type="button"
-        role="switch"
-        :aria-checked="autoCheckUpdate"
-        @click="autoCheckUpdate = !autoCheckUpdate">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="autoCheckUpdate" aria-label="自动检查更新" />
     </div>
 
     <div class="row row--rail">

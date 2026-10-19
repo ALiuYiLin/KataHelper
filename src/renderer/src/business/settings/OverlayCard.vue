@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** 悬浮小窗卡：三项开关真的存 localStorage 并立刻生效。 */
 import AppIcon from '@renderer/components/AppIcon.vue'
+import { Switch } from '@renderer/components/shadcn/switch'
 import SettingsCard from './SettingsCard.vue'
 import { useSettingsPage } from './useSettingsPage'
 
@@ -21,15 +22,7 @@ const { settings, openOverlayNow } = useSettingsPage()
         <p class="row__desc">进入选人阶段（ChampSelect）时自动弹出，省得手动点</p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': settings.overlayAutoOpen }"
-        type="button"
-        role="switch"
-        :aria-checked="settings.overlayAutoOpen"
-        @click="settings.overlayAutoOpen = !settings.overlayAutoOpen">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="settings.overlayAutoOpen" aria-label="选人时自动打开" />
     </div>
 
     <div class="row">
@@ -38,15 +31,7 @@ const { settings, openOverlayNow } = useSettingsPage()
         <p class="row__desc">只关「自动打开的」那一次，手动开的不动</p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': settings.overlayAutoClose }"
-        type="button"
-        role="switch"
-        :aria-checked="settings.overlayAutoClose"
-        @click="settings.overlayAutoClose = !settings.overlayAutoClose">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="settings.overlayAutoClose" aria-label="离开选人时自动关闭" />
     </div>
 
     <div class="row">
@@ -55,15 +40,7 @@ const { settings, openOverlayNow } = useSettingsPage()
         <p class="row__desc">自动打开时是否压在客户端最上层</p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': settings.overlayPinned }"
-        type="button"
-        role="switch"
-        :aria-checked="settings.overlayPinned"
-        @click="settings.overlayPinned = !settings.overlayPinned">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="settings.overlayPinned" aria-label="默认置顶" />
     </div>
   </SettingsCard>
 </template>

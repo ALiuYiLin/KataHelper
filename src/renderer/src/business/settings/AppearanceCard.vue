@@ -2,6 +2,7 @@
 /** 外观卡：主题 / 强调色 / 界面密度 / 窗口效果。 */
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Segmented from '@renderer/components/ui/Segmented.vue'
+import { Switch } from '@renderer/components/shadcn/switch'
 import SettingsCard from './SettingsCard.vue'
 import { useSettingsPage } from './useSettingsPage'
 
@@ -96,15 +97,7 @@ const {
         </p>
       </div>
       <span class="row__flex" />
-      <button
-        class="switch"
-        :class="{ 'switch--on': windowEffect }"
-        type="button"
-        role="switch"
-        :aria-checked="windowEffect"
-        @click="windowEffect = !windowEffect">
-        <span class="switch__knob" />
-      </button>
+      <Switch v-model="windowEffect" aria-label="窗口效果" />
     </div>
   </SettingsCard>
 </template>

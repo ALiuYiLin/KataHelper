@@ -75,6 +75,7 @@ node scripts/dev/fixtures.mjs --prune --keep=3  # 只保留最近 3 天
 | 任务 | 先读 | 技能 |
 | --- | --- | --- |
 | 改界面 / 对齐设计稿 | `.agents/rules/ui.md` | `kata-ui` |
+| 加 shadcn 原语 / 写工具类 | `docs/shadcn-tailwind.md` | `kata-ui` |
 | 按 `DESIGN/todo.md` 做 UI 变更并销项 | `.agents/rules/design-loop.md` | `kata-todo` |
 | 改了设计稿（`.pen`）要写台账 + 提交 | `.agents/rules/design-loop.md` | `kata-design` |
 | 查数据对不对 / 该用哪个数据源 | `.agents/rules/arch.md` | `kata-data` |
@@ -85,6 +86,7 @@ node scripts/dev/fixtures.mjs --prune --keep=3  # 只保留最近 3 天
 | 图片资源 | `docs/image-resources.md` | — |
 | LCU / SGP 数据源 | `docs/lcu-data-source.md` · `docs/sgp-data-source.md` | `kata-data` |
 | 设计稿对差 | `docs/design-parity.md` | `kata-ui` |
+| 改完确认「看起来没变」 | `docs/shadcn-tailwind.md` §5 · `scripts/dev/visual-guard.mjs` | `kata-ui` |
 | 调试系统 | `docs/debug-harness.md` | `kata-debug` |
 
 ## 交付门槛
