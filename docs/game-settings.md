@@ -2,10 +2,6 @@
 
 目标：读/改客户端本地的 `PersistedSettings.json`，做「配置快照 / 换号迁移 / 一键应用」。
 
-> 完整方案、字段快照、逐键中文对照见
-> `docs/archive/game-settings-snapshot.md`、`docs/archive/game-settings-experiment.md`、
-> `docs/archive/lol-settings-zh.md`。
-
 ## 1. 文件在哪
 
 `<游戏安装目录>/Game/Config/PersistedSettings.json`（账号相关部分还涉及 `Config/` 下按账号分的文件）
@@ -17,7 +13,6 @@
 
 - 顶层按分区：`files` / `game` / `input` / `performance` / `HUD` / `General` …
 - 每个键是 `{ name, value }`，键名是英文（`MinimapScale`、`ShowCursor`…）
-- 中文对照表在 `docs/archive/lol-settings-zh.md`
 
 ## 3. 当前能力
 

@@ -6,7 +6,7 @@
  * 数据全部复用 [`views/match/useMatchDetail`](../match/useMatchDetail.ts)
  * （LCU `games/{gameId}` 的 118 个字段 + `game-timelines` 的每分钟帧）。
  *
- * 现状（切片进度见 `docs/archive/design-vs-implementation.md`）：
+ * 现状（切片进度见 `git 历史中的 design-vs-implementation.md`）：
  * - 概览：按新设计重排（TeamHead + 战略点 + 46px PlayerRow 双伤害条）✅
  * - 事件 / 时间线：复用已有组件 ✅
  * - 构建：需要 SGP 的 `SKILL_LEVEL_UP` / `ITEM_PURCHASED` → S3

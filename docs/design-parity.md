@@ -2,8 +2,6 @@
 
 设计稿 `DESIGN/kata-helper.pen` 是唯一真源，代码与它的偏差**只能靠工具量化**，不靠肉眼。
 
-> 逐屏历史差异清单见 `docs/archive/design-vs-implementation.md`。
-
 ## 1. 怎么跑
 
 ```bash

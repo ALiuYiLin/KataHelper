@@ -4,8 +4,6 @@ SGP（Service Gateway Proxy）是客户端→官方的私有 HTTP，需要 **ent
 `/entitlements/v1/tokens` 取）。本项目用它补齐 LCU 拿不到的东西（技能加点、出装、伤害明细、
 每分钟帧、权威分路）。
 
-> 细节与逐端点实测见 `docs/archive/sgp-data-source.md`。
-
 ## 1. 三条铁律
 
 1. **token 只在主进程**：渲染层不接触（`window.api.sgp*` 走 IPC）

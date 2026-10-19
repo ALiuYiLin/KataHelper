@@ -1,7 +1,7 @@
 /**
  * 英雄联盟游戏设置：分区名 + 键名中文表（国服客户端 UI 用词）。
  *
- * 数据来源见 `docs/archive/lol-settings-zh.md`。
+ * 数据来源见 `git 历史中的 lol-settings-zh.md`。
  */
 import { decimal, onOff, percent, quality, type SettingMeta } from './values'
 

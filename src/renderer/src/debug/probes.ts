@@ -5,7 +5,7 @@
  * Step 2 的 `scripts/design-parity.mjs` 会把这里的输出与 `.pen` 帧里的规格逐项比对，
  * 所以**新增设计项时，先在这里加一行**——这是对差报告的覆盖面来源。
  *
- * 选择器与 `docs/archive/design-vs-implementation.md` 的「帧 ↔ 实现」表一一对应。
+ * 选择器与 `git 历史中的 design-vs-implementation.md` 的「帧 ↔ 实现」表一一对应。
  */
 import type { KataDebugApi, ProbeResult } from '@renderer/debug'
 

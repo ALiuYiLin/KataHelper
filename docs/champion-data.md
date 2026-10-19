@@ -2,14 +2,11 @@
 
 两块：**推荐出装/符文**（LCU 给的官方推荐）与**胜率/登场率/Ban 率**（第三方，或国服官方站）。
 
-> 逐接口返回结构、参数推导过程见 `docs/archive/champion-build-runes-api.md` 与
-> `docs/archive/champion-stats-sources.md`。
-
 ## 1. 推荐出装 / 推荐符文（LCU）
 
 | 用途 | 端点 |
 | --- | --- |
-| 推荐出装 | `/lol-perks/v1/recommended-pages` 不信 → 用 `/lol-champ-select/v1/skin-carousel-skins`？ 否：见 archive |
+| 推荐出装 | `/lol-perks/v1/recommended-pages`（按 championId + position，实测可用） |
 | 推荐符文 | `/lol-perks/v1/recommended-pages`（按位置/英雄） |
 
 要点（实测确认）：
@@ -30,5 +27,5 @@
 
 ## 3. 明确不做
 
-- 抓第三方站做「评分」复刻（`docs/archive/opgg-score-research.md` 的结论：不可复刻，别投）
+- 抓第三方站做「评分」复刻（结论：LCU/SGP 的数据不足以复刻，别投）
 - 高频轮询任何一方（客户端 API 与第三方都受不了）

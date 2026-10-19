@@ -3,8 +3,6 @@
 结论：**能用 DDragon 的全用 DDragon**（跟着客户端版本走），官方没有的（普攻 / 小兵 / 野怪 /
 防御塔）自绘 SVG。
 
-> 逐类实测（每张图的 URL、状态码、尺寸）见 `docs/archive/image-resources.md`。
-
 ## 1. 总表
 
 | 资源 | URL 模板 | 尺寸 | 获取方式 |
