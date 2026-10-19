@@ -39,6 +39,33 @@ const PIXEL_DELTA = 12
 
 const ROUTES = [
   { name: 'record', path: '/record', ready: '.page' },
+  // 战绩页工具栏的三个浮层：队列下拉 / 每页下拉 / 筛选面板。
+  // 浮层默认是关着的，主用例永远看不到它们的配色与阴影（accent-soft 选中项、0 10 30 的投影），
+  // 所以单独采。触发按钮按文案找：队列是「全部队列」、每页是「20 / 页」、筛选是「筛选」。
+  {
+    name: 'record-queue',
+    path: '/record',
+    ready: '.page',
+    openDialog: '全部队列',
+    dialogReady: '.hd-menu',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'record-size',
+    path: '/record',
+    ready: '.page',
+    openDialog: '20 / 页',
+    dialogReady: '.hd-menu',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'record-filter',
+    path: '/record',
+    ready: '.page',
+    openDialog: '筛选',
+    dialogReady: '.filter-panel',
+    themes: ['dark', 'blade']
+  },
   { name: 'match-overview', path: '/record', ready: '.row-wrap', openMatch: true },
   { name: 'rank', path: '/rank', ready: '.page' },
   { name: 'champions', path: '/champions', ready: '.page' },
