@@ -62,7 +62,9 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
     </div>
 
     <div class="cell cell--dmg">
-      <div class="dmg">
+      <div
+        class="dmg"
+        :title="`对英雄造成的伤害 ${vm.player.damageText}（条长 = 相对全队最高伤害的占比）`">
         <span class="dmg__num">{{ vm.player.damageText }}</span>
         <i class="dmg__bar">
           <b
@@ -76,7 +78,9 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
             :style="{ width: `${vm.player.damagePercent * (vm.player.damageParts.true / 100)}%` }" />
         </i>
       </div>
-      <div class="dmg dmg--taken">
+      <div
+        class="dmg dmg--taken"
+        :title="`承受的伤害 ${vm.player.damageTakenText}（条长 = 相对全队最高承受的占比，与上面那条不可比）`">
         <span class="dmg__num dmg__num--taken">{{ vm.player.damageTakenText }}</span>
         <i class="dmg__bar">
           <b
