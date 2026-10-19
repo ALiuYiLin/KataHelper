@@ -23,15 +23,24 @@ defineEmits<{ export: [mode: ExportMode]; retry: []; closeExport: []; closeVersi
   <!-- 导出菜单 -->
   <Modal :open="exportOpen" :width="420" title="导出快照" @close="$emit('closeExport')">
     <template #body>
-      <button class="item" type="button" @click="$emit('export', 'file')">
+      <button
+        class="item flex h-[34px] w-full cursor-pointer items-center gap-2 rounded-sm px-[10px] text-left font-cjk text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
+        type="button"
+        @click="$emit('export', 'file')">
         <AppIcon name="download" :size="13" />
         <span>导出为文件（.kata-snapshot）</span>
       </button>
-      <button class="item" type="button" @click="$emit('export', 'code')">
+      <button
+        class="item flex h-[34px] w-full cursor-pointer items-center gap-2 rounded-sm px-[10px] text-left font-cjk text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
+        type="button"
+        @click="$emit('export', 'code')">
         <AppIcon name="external-link" :size="13" />
         <span>复制分享码</span>
       </button>
-      <button class="item" type="button" @click="$emit('export', 'json')">
+      <button
+        class="item flex h-[34px] w-full cursor-pointer items-center gap-2 rounded-sm px-[10px] text-left font-cjk text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
+        type="button"
+        @click="$emit('export', 'json')">
         <AppIcon name="scroll-text" :size="13" />
         <span>复制为 JSON</span>
       </button>
@@ -44,7 +53,7 @@ defineEmits<{ export: [mode: ExportMode]; retry: []; closeExport: []; closeVersi
   <!-- 版本不兼容 -->
   <Modal :open="versionOpen" :width="420" title="这个快照暂时打不开" @close="$emit('closeVersion')">
     <template #body>
-      <p class="hint">
+      <p class="hint font-cjk text-xs leading-[1.45] text-subtle">
         快照来自客户端 {{ fileVersion ?? '未知版本' }}，当前是
         {{ currentVersion ?? '未知版本' }}。继续导入可能会缺项。
       </p>
@@ -55,33 +64,3 @@ defineEmits<{ export: [mode: ExportMode]; retry: []; closeExport: []; closeVersi
     </template>
   </Modal>
 </template>
-
-<style scoped>
-.item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border: none;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  text-align: left;
-  cursor: pointer;
-}
-.item:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-.hint {
-  margin: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  line-height: var(--lh-body, 1.45);
-}
-</style>
