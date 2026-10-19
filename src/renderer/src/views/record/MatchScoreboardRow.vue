@@ -332,6 +332,9 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 
 .dmg__bar {
   flex: 1;
+  /* 三段（物理/魔法/真实）必须横向排布：之前是 block，三段会上下堆叠，
+     4px 高的条里只有第一段可见 —— 这就是「只有红条、没有蓝条」的原因 */
+  display: flex;
   height: 4px;
   border-radius: 2px;
   /* 设计稿 Bar 底 #222C3C */
@@ -342,6 +345,7 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 .dmg__seg {
   display: block;
   height: 100%;
+  flex: none;
 }
 /* 设计稿的三段颜色：物理 #E05568 / 魔法 #4C8DFF / 真实 #FFFFFF */
 .dmg__seg--phys {
