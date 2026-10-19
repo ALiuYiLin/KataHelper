@@ -1,5 +1,11 @@
 # 调试系统（debug harness）
 
+> **当前默认驱动方式是 Playwright**（`scripts/dev/pw.mjs`）：它自己起浏览器、自己关，
+> 不需要记 PID，也不会碰到使用者正在用的窗口。
+> `scripts/dev/cdp.mjs` / `--cdp` 只在「要连已经开着的浏览器（9333/9334）」时使用。
+> `probe.mjs`、`design-parity.mjs` 均已支持 `--cdp` 开关，默认走 Playwright。
+
+
 > 目标：**读取真实渲染结果**这件事要可复用、可重复、可核对，而不是每次现写一个脚本。
 > 参照 LeagueAkari 的调试面（dev 固定 CDP 端口 + 应用内 debug globals + 调试页 + skill）。
 
