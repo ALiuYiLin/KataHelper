@@ -11,7 +11,7 @@
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
-    "build:packages": "npm run build -w @10coding/kata-core && npm run build -w @10coding/kata-app-info && npm run build -w @10coding/kata-game-setting",
+    "build:packages": "npm run build -w @10coding/kata-core && npm run build -w @10coding/kata-app-info && npm run build -w @10coding/kata-game-setting && npm run build -w @10coding/kata-automation",
     "clean:packages": "npm run clean --workspaces --if-present",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@10coding/kata-app-info": "*",
+    "@10coding/kata-automation": "*",
     "@10coding/kata-core": "*",
     "@10coding/kata-game-setting": "*",
     "@electron-toolkit/eslint-config-prettier": "3.0.0",

@@ -39,7 +39,9 @@ async function resolveChannel(method: string, namespace?: string): Promise<strin
   const channels = await listChannels()
   const plain = method.includes('.') ? method.slice(method.indexOf('.') + 1) : method
   const target = normalize(plain)
-  // 命名空间方法优先找带该前缀的 channel（如 gameSettings.status → game-settings:*）
+  // 命名空间方法优先找带该前缀的 channel（如 `app:settings:get` ↔ `appSettingsGet`）
+  // 注：包化通道（window.appInfo / gameSetting / automation）不走这里，
+  //     它们由 `installPackageShims()` 按 manifest 两段式调用，不做猜测。
   if (namespace) {
     const prefixed = channels.filter(
       (c) => normalize(c).startsWith(normalize(namespace)) && normalize(c).endsWith(target)

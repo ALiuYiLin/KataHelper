@@ -4,6 +4,7 @@ import { AxiosRequestConfig } from 'axios'
 import { createBridge } from '@10coding/kata-core/preload'
 import { preload as appInfoPreload } from '@10coding/kata-app-info/preload'
 import { preload as gameSettingPreload } from '@10coding/kata-game-setting/preload'
+import { preload as automationPreload } from '@10coding/kata-automation/preload'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
 import type {
   ChampionStatsResult,
@@ -13,16 +14,6 @@ import type {
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
 import type { AppSettings, Density } from '../main/utils/appSettings'
-import type { AutomationLogEntry, AutomationSettings, RuleId } from '../main/utils/automation'
-
-/** 自动化页一次拉回来的全部状态 */
-export interface AutomationState {
-  settings: AutomationSettings
-  logs: AutomationLogEntry[]
-  running: boolean
-  implemented: RuleId[]
-  titles: Record<RuleId, string>
-}
 
 /** 系统集成设置的主进程真实状态 */
 export interface AppSettingsState {
@@ -77,29 +68,10 @@ const api = {
   appSettingsGet: (): Promise<AppSettingsState> => ipcRenderer.invoke('app:settings:get'),
   appSettingsSet: (patch: Partial<AppSettings>): Promise<AppSettingsState> =>
     ipcRenderer.invoke('app:settings:set', patch),
-  /* ---- 自动化规则（引擎在主进程） ---- */
-  automationGet: (): Promise<AutomationState> => ipcRenderer.invoke('automation:get'),
-  automationSet: (patch: Partial<AutomationSettings>): Promise<{ settings: AutomationSettings }> =>
-    ipcRenderer.invoke('automation:set', patch),
-  automationToggleRule: (
-    rule: RuleId,
-    enabled: boolean
-  ): Promise<{ settings: AutomationSettings }> =>
-    ipcRenderer.invoke('automation:toggleRule', rule, enabled),
-  automationLogs: (): Promise<AutomationLogEntry[]> => ipcRenderer.invoke('automation:logs'),
+  /* ---- 自动化规则已迁到 packages/automation（window.automation.*） ---- */
   /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
   devFlags: (): Promise<{ preview: boolean }> => ipcRenderer.invoke('dev:flags'),
 
-  /* 游戏设置快照已迁到 packages/game-setting（window.gameSetting.*） */
-  automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
-    ipcRenderer.invoke('automation:clearLogs'),
-  automationExport: (): Promise<{ path: string; value: AutomationSettings }> =>
-    ipcRenderer.invoke('automation:export'),
-  automationImport: (): Promise<{
-    ok: boolean
-    settings: AutomationSettings
-    error?: string
-  }> => ipcRenderer.invoke('automation:import'),
   request: (config: AxiosRequestConfig) => ipcRenderer.invoke('request', config),
   requestRaw: (
     config: AxiosRequestConfig
@@ -188,7 +160,10 @@ const api = {
  * 而是构建期概念：这些 import 被 Rollup 打进同一个 `out/preload/index.js`。
  * 注册顺序 = window 上命名空间的顺序，显式且可 grep。
  */
-const kataBridge = createBridge().use(appInfoPreload).use(gameSettingPreload)
+const kataBridge = createBridge()
+  .use(appInfoPreload)
+  .use(gameSettingPreload)
+  .use(automationPreload)
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

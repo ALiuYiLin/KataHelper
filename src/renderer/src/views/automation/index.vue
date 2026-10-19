@@ -2,15 +2,14 @@
 /**
  * 自动化 · 客户端助手（设计稿帧 m7MIwd · 赤刃）
  *
- * 规则引擎在**主进程**（`src/main/utils/automationEngine.ts`），所以窗口隐藏/最小化到托盘
+ * 规则引擎在**主进程**（`packages/automation/src/main/engine.ts`），所以窗口隐藏/最小化到托盘
  * 时规则照样工作。本页只负责展示与改开关：
- *   window.api.automationGet()         → 规则配置 + 运行日志 + 哪些规则真的接入了
- *   window.api.automationSet()         → 总开关
- *   window.api.automationToggleRule()  → 单条规则
- *   window.api.automationUpdateRule()  → 规则参数（延迟、候选英雄 id…）
+ *   automation.get()        → 规则配置 + 运行日志 + 哪些规则真的接入了
+ *   automation.set()        → 总开关（会 start/stop 引擎）
+ *   automation.toggleRule() → 单条规则
  *
- * 已接入的 4 条：自动接受 / 自动禁用 / 自动选择 / 自动导入符文。
- * 其余 4 条（换位 / 点赞 / 文案 / 关客户端）**端点没在本项目里实测过**，
+ * 已接入的 6 条：自动接受 / 自动禁用 / 自动选择 / 自动导入符文 / 自动点赞 / 自动文案。
+ * 其余 2 条（换位 / 关客户端）**端点没在本项目里实测过**，
  * 页面上标「未接入」，开关点了也不会做任何事 —— 不假装。
  *
  * 另外真实可用的还有权限与连接探测：
@@ -28,10 +27,11 @@ import type { AutomationMasterVm } from '@renderer/business/automation/Automatio
 import type { AutomationLogVm } from '@renderer/business/automation/AutomationLogCard.vue'
 import { useConfigStore } from '@renderer/store/config'
 import { useConnection } from '@renderer/utils/connection'
+import { automation } from '@10coding/kata-automation/renderer'
+import type { RuleId } from '@10coding/kata-automation/renderer'
 
 /** 直接复用 preload 暴露的返回类型，避免跨进程 import main 的实现 */
 type GameInfoResult = Awaited<ReturnType<typeof window.api.gameInfo>>
-type RuleId = Awaited<ReturnType<typeof window.api.automationGet>>['implemented'][number]
 
 interface AutoRule {
   id: string
@@ -188,20 +188,20 @@ const authorityText = computed(() => (elevated.value ? '管理员权限' : '普�
 /** 总开关：关掉后主进程会停掉引擎（不再有任何自动化动作） */
 async function setMaster(value: boolean): Promise<void> {
   automationMaster.value = value
-  await window.api.automationSet({ master: value })
+  await automation.set({ master: value })
   await loadAutomation()
 }
 
 /** 单条规则：写主进程 + 用返回的真实状态回填 */
 async function toggleRule(rule: AutoRule): Promise<void> {
   if (!masterEnabled.value || !rule.implemented) return
-  const result = await window.api.automationToggleRule(rule.ruleId, !rule.enabled)
+  const result = await automation.toggleRule(rule.ruleId, !rule.enabled)
   automationRules.value = result.settings.rules
 }
 
 /** 拉一次规则配置 + 日志（日志由引擎在主进程写） */
 async function loadAutomation(): Promise<void> {
-  const state = await window.api.automationGet()
+  const state = await automation.get()
   automationMaster.value = state.settings.master
   automationRules.value = state.settings.rules
   automationRunning.value = state.running
@@ -215,17 +215,17 @@ async function loadAutomation(): Promise<void> {
 
 /** 导出 / 导入规则配置（写固定文件，不走原生对话框） */
 async function exportConfig(): Promise<void> {
-  await window.api.automationExport()
+  await automation.exportConfig()
   await loadAutomation()
 }
 
 async function importConfig(): Promise<void> {
-  await window.api.automationImport()
+  await automation.importConfig()
   await loadAutomation()
 }
 
 async function clearActivityLog(): Promise<void> {
-  await window.api.automationClearLogs()
+  await automation.clearLogs()
   activityLog.value = []
 }
 

@@ -1,0 +1,35 @@
+{
+  "name": "@10coding/kata-automation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "kata-helper 包化试点 3 号：自动化规则引擎（LCU 轮询 + 7 个方法）",
+  "exports": {
+    "./main": {
+      "types": "./dist/main/index.d.ts",
+      "import": "./dist/main/index.js",
+      "default": "./dist/main/index.js"
+    },
+    "./preload": {
+      "types": "./dist/preload/index.d.ts",
+      "import": "./dist/preload/index.js",
+      "default": "./dist/preload/index.js"
+    },
+    "./renderer": {
+      "types": "./dist/renderer/index.d.ts",
+      "import": "./dist/renderer/index.js",
+      "default": "./dist/renderer/index.js"
+    }
+  },
+  "scripts": {
+    "build": "npm run clean && rollup -c && tsc -p tsconfig.json --emitDeclarationOnly",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@10coding/kata-core": "*"
+  },
+  "peerDependencies": {
+    "axios": "^1.11.0",
+    "electron": "*"
+  }
+}

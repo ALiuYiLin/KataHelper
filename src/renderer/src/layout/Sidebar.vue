@@ -7,6 +7,7 @@ import NavItem from '@renderer/components/ui/NavItem.vue'
 import { useConfigStore } from '@renderer/store/config'
 import { getProfileIconUrl } from '@renderer/store'
 import { useSummonerStore } from '@renderer/store/summoner'
+import { automation } from '@10coding/kata-automation/renderer'
 
 const route = useRoute()
 const configStore = useConfigStore()
@@ -34,7 +35,7 @@ const port = computed(() => configStore.appPort.value ?? '')
 const runeStatus = ref('')
 onMounted(async () => {
   try {
-    const state = await window.api.automationGet()
+    const state = await automation.get()
     const on = state.settings.master && state.settings.rules.autoRunes.enabled && state.running
     runeStatus.value = on ? '符文中 · 自动导入已开启' : ''
   } catch {

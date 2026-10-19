@@ -8,8 +8,7 @@ import type {
   StatsSort
 } from '../main/stats/tencent101'
 import type { SgpRequestOptions, SgpResponse } from '../main/utils/sgp'
-import type { AppSettings, AppSettingsState, AutomationState, OverlayState } from './index'
-import type { AutomationLogEntry, AutomationSettings, RuleId } from '../main/utils/automation'
+import type { AppSettings, AppSettingsState, OverlayState } from './index'
 
 declare global {
   interface Window {
@@ -35,23 +34,10 @@ declare global {
       /* ---- 系统集成设置（设置页的开关） ---- */
       appSettingsGet: () => Promise<AppSettingsState>
       appSettingsSet: (patch: Partial<AppSettings>) => Promise<AppSettingsState>
-      /* ---- 自动化规则（引擎在主进程） ---- */
-      automationGet: () => Promise<AutomationState>
-      automationSet: (
-        patch: Partial<AutomationSettings>
-      ) => Promise<{ settings: AutomationSettings }>
-      automationToggleRule: (
-        rule: RuleId,
-        enabled: boolean
-      ) => Promise<{ settings: AutomationSettings }>
-      automationLogs: () => Promise<AutomationLogEntry[]>
+      /* ---- 自动化规则已迁到 packages/automation（window.automation.*） ---- */
       /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
       devFlags: () => Promise<{ preview: boolean }>
 
-      /* 游戏设置快照已迁到 packages/game-setting（window.gameSetting.*） */
-      automationClearLogs: () => Promise<{ logs: AutomationLogEntry[] }>
-      automationExport: () => Promise<{ path: string; value: AutomationSettings }>
-      automationImport: () => Promise<{ ok: boolean; settings: AutomationSettings; error?: string }>
       request: (config: AxiosRequestConfig) => Promise<any>
       requestRaw: (
         config: AxiosRequestConfig

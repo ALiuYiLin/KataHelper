@@ -10,9 +10,10 @@
  * - `autoRunes`：选人时用 101 推荐符文 → `POST /lol-perks/v1/pages`
  * - `autoHonor` / `autoChat`：荣誉投票与房间发言
  */
-import { loadAutomation, pushLog, type RuleId } from '../automation'
-import { getChampionStrategy } from '../../stats/tencent101'
-import { lcu } from './lcuClient'
+import type { RuleId } from '../contract.js'
+import { lcu } from './lcu.js'
+import { deps } from './runtime.js'
+import { loadAutomation, pushLog } from './store.js'
 
 /** 已经处理过的 gameId / actionId，避免同一阶段重复动作 */
 const handled = new Set<string>()
@@ -162,7 +163,7 @@ export async function tickAutoRunes(): Promise<void> {
   const lane = session.data.myTeam?.find(
     (item) => item.cellId === session.data?.localPlayerCellId
   )?.assignedPosition
-  const strategy = await getChampionStrategy({ championId, lane: lane || undefined })
+  const strategy = await deps().championStrategy({ championId, lane: lane || undefined })
   const first = strategy.runes?.runes?.[0]
   if (!first?.perkIds?.length) {
     handled.add(key)

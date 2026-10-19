@@ -1,6 +1,17 @@
-import { app } from 'electron'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import {
+  RULE_IDS,
+  type AutomationLogEntry,
+  type AutomationSettings,
+  type RuleConfig,
+  type RuleId
+} from '../contract.js'
+import { deps } from './runtime.js'
+
+export type { AutomationLogEntry, AutomationSettings, RuleConfig, RuleId } from '../contract.js'
+export { RULE_IDS, RULE_TITLES } from '../contract.js'
 
 /**
  * 自动化规则的配置 + 运行日志（主进程持有）。
@@ -15,60 +26,6 @@ import { join } from 'path'
  * 设计稿 `m7MIwd` 的 8 条规则见 `RULE_IDS`，每条都有 `enabled` + 一段人话参数。
  */
 
-export type RuleId =
-  | 'autoAccept'
-  | 'autoBan'
-  | 'autoPick'
-  | 'autoRunes'
-  | 'autoSwap'
-  | 'autoHonor'
-  | 'autoChat'
-  | 'autoQuitClient'
-
-/** 8 条规则的定义（顺序对齐设计稿） */
-export const RULE_IDS: RuleId[] = [
-  'autoAccept',
-  'autoBan',
-  'autoPick',
-  'autoRunes',
-  'autoSwap',
-  'autoHonor',
-  'autoChat',
-  'autoQuitClient'
-]
-
-export const RULE_TITLES: Record<RuleId, string> = {
-  autoAccept: '自动接受对局',
-  autoBan: '自动禁用英雄',
-  autoPick: '自动选择英雄',
-  autoRunes: '自动导入符文',
-  autoSwap: '自动交换位置',
-  autoHonor: '对局结束自动点赞',
-  autoChat: '自动发送游戏内文案',
-  autoQuitClient: '自动关闭客户端'
-}
-
-export interface RuleConfig {
-  enabled: boolean
-  /** 每条规则自己的参数（延迟秒数、优先级列表、文案…），键名见各规则实现 */
-  params: Record<string, string | number | boolean | string[]>
-}
-
-export interface AutomationSettings {
-  /** 总开关 */
-  master: boolean
-  rules: Record<RuleId, RuleConfig>
-}
-
-/** 日志一条 */
-export interface AutomationLogEntry {
-  at: number
-  rule: RuleId | 'engine'
-  /** 人话描述，直接显示在「运行日志」卡片里 */
-  text: string
-  tone: 'win' | 'loss' | 'muted'
-}
-
 const FILE_NAME = 'automation.json'
 const DEFAULT_RULES: Record<RuleId, RuleConfig> = {
   autoAccept: { enabled: true, params: { delaySeconds: 0.5 } },
@@ -82,7 +39,7 @@ const DEFAULT_RULES: Record<RuleId, RuleConfig> = {
 }
 
 function filePath(): string {
-  return join(app.getPath('userData'), FILE_NAME)
+  return join(deps().userDataPath(), FILE_NAME)
 }
 
 let current: AutomationSettings | null = null
@@ -126,7 +83,7 @@ export function setRuleEnabled(rule: RuleId, enabled: boolean): AutomationSettin
  * 这样没有原生弹窗、可脚本化、也能在运行日志里留下可核查的记录。
  */
 export function exportPath(): string {
-  return join(app.getPath('userData'), 'automation-export.json')
+  return join(deps().userDataPath(), 'automation-export.json')
 }
 
 export function exportAutomation(): { path: string; value: AutomationSettings } {

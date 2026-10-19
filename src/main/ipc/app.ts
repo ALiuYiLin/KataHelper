@@ -28,6 +28,13 @@ export interface AppIpcOptions {
 }
 
 export function registerAppIpc(options: AppIpcOptions): void {
+  /*
+   * DEV 调试开关（只读环境变量，不改任何行为）：`KATA_DEV_PREVIEW=1` 时
+   * 战绩列表会出现「用这局数据看对局助手」，对局助手页会用一个真实对局造出选人会话。
+   * 原来挂在 `ipc/automation.ts` 里，自动化搬进包之后挪到这里（它不属于自动化）。
+   */
+  ipcMain.handle('dev:flags', () => ({ preview: process.env.KATA_DEV_PREVIEW === '1' }))
+
   ipcMain.handle('app:settings:get', () => {
     const settings = getAppSettings()
     const tray = options.getTray()

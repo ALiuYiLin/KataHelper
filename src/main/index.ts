@@ -14,15 +14,13 @@ import { join } from 'path'
 import https from 'https'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerAppIpc } from './ipc/app'
-import { registerAutomationIpc } from './ipc/automation'
 import { registerOverlayIpc } from './ipc/overlay'
 import { registerDebugIpc } from './ipc/debug'
 import { captureIpcHandlers, startDevBridge } from './devBridge'
 import { discoverLcuCredentials } from './utils/lcu/credentials'
 import { createLcuClient } from './utils/lcu/client'
 import { registerSystemIpc } from './ipc/system'
-import { loadAutomation } from './utils/automation'
-import { startAutomationEngine } from './utils/automationEngine'
+import { getChampionStrategy } from './stats/tencent101'
 import type { AxiosRequestConfig } from 'axios'
 import icon from '../../resources/icon.png?asset'
 import { registerEmblemProtocol, registerEmblemScheme, clearEmblemCache } from './utils/emblems'
@@ -36,6 +34,7 @@ import {
 import { createMainContext } from '@10coding/kata-core/main'
 import { registerAppInfo } from '@10coding/kata-app-info/main'
 import { registerGameSetting } from '@10coding/kata-game-setting/main'
+import { registerAutomation } from '@10coding/kata-automation/main'
 
 /*
  * LCU 用的是**自签名证书**（`https://127.0.0.1:{port}`），所以要放开校验。
@@ -323,7 +322,6 @@ app.whenReady().then(() => {
     getWindow: () => overlayWindow,
     createWindow: createOverlayWindow
   })
-  registerAutomationIpc()
   registerAppIpc({ getTray: () => tray, applySystemSettings })
 
   /* ------------------------------------------------------ 包化试点 packages/* */
@@ -384,6 +382,19 @@ app.whenReady().then(() => {
       return true
     }
   })
+  registerAutomation(packages, {
+    userDataPath: () => app.getPath('userData'),
+    credentials: async () => {
+      const result = await discoverLcuCredentials()
+      if (!result.ok || !result.credentials) return null
+      return {
+        appPort: result.credentials.appPort,
+        remotingAuthToken: result.credentials.remotingAuthToken
+      }
+    },
+    championStrategy: ({ championId, lane }) =>
+      getChampionStrategy({ championId, lane, itier: 0 })
+  })
   packages.attach()
 
   // 调试面（仅 dev）：LCU 事件镜像 / 日志级别 / 运行时转储
@@ -405,9 +416,6 @@ app.whenReady().then(() => {
   // 设置：先读盘再应用，然后建窗口（托盘/登录项要在窗口出现前就位）
   const bootSettings = loadAppSettings()
   applySystemSettings(bootSettings)
-
-  // 自动化引擎：总开关开着就启动（它自己会去发现 LCU 凭证）
-  if (loadAutomation().master) startAutomationEngine()
 
   createWindow()
 

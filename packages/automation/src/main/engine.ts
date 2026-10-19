@@ -1,5 +1,4 @@
-import { pushLog } from './automation'
-import { lcu } from './automation/lcuClient'
+import { lcu } from './lcu.js'
 import {
   resetHandledRules,
   tickAutoAccept,
@@ -7,7 +6,8 @@ import {
   tickAutoRunes,
   tickChampSelectActions,
   tickAutoHonor
-} from './automation/rules'
+} from './rules.js'
+import { pushLog } from './store.js'
 
 /**
  * 自动化规则引擎（主进程）：主循环 + 启停。
