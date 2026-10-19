@@ -111,7 +111,7 @@ node scripts/dev/design-parity.mjs --all    # 设计稿对差，❌ 必须 0
 `.ev` `.ev__time` `.ev__rail` `.ev__dot` `.ev__chip` `.ev__name` `.skill__sq` `.skill__key`
 `.picker__me` `.picker__current` `.group` `.row__label` `.side__row` `.chart` `.toolbar` `.rail`
 
-## 7. 把一段 BEM CSS 改成工具类时的七个坑（都实测过）
+## 7. 把一段 BEM CSS 改成工具类时的九个坑（都实测过）
 
 1. **行高**。现有 CSS 几乎不写 `line-height`，全靠 `body` 的 1.4 继承；Tailwind 的
    `text-xs/sm/base` 默认是 1.333 / 1.43 / 1.5 —— 直接换会每处矮 0.5~1px。
@@ -138,6 +138,13 @@ node scripts/dev/design-parity.mjs --all    # 设计稿对差，❌ 必须 0
    Tab 条整条回到默认灰底（5 主题全挂）。这类「改子组件里某个 BEM 状态」的规则只能落到
    `styles/base.css` 的工具类层，用后代选择器写（`.detail__bar .segmented__item--active`，
    权重 (0,2,0) 足够压住单个工具类）。
+8. **`border-radius: 999px` 不等于 `rounded-full`**。`rounded-full` 在 v4 里是
+   `calc(infinity)`，门禁的 `normRadius()` 只把 `%` 和 `>=1000px` 归一化成 `full`，
+   `999px` 不归一化 —— 实测出装选人胶囊 10 个元素全报 `999px → 3.35e+07px`。
+   原 CSS 写多少就写多少：`rounded-[999px]`。
+9. **孤儿组件测不到**。`views/match/GoldCurve.vue` 全仓库没有任何 import，`match-timeline`
+   用例跑的是「没渲染」，绿色不能当证据。重写这类组件要靠同屏 A/B（临时把新旧两版并排挂上、
+   按相对原点比几何 + 计算样式），验完把临时代码删掉。改任何组件前先 `grep` 一下有没有人用。
 
 ### 视觉门禁的判定口径
 

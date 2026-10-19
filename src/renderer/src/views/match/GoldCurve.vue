@@ -57,132 +57,48 @@ const ticks = computed(() => {
 <template>
   <GlassCard :padding="16" :gap="10" :radius="16">
     <template #header>
-      <span class="curve__title">经济差曲线</span>
-      <span class="curve__spacer" />
-      <span class="curve__legend">
-        <span class="curve__dot curve__dot--blue" />
-        <span class="curve__legend-text">蓝色方</span>
+      <span class="curve__title font-cjk text-xs font-semibold text-foreground">经济差曲线</span>
+      <span class="curve__spacer flex-1" />
+      <span class="curve__legend flex items-center gap-[5px]">
+        <span class="curve__dot curve__dot--blue size-[7px] rounded-full bg-win" />
+        <span class="curve__legend-text font-cjk text-xs text-subtle">蓝色方</span>
       </span>
-      <span class="curve__legend">
-        <span class="curve__dot curve__dot--red" />
-        <span class="curve__legend-text">红色方</span>
+      <span class="curve__legend flex items-center gap-[5px]">
+        <span class="curve__dot curve__dot--red size-[7px] rounded-full bg-loss" />
+        <span class="curve__legend-text font-cjk text-xs text-subtle">红色方</span>
       </span>
       <span
-        class="curve__final tnum"
-        :class="final >= 0 ? 'curve__final--up' : 'curve__final--down'">
+        class="curve__final tnum font-sans text-xs font-bold"
+        :class="
+          final >= 0
+            ? 'curve__final--up text-win'
+            : 'curve__final--down text-loss'
+        ">
         {{ finalText }}
       </span>
     </template>
 
     <template v-if="points.length">
-      <div class="curve__plot" :style="{ height: `${plotHeight}px` }">
-        <div v-for="(bar, index) in bars" :key="index" class="curve__bar">
-          <div class="curve__half curve__half--top">
-            <span class="curve__fill curve__fill--up" :style="{ height: `${bar.up}px` }" />
+      <div class="curve__plot flex items-center gap-[3px]" :style="{ height: `${plotHeight}px` }">
+        <div v-for="(bar, index) in bars" :key="index" class="curve__bar flex h-full min-w-0 flex-1 flex-col">
+          <div class="curve__half curve__half--top flex h-1/2 flex-col justify-end">
+            <span
+              class="curve__fill curve__fill--up block w-full rounded-[2px] bg-win opacity-[0.92]"
+              :style="{ height: `${bar.up}px` }" />
           </div>
-          <div class="curve__half">
-            <span class="curve__fill curve__fill--down" :style="{ height: `${bar.down}px` }" />
+          <div class="curve__half flex h-1/2 flex-col justify-start">
+            <span
+              class="curve__fill curve__fill--down block w-full rounded-[2px] bg-loss opacity-[0.85]"
+              :style="{ height: `${bar.down}px` }" />
           </div>
         </div>
       </div>
-      <div class="curve__axis">
-        <span v-for="(tick, index) in ticks" :key="tick" class="curve__tick tnum">
+      <div class="curve__axis flex justify-between">
+        <span v-for="(tick, index) in ticks" :key="tick" class="curve__tick tnum font-sans text-xs text-subtle">
           {{ index === ticks.length - 1 ? `${tick} 分` : tick }}
         </span>
       </div>
     </template>
-    <p v-else class="curve__empty">没有这一局的时间线数据</p>
+    <p v-else class="curve__empty font-cjk text-xs text-subtle">没有这一局的时间线数据</p>
   </GlassCard>
 </template>
-
-<style scoped>
-.curve__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.curve__spacer {
-  flex: 1;
-}
-.curve__legend {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.curve__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.curve__dot--blue {
-  background: var(--win);
-}
-.curve__dot--red {
-  background: var(--loss);
-}
-.curve__legend-text {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.curve__final {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-}
-.curve__final--up {
-  color: var(--win);
-}
-.curve__final--down {
-  color: var(--loss);
-}
-.curve__plot {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.curve__bar {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.curve__half {
-  height: 50%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-.curve__half--top {
-  justify-content: flex-end;
-}
-.curve__fill {
-  display: block;
-  width: 100%;
-  border-radius: 2px;
-}
-.curve__fill--up {
-  background: var(--win);
-  opacity: 0.92;
-}
-.curve__fill--down {
-  background: var(--loss);
-  opacity: 0.85;
-}
-.curve__axis {
-  display: flex;
-  justify-content: space-between;
-}
-.curve__tick {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.curve__empty {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-</style>

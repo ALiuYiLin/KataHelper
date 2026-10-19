@@ -167,9 +167,9 @@ watch(
 </script>
 
 <template>
-  <div class="timeline">
+  <div class="timeline flex min-h-0 flex-col gap-[10px]">
     <template v-if="hasTimeline">
-      <div class="timeline__body">
+      <div class="timeline__body flex min-w-0 gap-[14px]">
         <MetricChart
           :points="points"
           :title="active.title"
@@ -177,71 +177,99 @@ watch(
           :show-teams="show.teamTotal"
           :height="247" />
 
-        <aside class="side">
-          <span class="side__label">数据类型</span>
+        <aside
+          class="side flex w-[222px] flex-none flex-col gap-[2px] rounded-[11.1px] border border-[#212a38] bg-[#1a2230] px-[15.6px] py-[11.1px]">
+          <span class="side__label px-[6px] py-[2px] font-cjk text-xs text-subtle">数据类型</span>
           <button
             v-for="option in METRICS"
             :key="option.key"
-            class="side__row"
-            :class="{ 'side__row--active': option.key === metric }"
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left hover:bg-accent"
+            :class="
+              option.key === metric
+                ? 'side__row--active bg-accent text-foreground'
+                : 'text-muted-foreground'
+            "
             type="button"
             @click="selectMetric(option)">
-            <span class="side__radio" :class="{ 'side__radio--on': option.key === metric }" />
-            <span class="side__text">{{ option.label }}</span>
+            <span
+              class="side__radio size-[13.3px] flex-none rounded-full"
+              :class="option.key === metric ? 'side__radio--on bg-primary' : 'bg-[#2c3849]'" />
+            <span class="side__text flex-1 truncate font-cjk text-xs">{{ option.label }}</span>
           </button>
 
-          <span class="side__label side__label--gap">显示</span>
+          <span class="side__label side__label--gap mt-2 px-[6px] py-[2px] font-cjk text-xs text-subtle">显示</span>
           <button
-            class="side__row"
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
             type="button"
             @click="show.teamTotal = !show.teamTotal">
-            <span class="side__box" :class="{ 'side__box--on': show.teamTotal }">
+            <span
+              class="side__box inline-flex size-[13px] flex-none items-center justify-center rounded-[3px] border text-accent-strong"
+              :class="show.teamTotal ? 'side__box--on border-primary bg-accent-soft' : 'border-border'">
               <AppIcon v-if="show.teamTotal" name="check" :size="9" />
             </span>
-            <span class="side__text">团队合计</span>
+            <span class="side__text flex-1 truncate font-cjk text-xs">团队合计</span>
           </button>
           <button
-            class="side__row"
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
             type="button"
             @click="toggleTeamAvg">
-            <span class="side__box" :class="{ 'side__box--on': show.blueAvg && show.redAvg }">
+            <span
+              class="side__box inline-flex size-[13px] flex-none items-center justify-center rounded-[3px] border text-accent-strong"
+              :class="
+                show.blueAvg && show.redAvg
+                  ? 'side__box--on border-primary bg-accent-soft'
+                  : 'border-border'
+              ">
               <AppIcon v-if="show.blueAvg && show.redAvg" name="check" :size="9" />
             </span>
-            <span class="side__text">队伍平均</span>
+            <span class="side__text flex-1 truncate font-cjk text-xs">队伍平均</span>
           </button>
           <button
-            class="side__row"
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
             type="button"
             @click="show.blueAvg = !show.blueAvg">
-            <span class="side__box" :class="{ 'side__box--on': show.blueAvg }">
+            <span
+              class="side__box inline-flex size-[13px] flex-none items-center justify-center rounded-[3px] border text-accent-strong"
+              :class="show.blueAvg ? 'side__box--on border-primary bg-accent-soft' : 'border-border'">
               <AppIcon v-if="show.blueAvg" name="check" :size="9" />
             </span>
-            <span class="side__text">蓝队平均</span>
+            <span class="side__text flex-1 truncate font-cjk text-xs">蓝队平均</span>
           </button>
           <button
-            class="side__row"
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
             type="button"
             @click="show.redAvg = !show.redAvg">
-            <span class="side__box" :class="{ 'side__box--on': show.redAvg }">
+            <span
+              class="side__box inline-flex size-[13px] flex-none items-center justify-center rounded-[3px] border text-accent-strong"
+              :class="show.redAvg ? 'side__box--on border-primary bg-accent-soft' : 'border-border'">
               <AppIcon v-if="show.redAvg" name="check" :size="9" />
             </span>
-            <span class="side__text">红队平均</span>
+            <span class="side__text flex-1 truncate font-cjk text-xs">红队平均</span>
           </button>
 
-          <span class="side__divider" />
-          <span class="side__label">玩家（可多选对比曲线）</span>
-          <button class="side__row" type="button" @click="toggleAllPlayers">
-            <span class="side__box" :class="{ 'side__box--on': allSelected }">
+          <span class="side__divider my-1 h-[1.1px] bg-[#212a38]" />
+          <span class="side__label px-[6px] py-[2px] font-cjk text-xs text-subtle">玩家（可多选对比曲线）</span>
+          <button
+            class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
+            type="button"
+            @click="toggleAllPlayers">
+            <span
+              class="side__box inline-flex size-[13px] flex-none items-center justify-center rounded-[3px] border text-accent-strong"
+              :class="allSelected ? 'side__box--on border-primary bg-accent-soft' : 'border-border'">
               <AppIcon v-if="allSelected" name="check" :size="9" />
             </span>
-            <span class="side__text">全选（{{ playerList.length }} 人）</span>
+            <span class="side__text flex-1 truncate font-cjk text-xs">全选（{{ playerList.length }} 人）</span>
           </button>
-          <div class="side__grid">
+          <div class="side__grid mt-1 flex flex-wrap gap-[4.4px]">
             <button
               v-for="player in playerList"
               :key="player.participantId"
-              class="side__avatar"
-              :class="{ 'side__avatar--on': selectedPlayers.includes(player.participantId) }"
+              class="side__avatar inline-flex size-[28.9px] cursor-pointer items-center justify-center overflow-hidden rounded-[18px] border-[1.7px] bg-slot p-0 font-sans text-[10px] text-muted-foreground [&_img]:size-full [&_img]:object-cover"
+              :class="
+                selectedPlayers.includes(player.participantId)
+                  ? 'side__avatar--on border-primary'
+                  : 'border-transparent'
+              "
               type="button"
               :title="player.name"
               @click="togglePlayer(player.participantId)">
@@ -261,139 +289,3 @@ watch(
       @action="emit('reload')" />
   </div>
 </template>
-
-<style scoped>
-.timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-}
-.timeline__body {
-  display: flex;
-  gap: 14px;
-  min-width: 0;
-}
-.side {
-  flex: none;
-  /* 设计稿 Side 222.2 · 卡片化：底色 #1A2230 + 描边 + 圆角 11.1 + 内距 11.1/15.6 + gap 3.3 */
-  width: 222px;
-  padding: 11.1px 15.6px;
-  border-radius: 11.1px;
-  background: #1a2230;
-  border: 1px solid #212a38;
-  gap: 3.3px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.side__label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  padding: 2px 6px;
-}
-.side__label--gap {
-  margin-top: 8px;
-}
-.side__row {
-  display: flex;
-  align-items: center;
-  /* 设计稿 Row 高 19、gap 7.8 */
-  gap: 7.8px;
-  min-height: 19px;
-  height: 17px;
-  padding: 0 6px;
-  border-radius: var(--r-sm);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  color: var(--text-secondary);
-}
-.side__row:hover {
-  background: var(--bg-hover);
-}
-.side__row--active {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-/* 设计稿：数据类型是左侧单选圆点 13.3，选中填充赤刃 */
-.side__radio {
-  flex: none;
-  width: 13.3px;
-  height: 13.3px;
-  border-radius: 50%;
-  background: #2c3849;
-}
-
-.side__radio--on {
-  background: var(--blade);
-}
-
-.side__text {
-  flex: 1;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* 设计稿：分组之间的分隔线 */
-.side__divider {
-  height: 1.1px;
-  margin: 4px 0;
-  background: #212a38;
-}
-
-.side__grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4.4px;
-  margin-top: 4px;
-}
-
-/* 设计稿 PlayerGrid 头像 28.9，选中 1.7px 赤刃描边 */
-.side__avatar {
-  width: 28.9px;
-  height: 28.9px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1.7px solid transparent;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-body);
-  font-size: 10px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0;
-}
-
-.side__avatar--on {
-  border-color: var(--blade);
-}
-
-.side__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.side__box {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blade-strong);
-}
-.side__box--on {
-  border-color: var(--blade);
-  background: var(--blade-soft);
-}
-</style>

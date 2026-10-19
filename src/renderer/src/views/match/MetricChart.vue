@@ -244,138 +244,44 @@ const plotHeight = computed(() => `${props.height}px`)
 </script>
 
 <template>
-  <div class="chart">
-    <header class="chart__head">
-      <span v-if="title" class="chart__title">{{ title }}</span>
+  <div
+    class="chart flex min-w-0 flex-[1_1_auto] flex-col gap-[8.9px] rounded-[11.1px] border border-[#212a38] bg-[#1a2230] px-[15.6px] py-[13.3px]">
+    <header class="chart__head flex h-[22.2px] items-center gap-[8.9px]">
+      <span v-if="title" class="chart__title font-cjk text-sm font-semibold text-foreground">{{ title }}</span>
       <!-- 团队线关掉后，图例与差值也一起隐藏（它们都只对团队合计有意义） -->
       <template v-if="showTeams">
-        <span class="chart__legend">
-          <i class="dot dot--blue" />
+        <span class="chart__legend inline-flex items-center gap-1 font-cjk text-xs text-subtle">
+          <i class="dot dot--blue size-[7.8px] flex-none rounded-full bg-[var(--badge-blue-fg)]" />
           蓝色方
         </span>
-        <span class="chart__legend">
-          <i class="dot dot--red" />
+        <span class="chart__legend inline-flex items-center gap-1 font-cjk text-xs text-subtle">
+          <i class="dot dot--red size-[7.8px] flex-none rounded-full bg-loss" />
           红色方
         </span>
-        <span class="chart__team">{{ teamName }}</span>
-        <span class="chart__diff tnum" :class="diffTone">{{ diffText }}</span>
+        <span class="chart__team ml-auto font-cjk text-base font-bold text-subtle">{{ teamName }}</span>
+        <span
+          class="chart__diff tnum font-sans text-base font-bold"
+          :class="diffTone === 'is-blue' ? 'is-blue text-win' : diffTone === 'is-red' ? 'is-red text-loss' : ''"
+          >{{ diffText }}</span
+        >
       </template>
     </header>
 
     <!-- 容器必须一直在：之前用 v-if 会在切到没数据的指标时卸载，
          而 ECharts 实例仍指向旧节点，切回来就什么都画不出来 -->
-    <div class="chart__plot-wrap" :style="{ height: plotHeight }">
-      <div ref="host" class="chart__plot" />
-      <div v-if="!hasData" class="chart__empty">没有这一项的数据</div>
+    <div class="chart__plot-wrap relative w-full min-w-0" :style="{ height: plotHeight }">
+      <div ref="host" class="chart__plot h-full w-full" />
+      <div
+        class="chart__empty absolute inset-0 flex h-[120px] items-center justify-center font-cjk text-xs text-subtle"
+        v-if="!hasData">
+        没有这一项的数据
+      </div>
     </div>
 
-    <div class="chart__axis">
+    <div
+      class="chart__axis flex h-[17.8px] items-center justify-between font-sans text-xs text-subtle">
       <span v-for="tick in ticks" :key="tick" class="tnum">{{ tick }}</span>
-      <span class="chart__unit">分</span>
+      <span class="chart__unit ml-1">分</span>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* 设计稿 gSxRz Chart：底色 #1A2230 + 1.1px 描边 + 圆角 11.1 + 内距 13.3/15.6 + gap 8.9 */
-.chart {
-  display: flex;
-  flex-direction: column;
-  /* 关键：.timeline__body 是 flex 行，不写 flex:1 时卡片只有内容宽度（右侧留一大片空白） */
-  flex: 1 1 auto;
-  gap: 8.9px;
-  min-width: 0;
-  padding: 13.3px 15.6px;
-  border-radius: 11.1px;
-  background: #1a2230;
-  border: 1px solid #212a38;
-}
-.chart__head {
-  display: flex;
-  align-items: center;
-  gap: 8.9px;
-  /* 设计稿 Head 22.2 */
-  height: 22.2px;
-}
-.chart__title {
-  font-family: var(--font-cn);
-  /* 设计稿 Title 是 fs-sm(14) semibold */
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.chart__legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.dot {
-  /* 设计稿图例点 7.8 */
-  width: 7.8px;
-  height: 7.8px;
-  border-radius: 50%;
-  flex: none;
-}
-.dot--blue {
-  background: var(--badge-blue-fg);
-}
-.dot--red {
-  background: var(--loss);
-}
-.chart__team {
-  margin-left: auto;
-  font-family: var(--font-cn);
-  /* 设计稿 Final 是 fs-base(16) bold */
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-muted);
-}
-/* 设计稿 Final：颜色跟领先方走（蓝 #35C08A / 红 #E05568） */
-.chart__diff.is-blue {
-  color: var(--win);
-}
-.chart__diff.is-red {
-  color: var(--loss);
-}
-.chart__diff {
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  font-weight: 700;
-}
-.chart__plot-wrap {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-}
-
-.chart__plot {
-  width: 100%;
-  height: 100%;
-}
-.chart__empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 120px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.chart__axis {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 17.8px;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.chart__unit {
-  margin-left: 4px;
-}
-</style>
