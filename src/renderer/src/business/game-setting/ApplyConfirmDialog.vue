@@ -4,6 +4,9 @@
  *
  * 警示条「将覆盖 XXX 当前的游戏内设置」+ 三项摘要（视频 / 按键映射 / HUD 音频）+
  * 「应用后立即生效，无需重启；应用前会自动生成还原点」+ [取消][应用]。
+ *
+ * 样式全部工具类化（原来 53 行 scoped CSS）；摘要行是 `96px + 1fr` 的两列栅格
+ * （设计稿实测：行内边距 `6 10`、列间距 10、圆角 8）。
  */
 import AppIcon from '@renderer/components/AppIcon.vue'
 import Button from '@renderer/components/Button.vue'
@@ -22,30 +25,40 @@ defineEmits<{ apply: []; close: [] }>()
 <template>
   <Modal :open="open" :width="520" title="应用快照" @close="$emit('close')">
     <template #head>
-      <h3 class="title">应用快照</h3>
-      <p class="warn">
+      <h3 class="title font-cjk text-md font-bold text-foreground">应用快照</h3>
+      <p class="warn flex items-center gap-[6px] font-cjk text-xs text-loss">
         <AppIcon name="triangle-alert" :size="13" />
         <span>将覆盖 {{ accountLabel }} 当前的游戏内设置</span>
       </p>
     </template>
 
     <template #body>
-      <ul class="summary">
-        <li>
-          <span class="summary__label">视频</span>
-          <span class="summary__value">{{ summary?.video ?? '读取中…' }}</span>
+      <ul class="summary flex flex-col gap-[6px]">
+        <li
+          class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-[10px] rounded-sm bg-panel px-[10px] py-[6px]">
+          <span class="summary__label font-cjk text-xs text-subtle">视频</span>
+          <span class="summary__value text-xs text-foreground">
+            {{ summary?.video ?? '读取中…' }}
+          </span>
         </li>
-        <li>
-          <span class="summary__label">按键映射</span>
-          <span class="summary__value">{{ summary?.keybinds ?? '读取中…' }}</span>
+        <li
+          class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-[10px] rounded-sm bg-panel px-[10px] py-[6px]">
+          <span class="summary__label font-cjk text-xs text-subtle">按键映射</span>
+          <span class="summary__value text-xs text-foreground">
+            {{ summary?.keybinds ?? '读取中…' }}
+          </span>
         </li>
-        <li>
-          <span class="summary__label">HUD / 音频</span>
-          <span class="summary__value">{{ summary?.hudAudio ?? '读取中…' }}</span>
+        <li
+          class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-[10px] rounded-sm bg-panel px-[10px] py-[6px]">
+          <span class="summary__label font-cjk text-xs text-subtle">HUD / 音频</span>
+          <span class="summary__value text-xs text-foreground">
+            {{ summary?.hudAudio ?? '读取中…' }}
+          </span>
         </li>
       </ul>
 
-      <p class="note">
+      <p
+        class="note rounded-sm bg-panel px-[10px] py-2 font-cjk text-xs leading-[1.45] text-subtle">
         应用后立即生效，无需重启；应用前会自动生成「还原点 · 应用前（自动）」，随时可回滚
       </p>
     </template>
@@ -56,59 +69,3 @@ defineEmits<{ apply: []; close: [] }>()
     </template>
   </Modal>
 </template>
-
-<style scoped>
-.title {
-  margin: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.warn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--loss);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
-.summary {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.summary li {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: var(--r-sm);
-  background: var(--bg-panel);
-}
-.summary__label {
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
-.summary__value {
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-}
-.note {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  background: var(--bg-panel);
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-body, 1.45);
-}
-</style>
