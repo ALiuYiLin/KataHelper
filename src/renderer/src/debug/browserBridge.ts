@@ -96,9 +96,6 @@ function subscribeLcuEvents(handler: (event: unknown) => void): () => void {
   }
 }
 
-/** 唯一的嵌套命名空间（preload 里的 `gameSettings: { … }`） */
-const NESTED_NAMESPACES = ['gameSettings']
-
 /** 在浏览器里把 window.api 替换成桥实现；Electron 里直接返回 false */
 /**
  * @param force 仅供验证用：即使 `window.api` 已存在也强制装 shim
@@ -113,7 +110,6 @@ export function installBrowserApiShim(force = false): boolean {
         get(_target, property: string) {
           if (property === 'onDebugLcuEvent') return subscribeLcuEvents
           if (property === 'then' || property === 'toJSON') return undefined
-          if (!namespace && NESTED_NAMESPACES.includes(property)) return buildProxy(property)
           const method = namespace ? `${namespace}.${property}` : property
           return async (...args: unknown[]) => invoke(await resolveChannel(method, namespace), args)
         }

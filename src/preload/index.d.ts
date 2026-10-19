@@ -48,71 +48,7 @@ declare global {
       /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
       devFlags: () => Promise<{ preview: boolean }>
 
-      /* 游戏设置快照 */
-      gameSettings: {
-        status: () => Promise<{
-          ready: boolean
-          phase: string
-          configDir: string | null
-          account?: { gameName?: string; tagLine?: string }
-          error?: string
-        }>
-        list: () => Promise<GameSettingsSnapshotMeta[]>
-        create: (input: {
-          label: string
-          scope?: Record<string, boolean>
-        }) => Promise<GameSettingsSnapshotMeta>
-        summary: (id: string) => Promise<{ video: string; keybinds: string; hudAudio: string }>
-        export: (
-          id: string,
-          mode: 'file' | 'code' | 'json'
-        ) => Promise<{ mode: string; path?: string; text?: string }>
-        inspect: (source: { filePath?: string; text?: string }) => Promise<{
-          ok: boolean
-          incompatible?: boolean
-          fileVersion?: string
-          currentVersion?: string
-          error?: string
-          token?: string
-          meta?: {
-            label: string
-            account?: string
-            settings: number
-            keybinds: number
-            bytes: number
-            clientVersion?: string
-          }
-        }>
-        importSnapshot: (input: {
-          token: string
-          label?: string
-        }) => Promise<GameSettingsSnapshotMeta>
-        pickFile: () => Promise<string | null>
-        copy: (text: string) => Promise<boolean>
-        read: (id: string) => Promise<{ meta: GameSettingsSnapshotMeta; payload: unknown }>
-        remove: (id: string) => Promise<void>
-        preview: (id: string) => Promise<{
-          count: number
-          samples: Array<{ section: string; key: string; from: string | null; to: string }>
-        }>
-        apply: (
-          id: string,
-          options?: { saveRestorePoint?: boolean }
-        ) => Promise<{
-          ok: boolean
-          changed: number
-          rejected: Array<{
-            section: string
-            key: string
-            wanted: string | null
-            got: string | null
-          }>
-          verified: { gameSettings: boolean; inputSettings: boolean }
-          needsClientRestart: boolean
-          durationMs: number
-          message?: string
-        }>
-      }
+      /* 游戏设置快照已迁到 packages/game-setting（window.gameSetting.*） */
       automationClearLogs: () => Promise<{ logs: AutomationLogEntry[] }>
       automationExport: () => Promise<{ path: string; value: AutomationSettings }>
       automationImport: () => Promise<{ ok: boolean; settings: AutomationSettings; error?: string }>

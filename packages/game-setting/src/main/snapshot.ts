@@ -4,11 +4,12 @@
  * 从 `main/utils/gameSettings.ts` 拆出来的第三层（原「存储 + 采集」区 149 行）。
  * 目录结构：`%APPDATA%/kata-helper/game-settings/<id>/{meta.json,settings.json}`。
  */
-import { app } from 'electron'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+
+import type { SnapshotMeta, SnapshotPayload, SnapshotScope } from '../contract.js'
 import {
   DEFAULT_SCOPE,
   PERSISTED_SECTIONS_GAME,
@@ -16,20 +17,18 @@ import {
   SNAPSHOT_FORMAT,
   countKeys,
   countSections,
+  deps,
   filterByScope,
   lcuClient,
   parseIni,
   pickSections,
-  resolveConfigDir,
-  type SnapshotMeta,
-  type SnapshotPayload,
-  type SnapshotScope
-} from './base'
+  resolveConfigDir
+} from './base.js'
 
 /* --------------------------------------------------------------- 存储 */
 
 export function snapshotsRoot(): string {
-  return join(app.getPath('userData'), 'game-settings')
+  return join(deps().userDataPath(), 'game-settings')
 }
 
 export function snapshotDir(id: string): string {

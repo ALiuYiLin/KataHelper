@@ -3,6 +3,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import { createBridge } from '@10coding/kata-core/preload'
 import { preload as appInfoPreload } from '@10coding/kata-app-info/preload'
+import { preload as gameSettingPreload } from '@10coding/kata-game-setting/preload'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
 import type {
   ChampionStatsResult,
@@ -89,27 +90,7 @@ const api = {
   /** DEV：预览开关（来自主进程环境变量 KATA_DEV_PREVIEW） */
   devFlags: (): Promise<{ preview: boolean }> => ipcRenderer.invoke('dev:flags'),
 
-  /* 游戏设置快照（设计稿 todo.md 第六节） */
-  gameSettings: {
-    status: () => ipcRenderer.invoke('gameSettings:status'),
-    list: () => ipcRenderer.invoke('gameSettings:list'),
-    create: (input: { label: string; scope?: Record<string, boolean> }) =>
-      ipcRenderer.invoke('gameSettings:create', input),
-    summary: (id: string) => ipcRenderer.invoke('gameSettings:summary', id),
-    export: (id: string, mode: 'file' | 'code' | 'json') =>
-      ipcRenderer.invoke('gameSettings:export', id, mode),
-    inspect: (source: { filePath?: string; text?: string }) =>
-      ipcRenderer.invoke('gameSettings:inspect', source),
-    importSnapshot: (input: { token: string; label?: string }) =>
-      ipcRenderer.invoke('gameSettings:import', input),
-    pickFile: () => ipcRenderer.invoke('gameSettings:pickFile'),
-    copy: (text: string) => ipcRenderer.invoke('gameSettings:copy', text),
-    read: (id: string) => ipcRenderer.invoke('gameSettings:read', id),
-    remove: (id: string) => ipcRenderer.invoke('gameSettings:remove', id),
-    preview: (id: string) => ipcRenderer.invoke('gameSettings:preview', id),
-    apply: (id: string, options?: { saveRestorePoint?: boolean }) =>
-      ipcRenderer.invoke('gameSettings:apply', id, options)
-  },
+  /* 游戏设置快照已迁到 packages/game-setting（window.gameSetting.*） */
   automationClearLogs: (): Promise<{ logs: AutomationLogEntry[] }> =>
     ipcRenderer.invoke('automation:clearLogs'),
   automationExport: (): Promise<{ path: string; value: AutomationSettings }> =>
@@ -207,7 +188,7 @@ const api = {
  * 而是构建期概念：这些 import 被 Rollup 打进同一个 `out/preload/index.js`。
  * 注册顺序 = window 上命名空间的顺序，显式且可 grep。
  */
-const kataBridge = createBridge().use(appInfoPreload)
+const kataBridge = createBridge().use(appInfoPreload).use(gameSettingPreload)
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

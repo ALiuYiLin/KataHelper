@@ -1,14 +1,25 @@
-import { app, shell, BrowserWindow, screen, Tray, Menu, nativeImage, session } from 'electron'
+import {
+  app,
+  shell,
+  BrowserWindow,
+  screen,
+  Tray,
+  Menu,
+  nativeImage,
+  session,
+  dialog,
+  clipboard
+} from 'electron'
 import { join } from 'path'
 import https from 'https'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerAppIpc } from './ipc/app'
 import { registerAutomationIpc } from './ipc/automation'
-import { registerGameSettingsIpc } from './ipc/game-settings'
 import { registerOverlayIpc } from './ipc/overlay'
 import { registerDebugIpc } from './ipc/debug'
 import { captureIpcHandlers, startDevBridge } from './devBridge'
 import { discoverLcuCredentials } from './utils/lcu/credentials'
+import { createLcuClient } from './utils/lcu/client'
 import { registerSystemIpc } from './ipc/system'
 import { loadAutomation } from './utils/automation'
 import { startAutomationEngine } from './utils/automationEngine'
@@ -24,6 +35,7 @@ import {
 } from './utils/appSettings'
 import { createMainContext } from '@10coding/kata-core/main'
 import { registerAppInfo } from '@10coding/kata-app-info/main'
+import { registerGameSetting } from '@10coding/kata-game-setting/main'
 
 /*
  * LCU 用的是**自签名证书**（`https://127.0.0.1:{port}`），所以要放开校验。
@@ -307,7 +319,6 @@ app.whenReady().then(() => {
   }
 
   registerSystemIpc({ withLcuAgent })
-  registerGameSettingsIpc()
   registerOverlayIpc({
     getWindow: () => overlayWindow,
     createWindow: createOverlayWindow
@@ -319,7 +330,8 @@ app.whenReady().then(() => {
   /*
    * 每个包只做两件事：导出 `register(ctx, deps)`，由这里统一挂上；
    * IPC 通道固定只有 `kata:invoke` / `kata:manifest` 两条（见 packages/core）。
-   * 平台能力（版本号 / userData / 清缓存）从 app 注入，包里不 import electron。
+   * 平台能力（版本号 / userData / LCU 客户端 / 文件对话框 / 剪贴板）从 app 注入，
+   * 包里不 import electron。
    */
   const packages = createMainContext()
   registerAppInfo(packages, {
@@ -334,6 +346,42 @@ app.whenReady().then(() => {
       } catch {
         return false
       }
+    }
+  })
+  registerGameSetting(packages, {
+    userDataPath: () => app.getPath('userData'),
+    lcu: async () => {
+      const result = await discoverLcuCredentials()
+      if (!result.ok || !result.credentials) {
+        throw new Error(result.error ?? '找不到客户端凭证，请先启动英雄联盟客户端')
+      }
+      const { http } = createLcuClient({
+        appPort: result.credentials.appPort,
+        remotingAuthToken: result.credentials.remotingAuthToken
+      })
+      // 游戏设置这条链路把 404 当"当前没有这个上下文"，不能让 axios 抛
+      http.defaults.validateStatus = () => true
+      return { client: http }
+    },
+    pickFile: async () => {
+      const result = await dialog.showOpenDialog({
+        title: '选择快照文件',
+        properties: ['openFile'],
+        filters: [{ name: '游戏设置快照', extensions: ['kata-snapshot', 'json'] }]
+      })
+      return result.canceled ? null : (result.filePaths[0] ?? null)
+    },
+    saveFile: async ({ defaultPath }) => {
+      const result = await dialog.showSaveDialog({
+        title: '导出游戏设置快照',
+        defaultPath,
+        filters: [{ name: '游戏设置快照', extensions: ['kata-snapshot', 'json'] }]
+      })
+      return result.canceled || !result.filePath ? null : result.filePath
+    },
+    copyText: (text: string) => {
+      clipboard.writeText(text)
+      return true
     }
   })
   packages.attach()

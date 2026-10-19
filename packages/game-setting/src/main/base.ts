@@ -1,33 +1,52 @@
 /**
- * 游戏设置快照的公共层：类型、常量、LCU 客户端、配置文件目录、ini 解析、范围裁剪。
+ * 游戏设置快照的公共层：常量、LCU 客户端、配置文件目录、ini 解析、范围裁剪。
  *
- * 从 `main/utils/gameSettings.ts`（822 行）拆出来的第一层。上层按职责分：
+ * 这一层**不 import electron**：所有平台能力（userData 路径、LCU 客户端、
+ * 文件对话框、剪贴板）都通过 `configureGameSettings()` 由 app 注入，
+ * 所以这个包可以脱离 Electron 直接跑单测。
+ *
+ * 上层按职责分：
  * - `snapshot.ts` 创建 / 读取 / 列出 / 删除快照
  * - `apply.ts` 应用快照（PATCH + save + 校验）与差异预览
  * - `transfer.ts` 导出 / 导入 / 摘要
  */
-import { app } from 'electron'
-import axios, { type AxiosInstance } from 'axios'
-import https from 'node:https'
+import type { AxiosInstance } from 'axios'
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { discoverLcuCredentials } from '../utils/lcu'
+
+import type { SnapshotPayload, SnapshotScope } from '../contract.js'
+
+/* ------------------------------------------------------------ 宿主能力 */
+
+/** app 必须注入的平台能力；包里不直接碰 electron */
+export interface GameSettingRuntime {
+  /** `app.getPath('userData')` */
+  userDataPath(): string
+  /** 已带 LCU 凭据的 axios 实例（`validateStatus: () => true`，见 app 侧接线） */
+  lcu(): Promise<{ client: AxiosInstance }>
+  /** 打开「选择快照文件」对话框 */
+  pickFile(): Promise<string | null>
+  /** 打开「导出到文件」对话框，返回目标路径（取消 → null） */
+  saveFile(options: { defaultPath: string }): Promise<string | null>
+  /** 写系统剪贴板 */
+  copyText(text: string): boolean
+}
+
+let runtime: GameSettingRuntime | null = null
+
+export function configureGameSettings(next: GameSettingRuntime): void {
+  runtime = next
+}
+
+export function deps(): GameSettingRuntime {
+  if (!runtime)
+    throw new Error('[gameSetting] 未初始化：app 启动时要先调用 configureGameSettings()')
+  return runtime
+}
 
 /** 快照格式版本（设计稿：单条 60–67 KB、格式 v2、版本号写进文件） */
 export const SNAPSHOT_FORMAT = 2
-
-/** 保存时的「包含范围」——设计稿 Panel 1 的四组勾选 */
-export interface SnapshotScope {
-  /** 按键映射（默认勾选，同一台电脑换号键位必须一致） */
-  keybinds: boolean
-  /** 视频与画面：分辨率 / 画质 / 帧率上限 */
-  video: boolean
-  /** HUD 与音频：界面缩放 / 飘字 / 主音量 */
-  hud: boolean
-  /** 聊天与社交：屏蔽表情 / 队伍频道 */
-  chat: boolean
-}
 
 export const DEFAULT_SCOPE: SnapshotScope = {
   keybinds: true,
@@ -36,75 +55,17 @@ export const DEFAULT_SCOPE: SnapshotScope = {
   chat: true
 }
 
-export interface SnapshotMeta {
-  id: string
-  /** 格式版本（v2 起写入） */
-  format?: number
-  label: string
-  kind: 'manual' | 'restore-point'
-  createdAt: number
-  /** 保存时勾选的包含范围 */
-  scope?: SnapshotScope
-  /** 文件字节数（设计稿：单条 60–67 KB） */
-  bytes?: number
-  sourceAccount?: { gameName?: string; tagLine?: string; puuid?: string; summonerLevel?: number }
-  clientVersion?: string
-  counts: { gameSettings: number; inputSettings: number; sections: number }
-  files?: Record<string, { sha256: string; size: number; mtime: number }>
-  /** game.cfg 缺失时（从没进过游戏）只能拿到 LCU 视图，标记为不完整 */
-  incomplete?: boolean
-}
-
-export interface SnapshotPayload {
-  gameSettings: Record<string, Record<string, string>>
-  inputSettings: Record<string, Record<string, string>>
-}
-
-export interface ApplyReport {
-  ok: boolean
-  changed: number
-  rejected: Array<{ section: string; key: string; wanted: string | null; got: string | null }>
-  verified: { gameSettings: boolean; inputSettings: boolean }
-  needsClientRestart: boolean
-  durationMs: number
-  message?: string
-}
-
-export interface GameSettingsStatus {
-  ready: boolean
-  phase: string
-  configDir: string | null
-  account?: { gameName?: string; tagLine?: string }
-  error?: string
-}
-
 /* ------------------------------------------------------- 客户端 / 目录 */
 
-const insecureAgent = new https.Agent({ rejectUnauthorized: false })
-
-export async function lcuClient(): Promise<{
-  client: AxiosInstance
-  creds: { appPort: string; remotingAuthToken: string }
-}> {
-  const result = await discoverLcuCredentials()
-  if (!result.ok || !result.credentials) {
-    throw new Error(result.error ?? '找不到客户端凭证，请先启动英雄联盟客户端')
-  }
-  const { appPort, remotingAuthToken } = result.credentials
-  const client = axios.create({
-    baseURL: `https://127.0.0.1:${appPort}`,
-    auth: { username: 'riot', password: remotingAuthToken },
-    httpsAgent: insecureAgent,
-    timeout: 15_000,
-    validateStatus: () => true
-  })
-  return { client, creds: { appPort, remotingAuthToken } }
+/** LCU 客户端（凭据发现 + 自签证书都在 app 侧，这里只转手） */
+export async function lcuClient(): Promise<{ client: AxiosInstance }> {
+  return deps().lcu()
 }
 
 /** 配置目录候选：手选路径 > 各盘常见安装位置 > %LOCALAPPDATA%（国际服） */
 async function configDirCandidates(): Promise<string[]> {
   const dirs: string[] = []
-  const explicit = await readFile(join(app.getPath('userData'), 'lcu-path.json'), 'utf8')
+  const explicit = await readFile(join(deps().userDataPath(), 'lcu-path.json'), 'utf8')
     .then((raw) => (JSON.parse(raw) as { path?: string }).path)
     .catch(() => undefined)
   if (explicit) {

@@ -5,6 +5,7 @@
  * 以及所有 IPC 调用与错误、提示文案。组件只负责渲染。
  */
 import { computed, onMounted, ref } from 'vue'
+import { gameSetting as api } from '@10coding/kata-game-setting/renderer'
 import type {
   ApplyReport,
   DiffSample,
@@ -17,7 +18,6 @@ import type {
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useSnapshots() {
-  const api = window.api?.gameSettings
 
   /* ---------------- 数据 ---------------- */
   const snapshots = ref<SnapshotMeta[]>([])
@@ -211,7 +211,7 @@ export function useSnapshots() {
     if (!api || !id) return
     exportOpen.value = false
     try {
-      const result = await api.export(id, mode)
+      const result = await api.exportSnapshot(id, mode)
       if (mode === 'file') {
         flash(result.path ? `已导出到 ${result.path}` : '已取消导出')
       } else if (result.text) {

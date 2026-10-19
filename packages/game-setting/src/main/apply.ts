@@ -4,8 +4,9 @@
  * 从 `main/utils/gameSettings.ts` 拆出来的第二层（原「应用」区 174 行）。
  * 应用流程：读快照 → 检查当前游戏阶段 → GET 当前设置 → 只挑差异项 PATCH → POST save → 回读校验。
  */
-import { lcuClient, resolveConfigDir, type ApplyReport, type GameSettingsStatus } from './base'
-import { createSnapshot, readSnapshot } from './snapshot'
+import type { ApplyReport, GameSettingsStatus } from '../contract.js'
+import { lcuClient, resolveConfigDir } from './base.js'
+import { createSnapshot, readSnapshot } from './snapshot.js'
 
 /** 值归一化：`1` vs `1.0000`、`[ ]` / `null` / `<Unbound>`、修饰键空格 */
 export function normalizeValue(value: string | null | undefined): string {

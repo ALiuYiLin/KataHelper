@@ -7,16 +7,18 @@
  */
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { SNAPSHOT_FORMAT, lcuClient, type SnapshotMeta, type SnapshotPayload } from './base'
-import { newId, readSnapshot, snapshotDir, snapshotsRoot } from './snapshot'
-import { gameSettingsStatus, normalizeValue } from './apply'
 
-/** 应用确认弹窗的三项摘要（设计稿 Panel 2） */
-export interface SnapshotSummary {
-  video: string
-  keybinds: string
-  hudAudio: string
-}
+import type {
+  ExportMode,
+  ExportResult,
+  ImportPreview,
+  SnapshotMeta,
+  SnapshotPayload,
+  SnapshotSummary
+} from '../contract.js'
+import { SNAPSHOT_FORMAT, deps, lcuClient } from './base.js'
+import { newId, readSnapshot, snapshotDir, snapshotsRoot } from './snapshot.js'
+import { gameSettingsStatus, normalizeValue } from './apply.js'
 
 const QUALITY_LABELS: Record<string, string> = {
   '1': '很低',
@@ -68,17 +70,8 @@ interface SnapshotFile {
   clientVersion?: string
 }
 
-export interface ExportResult {
-  mode: 'file' | 'code' | 'json'
-  path?: string
-  text?: string
-}
-
 /** 导出：文件 / 分享码（base64）/ 纯 JSON */
-export async function exportSnapshot(
-  id: string,
-  mode: 'file' | 'code' | 'json'
-): Promise<ExportResult> {
+export async function exportSnapshot(id: string, mode: ExportMode): Promise<ExportResult> {
   const { meta, payload } = await readSnapshot(id)
   const info = await gameSettingsStatus().catch(() => undefined)
   const file: SnapshotFile = {
@@ -102,34 +95,11 @@ export async function exportSnapshot(
     return { mode, text: JSON.stringify(file, null, 2) }
   }
 
-  const { dialog } = await import('electron')
   const safeName = meta.label.replace(/[\\/:*?"<>|]/g, '_')
-  const result = await dialog.showSaveDialog({
-    title: '导出游戏设置快照',
-    defaultPath: `${safeName}.kata-snapshot`,
-    filters: [{ name: '游戏设置快照', extensions: ['kata-snapshot', 'json'] }]
-  })
-  if (result.canceled || !result.filePath) return { mode, path: undefined }
-  await writeFile(result.filePath, JSON.stringify(file, null, 2), 'utf8')
-  return { mode, path: result.filePath }
-}
-
-export interface ImportPreview {
-  ok: boolean
-  incompatible?: boolean
-  fileVersion?: string
-  currentVersion?: string
-  error?: string
-  meta?: {
-    label: string
-    account?: string
-    settings: number
-    keybinds: number
-    bytes: number
-    clientVersion?: string
-  }
-  /** 内部使用：解析后的内容（导入时直接存，避免二次读文件） */
-  token?: string
+  const target = await deps().saveFile({ defaultPath: `${safeName}.kata-snapshot` })
+  if (!target) return { mode, path: undefined }
+  await writeFile(target, JSON.stringify(file, null, 2), 'utf8')
+  return { mode, path: target }
 }
 
 const importCache = new Map<string, { meta: SnapshotMeta; payload: SnapshotPayload }>()
