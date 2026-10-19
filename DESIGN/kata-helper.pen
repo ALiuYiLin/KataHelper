@@ -45344,6 +45344,426 @@
                                       ]
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sEQVz",
+                                  "name": "RuneSection",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$space-3",
+                                  "children": [
+                                    {
+                                      "id": "MhrLU",
+                                      "type": "ref",
+                                      "ref": "U5Sw8E",
+                                      "name": "SectionHead",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "tSpkl": {
+                                          "content": "符文",
+                                          "fill": "$text-primary",
+                                          "fontSize": "$fs-sm"
+                                        },
+                                        "q2L7DZ": {
+                                          "content": "主宰 4 · 精密 2 · 碎片 3",
+                                          "fill": "$text-muted",
+                                          "fontSize": "$fs-xs"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "zTqJY",
+                                      "name": "RuneRow",
+                                      "width": "fill_container",
+                                      "fill": "$bg-elevated",
+                                      "cornerRadius": "$radius-md",
+                                      "stroke": "$border",
+                                      "strokeWidth": 1.1,
+                                      "strokeAlignment": "inner",
+                                      "gap": "$space-4",
+                                      "padding": [
+                                        "$space-2",
+                                        "$space-4"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "uIYjx",
+                                          "name": "Keystone",
+                                          "gap": "$space-2",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "JyMWt",
+                                              "name": "Perk Electrocute",
+                                              "width": 34,
+                                              "height": 34,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/Electrocute.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md",
+                                              "stroke": "$accent-blade",
+                                              "strokeWidth": 1.6,
+                                              "strokeAlignment": "inner"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "S5csf",
+                                              "name": "T",
+                                              "layout": "vertical",
+                                              "gap": "$space-0-5",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "WoRvn",
+                                                  "name": "N",
+                                                  "fill": "$text-primary",
+                                                  "content": "电刑",
+                                                  "fontFamily": "$font-cn",
+                                                  "fontSize": "$fs-sm",
+                                                  "fontWeight": "bold"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "fTAVD",
+                                                  "name": "S",
+                                                  "fill": "$text-muted",
+                                                  "content": "主宰 · 基石",
+                                                  "fontFamily": "$font-cn",
+                                                  "fontSize": "$fs-xs",
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "Eo1jQ",
+                                          "name": "Div1",
+                                          "fill": "$border",
+                                          "width": 1.1,
+                                          "height": 34
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "K0Nkpy",
+                                          "name": "Tier1",
+                                          "gap": "$space-1",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "r95BQ",
+                                              "name": "Perk CheapShot",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/CheapShot.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "r92ra",
+                                              "name": "Perk SuddenImpact",
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/SuddenImpact.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "GYRMv",
+                                              "name": "Perk GreenTerror_TasteOfBlood",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/GreenTerror_TasteOfBlood.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "zwQ7t",
+                                          "name": "Tier2",
+                                          "gap": "$space-1",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "f3igRZ",
+                                              "name": "Perk DeepWard",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/DeepWard.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "B4ppOv",
+                                              "name": "Perk GrislyMementos",
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/GrislyMementos.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "zO3KM",
+                                              "name": "Perk SixthSense",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/SixthSense.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "W9lw5",
+                                          "name": "Tier3",
+                                          "gap": "$space-1",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "mY0XL",
+                                              "name": "Perk RelentlessHunter",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/RelentlessHunter.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "h1KPfJ",
+                                              "name": "Perk UltimateHunter",
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/UltimateHunter.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jwE4i",
+                                              "name": "Perk TreasureHunter",
+                                              "opacity": 0.35,
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/TreasureHunter.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "F9H6Mq",
+                                          "name": "Div2",
+                                          "fill": "$border",
+                                          "width": 1.1,
+                                          "height": 34
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "BZaRN",
+                                          "name": "Secondary",
+                                          "gap": "$space-2",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "bAEZB",
+                                              "name": "T",
+                                              "layout": "vertical",
+                                              "gap": "$space-0-5",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "U8OvGD",
+                                                  "name": "N",
+                                                  "fill": "$text-secondary",
+                                                  "content": "精密",
+                                                  "fontFamily": "$font-cn",
+                                                  "fontSize": "$fs-xs",
+                                                  "fontWeight": "semibold"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "h5yP2",
+                                                  "name": "S",
+                                                  "fill": "$text-muted",
+                                                  "content": "副系 · 2",
+                                                  "fontFamily": "$font-cn",
+                                                  "fontSize": "$fs-xs",
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Jsgl9",
+                                              "name": "Perk Triumph",
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/Triumph.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "tAGzw",
+                                              "name": "Perk LegendAlacrity",
+                                              "width": 22,
+                                              "height": 22,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/perks/LegendAlacrity.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-md"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "AzqFA",
+                                          "name": "Div3",
+                                          "fill": "$border",
+                                          "width": 1.1,
+                                          "height": 34
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "R5gGh",
+                                          "name": "Shards",
+                                          "gap": "$space-1",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "N0T2N",
+                                              "name": "Shard StatModsAdaptiveForceIcon",
+                                              "width": 18,
+                                              "height": 18,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/statmods/StatModsAdaptiveForceIcon.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-13"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "K8QB0",
+                                              "name": "Shard StatModsAdaptiveForceIcon",
+                                              "width": 18,
+                                              "height": 18,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/statmods/StatModsAdaptiveForceIcon.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-13"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "uTyYz",
+                                              "name": "Shard StatModsHealthScalingIcon",
+                                              "width": 18,
+                                              "height": 18,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "kata-helper-assets/runes/statmods/StatModsHealthScalingIcon.png",
+                                                "mode": "cover"
+                                              },
+                                              "cornerRadius": "$radius-13"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "aXZCy",
+                                          "name": "S",
+                                          "width": "fill_container",
+                                          "height": 1.1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "W8EdD0",
+                                          "name": "Hint",
+                                          "fill": "$text-muted",
+                                          "content": "来源 SGP · 与对局内一致",
+                                          "fontFamily": "$font-cn",
+                                          "fontSize": "$fs-xs",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
