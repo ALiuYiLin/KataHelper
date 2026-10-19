@@ -345,7 +345,14 @@ export const queues: Queue[] = [
     description: '新手教程3',
     notes: null,
     tag: '新手教程3'
-  }
+  },
+  {
+    queueId: 3140,
+    map: "Summoner's Rift",
+    description: '训练模式',
+    notes: null,
+    tag: '训练模式'
+  },
 ]
 
 export const getQueue = (queueId: number): Queue | undefined => {

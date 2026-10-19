@@ -7,7 +7,6 @@
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { useRecordStore } from '@renderer/store/record'
-import { isNonRecordGame } from '@renderer/utils/recordFilter'
 import type { SegmentOption } from '@renderer/components/ui/types'
 
 export interface UsePagingOptions {
@@ -58,12 +57,10 @@ export function usePaging(options: UsePagingOptions) {
   )
   /** 总页数：LCU 的 product 里带 gameCount（该账号近期的总场次） */
   const totalGames = computed(() => {
-    // 训练模式 / 教程局不进战绩（见 utils/recordFilter），总场次也要相应扣掉
-    const all = recordStore.recentMatches?.games?.games ?? []
-    const excluded = all.filter((game) => isNonRecordGame(game)).length
+    // 不过滤了：总场次直接用服务端给的 gameCount（LCU 的 products 接口自带）
     const count = options.viewingOther.value
-      ? options.otherMatches.value.filter((game) => !isNonRecordGame(game)).length
-      : Math.max(0, (recordStore.recentMatches?.games?.gameCount ?? 0) - excluded)
+      ? options.otherMatches.value.length
+      : (recordStore.recentMatches?.games?.gameCount ?? 0)
     return Math.max(count, options.loadedCount.value)
   })
   const totalPages = computed(() => Math.max(1, Math.ceil(totalGames.value / pageSize.value)))

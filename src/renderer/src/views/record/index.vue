@@ -26,7 +26,6 @@ import { useConfigStore } from '@renderer/store/config'
 import { useRecordStore } from '@renderer/store/record'
 import { useSummonerStore } from '@renderer/store/summoner'
 import { groupNumber } from '@renderer/utils/format'
-import { filterRecordGames } from '@renderer/utils/recordFilter'
 import type { Game } from '@renderer/types/match'
 import { routerPush } from '@renderer/router'
 
@@ -131,12 +130,9 @@ const collectedGames = ref<Game[] | null>(null)
 
 /** 当前页面显示谁的对局：他人模式 = 局部列表，自己 = recordStore；采集模式下 = SGP 扫回来的那批 */
 const games = computed<Game[]>(() => {
-  // 训练模式 / 新手教程不算战绩（实测训练模式 gameMode = PRACTICETOOL、queueId = 3140），
-  // 自己 / 他人 / 采集三条来源都过同一层过滤
-  if (collectedGames.value) return filterRecordGames(collectedGames.value)
-  return filterRecordGames(
-    viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
-  )
+  // 不过滤：按用户选择直接展示最近 N 把（训练模式也照原样出现）
+  if (collectedGames.value) return collectedGames.value
+  return viewingOther.value ? otherMatches.value : (recordStore.recentMatches?.games?.games ?? [])
 })
 
 /* -------------------------------- 滚动到顶部浮标（设计稿 zRdg0 最后一行） */
