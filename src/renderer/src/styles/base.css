@@ -122,4 +122,13 @@
   .tnum {
     font-variant-numeric: tabular-nums;
   }
+
+  /* 战绩页顶栏控件多，`.matches` 里的 Segmented（对局详情 tab 条）统一收紧到 4/8 + 13px。
+   * 这条原来是 `views/record/record.css` 里的 `.matches :deep(.segmented__item)`：
+   * 组件都工具类化之后没有「页级 scoped CSS」可挂，只能以「后代选择器 + 工具类层」留下。
+   * 选择器权重 (0,2,0) 高于单个工具类，所以能盖住 Segmented 自己的 padding。 */
+  .matches .segmented__item {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
 }

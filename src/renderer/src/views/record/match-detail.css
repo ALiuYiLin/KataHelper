@@ -1,7 +1,10 @@
 .detail {
 display: flex;
 flex-direction: column;
-gap: 8px;
+/* 原来是 8：但 MatchList 的 scoped `.detail { gap: 4px }` 一直命中这个根节点
+   （Vue 会把父组件 scope id 打到子组件根上），实际渲染一直是 4。
+   MatchList 工具类化后覆盖没了，这里显式写回 4，保持视觉不变。 */
+gap: 4px;
 padding: 10px 12px 12px;
 border-radius: var(--r-lg);
 background: var(--bg-panel);

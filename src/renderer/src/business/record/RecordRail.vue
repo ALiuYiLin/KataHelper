@@ -20,7 +20,7 @@ defineProps<{ vm: RailVm }>()
 
 <template>
   <!-- RightRail；未连接时不渲染（避免在拿不到数据时报错） -->
-  <aside class="page__rail">
+  <aside class="page__rail flex w-[288px] flex-none flex-col gap-4">
     <GlassCard title="常用英雄" action="全部">
       <ProgressRow
         v-for="champion in vm.topChampions"

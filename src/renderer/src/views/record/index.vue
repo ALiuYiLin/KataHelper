@@ -459,8 +459,8 @@ const railVm = computed<RailVm>(() => ({
 </script>
 
 <template>
-  <div class="page">
-    <div class="page__left">
+  <div class="page flex min-w-0 flex-1 gap-5">
+    <div class="page__left flex min-h-0 min-w-0 flex-1 flex-col gap-4">
       <!-- 查看他人：说清在看谁 + 一键回到我的战绩（只有他人模式才有） -->
       <div v-if="viewingOther" class="viewing">
         <span class="viewing__text">
@@ -469,7 +469,10 @@ const railVm = computed<RailVm>(() => ({
           的战绩
         </span>
         <span class="viewing__spacer" />
-        <button class="viewing__back" type="button" @click="backToMine">
+        <button
+          class="viewing__back cursor-pointer hover:brightness-[1.15] hover:text-accent-strong"
+          type="button"
+          @click="backToMine">
           <AppIcon name="chevron-left" :size="13" />
           <span>返回我的战绩</span>
         </button>
@@ -480,8 +483,11 @@ const railVm = computed<RailVm>(() => ({
       <ProfileCard v-if="!disconnected" :vm="profileVm" @refresh="retryLoad" />
 
       <!-- MatchSection -->
-      <section class="matches">
-        <span ref="listSentinel" class="matches__sentinel" aria-hidden="true" />
+      <section class="matches flex min-h-0 flex-1 flex-col gap-[10px]">
+        <span
+          ref="listSentinel"
+          class="matches__sentinel -mb-px block h-px w-full"
+          aria-hidden="true" />
         <!-- 表头工具栏（队列下拉 / 采集 / 筛选面板 / 每页 / 翻页） -->
         <MatchToolbar
           :vm="toolbarVm"
@@ -524,7 +530,7 @@ const railVm = computed<RailVm>(() => ({
     <!-- 滚动到顶部浮标（设计稿 zRdg0）：列表顶部哨兵滚出视口才出现 -->
     <button
       v-if="showBackToTop"
-      class="back-to-top"
+      class="back-to-top fixed right-[300px] bottom-7 z-20 inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-full border bg-[var(--glass-strong,var(--bg-elevated))] px-[14px] font-cjk text-xs font-semibold text-foreground shadow-[0_6px_20px_#00000059] backdrop-blur-[10px] [border-color:color-mix(in_srgb,var(--blade)_40%,var(--border))] hover:[border-color:var(--blade)] hover:text-accent-strong"
       type="button"
       title="回到顶部"
       @click="scrollToTop">
@@ -536,5 +542,3 @@ const railVm = computed<RailVm>(() => ({
     <RecordRail v-if="!disconnected" :vm="railVm" />
   </div>
 </template>
-
-<style scoped src="./record.css"></style>

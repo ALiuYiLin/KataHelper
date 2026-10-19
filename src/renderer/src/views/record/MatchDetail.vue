@@ -167,7 +167,12 @@ const teamVms = computed<TeamBlockVm[]>(() =>
 </script>
 
 <template>
-  <div class="detail">
+  <!-- 根节点上的 `-mt-0.5 gap-1` 不是随手加的：`business/record/MatchList.vue` 的历史
+       `.detail { gap: 4px; margin-top: -2px }` 是页级 scoped CSS，而 Vue 会把父组件的
+       scope id 也打到**子组件根节点**上 —— 它其实同时压住了这里的 `.detail`（`match-detail.css`
+       原本写的是 gap 8）。MatchList 工具类化后那层覆盖只剩下包裹 div，所以这里把同样的
+       margin/gap 显式补上，保证「展开的对局详情」跟改动前一模一样。 -->
+  <div class="detail -mt-0.5 gap-1">
     <!-- TabBar：5 个 tab + 元信息 + 重播 -->
     <MatchDetailBar
       v-model:tab="activeTab"
