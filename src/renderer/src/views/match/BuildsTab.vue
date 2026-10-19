@@ -120,313 +120,95 @@ const totalText = computed(() => {
 </script>
 
 <template>
-  <div class="builds">
+  <div class="builds flex flex-col gap-[10px]">
     <!-- 1) 玩家切换 -->
-    <div class="picker">
-      <span class="picker__label">选择玩家</span>
-      <div class="picker__list">
+    <div class="picker flex min-h-[40px] items-center gap-[10px]">
+      <span class="picker__label flex-none font-cjk text-xs text-subtle">选择玩家</span>
+      <div class="picker__list flex flex-wrap items-center gap-1">
         <button
           v-for="player in players"
           :key="player.participantId"
-          class="picker__item"
-          :class="{ 'picker__item--active': player.participantId === selectedId }"
+          class="picker__item inline-flex h-8 cursor-pointer items-center gap-[5px] rounded-[999px] border py-0 pr-2 pl-1 transition-[border-color,background] duration-150 ease-[cubic-bezier(.25,.1,.25,1)]"
+          :class="
+            player.participantId === selectedId
+              ? 'picker__item--active border-primary bg-accent-soft'
+              : 'border-border bg-panel hover:border-primary'
+          "
           type="button"
           :title="player.championName || player.name"
           @click="selectedId = player.participantId">
-          <span class="picker__av">
+          <span
+            class="picker__av relative inline-flex size-9 items-center justify-center rounded-md bg-slot font-cjk text-xs text-white [&_img]:size-full [&_img]:object-cover">
             <img v-if="player.championIcon" :src="player.championIcon" alt="" />
             <span v-else>{{ player.initial }}</span>
-            <span v-if="player.participantId === selectedId" class="picker__me">本人</span>
+            <span
+              v-if="player.participantId === selectedId"
+              class="picker__me absolute -bottom-[7px] left-1/2 -translate-x-1/2 rounded-[6px] bg-primary px-[5px] font-cjk text-[10px] leading-[14px] font-bold whitespace-nowrap text-white"
+              >本人</span
+            >
           </span>
         </button>
       </div>
-      <span v-if="selected" class="picker__current">
+      <span v-if="selected" class="picker__current ml-auto truncate font-cjk text-xs text-subtle">
         {{ selected.name }} · {{ selected.championName || '未知英雄' }} ·
         {{ selected.lane || '分路未知' }}
       </span>
     </div>
 
     <!-- 2) 技能构建 -->
-    <section class="skill">
-      <header class="section__head">
-        <span class="section__title">技能构建</span>
-        <span class="section__note">{{ maxOrderText }}</span>
+    <section class="skill flex flex-col gap-[6px]">
+      <header class="section__head flex h-[18px] items-baseline gap-2">
+        <span class="section__title font-cjk text-xs font-semibold text-foreground">技能构建</span>
+        <span class="section__note font-cjk text-xs text-subtle">{{ maxOrderText }}</span>
       </header>
-      <div v-if="skillCells.length" class="skill__cells">
-        <div v-for="cell in skillCells" :key="cell.level" class="skill__cell">
-          <span class="skill__sq">
+      <div v-if="skillCells.length" class="skill__cells flex flex-wrap gap-[6px]">
+        <div
+          v-for="cell in skillCells"
+          :key="cell.level"
+          class="skill__cell flex flex-col items-center gap-[2px]">
+          <span
+            class="skill__sq relative flex h-[38px] w-[38px] items-center justify-center rounded-md border border-border bg-slot">
             <img v-if="cell.icon" :src="cell.icon" alt="" />
             <span
-              class="skill__key"
+              class="skill__key absolute -right-[4px] -bottom-[3px] flex size-4 items-center justify-center rounded-full border-2 border-elevated font-sans text-[10px] font-bold text-white"
               :style="{ background: SKILL_TONE[cell.key] ?? 'var(--bg-hover)' }">
               {{ cell.key }}
             </span>
           </span>
-          <span class="skill__lv">{{ cell.level }}</span>
+          <span class="skill__lv font-sans text-xs text-subtle">{{ cell.level }}</span>
         </div>
       </div>
-      <div v-else class="section__empty">
+      <div v-else class="section__empty flex items-center gap-[6px] py-2 font-cjk text-xs text-subtle">
         <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="14" />
         <span>{{ loading ? '正在从 SGP 拉技能加点…' : error || '这一局没有技能加点数据' }}</span>
       </div>
     </section>
 
     <!-- 3) 出装顺序 -->
-    <section class="buy">
-      <header class="section__head">
-        <span class="section__title">装备购买顺序</span>
-        <span class="section__note">{{ totalText }}</span>
+    <section class="buy flex flex-col gap-[6px]">
+      <header class="section__head flex h-[18px] items-baseline gap-2">
+        <span class="section__title font-cjk text-xs font-semibold text-foreground">装备购买顺序</span>
+        <span class="section__note font-cjk text-xs text-subtle">{{ totalText }}</span>
       </header>
-      <div v-if="steps.length" class="buy__seq">
+      <div v-if="steps.length" class="buy__seq flex flex-wrap items-center gap-[6px]">
         <template v-for="(step, index) in steps" :key="step.key">
-          <div class="buy__step" :class="{ 'buy__step--trinket': step.isTrinket }">
-            <span class="buy__icon" :title="`${step.name} · ${step.gold} 金`">
+          <div
+            class="buy__step flex flex-col items-center gap-[3px]"
+            :class="{ 'buy__step--trinket': step.isTrinket }">
+            <span
+              class="buy__icon flex size-[34px] items-center justify-center overflow-hidden rounded-sm border border-border bg-slot [&_img]:size-full [&_img]:object-cover"
+              :class="step.isTrinket ? 'border-dashed opacity-80' : ''"
+              :title="`${step.name} · ${step.gold} 金`">
               <img v-if="step.icon" :src="step.icon" alt="" />
             </span>
-            <span class="buy__time">{{ step.time }}</span>
+            <span class="buy__time font-sans text-xs text-subtle">{{ step.time }}</span>
           </div>
-          <span v-if="index < steps.length - 1" class="buy__arrow">→</span>
+          <span v-if="index < steps.length - 1" class="buy__arrow text-xs text-subtle">→</span>
         </template>
       </div>
-      <div v-else class="section__empty">
+      <div v-else class="section__empty flex items-center gap-[6px] py-2 font-cjk text-xs text-subtle">
         <span>拿不到出装顺序</span>
       </div>
     </section>
   </div>
 </template>
-
-<style scoped>
-.builds {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* --------------------------------------------------------------- picker */
-.picker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-}
-.picker__label {
-  flex: none;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.picker__list {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.picker__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 8px 0 4px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-.picker__item:hover {
-  border-color: var(--blade);
-}
-.picker__item--active {
-  border-color: var(--blade);
-  background: var(--blade-soft);
-}
-.picker__me {
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  transform: translateX(-50%);
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--blade);
-  color: #fff;
-  font-family: var(--font-cn);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 14px;
-  white-space: nowrap;
-}
-
-/* 设计稿 PlayerPicker 的头像 36.1、圆角 radius-md2、选中项 2px 赤刃描边 */
-.picker__av {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  overflow: visible;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: #fff;
-}
-.picker__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.picker__name {
-  max-width: 74px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.picker__item--active .picker__name {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-.picker__current {
-  margin-left: auto;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ---------------------------------------------------------- section head */
-.section__head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  height: 18px;
-}
-.section__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.section__note {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.section__empty {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* ---------------------------------------------------------------- skills */
-.skill {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.skill__cells {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.skill__cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-/* 设计稿 Sq 37.8×37.8：技能图标铺满 + 右下角键位徽标 */
-/* 设计稿 Sq 37.8×37.8：技能图标铺满 + 右下角彩色键位徽标 */
-.skill__sq {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--slot);
-  overflow: visible;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.skill__key {
-  position: absolute;
-  right: -4px;
-  bottom: -3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--bg-elevated);
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.skill__lv {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* ------------------------------------------------------------------ buy */
-.buy {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.buy__seq {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.buy__step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-.buy__icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--slot);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.buy__icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.buy__step--trinket .buy__icon {
-  border-style: dashed;
-  opacity: 0.8;
-}
-.buy__time {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.buy__arrow {
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-</style>
