@@ -15,6 +15,14 @@
  * 设计稿每条事件右侧还有「伤害明细」「查看位置」两个 tag —— 这两项在我们现有的
  * 数据源里**没有对应接口**（LCU 不提供单次击杀的伤害明细，也没有位置坐标），
  * 按项目约定（不编数据）不渲染，等有数据源再补。
+ *
+ * 样式全部工具类化（原来 611 行 scoped CSS）。三处要点：
+ * - 阵营色不再用 `.ev--win .ev__dot` 这种后代选择器：圆点 / 胶囊 / tag 各自按 `row.tone`
+ *   二选一给色 —— 同属性的两条工具类并列时谁赢由 CSS 顺序决定，不随 class 顺序；
+ * - `.ev__tag` 的度量（2/8 padding、6 圆角、13px 600）同时作用在 `<span>` 与两个 `<button>` 上，
+ *   三处都得挂，漏掉按钮会退回浏览器默认样式（实测整行 tag 右移 24px）；
+ * - 地图缩略图的位置/缩放写的是 `[transform:scale(0.39)]`（v4 的 `scale-*` 走独立 `scale` 属性，
+ *   与原 CSS 的 `transform` 不是同一套计算值）。
  */
 import { ref } from 'vue'
 import AppIcon from '@renderer/components/AppIcon.vue'
@@ -263,75 +271,77 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
 </script>
 
 <template>
-  <div class="events" :class="{ 'events--scroll': scroll }">
+  <div class="events flex min-h-0 flex-col" :class="scroll ? 'events--scroll overflow-auto' : ''">
     <!-- Anchor：设计稿顶部「00:00:000 · 开始游戏」 -->
-    <div class="ev ev--anchor">
-      <span class="ev__rail">
-        <i class="ev__line" />
+    <div class="ev ev--anchor flex h-[44px] items-center">
+      <span class="ev__rail relative h-full w-[29px] flex-none">
+        <i class="ev__line absolute top-0 left-[13px] h-full w-[2px] bg-border" />
       </span>
-      <span class="ev__time tnum">00:00:000</span>
-      <span class="ev__pill">
-        <span class="ev__pill-icon"><AppIcon name="play" :size="13" /></span>
-        <span class="ev__pill-text">开始游戏</span>
+      <span class="ev__time tnum w-[87px] flex-none font-sans text-xs text-subtle">00:00:000</span>
+      <span class="ev__pill inline-flex items-center gap-2 rounded-lg border border-border bg-panel px-[10px] py-[2px]">
+        <span class="ev__pill-icon inline-flex text-win"><AppIcon name="play" :size="13" /></span>
+        <span class="ev__pill-text font-cjk text-sm font-semibold text-foreground">开始游戏</span>
       </span>
     </div>
 
-    <div v-for="(row, index) in shown(events, limit)" :key="`${row.time}-${index}`" class="ev-wrap">
-      <div class="ev" :class="[`ev--${row.tone}`]">
+    <div v-for="(row, index) in shown(events, limit)" :key="`${row.time}-${index}`" class="ev-wrap flex flex-col">
+      <div class="ev flex h-[49px] items-center" :class="[`ev--${row.tone}`]">
       <!-- Rail：2px 竖线 + 圆点 -->
-      <span class="ev__rail">
-        <i class="ev__line" />
-        <i class="ev__dot" />
+      <span class="ev__rail relative h-full w-[29px] flex-none">
+        <i class="ev__line absolute top-0 left-[13px] h-full w-[2px] bg-border" />
+        <i
+          class="ev__dot absolute top-1/2 left-[10px] -mt-[4px] size-[9px] rounded-full shadow-[0_0_0_2px_var(--bg-elevated)]"
+          :class="row.tone === 'win' ? 'bg-win' : row.tone === 'loss' ? 'bg-loss' : 'bg-subtle'" />
       </span>
 
-      <span class="ev__time tnum">{{ row.time }}</span>
+      <span class="ev__time tnum w-[87px] flex-none font-sans text-xs text-subtle">{{ row.time }}</span>
 
       <!-- 击杀：击杀者 → 助攻 → chip → 受害者 → 名字 -->
-      <span v-if="!isPlainEvent(row)" class="ev__body">
-        <i v-if="row.killer" class="ev__av" :title="row.killer.name">
+      <span v-if="!isPlainEvent(row)" class="ev__body flex min-w-0 items-center gap-3">
+        <i v-if="row.killer" class="ev__av inline-flex size-9 flex-none items-center justify-center overflow-hidden rounded-[9px] bg-slot font-sans text-xs text-muted-foreground [&_img]:size-full [&_img]:object-cover" :title="row.killer.name">
           <img v-if="row.killer.championIcon" :src="row.killer.championIcon" alt="" />
           <span v-else>{{ row.killer.initial }}</span>
         </i>
-        <span v-if="assistIcons(row).length" class="ev__assists">
+        <span v-if="assistIcons(row).length" class="ev__assists inline-flex items-center gap-[2px]">
           <i
             v-for="assist in assistIcons(row)"
             :key="assist.participantId"
-            class="ev__av ev__av--assist"
+            class="ev__av ev__av--assist inline-flex size-5 flex-none items-center justify-center overflow-hidden rounded-full bg-slot font-sans text-[10px] text-muted-foreground [&_img]:size-full [&_img]:object-cover"
             :title="assist.name">
             <img v-if="assist.championIcon" :src="assist.championIcon" alt="" />
             <span v-else>{{ assist.initial }}</span>
           </i>
         </span>
-        <span class="ev__chip" :class="`ev__chip--${row.tone}`">{{ killChipText(row) }}</span>
-        <i v-if="row.victim" class="ev__av" :title="row.victim.name">
+        <span class="ev__chip flex-none rounded-lg px-2 py-[2px] font-cjk text-xs font-semibold" :class="row.tone === 'win' ? 'ev__chip--win bg-win-soft text-win' : row.tone === 'loss' ? 'ev__chip--loss bg-loss-soft text-loss' : 'ev__chip--muted bg-accent text-muted-foreground'">{{ killChipText(row) }}</span>
+        <i v-if="row.victim" class="ev__av inline-flex size-9 flex-none items-center justify-center overflow-hidden rounded-[9px] bg-slot font-sans text-xs text-muted-foreground [&_img]:size-full [&_img]:object-cover" :title="row.victim.name">
           <img v-if="row.victim.championIcon" :src="row.victim.championIcon" alt="" />
           <span v-else>{{ row.victim.initial }}</span>
         </i>
-        <span class="ev__names">
-          <span class="ev__name">{{ row.killer?.name || row.text }}</span>
-          <span v-if="row.victim" class="ev__victim">→ {{ row.victim.name }}</span>
+        <span class="ev__names flex min-w-0 flex-col gap-px">
+          <span class="ev__name truncate font-cjk text-sm font-semibold text-foreground">{{ row.killer?.name || row.text }}</span>
+          <span v-if="row.victim" class="ev__victim truncate font-cjk text-xs text-subtle">→ {{ row.victim.name }}</span>
         </span>
       </span>
 
       <!-- 中立资源 / 建筑：只有一句话 -->
-      <span v-else class="ev__body ev__body--plain">
-        <span class="ev__plain">{{ row.text }}</span>
+      <span v-else class="ev__body ev__body--plain flex min-w-0 items-center gap-0">
+        <span class="ev__plain font-cjk text-xs text-muted-foreground">{{ row.text }}</span>
       </span>
 
-      <span class="ev__spacer" />
+      <span class="ev__spacer min-w-2 flex-1" />
 
-      <span class="ev__tags">
+      <span class="ev__tags inline-flex flex-none items-center gap-2">
         <span
           v-for="tag in row.tags ?? []"
           :key="tag"
-          class="ev__tag"
-          :class="`ev__tag--${tag === '一血' || tag === '团灭' ? 'gold' : 'hot'}`">
+          class="ev__tag rounded-[6px] px-2 py-[2px] font-cjk text-xs font-semibold"
+          :class="tag === '一血' || tag === '团灭' ? 'ev__tag--gold bg-[#e8a93c1f] text-gold' : 'ev__tag--hot bg-loss-soft text-loss'">
           {{ tag }}
         </span>
         <button
           v-if="row.damage"
-          class="ev__tag ev__damage-tag"
-          :class="{ 'ev__damage-tag--on': openDamage === index }"
+          class="ev__tag ev__damage-tag inline-flex cursor-pointer items-center gap-1 rounded-[6px] border-0 px-2 py-[2px] font-cjk text-xs font-semibold text-win"
+          :class="openDamage === index ? 'ev__damage-tag--on bg-[rgba(53,192,138,0.2)]' : 'bg-[rgba(53,192,138,0.08)]'"
           type="button"
           @click="toggleDamage(index, row)">
           <AppIcon name="swords" :size="12" />
@@ -339,8 +349,8 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
         </button>
         <button
           v-if="row.position"
-          class="ev__tag ev__pos-tag"
-          :class="{ 'ev__pos-tag--on': openPosition === index }"
+          class="ev__tag ev__pos-tag inline-flex cursor-pointer items-center gap-1 rounded-[6px] border bg-elevated px-2 py-[2px] font-cjk text-xs font-semibold"
+          :class="openPosition === index ? 'ev__pos-tag--on border-primary text-foreground' : 'border-border text-muted-foreground'"
           type="button"
           @click="togglePosition(index)">
           <AppIcon name="map-pin" :size="12" />
@@ -350,682 +360,71 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
     </div>
 
     <!-- 伤害明细（设计稿 f8EI4S）：Head / Target / 构成条 / 每人一组（组内按技能拆行）/ 类型汇总 -->
-    <div v-if="row.damage && openDamage === index" class="dmgpop">
-      <header class="dmgpop__head">
-        <AppIcon name="swords" :size="13" class="dmgpop__icon" />
-        <span class="dmgpop__title">伤害明细</span>
-        <span class="dmgpop__spacer" />
-        <span class="dmgpop__time tnum">{{ row.time }}</span>
+    <div v-if="row.damage && openDamage === index" class="dmgpop mt-[6px] mr-0 mb-[8px] ml-[116px] flex w-[400px] flex-col gap-[6.7px] rounded-[11.1px] border border-[#212a38] bg-[#141a25] p-[11.1px]">
+      <header class="dmgpop__head flex items-center gap-[6.7px]">
+        <AppIcon name="swords" :size="13" class="dmgpop__icon text-[#ff3b2f]" />
+        <span class="dmgpop__title font-cjk text-sm font-bold text-foreground">伤害明细</span>
+        <span class="dmgpop__spacer flex-1" />
+        <span class="dmgpop__time tnum font-sans text-xs text-subtle">{{ row.time }}</span>
       </header>
 
-      <div class="dmgpop__target">
-        <i class="dmgpop__av"><img v-if="row.killer?.championIcon" :src="row.killer.championIcon" alt="" /><span v-else>{{ row.killer?.initial }}</span></i>
-        <span class="dmgpop__tname">{{ row.killer?.name }}</span>
-        <AppIcon name="arrow-right" :size="12" class="dmgpop__arrow" />
-        <i class="dmgpop__av"><img v-if="row.victim?.championIcon" :src="row.victim.championIcon" alt="" /><span v-else>{{ row.victim?.initial }}</span></i>
-        <span class="dmgpop__tname">{{ row.victim?.name }}</span>
-        <span class="dmgpop__spacer" />
-        <span class="dmgpop__total tnum">{{ row.damage.total.toLocaleString('en-US') }}</span>
+      <div class="dmgpop__target flex items-center gap-[4.4px]">
+        <i class="dmgpop__av inline-flex size-[22px] flex-none items-center justify-center overflow-hidden rounded-full bg-slot text-[10px] text-muted-foreground [&_img]:size-full [&_img]:object-cover"><img v-if="row.killer?.championIcon" :src="row.killer.championIcon" alt="" /><span v-else>{{ row.killer?.initial }}</span></i>
+        <span class="dmgpop__tname font-cjk text-xs font-semibold text-foreground">{{ row.killer?.name }}</span>
+        <AppIcon name="arrow-right" :size="12" class="dmgpop__arrow text-subtle" />
+        <i class="dmgpop__av inline-flex size-[22px] flex-none items-center justify-center overflow-hidden rounded-full bg-slot text-[10px] text-muted-foreground [&_img]:size-full [&_img]:object-cover"><img v-if="row.victim?.championIcon" :src="row.victim.championIcon" alt="" /><span v-else>{{ row.victim?.initial }}</span></i>
+        <span class="dmgpop__tname font-cjk text-xs font-semibold text-foreground">{{ row.victim?.name }}</span>
+        <span class="dmgpop__spacer flex-1" />
+        <span class="dmgpop__total tnum font-sans text-sm font-bold text-foreground">{{ row.damage.total.toLocaleString('en-US') }}</span>
       </div>
 
-      <div class="dmgpop__bar">
-        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).physical}%`, background: '#e05568' }" />
-        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).magic}%`, background: '#4c8dff' }" />
-        <i class="dmgpop__seg" :style="{ width: `${damageSegments(row).trueDamage}%`, background: '#f1f5f9' }" />
+      <div class="dmgpop__bar flex h-2 overflow-hidden rounded-[3px] bg-[#222c3c]">
+        <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).physical}%`, background: '#e05568' }" />
+        <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).magic}%`, background: '#4c8dff' }" />
+        <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).trueDamage}%`, background: '#f1f5f9' }" />
       </div>
 
-      <div v-for="group in row.damage.groups" :key="group.participantId" class="dmgpop__group">
-        <div class="dmgpop__grow">
-          <i class="dmgpop__av"><img v-if="group.championIcon" :src="group.championIcon" alt="" /><span v-else>{{ group.name.slice(0, 1) }}</span></i>
-          <span class="dmgpop__gname">{{ group.name }}</span>
-          <span class="dmgpop__gval tnum">{{ group.total.toLocaleString('en-US') }}</span>
-          <span class="dmgpop__gpct tnum">{{ group.percent }}%</span>
+      <div v-for="group in row.damage.groups" :key="group.participantId" class="dmgpop__group flex flex-col gap-[4.4px] pt-[3.3px]">
+        <div class="dmgpop__grow flex items-center gap-[4.4px]">
+          <i class="dmgpop__av inline-flex size-[22px] flex-none items-center justify-center overflow-hidden rounded-full bg-slot text-[10px] text-muted-foreground [&_img]:size-full [&_img]:object-cover"><img v-if="group.championIcon" :src="group.championIcon" alt="" /><span v-else>{{ group.name.slice(0, 1) }}</span></i>
+          <span class="dmgpop__gname flex-1 font-cjk text-xs font-semibold text-muted-foreground">{{ group.name }}</span>
+          <span class="dmgpop__gval tnum font-sans text-xs font-semibold text-foreground">{{ group.total.toLocaleString('en-US') }}</span>
+          <span class="dmgpop__gpct tnum w-[34px] text-right font-sans text-xs text-subtle">{{ group.percent }}%</span>
         </div>
-        <div v-for="hit in group.hits" :key="`${hit.participantId}-${hit.spellName}`" class="dmgpop__skill">
-          <i class="dmgpop__sicon">
+        <div v-for="hit in group.hits" :key="`${hit.participantId}-${hit.spellName}`" class="dmgpop__skill flex items-center gap-[6.7px] pl-[13.3px]">
+          <i class="dmgpop__sicon size-[17.8px] flex-none overflow-hidden rounded-[6px] bg-slot [&_img]:size-full [&_img]:object-cover">
             <img v-if="hitDisplay(hit).icon" :src="hitDisplay(hit).icon" alt="" />
-            <svg v-else-if="hitDisplay(hit).glyph" class="dmgpop__sicon-glyph" viewBox="0 0 24 24">
+            <svg v-else-if="hitDisplay(hit).glyph" class="dmgpop__sicon-glyph size-full fill-none stroke-subtle stroke-2 p-[2px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24">
               <use :href="`#icon-common-${hitDisplay(hit).glyph}`" />
             </svg>
           </i>
-          <span class="dmgpop__sname" :title="hit.spellName ? hitDisplay(hit).name : 'SGP 未提供来源名（这类条目通常是装备或持续性伤害特效，实测常混合物理/魔法/真实三种）'">{{ hitDisplay(hit).name }}</span>
-          <i class="dmgpop__tdot" :style="{ background: TYPE_COLOR[hit.type] }" />
-          <span class="dmgpop__sval tnum">{{ hit.total.toLocaleString('en-US') }}</span>
-          <span class="dmgpop__spct tnum">{{ percentOf(hit.total, row.damage.total) }}</span>
+          <span class="dmgpop__sname flex-1 truncate font-cjk text-xs text-subtle" :title="hit.spellName ? hitDisplay(hit).name : 'SGP 未提供来源名（这类条目通常是装备或持续性伤害特效，实测常混合物理/魔法/真实三种）'">{{ hitDisplay(hit).name }}</span>
+          <i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" :style="{ background: TYPE_COLOR[hit.type] }" />
+          <span class="dmgpop__sval tnum font-sans text-xs text-muted-foreground">{{ hit.total.toLocaleString('en-US') }}</span>
+          <span class="dmgpop__spct tnum w-[34px] text-right font-sans text-xs text-subtle">{{ percentOf(hit.total, row.damage.total) }}</span>
         </div>
       </div>
 
-      <div class="dmgpop__divider" />
-      <div class="dmgpop__types">
-        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #e05568" />物理 {{ percentOf(row.damage.physical, row.damage.total) }}</span>
-        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #4c8dff" />魔法 {{ percentOf(row.damage.magic, row.damage.total) }}</span>
-        <span class="dmgpop__chip"><i class="dmgpop__tdot" style="background: #f1f5f9" />真实 {{ percentOf(row.damage.trueDamage, row.damage.total) }}</span>
+      <div class="dmgpop__divider h-[1.1px] bg-[#212a38]" />
+      <div class="dmgpop__types flex items-center gap-[4.4px]">
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #e05568" />物理 {{ percentOf(row.damage.physical, row.damage.total) }}</span>
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #4c8dff" />魔法 {{ percentOf(row.damage.magic, row.damage.total) }}</span>
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #f1f5f9" />真实 {{ percentOf(row.damage.trueDamage, row.damage.total) }}</span>
       </div>
     </div>
 
     <!-- 查看位置：地图 + 事件点 -->
-    <div v-if="row.position && openPosition === index" class="ev-detail ev-detail--map">
-      <div class="ev-map">
-        <img :src="mapUrl" alt="召唤师峡谷" class="ev-map__img" />
-        <i class="ev-map__dot" :style="mapPoint(row.position)" />
+    <div v-if="row.position && openPosition === index" class="ev-detail ev-detail--map ml-[116px] flex items-center gap-[10px] rounded-sm border border-[#212a38] bg-panel px-[10px] py-2">
+      <div class="ev-map relative size-[200px] flex-none overflow-hidden rounded-[6px]">
+        <img :src="mapUrl" alt="召唤师峡谷" class="ev-map__img size-full object-cover opacity-90" />
+        <i class="ev-map__dot absolute -mt-[5px] -ml-[5px] size-[10px] rounded-full bg-primary shadow-[0_0_0_2px_#12161f] [transform:scale(0.39)]" :style="mapPoint(row.position)" />
       </div>
     </div>
-      <span class="ev-map__meta tnum">
+      <span class="ev-map__meta tnum text-xs text-subtle">
         {{ row.time }} · x {{ row.position?.x }} · y {{ row.position?.y }}
       </span>
     </div>
 
-    <p v-if="!events.length" class="events__empty">这一局没有可用的时间线事件</p>
+    <p v-if="!events.length" class="events__empty py-[10px] font-cjk text-xs text-subtle">这一局没有可用的时间线事件</p>
   </div>
 </template>
-
-<style scoped>
-.events {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-/* 伤害明细弹层（设计稿 f8EI4S：400 宽，底色 #141A25，圆角 11.1，内距 11.1，gap 6.7） */
-.dmgpop {
-  width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 6.7px;
-  margin: 6px 0 8px 116px;
-  padding: 11.1px;
-  border-radius: 11.1px;
-  background: #141a25;
-  border: 1px solid #212a38;
-}
-
-.dmgpop__head {
-  display: flex;
-  align-items: center;
-  gap: 6.7px;
-}
-
-.dmgpop__icon {
-  color: #ff3b2f;
-}
-
-.dmgpop__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.dmgpop__spacer {
-  flex: 1;
-}
-
-.dmgpop__time {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* 目标：击杀者 → 受害者 + 总伤害 */
-.dmgpop__target {
-  display: flex;
-  align-items: center;
-  gap: 4.4px;
-}
-
-.dmgpop__av {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex: none;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: var(--text-secondary);
-}
-
-.dmgpop__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dmgpop__tname {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.dmgpop__arrow {
-  color: var(--text-muted);
-}
-
-.dmgpop__total {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-/* 构成条 */
-.dmgpop__bar {
-  display: flex;
-  height: 8px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #222c3c;
-}
-
-.dmgpop__seg {
-  height: 100%;
-}
-
-/* 每人一组 */
-.dmgpop__group {
-  display: flex;
-  flex-direction: column;
-  gap: 4.4px;
-  padding-top: 3.3px;
-}
-
-.dmgpop__grow {
-  display: flex;
-  align-items: center;
-  gap: 4.4px;
-}
-
-.dmgpop__gname {
-  flex: 1;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.dmgpop__gval {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.dmgpop__gpct {
-  width: 34px;
-  text-align: right;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* 组内技能行（缩进 13.3） */
-.dmgpop__skill {
-  display: flex;
-  align-items: center;
-  gap: 6.7px;
-  padding-left: 13.3px;
-}
-
-.dmgpop__sicon {
-  width: 17.8px;
-  height: 17.8px;
-  border-radius: 6px;
-  overflow: hidden;
-  flex: none;
-  background: var(--slot);
-}
-
-.dmgpop__sicon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dmgpop__sicon-glyph {
-  width: 100%;
-  height: 100%;
-  padding: 2px;
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.dmgpop__sname {
-  flex: 1;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dmgpop__tdot {
-  width: 5.3px;
-  height: 5.3px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.dmgpop__sval {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-
-.dmgpop__spct {
-  width: 34px;
-  text-align: right;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.dmgpop__divider {
-  height: 1.1px;
-  background: #212a38;
-}
-
-.dmgpop__types {
-  display: flex;
-  align-items: center;
-  gap: 4.4px;
-}
-
-.dmgpop__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3.3px;
-  padding: 3.3px 6.7px;
-  border-radius: 6px;
-  background: #1a2230;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.ev-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 展开面板：从 Rail 右侧开始，与事件正文对齐 */
-.ev-detail {
-  margin-left: 116px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--bg-panel, #141a25);
-  border: 1px solid #212a38;
-}
-
-/* 伤害构成条：物理 / 魔法 / 真实 */
-.ev-detail__bar {
-  display: flex;
-  height: 6px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #222c3c;
-}
-
-.ev-detail__seg {
-  display: block;
-  height: 100%;
-}
-
-.ev-detail__seg--phys {
-  background: #e05568;
-}
-
-.ev-detail__seg--magic {
-  background: #4c8dff;
-}
-
-.ev-detail__seg--true {
-  background: #ffffff;
-}
-
-.ev-detail__list {
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ev-detail__row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-xs);
-}
-
-.ev-detail__av {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-size: 10px;
-  color: var(--text-secondary);
-}
-
-.ev-detail__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ev-detail__name {
-  color: var(--text-primary);
-}
-
-.ev-detail__spell-icon {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  overflow: hidden;
-  flex: none;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ev-detail__spell-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ev-detail__spell {
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.ev-detail__spacer {
-  flex: 1;
-}
-
-.ev-detail__num {
-  color: #ff8a7a;
-  font-weight: 600;
-}
-
-/* 地图面板 */
-.ev-detail--map {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ev-map {
-  position: relative;
-  width: 200px;
-  height: 200px;
-  flex: none;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.ev-map__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.9;
-}
-
-.ev-map__dot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--blade);
-  box-shadow: 0 0 0 2px #12161f;
-  transform: scale(0.39); /* 512 → 200 的缩放补偿 */
-  transform-origin: center;
-}
-
-.ev-map__meta {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* 两个可点 Tag 的样式（照设计稿 qFJsc） */
-.ev__damage-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(53, 192, 138, 0.08);
-  border: none;
-  color: var(--win);
-  cursor: pointer;
-}
-
-.ev__damage-tag--on {
-  background: rgba(53, 192, 138, 0.2);
-}
-
-.ev__pos-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #1a2230;
-  border: 1px solid #212a38;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.ev__pos-tag--on {
-  color: var(--text-primary);
-  border-color: var(--blade);
-}
-
-.events--scroll {
-  overflow: auto;
-}
-
-/* 设计稿 Event 行高 48.9、Anchor 44.4 */
-.ev {
-  display: flex;
-  align-items: center;
-  height: 49px;
-}
-.ev--anchor {
-  height: 44px;
-}
-
-/* Rail：28.9 宽容器，2px 竖线居中，圆点 9px 带 2px 底色描边 */
-.ev__rail {
-  position: relative;
-  flex: none;
-  width: 29px;
-  height: 100%;
-}
-.ev__line {
-  position: absolute;
-  left: 13px;
-  top: 0;
-  width: 2px;
-  height: 100%;
-  background: var(--border);
-}
-.ev__dot {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin-top: -4px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--bg-elevated);
-}
-.ev--win .ev__dot {
-  background: var(--win);
-}
-.ev--loss .ev__dot {
-  background: var(--loss);
-}
-.ev--muted .ev__dot {
-  background: var(--text-muted);
-}
-
-/* Time：宽 86.7、等宽数字 */
-.ev__time {
-  flex: none;
-  width: 87px;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-/* Anchor 的胶囊 */
-.ev__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 10px;
-  border-radius: var(--r-lg);
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-}
-.ev__pill-icon {
-  display: inline-flex;
-  color: var(--win);
-}
-.ev__pill-text {
-  font-family: var(--font-cn);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-/* Body：头像 35.6 / 助攻 20 / chip / 名字 */
-.ev__body {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.ev__body--plain {
-  gap: 0;
-}
-.ev__av {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--slot);
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.ev__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ev__av--assist {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  font-size: 10px;
-}
-.ev__assists {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-.ev__chip {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: var(--r-lg);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.ev__chip--win {
-  background: var(--win-soft);
-  color: var(--win);
-}
-.ev__chip--loss {
-  background: var(--loss-soft);
-  color: var(--loss);
-}
-.ev__chip--muted {
-  background: var(--bg-hover);
-  color: var(--text-secondary);
-}
-.ev__names {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.ev__name {
-  font-family: var(--font-cn);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ev__victim {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ev__plain {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.ev__spacer {
-  flex: 1;
-  min-width: 8px;
-}
-.ev__tags {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-.ev__tag {
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.ev__tag--gold {
-  background: var(--accent-gold-soft, #e8a93c1f);
-  color: var(--accent-gold);
-}
-.ev__tag--hot {
-  background: var(--loss-soft);
-  color: var(--loss);
-}
-.events__empty {
-  padding: 10px 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-</style>
