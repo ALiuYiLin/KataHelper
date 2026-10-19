@@ -95,7 +95,6 @@ export async function fetchRecordPage(
       const collected: Game[] = []
       let cursor = 0
       let pages = 0
-      let available = 0 // 仅用于调试：累计原始条数
       while (collected.length < need && pages < MAX_PAGES) {
         // 第一页多要一点：训练模式会被过滤掉，一次多拿通常就能凑够 need
         const want = pages === 0 ? Math.min(need + FIRST_PAGE_EXTRA, 50) : Math.max(1, need - collected.length)
@@ -105,7 +104,6 @@ export async function fetchRecordPage(
           if (pages === 0) sgpError = result?.error ?? 'SGP 没有这一页的对局'
           break
         }
-        available += raw.length
         cursor += raw.length
         pages += 1
         const mapped = raw
