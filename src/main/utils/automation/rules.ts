@@ -209,7 +209,7 @@ export async function tickAutoRunes(): Promise<void> {
 /**
  * 自动点赞（对局结束）。
  *
- * 端点已实证（`scripts/probe-lcu-endpoints.cjs`）：
+ * 端点已实证（当时的探针脚本，现可用 `window.api.lcuGet` 复现）：
  * - `GET /lol-honor-v2/v1/ballot` → 200，带 eligibleAllies / eligibleOpponents / gameId / votePool.votes
  * - `POST /lol-honor/v1/honor` → GET 时报 405 WRONG_METHOD，说明**路径存在、要 POST**
  * - `POST /lol-honor/v1/ballot` → 投票结束后确认用

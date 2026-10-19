@@ -7,7 +7,7 @@ import { useSettingsStore, type Settings } from '@renderer/store/settings'
  * 为什么轮询：LCU 只有 HTTP API，没有事件订阅（见 `utils/polling.ts` 的注释），
  * 所以只能盯 `/lol-gameflow/v1/gameflow-phase`。间隔 2 秒足够 —— 选人阶段本身是以秒计的。
  *
- * 切成两层：**纯判定** `decideOverlayAction`（可离线断言，见 scripts/verify-overlay-logic.mjs）
+ * 切成两层：**纯判定** `decideOverlayAction`（纯函数，可离线断言）
  * + 这里负责轮询和真正调 IPC。
  */
 

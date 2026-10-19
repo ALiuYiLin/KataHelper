@@ -5,7 +5,7 @@
  *
  * 直接对 `http://localhost:5173` 发 GET，只是个空 HTML —— 没有 preload，
  * 也就没有 `window.api`，所有页面都会停在「未连接」。
- * 而 Chrome DevTools 调试真实窗口（见 `scripts/dev/inspect.mjs`）需要 Electron 窗口存在，
+ * 而 Chrome DevTools 调试真实窗口（用 Chrome 打开 `chrome://inspect` 或 `cdp.mjs` 连目标）需要 Electron 窗口存在，
  * 且是黑盒式的：只能看，不能把页面搬到浏览器里。
  *
  * 这层桥把「渲染进程 → 主进程」的 IPC 变成 HTTP：

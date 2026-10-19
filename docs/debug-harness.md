@@ -159,8 +159,6 @@ dev 下访问 `/debug`（生产构建里这条路由不存在）：
 ## 7.5 用 Chrome DevTools 调试真实窗口
 
 ```bash
-node scripts/dev/inspect.mjs          # 打印每个窗口的 DevTools 地址
-node scripts/dev/inspect.mjs --open   # 直接打开
 ```
 
 把打印出来的 `https://chrome-devtools-frontend.appspot.com/serve_rev/…` 地址粘进 Chrome
