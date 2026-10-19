@@ -92,13 +92,5 @@
 }
 
 /* ---------------------------------------------------- 采集模式（zRdg0） */
-@keyframes collect-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
+/* `@keyframes collect-pulse` 已挪到 `styles/base.css`：横幅本身不再有自己的 CSS 文件 */
 /* 表头的「采集 / 采集中，筛选已禁用」（横幅的 collect 样式在 CollectBanner 里） */

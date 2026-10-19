@@ -1,5 +1,12 @@
 <script setup lang="ts">
-/** 采集模式横幅（设计稿 zRdg0 的 CollectBanner）：进度 / 分页 / 继续·中止·回到常规页。 */
+/**
+ * 采集模式横幅（设计稿 zRdg0 的 CollectBanner）：进度 / 分页 / 继续·中止·回到常规页。
+ *
+ * 只有「采集模式」才出现，视觉门禁的门禁用例平时看不到它，所以这段是逐条对照原 CSS 写的：
+ * 边框色是 `color-mix(in srgb, var(--blade) 35%, var(--border))`（工具类里没有这个混色，
+ * 用 `[border-color:...]` 任意属性表达）；忙碌圆点的呼吸动画 `collect-pulse` 的 keyframes
+ * 原先在 `views/record/record.css`，现在统一放在 `styles/base.css`（组件里已经没有 CSS 文件了）。
+ */
 export interface CollectVm {
   collecting: boolean
   pages: number
@@ -21,142 +28,65 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="collect">
-    <div class="collect__left">
-      <span class="collect__dot" :class="{ 'collect__dot--busy': vm.collecting }" />
-      <span class="collect__title">
+  <div
+    class="collect flex items-center gap-2 rounded-md border bg-accent-soft px-3 py-2 [border-color:color-mix(in_srgb,var(--blade)_35%,var(--border))]">
+    <div class="collect__left flex flex-none items-center gap-[7px]">
+      <span
+        class="collect__dot size-[7px] rounded-full bg-subtle"
+        :class="
+          vm.collecting
+            ? 'collect__dot--busy animate-[collect-pulse_1.2s_ease-in-out_infinite] bg-[var(--blade)]'
+            : ''
+        " />
+      <span class="collect__title whitespace-nowrap font-cjk text-xs font-semibold text-foreground">
         采集模式 · 已收集 {{ vm.pages }} 页
         <template v-if="vm.collecting">（进行中…）</template>
       </span>
     </div>
-    <span class="collect__sub">
+    <span
+      class="collect__sub overflow-hidden text-ellipsis whitespace-nowrap font-cjk text-xs text-muted-foreground">
       已扫描 {{ vm.scanned }} 场 · 命中 {{ vm.hits }} 场
       <template v-if="vm.error">· {{ vm.error }}</template>
     </span>
-    <span class="collect__spacer" />
-    <span v-if="vm.pageCount > 1" class="collect__pager">
-      <button class="collect__btn" type="button" :disabled="vm.page <= 1" @click="emit('prev')">
+    <span class="collect__spacer min-w-2 flex-1" />
+    <span v-if="vm.pageCount > 1" class="collect__pager inline-flex items-center gap-1">
+      <button
+        class="collect__btn h-[26px] flex-none cursor-pointer rounded-sm border border-border bg-panel px-[10px] font-cjk text-xs text-muted-foreground enabled:hover:border-border-strong enabled:hover:text-foreground disabled:cursor-default disabled:opacity-50"
+        type="button"
+        :disabled="vm.page <= 1"
+        @click="emit('prev')">
         ‹
       </button>
-      <span class="collect__page">{{ vm.page }} / {{ vm.pageCount }}</span>
+      <span class="collect__page min-w-[46px] text-center font-sans text-xs text-muted-foreground">
+        {{ vm.page }} / {{ vm.pageCount }}
+      </span>
       <button
-        class="collect__btn"
+        class="collect__btn h-[26px] flex-none cursor-pointer rounded-sm border border-border bg-panel px-[10px] font-cjk text-xs text-muted-foreground enabled:hover:border-border-strong enabled:hover:text-foreground disabled:cursor-default disabled:opacity-50"
         type="button"
         :disabled="vm.page >= vm.pageCount"
         @click="emit('next')">
         ›
       </button>
     </span>
-    <button class="collect__btn" type="button" :disabled="vm.collecting" @click="emit('continue')">
+    <button
+      class="collect__btn h-[26px] flex-none cursor-pointer rounded-sm border border-border bg-panel px-[10px] font-cjk text-xs text-muted-foreground enabled:hover:border-border-strong enabled:hover:text-foreground disabled:cursor-default disabled:opacity-50"
+      type="button"
+      :disabled="vm.collecting"
+      @click="emit('continue')">
       继续采集
     </button>
-    <button class="collect__btn" type="button" :disabled="!vm.collecting" @click="emit('stop')">
+    <button
+      class="collect__btn h-[26px] flex-none cursor-pointer rounded-sm border border-border bg-panel px-[10px] font-cjk text-xs text-muted-foreground enabled:hover:border-border-strong enabled:hover:text-foreground disabled:cursor-default disabled:opacity-50"
+      type="button"
+      :disabled="!vm.collecting"
+      @click="emit('stop')">
       中止采集
     </button>
-    <button class="collect__btn collect__btn--primary" type="button" @click="emit('back')">
+    <button
+      class="collect__btn collect__btn--primary h-[26px] flex-none cursor-pointer rounded-sm border border-transparent bg-[var(--blade)] px-[10px] font-cjk text-xs font-semibold text-white enabled:hover:brightness-[1.08] disabled:cursor-default disabled:opacity-50"
+      type="button"
+      @click="emit('back')">
       重新加载常规页
     </button>
   </div>
 </template>
-
-<style scoped>
-.collect {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: var(--r-md);
-  border: 1px solid color-mix(in srgb, var(--blade) 35%, var(--border));
-  background: var(--blade-soft);
-}
-
-.collect__left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-}
-
-.collect__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-
-.collect__dot--busy {
-  background: var(--blade);
-  animation: collect-pulse 1.2s ease-in-out infinite;
-}
-
-.collect__title {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.collect__sub {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.collect__spacer {
-  flex: 1;
-  min-width: 8px;
-}
-
-.collect__btn {
-  flex: none;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-
-.collect__btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  border-color: var(--border-strong);
-}
-
-.collect__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.collect__pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.collect__page {
-  min-width: 46px;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-
-.collect__btn--primary {
-  background: var(--blade);
-  border-color: transparent;
-  color: #fff;
-  font-weight: 600;
-}
-
-.collect__btn--primary:hover:not(:disabled) {
-  color: #fff;
-  filter: brightness(1.08);
-}
-</style>

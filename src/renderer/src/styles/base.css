@@ -95,6 +95,19 @@
   }
 }
 
+/* 采集横幅「进行中」的呼吸点。关键帧**不能**放进 @layer：放进层里也能用，
+ * 但一旦别处还有同名 keyframes，层的顺序不该影响动画本身，所以留在顶层。
+ * 原先写在 `views/record/record.css`，采集横幅工具类化后组件已经没有 CSS 文件了。 */
+@keyframes collect-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* 这三条是「工具类」性质：显式加在元素上才生效，所以放 utilities 层 */
 @layer utilities {
   /* 无边框窗口的拖拽区域 */
