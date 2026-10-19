@@ -8,6 +8,9 @@
  * - 键名走 `@renderer/common/lol-settings` 的中文表，热键走 `keybindLabel`
  * - 值做本地化（开关 / 画质 / 百分比 / 小数），翻译后相同的不算差异
  * - **重要项**直接列；其余折叠成「其他 N 项差异」
+ *
+ * 样式全部工具类化（原来 101 行 scoped CSS）：三列栅格 `1fr 190 150`、列间距 9；
+ * 分组标题 pt 9 / pb 3、项目行 py 3；圆点 4px（强调色 / 折叠区用 --text-muted）。
  */
 import { computed, ref } from 'vue'
 import {
@@ -142,47 +145,66 @@ const otherRows = computed<DetailRow[]>(() => {
 })
 
 const showOthers = ref(false)
+
+const GRID = 'grid grid-cols-[minmax(0,1fr)_190px_150px] items-center gap-[9px]'
+const ELLIPSIS = 'overflow-hidden text-ellipsis whitespace-nowrap'
 </script>
 
 <template>
-  <p v-if="count === 0" class="empty">当前设置与该快照一致，没有需要高亮的差异。</p>
+  <p v-if="count === 0" class="empty mt-3 font-cjk text-xs text-subtle">
+    当前设置与该快照一致，没有需要高亮的差异。
+  </p>
   <template v-else>
-    <div class="thead">
-      <span class="h h--item">项目</span>
-      <span class="h h--cur">当前（{{ accountLabel }}）</span>
-      <span class="h h--snap">快照</span>
+    <div class="thead py-[7px]" :class="GRID">
+      <span class="h h--item font-cjk text-xs text-subtle" :class="ELLIPSIS">项目</span>
+      <span class="h h--cur font-cjk text-xs text-subtle" :class="ELLIPSIS">
+        当前（{{ accountLabel }}）
+      </span>
+      <span class="h h--snap font-cjk text-xs text-subtle" :class="ELLIPSIS">快照</span>
     </div>
 
-    <div v-for="row in importantRows" :key="row.key" class="row">
-      <span class="k">
-        <span class="dot" />
-        <span class="label">{{ row.label }}</span>
+    <div v-for="row in importantRows" :key="row.key" class="row py-[3px]" :class="GRID">
+      <span class="k flex min-w-0 items-center gap-1">
+        <span class="dot size-1 flex-none rounded-full bg-primary" />
+        <span class="label font-cjk text-xs text-muted-foreground" :class="ELLIPSIS">
+          {{ row.label }}
+        </span>
       </span>
-      <span class="cur">{{ row.from }}</span>
-      <span class="snap">{{ row.to }}</span>
+      <span class="cur text-xs text-subtle" :class="ELLIPSIS">{{ row.from }}</span>
+      <span class="snap text-xs font-semibold text-foreground" :class="ELLIPSIS">{{ row.to }}</span>
     </div>
 
     <template v-if="otherRows.length">
-      <button class="more" type="button" @click="showOthers = !showOthers">
+      <button
+        class="more mt-[10px] self-start rounded-[6px] border border-border bg-elevated px-[10px] py-1 font-cjk text-xs text-muted-foreground hover:border-border-strong hover:text-foreground"
+        type="button"
+        @click="showOthers = !showOthers">
         {{ showOthers ? '收起其他差异' : `其他 ${otherRows.length} 项差异` }}
       </button>
       <template v-if="showOthers">
         <template v-for="group in groupedDiff" :key="`o-${group.name}`">
           <template v-if="group.rows.some((row) => otherRows.includes(row))">
-            <div class="group">
-              <span class="group__name">{{ group.name }}</span>
-              <span class="group__line" />
+            <div class="group flex items-center gap-[7px] pt-[9px] pb-[3px]">
+              <span class="group__name font-cjk text-xs font-bold text-muted-foreground">
+                {{ group.name }}
+              </span>
+              <span class="group__line h-px flex-1 bg-border" />
             </div>
             <div
               v-for="row in group.rows.filter((each) => otherRows.includes(each))"
               :key="`oo-${row.key}`"
-              class="row">
-              <span class="k">
-                <span class="dot dot--dim" />
-                <span class="label">{{ row.label }}</span>
+              class="row py-[3px]"
+              :class="GRID">
+              <span class="k flex min-w-0 items-center gap-1">
+                <span class="dot dot--dim size-1 flex-none rounded-full bg-subtle" />
+                <span class="label font-cjk text-xs text-muted-foreground" :class="ELLIPSIS">
+                  {{ row.label }}
+                </span>
               </span>
-              <span class="cur">{{ row.from }}</span>
-              <span class="snap">{{ row.to }}</span>
+              <span class="cur text-xs text-subtle" :class="ELLIPSIS">{{ row.from }}</span>
+              <span class="snap text-xs font-semibold text-foreground" :class="ELLIPSIS">
+                {{ row.to }}
+              </span>
             </div>
           </template>
         </template>
@@ -190,107 +212,3 @@ const showOthers = ref(false)
     </template>
   </template>
 </template>
-
-<style scoped>
-.thead,
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px 150px;
-  gap: 9px;
-  align-items: center;
-}
-.thead {
-  padding: 7px 0;
-}
-.h {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.group {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 0 3px;
-}
-.group__name {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-.group__line {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-.row {
-  padding: 3px 0;
-}
-.k {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-.dot {
-  flex: none;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.dot--dim {
-  background: var(--text-muted);
-}
-.label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cur {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.snap {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.more {
-  align-self: flex-start;
-  margin-top: 10px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-.more:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-.empty {
-  margin: 12px 0 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-</style>
