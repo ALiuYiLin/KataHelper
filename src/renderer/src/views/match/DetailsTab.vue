@@ -118,31 +118,44 @@ function isHighlight(item: DetailItem): boolean {
 </script>
 
 <template>
-  <div class="details">
-    <div class="details__head">
-      <span class="details__caption">统计项（共 {{ itemCount }} 项 · {{ groupCount }} 组）</span>
-      <button class="details__toggle-all" type="button" @click="toggleAll">
+  <div class="details flex min-h-0 flex-col">
+    <div
+      class="details__head flex h-[31px] items-center gap-1 border-b border-border bg-panel px-[6px]">
+      <span class="details__caption min-w-0 flex-none w-[178px] truncate font-cjk text-xs text-subtle">统计项（共 {{ itemCount }} 项 · {{ groupCount }} 组）</span>
+      <button
+        class="details__toggle-all mr-[6px] flex-none cursor-pointer rounded-[6px] border border-[#212a38] bg-[#1a2230] px-2 py-[2px] font-cjk text-xs text-muted-foreground hover:border-primary hover:text-foreground"
+        type="button"
+        @click="toggleAll">
         {{ allCollapsed ? '全部展开' : '全部收起' }}
       </button>
       <span
         v-for="player in players"
         :key="player.puuid"
-        class="details__col"
+        class="details__col flex min-w-0 flex-none w-[67px] items-center gap-[3px]"
         :class="{ 'details__col--me': player.puuid && player.puuid === mePuuid }"
         :title="player.name">
-        <i class="details__av">
+        <i
+          class="details__av inline-flex size-6 flex-none items-center justify-center overflow-hidden rounded-[4px] bg-slot font-cjk text-xs text-white [&_img]:size-full [&_img]:object-cover">
           <img v-if="player.championIcon" :src="player.championIcon" alt="" />
           <span v-else>{{ player.initial }}</span>
         </i>
-        <span class="details__name">{{ player.name }}</span>
+        <span
+          class="details__name min-w-0 truncate font-cjk text-xs"
+          :class="
+            player.puuid && player.puuid === mePuuid
+              ? 'text-accent-strong font-semibold'
+              : 'text-muted-foreground'
+          "
+          >{{ player.name }}</span
+        >
       </span>
     </div>
 
-    <div class="details__scroll">
+    <div class="details__scroll flex max-h-[320px] flex-col overflow-y-auto">
       <template v-for="(group, groupIndex) in DETAIL_GROUPS" :key="group.slug">
         <button
-          class="group"
-          :class="groupIndex % 2 === 0 ? 'group--odd' : 'group--even'"
+          class="group sticky top-0 z-[1] flex h-5 w-full flex-none cursor-pointer items-center gap-[6px] rounded-sm px-[6px] text-left"
+          :class="groupIndex % 2 === 0 ? 'group--odd bg-panel' : 'group--even bg-accent'"
           type="button"
           :aria-expanded="!isCollapsed(group.slug)"
           :title="isCollapsed(group.slug) ? '展开这一组' : '收起这一组'"
@@ -150,24 +163,34 @@ function isHighlight(item: DetailItem): boolean {
           <AppIcon
             :name="isCollapsed(group.slug) ? 'chevron-right' : 'chevron-down'"
             :size="12"
-            class="group__chev" />
-          <i class="group__dot" :style="{ background: groupDotColor(groupIndex) }" />
-          <span class="group__label">{{ group.label }}</span>
-          <span class="group__slug">{{ group.slug }}</span>
-          <span class="group__spacer" />
-          <span class="group__count">{{ group.items.length }} 项</span>
+            class="group__chev flex-none text-subtle" />
+          <i
+            class="group__dot size-[7px] flex-none rounded-full"
+            :style="{ background: groupDotColor(groupIndex) }" />
+          <span class="group__label font-cjk text-xs font-semibold text-foreground">{{ group.label }}</span>
+          <span class="group__slug font-sans text-xs text-subtle">{{ group.slug }}</span>
+          <span class="group__spacer flex-1" />
+          <span class="group__count ml-auto font-cjk text-xs text-subtle">{{ group.items.length }} 项</span>
         </button>
         <div
           v-for="item in isCollapsed(group.slug) ? [] : group.items"
           :key="`${group.slug}-${item.key}`"
-          class="row"
-          :class="{ 'row--highlight': isHighlight(item) }">
-          <span class="row__label" :title="item.key">{{ item.label }}</span>
+          class="row flex h-[21px] flex-none items-center gap-1 rounded-sm px-[6px] hover:bg-accent"
+          :class="
+            isHighlight(item)
+              ? 'row--highlight bg-[color-mix(in_srgb,var(--accent-gold)_12%,transparent)]'
+              : ''
+          ">
+          <span class="row__label min-w-0 flex-1 truncate font-cjk text-xs text-muted-foreground" :title="item.key">{{ item.label }}</span>
           <span
             v-for="player in players"
             :key="player.puuid"
-            class="row__cell tnum"
-            :class="{ 'row__cell--me': player.puuid && player.puuid === mePuuid }">
+            class="row__cell tnum w-[60px] flex-none truncate pr-1 text-right font-sans text-xs"
+            :class="
+              player.puuid && player.puuid === mePuuid
+                ? 'text-accent-strong font-semibold'
+                : 'text-foreground'
+            ">
             {{ cellValue(player, item) }}
           </span>
         </div>
@@ -175,200 +198,3 @@ function isHighlight(item: DetailItem): boolean {
     </div>
   </div>
 </template>
-
-<style scoped>
-.details {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.details__head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  /* 设计稿 TableHead 31.1、底色 #1A2230 */
-  height: 31px;
-  padding: 0 6px;
-  background: var(--bg-panel);
-  border-bottom: 1px solid var(--border);
-}
-.details__caption {
-  /* 设计稿统计项列固定 177.8 */
-  flex: none;
-  width: 178px;
-  min-width: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.details__toggle-all {
-  flex: none;
-  margin-right: 6px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid #212a38;
-  background: #1a2230;
-  color: var(--text-secondary);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-
-.details__toggle-all:hover {
-  color: var(--text-primary);
-  border-color: var(--blade);
-}
-
-.details__col {
-  flex: none;
-  /* 设计稿 PCol 66.7 */
-  width: 67px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-}
-.details__av {
-  flex: none;
-  /* 设计稿表头头像 24.4 */
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--slot);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: #fff;
-}
-.details__av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.details__name {
-  min-width: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.details__col--me .details__name {
-  color: var(--blade-strong);
-  font-weight: 600;
-}
-
-.details__scroll {
-  display: flex;
-  flex-direction: column;
-  max-height: 320px;
-  overflow-y: auto;
-}
-.group {
-  display: flex;
-  width: 100%;
-  border: none;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  /* 关键：滚动容器是纵向 flex，不加 flex:none 会被压缩（实测 20px 被压成 18.2） */
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  /* 设计稿 GroupHead 高 20、无外边距 */
-  height: 20px;
-  padding: 0 6px;
-  padding: 0 6px;
-  background: var(--bg-elevated);
-  border-radius: var(--r-sm);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.group--odd {
-  background: var(--bg-panel);
-}
-.group--even {
-  background: var(--bg-hover);
-}
-.group__chev {
-  flex: none;
-  color: var(--text-muted);
-}
-.group__dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.group__spacer {
-  flex: 1;
-}
-.group__label {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.group__slug {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.group__count {
-  margin-left: auto;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-.row {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  /* 设计稿数据行高 21.1 */
-  height: 21px;
-  padding: 0 6px;
-  border-radius: var(--r-sm);
-}
-.row:hover {
-  background: var(--bg-hover);
-}
-.row--highlight {
-  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
-}
-.row__label {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row__cell {
-  flex: none;
-  width: 60px;
-  text-align: right;
-  padding-right: 4px;
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row__cell--me {
-  color: var(--blade-strong);
-  font-weight: 600;
-}
-</style>
