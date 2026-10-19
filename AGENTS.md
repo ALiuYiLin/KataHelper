@@ -36,7 +36,7 @@ node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 | `src/shared/lcu` · `src/shared/sgp` | 从 League Akari 移植的**类型 + 端点类**，唯一类型来源 |
 | `src/renderer/src/debug/` | 应用内探针 `window.__KATA_DEBUG__` |
 | `DESIGN/` | 设计稿 `kata-helper.pen` 与资源。**不进提交** |
-| `docs/` | 知识库（API/数据源/资源/模式…），写代码前先查 |
+| `docs/` | 知识库（速查版）；`docs/archive/` 是历史调研，不需要时别读 |
 
 ## 红线（做了就是错）
 
@@ -59,6 +59,10 @@ node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 | 队列/模式显示 | `docs/game-mode-reference.md` · `src/renderer/src/common/gameModes.ts` | — |
 | 伤害来源分类 | `docs/damage-sources.md` | — |
 | 图片资源 | `docs/image-resources.md` | — |
+| LCU / SGP 数据源 | `docs/lcu-data-source.md` · `docs/sgp-data-source.md` | `kata-data` |
+| 设计稿对差 | `docs/design-parity.md` | `kata-ui` |
+| 调试系统 | `docs/debug-harness.md` | `kata-debug` |
+| 历史调研（不要主动读） | `docs/archive/` | — |
 
 ## 交付门槛
 

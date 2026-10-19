@@ -1,7 +1,7 @@
 /**
  * 对局详情页里**拿不到**的数据，集中放这里，方便以后换真数据源。
  *
- * 实测结论（本机客户端，只读 GET；详见 docs/lcu-api-opportunities.md）：
+ * 实测结论（本机客户端，只读 GET；详见 docs/archive/lcu-api-opportunities.md）：
  * 1. **技能加点顺序**：`GET /lol-match-history/v1/games/{gameId}` 里没有任何逐级加点字段；
  *    `GET /lol-match-history/v1/game-timelines/{gameId}` 的 21 局事件里只出现过
  *    `CHAMPION_KILL` / `ELITE_MONSTER_KILL` / `BUILDING_KILL`，**没有 `SKILL_LEVEL_UP`**。

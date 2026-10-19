@@ -6,7 +6,7 @@
 > `{ basic, magicDamage, name, participantId, physicalDamage, spellName, spellSlot, trueDamage, type }`
 >
 > 实测样本：2 局完整 DETAILS（31 帧 / 1848 条 + 另一局），共 310 种来源组合。
-> 结构化明细见 [`other-damage-structure.json`](./other-damage-structure.json)。
+> 结构化明细见 [`data/other-damage-structure.json`](./data/other-damage-structure.json)。
 
 ## 1. 已经确定的规则（代码里已实现）
 
