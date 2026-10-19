@@ -132570,27 +132570,7 @@
                                       "strokeWidth": 2.2,
                                       "strokeAlignment": "inner",
                                       "justifyContent": "center",
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "jkpZd",
-                                          "layoutPosition": "absolute",
-                                          "x": 0,
-                                          "y": 21.1,
-                                          "name": "N",
-                                          "fill": "#FFFFFF",
-                                          "textGrowth": "fixed-width-height",
-                                          "width": 35.6,
-                                          "height": 14.4,
-                                          "content": "本人",
-                                          "textAlign": "center",
-                                          "textAlignVertical": "middle",
-                                          "fontFamily": "$font-cn",
-                                          "fontSize": "$fs-xs",
-                                          "fontWeight": "bold"
-                                        }
-                                      ]
+                                      "alignItems": "center"
                                     },
                                     {
                                       "type": "frame",
@@ -132835,28 +132815,26 @@
                                       "children": [
                                         {
                                           "type": "frame",
-                                          "id": "YN5AC",
+                                          "id": "Jhi1v",
                                           "name": "PlayerHead",
                                           "width": "fill_container",
                                           "stroke": "$border",
                                           "strokeWidth": {
                                             "bottom": 1.1
                                           },
-                                          "gap": "$space-2",
+                                          "gap": "$space-3",
                                           "padding": [
-                                            0,
-                                            0,
-                                            "$space-2",
+                                            "$space-3",
                                             0
                                           ],
                                           "alignItems": "center",
                                           "children": [
                                             {
                                               "type": "frame",
-                                              "id": "f0qss",
+                                              "id": "KMaqv",
                                               "name": "Av",
-                                              "width": 24,
-                                              "height": 24,
+                                              "width": 36,
+                                              "height": 36,
                                               "fill": {
                                                 "type": "image",
                                                 "enabled": true,
@@ -132866,66 +132844,269 @@
                                               "cornerRadius": "$radius-6"
                                             },
                                             {
-                                              "type": "text",
-                                              "id": "o9nWI",
-                                              "name": "N",
-                                              "fill": "$text-primary",
-                                              "content": "Hide on bush",
-                                              "fontFamily": "$font-cn",
-                                              "fontSize": "$fs-xs",
-                                              "fontWeight": "semibold"
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "nkvbG",
-                                              "name": "Tag",
-                                              "fill": "$text-muted",
-                                              "content": "#KR1",
-                                              "fontFamily": "$font-body",
-                                              "fontSize": "$fs-xs",
-                                              "fontWeight": "normal"
-                                            },
-                                            {
                                               "type": "frame",
-                                              "id": "zYgKg",
-                                              "name": "Lane",
-                                              "fill": "$bg-panel",
-                                              "cornerRadius": "$radius-sm2",
-                                              "padding": [
-                                                "$space-0-5",
-                                                "$space-1-5"
-                                              ],
-                                              "justifyContent": "center",
-                                              "alignItems": "center",
+                                              "id": "w9wazW",
+                                              "name": "Info",
+                                              "layout": "vertical",
+                                              "gap": "$space-1",
                                               "children": [
                                                 {
-                                                  "type": "text",
-                                                  "id": "ncxof",
-                                                  "name": "T",
-                                                  "fill": "$text-secondary",
-                                                  "content": "中路",
-                                                  "fontFamily": "$font-cn",
-                                                  "fontSize": "$fs-xs",
-                                                  "fontWeight": "normal"
+                                                  "type": "frame",
+                                                  "id": "acNSs",
+                                                  "name": "R1",
+                                                  "gap": "$space-1-5",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "MiIem",
+                                                      "name": "N",
+                                                      "fill": "$text-primary",
+                                                      "content": "Hide on bush",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-sm",
+                                                      "fontWeight": "bold"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "UlZBG",
+                                                      "name": "Tag",
+                                                      "fill": "$text-muted",
+                                                      "content": "#KR1",
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "V8qbSF",
+                                                      "name": "Lane",
+                                                      "fill": "$bg-panel",
+                                                      "cornerRadius": "$radius-sm2",
+                                                      "padding": [
+                                                        "$space-0-5",
+                                                        "$space-1-5"
+                                                      ],
+                                                      "justifyContent": "center",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "nfb22",
+                                                          "name": "T",
+                                                          "fill": "$text-secondary",
+                                                          "content": "中路",
+                                                          "fontFamily": "$font-cn",
+                                                          "fontSize": "$fs-xs",
+                                                          "fontWeight": "normal"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "o19Ix",
+                                                  "name": "R2",
+                                                  "gap": "$space-1-5",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "g9e70",
+                                                      "name": "Trees",
+                                                      "fill": "$text-secondary",
+                                                      "content": "巫术 / 坚决",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "m49OC",
+                                                      "name": "Dot",
+                                                      "fill": "$text-muted",
+                                                      "content": "·",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "O60HB",
+                                                      "name": "Cnt",
+                                                      "fill": "$text-muted",
+                                                      "content": "6 个符文生效",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
                                             {
                                               "type": "frame",
-                                              "id": "jq1mE",
+                                              "id": "V6fV7",
                                               "name": "S",
                                               "width": "fill_container",
                                               "height": 1.1
                                             },
                                             {
-                                              "type": "text",
-                                              "id": "tKIpZ",
-                                              "name": "Trees",
-                                              "fill": "$text-muted",
-                                              "content": "巫术 / 坚决",
-                                              "fontFamily": "$font-cn",
-                                              "fontSize": "$fs-xs",
-                                              "fontWeight": "normal"
+                                              "type": "frame",
+                                              "id": "bFHly",
+                                              "name": "Shards",
+                                              "gap": "$space-1-5",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "obvVA",
+                                                  "name": "Shard 自适应之力",
+                                                  "fill": "$bg-panel",
+                                                  "cornerRadius": "$radius-md",
+                                                  "gap": "$space-1",
+                                                  "padding": [
+                                                    "$space-1",
+                                                    "$space-2"
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "ZOtw8",
+                                                      "name": "I",
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "fill": {
+                                                        "type": "image",
+                                                        "enabled": true,
+                                                        "url": "kata-helper-assets/runes/statmods/StatModsAdaptiveForceIcon.png",
+                                                        "mode": "cover"
+                                                      },
+                                                      "cornerRadius": "$radius-13"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "V7bbC",
+                                                      "name": "L",
+                                                      "fill": "$text-muted",
+                                                      "content": "自适应之力",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "DoeFD",
+                                                      "name": "V",
+                                                      "fill": "$text-secondary",
+                                                      "content": "+9",
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "semibold"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "qU8bP",
+                                                  "name": "Shard 自适应之力",
+                                                  "fill": "$bg-panel",
+                                                  "cornerRadius": "$radius-md",
+                                                  "gap": "$space-1",
+                                                  "padding": [
+                                                    "$space-1",
+                                                    "$space-2"
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "RUWrq",
+                                                      "name": "I",
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "fill": {
+                                                        "type": "image",
+                                                        "enabled": true,
+                                                        "url": "kata-helper-assets/runes/statmods/StatModsAdaptiveForceIcon.png",
+                                                        "mode": "cover"
+                                                      },
+                                                      "cornerRadius": "$radius-13"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "B5bX1",
+                                                      "name": "L",
+                                                      "fill": "$text-muted",
+                                                      "content": "自适应之力",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "Gx6DJ",
+                                                      "name": "V",
+                                                      "fill": "$text-secondary",
+                                                      "content": "+9",
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "semibold"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "FRdVl",
+                                                  "name": "Shard 生命值",
+                                                  "fill": "$bg-panel",
+                                                  "cornerRadius": "$radius-md",
+                                                  "gap": "$space-1",
+                                                  "padding": [
+                                                    "$space-1",
+                                                    "$space-2"
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "D7UPen",
+                                                      "name": "I",
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "fill": {
+                                                        "type": "image",
+                                                        "enabled": true,
+                                                        "url": "kata-helper-assets/runes/statmods/StatModsHealthScalingIcon.png",
+                                                        "mode": "cover"
+                                                      },
+                                                      "cornerRadius": "$radius-13"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "i3T475",
+                                                      "name": "L",
+                                                      "fill": "$text-muted",
+                                                      "content": "生命值",
+                                                      "fontFamily": "$font-cn",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "qoWjF",
+                                                      "name": "V",
+                                                      "fill": "$text-secondary",
+                                                      "content": "+65",
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": "$fs-xs",
+                                                      "fontWeight": "semibold"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
