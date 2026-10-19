@@ -64,26 +64,29 @@ const detailMetaText = computed(() => {
     </template>
 
     <!-- 空态（Panel 4） -->
-    <div v-if="!s.snapshots.value.length && !s.loading.value" class="empty">
-      <h3 class="empty__title">还没有快照</h3>
-      <p class="empty__desc">
+    <div
+      v-if="!s.snapshots.value.length && !s.loading.value"
+      class="empty flex flex-col gap-2 pt-[18px] pb-1">
+      <h3 class="empty__title font-cjk text-base font-semibold text-foreground">还没有快照</h3>
+      <p class="empty__desc max-w-[560px] font-cjk text-xs leading-[1.45] text-subtle">
         保存一次当前账号的游戏设置，换号后一键搬过去 —— 分辨率、画质、HUD、键位全都不用重配。
       </p>
-      <div class="empty__actions">
+      <div class="empty__actions mt-1 flex gap-2">
         <Button variant="primary" size="md" @click="s.openSave()">保存当前</Button>
         <Button size="md" title="快照只存本机，不上传、不同步">了解快照存哪</Button>
       </div>
     </div>
 
     <template v-else>
-      <div class="table-head">
+      <div
+        class="table-head grid grid-cols-[minmax(0,1fr)_190px_130px_80px] gap-[18px] border-b border-border pt-[3px] pb-[9px] font-cjk text-xs text-subtle">
         <span class="col col--name">名称</span>
         <span class="col col--account">来源账号</span>
         <span class="col col--time">时间</span>
         <span class="col col--size">大小</span>
       </div>
 
-      <ul class="list">
+      <ul class="list flex flex-col gap-[10px]">
         <SnapshotRow
           v-for="item in s.snapshots.value"
           :key="item.id"
@@ -100,7 +103,10 @@ const detailMetaText = computed(() => {
     </template>
 
     <!-- 应用结果 / 错误 / 提示 -->
-    <p v-if="s.report.value" class="report" :class="{ 'report--warn': !s.report.value.ok }">
+    <p
+      v-if="s.report.value"
+      class="report flex items-center gap-2 font-cjk text-xs"
+      :class="s.report.value.ok ? 'text-win' : 'report--warn text-loss'">
       <AppIcon :name="s.report.value.ok ? 'circle-check' : 'triangle-alert'" :size="13" />
       <span>
         {{ s.report.value.ok ? '应用完成' : '部分写入失败' }} · 修改 {{ s.report.value.changed }} 项
@@ -111,16 +117,19 @@ const detailMetaText = computed(() => {
         </template>
       </span>
     </p>
-    <p v-if="s.errorText.value" class="report report--warn">
+    <p
+      v-if="s.errorText.value"
+      class="report report--warn flex items-center gap-2 font-cjk text-xs text-loss">
       <AppIcon name="triangle-alert" :size="13" />
       <span>{{ s.errorText.value }}</span>
     </p>
-    <p v-if="s.toast.value" class="report">
+    <p v-if="s.toast.value" class="report flex items-center gap-2 font-cjk text-xs text-win">
       <AppIcon name="circle-check" :size="13" />
       <span>{{ s.toast.value }}</span>
     </p>
 
-    <footer class="foot">
+    <footer
+      class="foot flex items-start gap-2 border-t border-border pt-[10px] font-cjk text-xs leading-[1.45] text-subtle">
       <AppIcon name="triangle-alert" :size="13" />
       <span>
         快照只存本机、不上传。包含视频 / 按键映射 / HUD / 音频 / 聊天
@@ -178,84 +187,3 @@ const detailMetaText = computed(() => {
       @close-version="s.versionOpen.value = false" />
   </SettingsCard>
 </template>
-
-<style scoped>
-.table-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px 130px 80px;
-  gap: 18px;
-  padding: 3px 0 9px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
-.col {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 0 4px;
-}
-.empty__title {
-  margin: 0;
-  font-family: var(--font-cn);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.empty__desc {
-  margin: 0;
-  max-width: 560px;
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-body, 1.45);
-}
-.empty__actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.report {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--win);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-}
-.report--warn {
-  color: var(--loss);
-}
-.foot {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-body, 1.45);
-}
-</style>

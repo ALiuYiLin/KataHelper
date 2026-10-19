@@ -53,6 +53,34 @@ const ROUTES = [
     openDialog: '保存当前',
     dialogReady: '.modal__card, [data-slot="dialog-content"]'
   },
+  // 快照功能另外三个弹窗：导入 / 应用确认 / 详情（详情里有差异表）。
+  // 都只跑 dark + blade，理由见 `wanted()`。
+  {
+    name: 'settings-import',
+    path: '/settings',
+    ready: '.page',
+    openDialog: '导入',
+    dialogReady: '.modal__card, [data-slot="dialog-content"]',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'settings-apply',
+    path: '/settings',
+    ready: '.page',
+    openDialog: '应用',
+    dialogReady: '.modal__card, [data-slot="dialog-content"]',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'settings-detail',
+    path: '/settings',
+    ready: '.page',
+    openDialog: '详情',
+    dialogReady: '[data-slot="dialog-content"]',
+    // 比对表是异步算出来的：等「正在比对当前设置…」消失，否则会截到加载态（差 44px）
+    waitGone: '.dialog__empty',
+    themes: ['dark', 'blade']
+  },
   { name: 'game', path: '/game', ready: '.page' },
   { name: 'debug', path: '/debug', ready: '.debug' }
 ]
@@ -73,6 +101,15 @@ const onlyThemes = flag('themes', '').split(',').filter(Boolean)
 
 const routes = onlyRoutes.length ? ROUTES.filter((r) => onlyRoutes.includes(r.name)) : ROUTES
 const themes = onlyThemes.length ? onlyThemes : DEFAULT_THEMES
+
+/**
+ * 某个用例要不要跑这个主题。
+ * 弹窗用例（导入 / 应用确认 / 详情）只跑 dark + blade：一是它们和保存弹窗共用同一套
+ * Dialog 原语（主题切换已被那些用例覆盖），二是每多一整套就把门禁跑时拉长 1.5 分钟。
+ */
+function wanted(route, theme) {
+  return !route.themes || route.themes.includes(theme)
+}
 
 /** 关掉动画/光标/平滑滚动：这些会让同一页面两次截图不一样 */
 const FREEZE_CSS = `
@@ -200,6 +237,27 @@ const normRadius = (value) => {
   return numbers.some((n) => n >= 1000) ? 'full' : text
 }
 
+/** CSS 的四值缩写展开（上 右 下 左） */
+const expandFour = (text) => {
+  const parts = String(text).trim().split(/\s+/)
+  if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]]
+  if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]]
+  if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]]
+  return parts.slice(0, 4)
+}
+
+/**
+ * 边框签名：宽度为 0 的那一侧，颜色写什么都不影响渲染。
+ * 旧写法 `border-bottom: 1px solid X` 的 computed borderColor 是「上右下左」四段
+ * （未设置的三侧 = currentColor），新写法 `border-b border-border` 四侧同色 ——
+ * 字符串不同、像素一样，所以按「有效边」归一化后再比。
+ */
+const borderSignature = (width, color) => {
+  const widths = expandFour(width).map((value) => Number.parseFloat(value) || 0)
+  const colors = expandFour(color)
+  return widths.map((w, i) => (w > 0 ? String(colors[i]).replace(/\s+/g, ' ') : 'none')).join(' | ')
+}
+
 /**
  * 等页面「数据落定」。
  *
@@ -286,6 +344,10 @@ async function captureOne(page, route, theme) {
       button?.click()
     }, route.openDialog)
     await page.waitForSelector(route.dialogReady, { timeout: 10000 })
+    if (route.waitGone) {
+      // 弹窗里还有异步内容（比如快照差异表）：等占位符消失再截，否则会截到加载态
+      await page.waitForSelector(route.waitGone, { state: 'detached', timeout: 15000 }).catch(() => {})
+    }
     await page.waitForTimeout(500)
   }
   // settle 期间可能又挂上新节点，冻结样式要再补一次
@@ -314,6 +376,7 @@ async function captureAll() {
     async (page) => {
       for (const theme of themes) {
         for (const route of routes) {
+          if (!wanted(route, theme)) continue
           const { dom, png, chromePng } = await captureOne(page, route, theme)
           writeFileSync(fileOf(OUT, route.name, theme, 'json'), JSON.stringify(dom))
           writeFileSync(fileOf(OUT, route.name, theme, 'png'), png)
@@ -376,7 +439,7 @@ function diffDom(before, after) {
       { key: 'margin', soft: true },
       { key: 'borderRadius' },
       { key: 'borderWidth' },
-      { key: 'borderColor' },
+      { key: 'borderColor', soft: true },
       { key: 'backgroundColor' },
       { key: 'color' },
       { key: 'fontSize' },
@@ -390,9 +453,20 @@ function diffDom(before, after) {
     ]
     for (let k = 0; k < a.s.length; k += 1) {
       const field = styleFields[k]?.key ?? String(k)
-      const normalize = field === 'boxShadow' ? normShadow : field === 'borderRadius' ? normRadius : (value) => value
-      const before = normalize(a.s[k])
-      const after = normalize(b.s[k])
+      let before = a.s[k]
+      let after = b.s[k]
+      if (field === 'boxShadow') {
+        before = normShadow(before)
+        after = normShadow(after)
+      } else if (field === 'borderRadius') {
+        before = normRadius(before)
+        after = normRadius(after)
+      } else if (field === 'borderColor') {
+        // borderColor 的 computed 值会因「四边缩写 vs 单边 longhand」而字符串不同（像素一样），
+        // 所以它降级成软信息；真正看得见的是像素门禁（1px 线换色一定会被像素差抓到）。
+        before = borderSignature(a.s[8], a.s[9])
+        after = borderSignature(b.s[8], b.s[9])
+      }
       if (before !== after) {
         problems.push({
           kind: '样式',
@@ -507,6 +581,7 @@ async function checkAll() {
     async (page) => {
       for (const theme of themes) {
         for (const route of routes) {
+          if (!wanted(route, theme)) continue
           const jsonFile = fileOf(OUT, route.name, theme, 'json')
           const pngFile = fileOf(OUT, route.name, theme, 'png')
           const chromeFile = fileOf(OUT, route.name, theme, 'chrome.png')
@@ -571,6 +646,7 @@ async function selfCheck() {
     async (page) => {
       for (const theme of themes) {
         for (const route of routes) {
+          if (!wanted(route, theme)) continue
           const first = await captureOne(page, route, theme)
           const second = await captureOne(page, route, theme)
           const domProblems = diffDom(first.dom, second.dom).filter((problem) => !problem.soft)

@@ -90,6 +90,16 @@ node scripts/dev/design-parity.mjs --all    # 设计稿对差，❌ 必须 0
 
 > 用 `KATA_MOCK=1` 起 dev 更稳（回放 `fixtures/`），LCU 掉线时页面会切到「未连接」态，
 > 结构直接变（142 vs 434 元素），门禁会误报。
+>
+> **mock / 实时两种模式的基线不能混用**：对局列表、段位、好友数这些一变，元素数量就变。
+> 数据稳的用例（设置页 + 4 个快照弹窗，数据来自本机快照文件）在两种模式下都能用；
+> 数据重的页面（record / match / rank / champions / automation）必须和基线同模式，
+> 也就是要么都 mock，要么当场重采一次基线：
+>
+> ```bash
+> node scripts/dev/visual-guard.mjs capture --routes=settings,settings-dialog  # 只采数据稳的用例
+> node scripts/dev/visual-guard.mjs check   --routes=settings,settings-dialog  # 只比这些
+> ```
 
 ## 6. 千万别动的类名
 

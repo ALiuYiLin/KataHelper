@@ -5,6 +5,9 @@
  * 第一行：名称（fs-sm semibold）+ 「自动」标记 + 来源账号 + 时间 + 大小
  * 第二行右对齐：[应用][详情/收起][删除]
  * 第三行：详情面板（由父组件通过 `#detail` 插槽塞进来）
+ *
+ * 样式全部工具类化（原来 50 行 scoped CSS）：行 gap 7、上下 padding 11、下边线 1，
+ * 四列栅格 `minmax(0,1fr) 190 130 80`、列间距 18 —— 都是设计稿实测值。
  */
 import Button from '@renderer/components/Button.vue'
 import type { SnapshotMeta } from './types'
@@ -26,21 +29,29 @@ defineEmits<{
 </script>
 
 <template>
-  <li class="srow">
-    <div class="srow__main">
-      <span class="col col--name">
-        <span class="srow__name">{{ item.label }}</span>
-        <span v-if="item.kind === 'restore-point'" class="srow__auto">自动</span>
+  <li class="srow flex flex-col gap-[7px] py-[11px] border-b border-border">
+    <div class="srow__main grid grid-cols-[minmax(0,1fr)_190px_130px_80px] items-center gap-[18px]">
+      <span
+        class="col col--name flex items-center gap-[6px] font-cjk text-xs text-muted-foreground">
+        <span
+          class="srow__name overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-foreground">
+          {{ item.label }}
+        </span>
+        <span
+          v-if="item.kind === 'restore-point'"
+          class="srow__auto flex-none rounded-[5px] bg-accent-soft px-[6px] py-[1px] font-cjk text-xs font-semibold text-accent-strong">
+          自动
+        </span>
       </span>
-      <span class="col col--account">
+      <span class="col col--account font-cjk text-xs text-muted-foreground">
         {{ item.sourceAccount?.gameName ?? '未知账号' }}
         <template v-if="item.sourceAccount?.tagLine">#{{ item.sourceAccount.tagLine }}</template>
       </span>
-      <span class="col col--time">{{ timeText }}</span>
-      <span class="col col--size">{{ sizeText }}</span>
+      <span class="col col--time font-cjk text-xs text-muted-foreground">{{ timeText }}</span>
+      <span class="col col--size font-cjk text-xs text-muted-foreground">{{ sizeText }}</span>
     </div>
 
-    <div class="srow__actions">
+    <div class="srow__actions flex justify-end gap-1">
       <Button
         variant="primary"
         size="sm"
@@ -56,56 +67,3 @@ defineEmits<{
     <slot name="detail" />
   </li>
 </template>
-
-<style scoped>
-/* 设计稿：行 gap $space-2(6.7)、上下 padding $space-4(11)、下边线 1.1 */
-.srow {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border);
-}
-.srow__main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px 130px 80px;
-  gap: 18px;
-  align-items: center;
-}
-.col {
-  font-family: var(--font-cn);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.col--name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.srow__name {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.srow__auto {
-  flex: none;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.srow__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-}
-</style>
