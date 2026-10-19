@@ -11,10 +11,11 @@
 ## 命令
 
 ```bash
-npm run dev                    # 开发（electron-vite dev -w）
-npm run typecheck              # node + web 两套 tsc，必须 0 错误
-npm run lint                   # eslint，必须 0 error（warning 允许）
-npm run build                  # typecheck + 打包，交付前必过
+pnpm install                   # 依赖（fixed：packageManager=pnpm@11，node_modules 是 pnpm 布局）
+pnpm run dev                   # 开发（先构建 packages/*，再 electron-vite dev -w）
+pnpm run typecheck             # 先构建 packages/*，再 node + web 两套 tsc，必须 0 错误
+pnpm run lint                  # eslint，必须 0 error（warning 允许）
+pnpm run build                 # typecheck + 打包，交付前必过
 
 # 验证（不是可选项）
 node scripts/dev/design-parity.mjs --all      # 设计稿对差，目标 ✅ 全绿
@@ -22,12 +23,12 @@ node scripts/dev/probe.mjs overview --open-match   # 读真实渲染结果
 node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 ```
 
-> **包管理器固定 npm。** `node_modules` 是 npm 布局，`pnpm install` 会把它重排成 `.pnpm`
-> 硬链布局——已经真实踩过：`pnpm dev` 触发自带 install、失败退出时把 `vite`/`electron`/`vue`
-> 顶层包删了，之后 `npm run dev` 也起不来。
-> `preinstall` 现在有守卫（`scripts/build/check-package-manager.mjs`），用 pnpm/yarn 会直接
-> 报错退出；真要切 pnpm，按那个脚本里写的四步来（先删 lock 与 node_modules，再
-> `KATA_ALLOW_PNPM=1`）。
+> **包管理器固定 pnpm**（`packageManager: pnpm@11.22.0`）。权威锁文件是 `pnpm-lock.yaml`，
+> `package-lock.json` 已删除；工作区包依赖一律写 `workspace:*`。
+> `node_modules` 是 pnpm 布局（顶层 symlink + `.pnpm` 硬链），`npm install` 会把它重排成平铺布局、
+> 再被 pnpm 剪一次，两边互相破坏（真实踩过：`vite`/`electron`/`vue` 顶层目录被删，dev 起不来）。
+> `preinstall` 有守卫（`scripts/build/check-package-manager.mjs`）：检测到 `npm install` 直接报错退出；
+> 真要回 npm 就 `rm -rf node_modules pnpm-lock.yaml`，再 `KATA_ALLOW_NPM=1 npm install`。
 
 ## 目录地图
 
@@ -76,7 +77,7 @@ node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 
 ## 交付门槛
 
-- `npm run typecheck` 0 错误、`npm run lint` 0 error、`npm run build` 通过
+- `pnpm run typecheck` 0 错误、`pnpm run lint` 0 error、`pnpm run build` 通过
 - **改界面**额外跑对差器，❌ 必须回到 0
 - **改数据链路**必须贴出真实 API 返回或页面探针 JSON 的关键字段
 

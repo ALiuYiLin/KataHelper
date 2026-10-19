@@ -1,4 +1,7 @@
+# node_modules 的各种备份/临时名（切包管理器时留下的 `node_modules.npm-bak` 会带进 5 万个文件，
+# 还会让 `eslint .` 去爬它）
 node_modules
+node_modules.*
 dist
 out
 .DS_Store
