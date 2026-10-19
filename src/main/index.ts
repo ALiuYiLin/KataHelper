@@ -20,6 +20,7 @@ import { captureIpcHandlers, startDevBridge } from './devBridge'
 import { discoverLcuCredentials } from './utils/lcu/credentials'
 import { createLcuClient } from './utils/lcu/client'
 import { registerSystemIpc } from './ipc/system'
+import { installApiRecorder } from './utils/apiRecorder'
 import { getChampionStrategy } from './stats/tencent101'
 import type { AxiosRequestConfig } from 'axios'
 import icon from '../../resources/icon.png?asset'
@@ -311,9 +312,12 @@ app.whenReady().then(() => {
    * - automation.ts    自动化规则 + DEV 开关
    * - app.ts           应用设置 / 版本 / 缓存
    */
-  // 开发期：先接管 ipcMain.handle（记录白名单），再启动 HTTP 桥，最后才注册业务 IPC
+  // 开发期：先接管 ipcMain.handle（记录白名单），再装录制/回放，最后才注册业务 IPC。
+  // 顺序不能反：devBridge 记录的是「最终被调用的那个函数」，录制层要在它之上包一层，
+  // 这样浏览器调试（`/__bridge/invoke`）走到的也是录制后的 handler。
   if (!app.isPackaged) {
     captureIpcHandlers()
+    installApiRecorder()
     startDevBridge()
   }
 

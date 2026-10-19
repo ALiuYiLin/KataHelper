@@ -21,7 +21,19 @@ pnpm run build                 # typecheck + 打包，交付前必过
 node scripts/dev/design-parity.mjs --all      # 设计稿对差，目标 ✅ 全绿
 node scripts/dev/probe.mjs overview --open-match   # 读真实渲染结果
 node scripts/dev/pw.mjs                       # Playwright 连接（默认）
+
+# API 录制 / 回放（接口时段性不可用 / 断网时继续调界面）
+pnpm run dev                                  # dev 下**默认录制** → fixtures/YYYY-MM-DD.jsonl
+$env:KATA_RECORD='0'; pnpm run dev            # 关掉录制（bash: KATA_RECORD=0 pnpm run dev）
+$env:KATA_MOCK='1'; pnpm run dev              # 回放 fixtures/，未命中的通道回退真实请求并告警
+node scripts/dev/fixtures.mjs --stats         # 看每个通道录了多少条 / 文件多大
+node scripts/dev/fixtures.mjs --prune --keep=3  # 只保留最近 3 天
 ```
+
+> **录制落在 IPC 层**（`src/main/utils/apiRecorder.ts`），一个拦截点覆盖全部通道 + `kata:invoke`。
+> 录制内容会写进仓库目录，所以 LCU token / SGP token / password 一律打码成 `<redacted>`，
+> `127.0.0.1:<port>` 归一化成 `127.0.0.1:<port>`（端口每次启动都变，不归一化回放永远匹配不上）。
+> `fixtures/` 默认 gitignore；要共享某一天就 `git add -f fixtures/2026-10-19.jsonl`。
 
 > **包管理器固定 pnpm**（`packageManager: pnpm@11.22.0`）。权威锁文件是 `pnpm-lock.yaml`，
 > `package-lock.json` 已删除；工作区包依赖一律写 `workspace:*`。

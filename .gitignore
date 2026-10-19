@@ -8,6 +8,10 @@ out
 .eslintcache
 *.log*
 
+# API 录制产物（dev 默认录制，见 src/main/utils/apiRecorder.ts）
+# 单日可能几十 MB；要共享给同事就挑一天 `git add -f fixtures/2026-10-19.jsonl`
+fixtures/
+
 # 设计素材库（约 45 MB 游戏素材，不入库）
 # 需要时用 `pwsh -File DESIGN/fetch-assets.ps1` 重新下载；目录里有 README 与 manifest。
 # 注意：kata.webp 曾在此目录被跟踪，已于同一次提交里 git rm --cached（同一份图仍以
