@@ -67,6 +67,44 @@ const ROUTES = [
     themes: ['dark', 'blade']
   },
   { name: 'match-overview', path: '/record', ready: '.row-wrap', openMatch: true },
+  // 详情页四个非默认 tab：默认用例只截「概览」，事件流 / 图表 / 出装 / 详尽表从来没被门禁看过。
+  // 点 tab 就是点 button，复用 openDialog 的「按文案点 + 等选择器」。
+  {
+    name: 'match-events',
+    path: '/record',
+    ready: '.row-wrap',
+    openMatch: true,
+    openDialog: '事件',
+    dialogReady: '.events',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'match-timeline',
+    path: '/record',
+    ready: '.row-wrap',
+    openMatch: true,
+    openDialog: '时间线',
+    dialogReady: '.timeline',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'match-builds',
+    path: '/record',
+    ready: '.row-wrap',
+    openMatch: true,
+    openDialog: '构建',
+    dialogReady: '.builds',
+    themes: ['dark', 'blade']
+  },
+  {
+    name: 'match-details',
+    path: '/record',
+    ready: '.row-wrap',
+    openMatch: true,
+    openDialog: '详尽',
+    dialogReady: '.details',
+    themes: ['dark', 'blade']
+  },
   { name: 'rank', path: '/rank', ready: '.page' },
   { name: 'champions', path: '/champions', ready: '.page' },
   { name: 'automation', path: '/automation', ready: '.page' },
