@@ -2,6 +2,9 @@
 
 设计稿 `DESIGN/kata-helper.pen` 是**唯一真源**。改界面前先读规格，改完必须对差。
 
+**要做哪条 UI 变更？先看 `DESIGN/todo.md` 的「待实现」**（闭环规则：`.agents/rules/design-loop.md`，
+实现侧技能：`kata-todo`；设计侧技能：`kata-design`）。
+
 ## 1. 读设计稿
 
 ```bash

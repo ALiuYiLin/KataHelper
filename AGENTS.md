@@ -35,12 +35,14 @@ node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 | `src/renderer/src/components/ui/` | 设计稿组件（`MatchRow`、`StatusCard`、`AppIcon`…） |
 | `src/shared/lcu` · `src/shared/sgp` | 从 League Akari 移植的**类型 + 端点类**，唯一类型来源 |
 | `src/renderer/src/debug/` | 应用内探针 `window.__KATA_DEBUG__` |
-| `DESIGN/` | 设计稿 `kata-helper.pen` 与资源。**不进提交** |
+| `DESIGN/` | 设计稿 `kata-helper.pen`、`todo.md` 台账、资源。**由设计侧在用户回复「提交」后单独提交** |
 | `docs/` | 知识库（速查版），写代码前先查 |
 
 ## 红线（做了就是错）
 
-1. **不提交 `DESIGN/`**：`git add -A -- src/ scripts/ docs/`，永远不带 `DESIGN`
+1. **`DESIGN/` 由设计侧单独提交**：实现侧只 `git add -A -- src/ scripts/ docs/ .agents/ AGENTS.md`；
+   设计侧改完 `.pen` 要写 `DESIGN/todo.md`、提示用户「请保存」，用户回复「提交」后只 add `DESIGN/`
+   （闭环规则见 `.agents/rules/design-loop.md`）
 2. **不按进程名杀浏览器/客户端**：浏览器只会 `node scripts/dev/browser.mjs stop`（按端口找 PID）
 3. **token 不下发渲染层**：SGP/LCU 凭据只在主进程使用
 4. **不手拼 LCU 路径**：渲染层统一 `lcuGet` / `window.api.lcu*`，走 `main/utils/lcu/client.ts`
@@ -53,6 +55,8 @@ node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 | 任务 | 先读 | 技能 |
 | --- | --- | --- |
 | 改界面 / 对齐设计稿 | `.agents/rules/ui.md` | `kata-ui` |
+| 按 `DESIGN/todo.md` 做 UI 变更并销项 | `.agents/rules/design-loop.md` | `kata-todo` |
+| 改了设计稿（`.pen`）要写台账 + 提交 | `.agents/rules/design-loop.md` | `kata-design` |
 | 查数据对不对 / 该用哪个数据源 | `.agents/rules/arch.md` | `kata-data` |
 | 查渲染结果、页面空白 | `.agents/rules/dev.md` | `kata-debug` |
 | 提交前 | `.agents/rules/commit.md` | — |

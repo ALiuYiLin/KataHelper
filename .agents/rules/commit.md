@@ -50,11 +50,13 @@ scope 用目录名：`record` / `events` / `timeline` / `sgp` / `lcu` / `ui` / `
 ## 4. 禁止
 
 1. **不加 AI 署名**（不要 `Co-authored-by: ...` / “Generated with ...”）
-2. **不提交 `DESIGN/`**：
+2. **实现侧不提交 `DESIGN/`**：
 
    ```bash
    git add -A -- src/ scripts/ docs/ .agents/ AGENTS.md
    ```
+
+   `DESIGN/` 由设计侧在用户回复「提交」后单独提交（规则见 `design-loop.md`）
 
 3. **不提交一次性脚本**：`scripts/dev/_*.mjs` 用完即删
 4. **不提交本地配置/日志**：`out/`、`.eslintcache`、`*.log`
