@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
+import { createBridge } from '@10coding/kata-core/preload'
+import { preload as appInfoPreload } from '@10coding/kata-app-info/preload'
 import type { LcuDiscoveryResult } from '../main/utils/lcu'
 import type {
   ChampionStatsResult,
@@ -199,6 +201,14 @@ const api = {
   }): Promise<ChampionStrategyBundle> => ipcRenderer.invoke('championStrategy', options)
 }
 
+/* ---------------- 包化试点：packages/* 的 preload 在这里被合并 ----------------
+ *
+ * Electron 每个窗口只认一个 preload 文件，所以「每包一个 preload」不是运行时概念，
+ * 而是构建期概念：这些 import 被 Rollup 打进同一个 `out/preload/index.js`。
+ * 注册顺序 = window 上命名空间的顺序，显式且可 grep。
+ */
+const kataBridge = createBridge().use(appInfoPreload)
+
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
@@ -206,10 +216,13 @@ if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('api', api)
+    // 包化表面（window.appInfo … + window.__kata.surface()）
+    kataBridge.expose()
   } catch (error) {
     console.error(error)
   }
 } else {
+  // 无 contextIsolation 时 contextBridge 不可用（本应用始终开启隔离，这里只是兜底）
   // @ts-ignore (define in dts)
   window.electron = electronAPI
   // @ts-ignore (define in dts)

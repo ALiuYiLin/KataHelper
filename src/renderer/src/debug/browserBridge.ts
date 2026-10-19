@@ -121,6 +121,50 @@ export function installBrowserApiShim(force = false): boolean {
     )
   const proxy = buildProxy()
   ;(window as unknown as { api: unknown }).api = proxy
+  // 包化通道（window.appInfo …）：有明确的两段式约定，按 manifest 建，不再"猜"
+  void installPackageShims()
   console.info('[browser-bridge] 未检测到 preload，已启用 fetch shim →', BRIDGE_URL)
   return true
+}
+
+/**
+ * 包化试点：按主进程公布的 manifest 建 `window[ns]`。
+ *
+ * 老通道（`window.api.xxx`，60 条）必须靠 `resolveChannel` 猜 method ↔ channel；
+ * 包化通道是 `kata:invoke(ns, method, …)`，清单里直接给了，所以这里零猜测。
+ */
+async function installPackageShims(): Promise<void> {
+  // 页面和 dev 主进程是并行起来的：manifest 头几次可能还拿不到，重试几次再放弃
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    try {
+      const manifest = (await invoke('kata:manifest', [])) as { namespaces?: string[] } | undefined
+      const holder = window as unknown as Record<string, unknown>
+      for (const ns of manifest?.namespaces ?? []) {
+        if (holder[ns]) continue
+        holder[ns] = new Proxy(
+          {},
+          {
+            get(_target, property: string) {
+              if (property === 'then' || property === 'toJSON') return undefined
+              return async (...args: unknown[]) => {
+                // 桥回的是 { ok, data } 信封，这里必须拆开——否则调用方拿到的是信封本身
+                const result = (await invoke('kata:invoke', [ns, property, ...args])) as
+                  | { ok: boolean; data?: unknown; error?: string }
+                  | undefined
+                if (!result?.ok) {
+                  throw new Error(result?.error ?? `[bridge] ${ns}.${property} 失败`)
+                }
+                return result.data
+              }
+            }
+          }
+        )
+      }
+      console.info('[browser-bridge] 包化命名空间 →', manifest?.namespaces ?? [])
+      return
+    } catch {
+      // 桥不可用（dev 主进程没跑 / 还在启动）：等一会儿再试
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+  }
 }

@@ -30,6 +30,13 @@ initTheme()
 // 开发期：普通浏览器里没有 preload，用 HTTP 桥顶上（Electron 里是 no-op）
 if (import.meta.env.DEV) installBrowserApiShim()
 
+/* ---------------- 包化试点（迁移完成后删） ----------------
+ * 这一行同时证明三件事：渲染层能解析 `packages/*` 的 `/renderer` 子路径、
+ * 产物里带上了包代码、preload 表面与客户端签名对齐。
+ */
+import { appInfo } from '@10coding/kata-app-info/renderer'
+;(window as unknown as { __kataAppInfo?: unknown }).__kataAppInfo = appInfo
+
 const app = createApp(isOverlay ? OverlayPanel : App)
 app.use(createPinia())
 if (!isOverlay) app.use(router)

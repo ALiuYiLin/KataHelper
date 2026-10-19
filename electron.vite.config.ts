@@ -40,10 +40,21 @@ function kataBridgeProxy(): Plugin {
   }
 }
 
+/*
+ * packages/* 是 npm 软链进来的工作区包：Vite/Rollup 解析软链后拿到的是真实路径
+ * `C:/code/kata-helper/packages/...`，**不含 node_modules**，于是
+ * @rollup/plugin-commonjs 默认的 `include: [/node_modules/]` 不会转换它们。
+ * 而包的 preload 产物是 CJS（Electron 的 preload 只认 CJS 最稳），
+ * 不转换就会报 `"createBridge" is not exported by ".../dist/preload/index.js"`。
+ * 这里把 `packages/` 也纳入 commonjs 转换范围。
+ */
+const WORKSPACE_COMMONJS_INCLUDE = [/node_modules/, /[\\/]packages[\\/]/]
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
     build: {
+      commonjsOptions: { include: WORKSPACE_COMMONJS_INCLUDE },
       rollupOptions: {
         // ws 的可选加速依赖（bufferutil / utf-8-validate）静态 require，被 bundle 会解析失败
         external: ['ws', 'bufferutil', 'utf-8-validate']
@@ -51,7 +62,10 @@ export default defineConfig({
     }
   },
   preload: {
-    plugins: [externalizeDepsPlugin()]
+    plugins: [externalizeDepsPlugin()],
+    build: {
+      commonjsOptions: { include: WORKSPACE_COMMONJS_INCLUDE }
+    }
   },
   renderer: {
     resolve: {

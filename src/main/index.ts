@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, screen, Tray, Menu, nativeImage } from 'electron'
+import { app, shell, BrowserWindow, screen, Tray, Menu, nativeImage, session } from 'electron'
 import { join } from 'path'
 import https from 'https'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -14,7 +14,7 @@ import { loadAutomation } from './utils/automation'
 import { startAutomationEngine } from './utils/automationEngine'
 import type { AxiosRequestConfig } from 'axios'
 import icon from '../../resources/icon.png?asset'
-import { registerEmblemProtocol, registerEmblemScheme } from './utils/emblems'
+import { registerEmblemProtocol, registerEmblemScheme, clearEmblemCache } from './utils/emblems'
 import {
   applyLaunchAtLogin,
   getAppSettings,
@@ -22,6 +22,8 @@ import {
   readLaunchAtLogin,
   type AppSettings
 } from './utils/appSettings'
+import { createMainContext } from '@10coding/kata-core/main'
+import { registerAppInfo } from '@10coding/kata-app-info/main'
 
 /*
  * LCU 用的是**自签名证书**（`https://127.0.0.1:{port}`），所以要放开校验。
@@ -312,6 +314,29 @@ app.whenReady().then(() => {
   })
   registerAutomationIpc()
   registerAppIpc({ getTray: () => tray, applySystemSettings })
+
+  /* ------------------------------------------------------ 包化试点 packages/* */
+  /*
+   * 每个包只做两件事：导出 `register(ctx, deps)`，由这里统一挂上；
+   * IPC 通道固定只有 `kata:invoke` / `kata:manifest` 两条（见 packages/core）。
+   * 平台能力（版本号 / userData / 清缓存）从 app 注入，包里不 import electron。
+   */
+  const packages = createMainContext()
+  registerAppInfo(packages, {
+    version: () => app.getVersion(),
+    userDataPath: () => app.getPath('userData'),
+    clearCache: async () => {
+      try {
+        await session.defaultSession.clearCache()
+        await session.defaultSession.clearStorageData({ storages: ['cachestorage', 'shadercache'] })
+        await clearEmblemCache()
+        return true
+      } catch {
+        return false
+      }
+    }
+  })
+  packages.attach()
 
   // 调试面（仅 dev）：LCU 事件镜像 / 日志级别 / 运行时转储
   if (!app.isPackaged) {
