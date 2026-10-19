@@ -28,17 +28,18 @@ export interface RecordFilterableGame {
 }
 
 /** true = 这一局不该出现在「对局记录」里（训练模式 / 教程） */
-export function isNonRecordGame(game: RecordFilterableGame | null | undefined): boolean {
+export function isNonRecordGame(game: RecordFilterableGame | object | null | undefined): boolean {
   if (!game) return false
-  const mode = String(game.gameMode ?? '').toUpperCase()
+  const record = game as RecordFilterableGame
+  const mode = String(record.gameMode ?? '').toUpperCase()
   if (mode && NON_RECORD_MODES.has(mode)) return true
-  const type = String(game.gameType ?? '').toUpperCase()
+  const type = String(record.gameType ?? '').toUpperCase()
   if (type && NON_RECORD_TYPES.has(type)) return true
-  if (game.queueId && NON_RECORD_QUEUES.has(Number(game.queueId))) return true
+  if (record.queueId && NON_RECORD_QUEUES.has(Number(record.queueId))) return true
   return false
 }
 
 /** 过滤掉训练模式 / 教程局，保持原顺序 */
-export function filterRecordGames<T extends RecordFilterableGame>(games: T[]): T[] {
+export function filterRecordGames<T extends object>(games: T[]): T[] {
   return games.filter((game) => !isNonRecordGame(game))
 }

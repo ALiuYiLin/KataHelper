@@ -111,8 +111,8 @@ export function useRecordData(options: UseRecordDataOptions) {
     const begin = (otherPage.value - 1) * otherPageRange.value
     const end = begin + otherPageRange.value - 1
     // SGP 优先、LCU 兜底（同「我的战绩」：SGP 一次请求就带 10 人 stats，不必逐局查详情）
-    const page = await fetchRecordPage(puuid, begin, end, async () => {
-      const data = await getSummonerMatches<Matches>(puuid, { begIndex: begin, endIndex: end })
+    const page = await fetchRecordPage(puuid, begin, end, async (from, to) => {
+      const data = await getSummonerMatches<Matches>(puuid, { begIndex: from, endIndex: to })
       return {
         games: data?.games?.games ?? [],
         gameCount: data?.games?.gameCount ?? (data?.games?.games?.length ?? 0)

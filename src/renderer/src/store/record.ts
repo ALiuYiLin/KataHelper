@@ -20,8 +20,8 @@ export const useRecordStore = defineStore('record', {
       const me = await getCurrentSummoner<SummonerProfile>().catch(() => null)
       const puuid = me?.puuid ?? ''
       if (puuid) {
-        const page = await fetchRecordPage(puuid, begIndex, endIndex, async () => {
-          const raw = await getCurrentSummonerMatches<Matches>({ begIndex, endIndex })
+        const page = await fetchRecordPage(puuid, begIndex, endIndex, async (from, to) => {
+          const raw = await getCurrentSummonerMatches<Matches>({ begIndex: from, endIndex: to })
           return {
             games: raw?.games?.games ?? [],
             gameCount: raw?.games?.gameCount ?? (raw?.games?.games?.length ?? 0)
