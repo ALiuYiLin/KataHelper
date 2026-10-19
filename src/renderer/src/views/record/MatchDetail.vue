@@ -172,7 +172,8 @@ const teamVms = computed<TeamBlockVm[]>(() =>
        scope id 也打到**子组件根节点**上 —— 它其实同时压住了这里的 `.detail`（`match-detail.css`
        原本写的是 gap 8）。MatchList 工具类化后那层覆盖只剩下包裹 div，所以这里把同样的
        margin/gap 显式补上，保证「展开的对局详情」跟改动前一模一样。 -->
-  <div class="detail -mt-0.5 gap-1">
+  <div
+    class="detail -mt-0.5 flex flex-col gap-1 rounded-lg border border-border bg-panel px-3 pt-[10px] pb-3">
     <!-- TabBar：5 个 tab + 元信息 + 重播 -->
     <MatchDetailBar
       v-model:tab="activeTab"
@@ -182,10 +183,12 @@ const teamVms = computed<TeamBlockVm[]>(() =>
       :replay-message="replayMessage"
       @replay="playReplay" />
 
-    <div v-if="replayMessage" class="detail__replay-msg">{{ replayMessage }}</div>
+    <div v-if="replayMessage" class="detail__replay-msg font-cjk text-xs text-subtle">
+      {{ replayMessage }}
+    </div>
 
     <!-- 概览 -->
-    <div v-if="activeTab === 'overview'" class="overview">
+    <div v-if="activeTab === 'overview'" class="overview flex flex-col gap-2">
       <template v-if="teams.length">
         <MatchTeamBlock
           v-for="team in teamVms"
@@ -193,19 +196,21 @@ const teamVms = computed<TeamBlockVm[]>(() =>
           :vm="team"
           @open="openPlayerRecord" />
       </template>
-      <div v-else class="hint">
+      <div
+        v-else
+        class="hint flex items-center justify-center gap-2 px-4 py-[26px] font-cjk text-xs text-subtle">
         <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
         <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
       </div>
     </div>
 
     <!-- 事件 -->
-    <div v-else-if="activeTab === 'events'" class="pane">
+    <div v-else-if="activeTab === 'events'" class="pane flex flex-col gap-2">
       <EventFeed :events="eventRows" scroll />
     </div>
 
     <!-- 时间线 -->
-    <div v-else-if="activeTab === 'timeline'" class="pane">
+    <div v-else-if="activeTab === 'timeline'" class="pane flex flex-col gap-2">
       <TimelineTab
         :metric-curves="metricCurves"
         :player-series="playerMetricSeries"
@@ -218,7 +223,7 @@ const teamVms = computed<TeamBlockVm[]>(() =>
     </div>
 
     <!-- 构建 -->
-    <div v-else-if="activeTab === 'builds'" class="pane">
+    <div v-else-if="activeTab === 'builds'" class="pane flex flex-col gap-2">
       <BuildsTab
         v-if="allPlayers.length"
         :players="allPlayers"
@@ -228,25 +233,29 @@ const teamVms = computed<TeamBlockVm[]>(() =>
         :build-steps="buildSteps"
         :loading="sgpLoading"
         :error="sgpError" />
-      <div v-else class="hint">
+      <div
+        v-else
+        class="hint flex items-center justify-center gap-2 px-4 py-[26px] font-cjk text-xs text-subtle">
         <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
         <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
       </div>
     </div>
 
     <!-- 详尽 -->
-    <div v-else class="pane">
-      <p v-if="sgpSummaryLoading" class="pane__loading">
+    <div v-else class="pane flex flex-col gap-2">
+      <p
+        v-if="sgpSummaryLoading"
+        class="pane__loading flex items-center gap-[6px] font-cjk text-xs text-subtle">
         <AppIcon name="loader-circle" :size="12" />
         正在从 SGP 补全 challenges 等字段…
       </p>
       <DetailsTab v-if="detailPlayers.length" :players="detailPlayers" :me-puuid="myPuuid" />
-      <div v-else class="hint">
+      <div
+        v-else
+        class="hint flex items-center justify-center gap-2 px-4 py-[26px] font-cjk text-xs text-subtle">
         <AppIcon :name="loading ? 'loader-circle' : 'triangle-alert'" :size="18" />
         <span>{{ loading ? '正在拉取这一局的详情…' : error || '拿不到这一局的详情' }}</span>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped src="./match-detail.css"></style>

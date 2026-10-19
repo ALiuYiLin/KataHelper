@@ -131,4 +131,17 @@
     padding: 4px 8px;
     font-size: 13px;
   }
+
+  /* 对局详情 Tab 条的选中态：设计稿是实心赤刃 + 白字（其余 tab 是灰图标 / 灰字）。
+   * 原来是 `views/record/MatchDetailBar.vue` 的 `:deep(.segmented__item--active)`。
+   * 试过写成组件里的任意变体 `[&_.segmented__item--active]:bg-[var(--blade)]`，
+   * **Tailwind 不会生成**（候选里带 `--` 的类被当成 CSS 变量语法丢掉，`--active`
+   * 这类 BEM 修饰符正好踩中），所以只能落到这里。 */
+  .detail__bar .segmented__item--active {
+    background: var(--blade);
+    color: #fff;
+  }
+  .detail__bar .segmented__item--active .segmented__icon {
+    opacity: 1;
+  }
 }

@@ -6,16 +6,16 @@
 
 ## 1. 文件地图
 
-| 文件 | 作用 |
-| --- | --- |
+| 文件                                   | 作用                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `src/renderer/src/styles/tailwind.css` | 地基：层顺序、只引 theme+utilities（**不引 preflight**）、`@theme inline` token 桥、`dark` 变体重定义 |
-| `src/renderer/src/styles/tokens.css` | 6 套主题的**唯一**颜色真源（不动它） |
-| `src/renderer/src/styles/base.css` | 元素 reset，已收进 `@layer base` |
-| `components.json` | shadcn CLI 配置（别名指向 `@renderer/*`，`ui` → `components/shadcn`） |
-| `src/renderer/src/lib/utils.ts` | `cn()`（clsx + tailwind-merge），工具类合并唯一入口 |
-| `src/renderer/src/components/shadcn/` | 原语层（CLI 生成 + 按设计稿改尺寸） |
-| `scripts/dev/shadcn.mjs` | CLI 包装器（清代理、修正 `cn` 导入、跑 prettier） |
-| `scripts/dev/visual-guard.mjs` | 视觉守卫（DOM 快照 + 像素差），「看起来没变」的机器判据 |
+| `src/renderer/src/styles/tokens.css`   | 6 套主题的**唯一**颜色真源（不动它）                                                                  |
+| `src/renderer/src/styles/base.css`     | 元素 reset，已收进 `@layer base`                                                                      |
+| `components.json`                      | shadcn CLI 配置（别名指向 `@renderer/*`，`ui` → `components/shadcn`）                                 |
+| `src/renderer/src/lib/utils.ts`        | `cn()`（clsx + tailwind-merge），工具类合并唯一入口                                                   |
+| `src/renderer/src/components/shadcn/`  | 原语层（CLI 生成 + 按设计稿改尺寸）                                                                   |
+| `scripts/dev/shadcn.mjs`               | CLI 包装器（清代理、修正 `cn` 导入、跑 prettier）                                                     |
+| `scripts/dev/visual-guard.mjs`         | 视觉守卫（DOM 快照 + 像素差），「看起来没变」的机器判据                                               |
 
 ## 2. 三条硬规则
 
@@ -31,19 +31,19 @@
 
 shadcn 的语义色 ← 本仓库变量，**全部是活引用**，所以换主题自动跟随：
 
-| 工具类 | 取的本仓库变量 | 备注 |
-| --- | --- | --- |
-| `bg-background` / `text-foreground` | `--bg-app` / `--text-primary` | |
-| `bg-card` `bg-panel` | `--bg-panel` | 不透明面板 |
-| `bg-glass` `bg-glass-2` | `--glass` / `--glass-2` | 赤刃/红刃/暗金才是半透明 |
-| `bg-primary` / `text-primary-foreground` | `--accent` / `#fff` | 主按钮 |
-| `bg-accent`（**hover 面**，不是主色） | `--bg-hover` | 命名容易混 |
-| `bg-muted` / `text-muted-foreground` | `--bg-elevated` / `--text-secondary` | |
-| `border-border` / `border-border-strong` | `--border` / `--border-strong` | |
-| `rounded-sm/md/lg/xl` | `--r-sm/md/lg/xl`（8/10/14/18） | 覆盖了 Tailwind 默认圆角 |
-| `text-xs` | 13px | 对齐 `.pen` 的 `fs-xs` |
-| `text-md` | 17px | Tailwind 默认刻度里没有这一档 |
-| `font-cjk` | `--font-cn` | 注意**不能**叫 `--font-cn`（自引用会整条失效） |
+| 工具类                                   | 取的本仓库变量                       | 备注                                           |
+| ---------------------------------------- | ------------------------------------ | ---------------------------------------------- |
+| `bg-background` / `text-foreground`      | `--bg-app` / `--text-primary`        |                                                |
+| `bg-card` `bg-panel`                     | `--bg-panel`                         | 不透明面板                                     |
+| `bg-glass` `bg-glass-2`                  | `--glass` / `--glass-2`              | 赤刃/红刃/暗金才是半透明                       |
+| `bg-primary` / `text-primary-foreground` | `--accent` / `#fff`                  | 主按钮                                         |
+| `bg-accent`（**hover 面**，不是主色）    | `--bg-hover`                         | 命名容易混                                     |
+| `bg-muted` / `text-muted-foreground`     | `--bg-elevated` / `--text-secondary` |                                                |
+| `border-border` / `border-border-strong` | `--border` / `--border-strong`       |                                                |
+| `rounded-sm/md/lg/xl`                    | `--r-sm/md/lg/xl`（8/10/14/18）      | 覆盖了 Tailwind 默认圆角                       |
+| `text-xs`                                | 13px                                 | 对齐 `.pen` 的 `fs-xs`                         |
+| `text-md`                                | 17px                                 | Tailwind 默认刻度里没有这一档                  |
+| `font-cjk`                               | `--font-cn`                          | 注意**不能**叫 `--font-cn`（自引用会整条失效） |
 
 实测（blade 主题）：`bg-primary` = `rgb(255,59,47)`、`border-border` = `rgb(33,42,56)`、
 `bg-card` = `rgb(20,26,37)`、`rounded-lg` = `14px`、`text-md` = `17px`。
@@ -111,7 +111,7 @@ node scripts/dev/design-parity.mjs --all    # 设计稿对差，❌ 必须 0
 `.ev` `.ev__time` `.ev__rail` `.ev__dot` `.ev__chip` `.ev__name` `.skill__sq` `.skill__key`
 `.picker__me` `.picker__current` `.group` `.row__label` `.side__row` `.chart` `.toolbar` `.rail`
 
-## 7. 把一段 BEM CSS 改成工具类时的六个坑（都实测过）
+## 7. 把一段 BEM CSS 改成工具类时的七个坑（都实测过）
 
 1. **行高**。现有 CSS 几乎不写 `line-height`，全靠 `body` 的 1.4 继承；Tailwind 的
    `text-xs/sm/base` 默认是 1.333 / 1.43 / 1.5 —— 直接换会每处矮 0.5~1px。
@@ -132,6 +132,12 @@ node scripts/dev/design-parity.mjs --all    # 设计稿对差，❌ 必须 0
 6. **reka Dialog 打开即 focus 第一个可聚焦元素**。本应用输入框 `:focus` 会把边框变 `--accent`，
    于是弹窗一开输入框就是蓝框（实测 0.65% 像素差）。`@open-auto-focus="(e) => e.preventDefault()"`。
    顺便：`DialogTitle` 默认渲染 `<h2>`，旧实现是 `<h3>`，要显式 `as="h3"` 才能保住 DOM 结构。
+7. **`[&_.xxx--active]:…` 这种任意变体不会生成**（变量带 `--` 的 BEM 修饰符）。给共享组件
+   （`Segmented`）的 `--active` 项改配色时，`[&_.segmented__item--active]:bg-[var(--blade)]`
+   在产物 CSS 里**一条都没有** —— 候选里的 `--` 被当成 CSS 变量语法丢掉了。实测对局详情的
+   Tab 条整条回到默认灰底（5 主题全挂）。这类「改子组件里某个 BEM 状态」的规则只能落到
+   `styles/base.css` 的工具类层，用后代选择器写（`.detail__bar .segmented__item--active`，
+   权重 (0,2,0) 足够压住单个工具类）。
 
 ### 视觉门禁的判定口径
 
