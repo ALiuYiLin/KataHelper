@@ -25,6 +25,7 @@ import type {
   SummonerProfile
 } from '@renderer/types/lcu'
 import type { Game, Matches } from '@renderer/types/match'
+import { fetchRecordPage } from './recordSource'
 import type { RecentlyPlayedSummoner } from '@renderer/types/lcu'
 import type { MatchRowData } from '@renderer/components/ui/types'
 
@@ -108,14 +109,19 @@ export function useRecordData(options: UseRecordDataOptions) {
     if (!puuid) return
     otherPage.value = 1
     const begin = (otherPage.value - 1) * otherPageRange.value
-    const data = await getSummonerMatches<Matches>(puuid, {
-      begIndex: begin,
-      endIndex: begin + otherPageRange.value - 1
+    const end = begin + otherPageRange.value - 1
+    // SGP 优先、LCU 兜底（同「我的战绩」：SGP 一次请求就带 10 人 stats，不必逐局查详情）
+    const page = await fetchRecordPage(puuid, begin, end, async () => {
+      const data = await getSummonerMatches<Matches>(puuid, { begIndex: begin, endIndex: end })
+      return {
+        games: data?.games?.games ?? [],
+        gameCount: data?.games?.gameCount ?? (data?.games?.games?.length ?? 0)
+      }
     })
     // 请求期间用户可能又切到别人了：过期响应直接丢掉，不覆盖新数据
     if (options.queryPuuid.value !== puuid) return
-    otherMatches.value = data?.games?.games ?? []
-    otherPlatformId.value = data?.platformId ?? ''
+    otherMatches.value = page.games
+    otherPlatformId.value = page.games[0]?.platformId ?? ''
   }
 
   /**

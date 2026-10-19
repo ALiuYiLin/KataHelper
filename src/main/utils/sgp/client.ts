@@ -97,3 +97,23 @@ export function createSgpClient(options: SgpClientOptions): {
 
   return { http, api: new SgpHttpApiAxiosHelper(http) }
 }
+
+
+/**
+ * 跑一次 SGP 调用，**遇到 401 自动强制刷 token 再试一次**。
+ *
+ * 端点类（`shared/sgp/helper`）本身不带 401 处理，而 `sgpRequest()` 有；
+ * 这里把同样的语义补到端点类路径，避免「token 过期就一直 401」。
+ */
+export async function withSgpRetry<T>(
+  options: SgpClientOptions,
+  run: (api: SgpHttpApiAxiosHelper) => Promise<T>
+): Promise<T> {
+  try {
+    return await run(createSgpClient(options).api)
+  } catch (error) {
+    const status = Number((error as { response?: { status?: number } })?.response?.status ?? 0)
+    if (status !== 401) throw error
+    return run(createSgpClient({ ...options, forceToken: true }).api)
+  }
+}

@@ -7,7 +7,7 @@
  * 数据来源：SGP SUMMARY 的 `participants[].teamPosition`（TOP/JUNGLE/MIDDLE/BOTTOM/UTILITY），
  * LCU 的 `timeline.lane` 实测是 `NONE`/错值，不可用。
  */
-import { createSgpClient, type SgpClientOptions } from './client'
+import { withSgpRetry, type SgpClientOptions } from './client'
 
 export interface SgpPositionEntry {
   participantId: number
@@ -42,8 +42,9 @@ export async function fetchTeamPositions(
   options: SgpClientOptions
 ): Promise<SgpTeamPositionsResult> {
   try {
-    const { api } = createSgpClient(options)
-    const response = await api.matchHistoryQuery.getGameSummaryByGameId(gameId)
+    const response = await withSgpRetry(options, (api) =>
+      api.matchHistoryQuery.getGameSummaryByGameId(gameId)
+    )
     const payload = (response.data as SummaryPayload | undefined)?.json
     const participants = payload?.participants ?? []
     return {
@@ -72,11 +73,9 @@ export async function fetchPositionsByPlayer(
   options: SgpClientOptions
 ): Promise<SgpBatchPositionsResult> {
   try {
-    const { api } = createSgpClient(options)
-    const response = await api.matchHistoryQuery.getMatchHistorySummaryByPlayerPuuid(puuid, {
-      startIndex: 0,
-      count
-    })
+    const response = await withSgpRetry(options, (api) =>
+      api.matchHistoryQuery.getMatchHistorySummaryByPlayerPuuid(puuid, { startIndex: 0, count })
+    )
     const games = ((response.data as { games?: unknown[] } | undefined)?.games ?? []) as {
       json?: {
         gameId?: number
@@ -115,11 +114,9 @@ export async function fetchMatchListByPlayer(
   options: SgpClientOptions
 ): Promise<SgpMatchListResult> {
   try {
-    const { api } = createSgpClient(options)
-    const response = await api.matchHistoryQuery.getMatchHistorySummaryByPlayerPuuid(puuid, {
-      startIndex,
-      count
-    })
+    const response = await withSgpRetry(options, (api) =>
+      api.matchHistoryQuery.getMatchHistorySummaryByPlayerPuuid(puuid, { startIndex, count })
+    )
     const body = response.data as { games?: { json?: unknown }[] } | undefined
     const games = (body?.games ?? []).filter((g) => g?.json).map((g) => g.json)
     return { games, gameCount: games.length }
