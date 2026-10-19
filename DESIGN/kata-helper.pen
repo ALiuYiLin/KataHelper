@@ -37726,14 +37726,125 @@
                           "height": 1.1
                         },
                         {
-                          "type": "text",
-                          "id": "H90ORn",
-                          "name": "Source",
-                          "fill": "$text-muted",
-                          "content": "OP.GG · 16.20 · 上路 翡翠+",
-                          "fontFamily": "$font-cn",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "CcHEx",
+                          "name": "Filters",
+                          "gap": "$space-1",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TF71q",
+                              "name": "LaneSelect",
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-md2",
+                              "stroke": "$border",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "gap": "$space-1",
+                              "padding": [
+                                "$space-1-5",
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-xs",
+                                  "id": "gtbMc",
+                                  "name": "LaneIcon",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/lanes/top.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 16,
+                                  "height": 16
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "XcWeZ",
+                                  "name": "Lane",
+                                  "fill": "$text-primary",
+                                  "content": "上路",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "DtCJa",
+                                  "name": "Chev",
+                                  "width": 12,
+                                  "height": 12,
+                                  "icon": "chevron-down",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Ql763",
+                              "name": "TierSelect",
+                              "fill": "$bg-elevated",
+                              "cornerRadius": "$radius-md2",
+                              "stroke": "$border",
+                              "strokeWidth": 1.1,
+                              "strokeAlignment": "inner",
+                              "gap": "$space-1",
+                              "padding": [
+                                "$space-1-5",
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "GPRRK",
+                                  "name": "Emblem",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/rank/emblem-emerald.png",
+                                    "mode": "cover",
+                                    "transform": [
+                                      4.35,
+                                      0,
+                                      0,
+                                      3.28,
+                                      -1.675,
+                                      -0.935
+                                    ]
+                                  },
+                                  "cornerRadius": "$radius-xs"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ngFmH",
+                                  "name": "Tier",
+                                  "fill": "$text-primary",
+                                  "content": "翡翠+",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "SntGK",
+                                  "name": "Chev",
+                                  "width": 12,
+                                  "height": 12,
+                                  "icon": "chevron-down",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
@@ -40154,7 +40265,7 @@
               "id": "Oox1D",
               "name": "Status",
               "fill": "$text-muted",
-              "content": "数据 OP.GG · 16.20 · 上路 翡翠+ · 英雄胜率 49.83%",
+              "content": "数据 OP.GG · 16.20 · 按所选分路与段位统计（当前：上路 / 翡翠+）",
               "fontFamily": "$font-cn",
               "fontSize": "$fs-xs",
               "fontWeight": "normal"
@@ -137882,6 +137993,692 @@
           "fill": "#FFFFFF59",
           "width": 4.4,
           "height": 106.7
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "Q0h5ic",
+      "x": 3789,
+      "y": 11634,
+      "name": "段位筛选 · 展开态",
+      "layout": "vertical",
+      "gap": "$space-2",
+      "children": [
+        {
+          "type": "text",
+          "id": "K48oJ",
+          "name": "Caption",
+          "fill": "$text-muted",
+          "content": "段位筛选 · 展开态（出装顺序右上）",
+          "fontFamily": "$font-cn",
+          "fontSize": "$fs-xs",
+          "fontWeight": "normal"
+        },
+        {
+          "type": "frame",
+          "id": "UIqKE",
+          "name": "TierMenu",
+          "width": 186,
+          "fill": "$bg-elevated",
+          "cornerRadius": "$radius-2xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "strokeAlignment": "inner",
+          "layout": "vertical",
+          "gap": "$space-0",
+          "padding": "$space-1",
+          "children": [
+            {
+              "type": "frame",
+              "id": "P5ZPOE",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "P2A6pw",
+                  "name": "All",
+                  "width": 14,
+                  "height": 14,
+                  "icon": "layers",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                },
+                {
+                  "type": "text",
+                  "id": "RQyZy",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "全部段位",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "NDEDm",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "N2fftf",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "YaQVG",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-master.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "r9Lods",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "大师+",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "ybZfz",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fjtZ0",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "GsEdk",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-diamond.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "xixln",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "钻石+",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "E9Y8fR",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jcYaA",
+              "name": "Option",
+              "width": "fill_container",
+              "fill": "$accent-blade-soft",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "HDdFy",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-emerald.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "P2KSqr",
+                  "name": "Label",
+                  "fill": "$accent-blade-strong",
+                  "content": "翡翠+",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "semibold"
+                },
+                {
+                  "type": "frame",
+                  "id": "qoupF",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "icon",
+                  "id": "u3Eie",
+                  "name": "Check",
+                  "width": 12,
+                  "height": 12,
+                  "icon": "check",
+                  "library": "lucide",
+                  "fill": "$accent-blade-strong"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "s8cjbk",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "dt5sh",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-platinum.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "s4x09",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "铂金+",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "uHRH4",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Nc0C5",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "UZBLO",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-gold.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "mFsVm",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "黄金+",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "kuOUH",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kUKJc",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "ZoweD",
+                  "name": "Emblem",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/rank/emblem-silver.png",
+                    "mode": "cover",
+                    "transform": [
+                      4.35,
+                      0,
+                      0,
+                      3.28,
+                      -1.675,
+                      -0.935
+                    ]
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "SnpEP",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "白银",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "SrelG",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "FxTNi",
+      "x": 3789,
+      "y": 11928,
+      "name": "分路筛选 · 展开态",
+      "layout": "vertical",
+      "gap": "$space-2",
+      "children": [
+        {
+          "type": "text",
+          "id": "E9Wbke",
+          "name": "Caption",
+          "fill": "$text-muted",
+          "content": "分路筛选 · 展开态（出装顺序右上）",
+          "fontFamily": "$font-cn",
+          "fontSize": "$fs-xs",
+          "fontWeight": "normal"
+        },
+        {
+          "type": "frame",
+          "id": "UFLUL",
+          "name": "LaneMenu",
+          "width": 168,
+          "fill": "$bg-elevated",
+          "cornerRadius": "$radius-2xl",
+          "stroke": "$border",
+          "strokeWidth": 1.1,
+          "strokeAlignment": "inner",
+          "layout": "vertical",
+          "gap": "$space-0",
+          "padding": "$space-1",
+          "children": [
+            {
+              "type": "frame",
+              "id": "e7Rz9",
+              "name": "Option",
+              "width": "fill_container",
+              "fill": "$accent-blade-soft",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "o06G5",
+                  "name": "LaneIcon",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/lanes/top.png",
+                    "mode": "cover"
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "miTx1",
+                  "name": "Label",
+                  "fill": "$accent-blade-strong",
+                  "content": "上路",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "semibold"
+                },
+                {
+                  "type": "frame",
+                  "id": "J1uLK",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                },
+                {
+                  "type": "icon",
+                  "id": "nGn5o",
+                  "name": "Check",
+                  "width": 12,
+                  "height": 12,
+                  "icon": "check",
+                  "library": "lucide",
+                  "fill": "$accent-blade-strong"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FZ7rT",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "yVJ4i",
+                  "name": "LaneIcon",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/lanes/jungle.png",
+                    "mode": "cover"
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "yHJbN",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "打野",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "o5y72c",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xNsYs",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "BUmVA",
+                  "name": "LaneIcon",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/lanes/mid.png",
+                    "mode": "cover"
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "PosZd",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "中路",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "D8Tl5U",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HhdnX",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "RLQRI",
+                  "name": "LaneIcon",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/lanes/bot.png",
+                    "mode": "cover"
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "kfzTd",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "下路",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "CpJgQ",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ycWv1",
+              "name": "Option",
+              "width": "fill_container",
+              "cornerRadius": "$radius-md2",
+              "gap": "$space-2",
+              "padding": [
+                "$space-1-5",
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-xs",
+                  "id": "l9vsRg",
+                  "name": "LaneIcon",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/lanes/support.png",
+                    "mode": "cover"
+                  },
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "text",
+                  "id": "GJskZ",
+                  "name": "Label",
+                  "fill": "$text-secondary",
+                  "content": "辅助",
+                  "fontFamily": "$font-cn",
+                  "fontSize": "$fs-xs",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "RfHAn",
+                  "name": "HSpacer",
+                  "width": "fill_container",
+                  "height": 1.1
+                }
+              ]
+            }
+          ]
         }
       ]
     }

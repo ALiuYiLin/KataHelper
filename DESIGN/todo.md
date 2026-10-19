@@ -14,6 +14,8 @@
 | 37 | 卡内行 `BuildRow`（无描边、`gap $space-2`、`alignItems center`）= 图标（通栏 24 / 窄卡 20，`$radius-lg`，核心组合用 `›`、出门装两件并列无箭头）+ 右侧数值，**数值必须竖向对齐**（列头语义放卡头 hint，行内不再重复「选用/胜率」前缀）：通栏核心卡三列**固定宽右对齐** `56 / 56 / 66` = `选用率% / 胜率% / 场次 场`；窄卡（出门装/鞋子）数值竖堆 `选用率% + 场次 场` 右对齐 + 右侧 `胜率%`（宽度天然一致，右边缘对齐）；三列卡（四/五/六件）竖堆 `选用率% + 场次 场`，卡头 hint `选用率`。每卡首行选用率 `$accent-blade-strong` semibold。**行数必须与 op.gg 一致：出门装 2 · 鞋子 2 · 核心 5 · 第四件 5 · 第五件 5 · 第六件 5；四/五/六件无胜率不编数** | `BuildOrder` 内各 `StageCard` 的 `StageHead` / `BuildRow` |
 | 38 | **去掉选择交互**（按用户反馈「应用时不用选择」）：删 radio / 「已选」/ 备选核心列表；按钮文案 `应用符文与出装` → `应用配装方案`；状态两行：`数据 OP.GG · 16.20 · 上路 翡翠+ · 英雄胜率 49.83%`（`$text-muted`）+ `第四/五/六件 OP.GG 不提供胜率；应用将写入整套配装，覆盖第 2 页`（`$gold-blade`）；窗口 489 × **855** `Nnhun` → `yI89p` / `Oox1D` / `yNUXv` |
 | 39 | 小窗壳：TabBar 非激活项 `符文推荐` fill `$accent-blade` → `$bg-elevated`（修「两个 tab 都高亮」）；英雄 chip 头像换 `kata-helper-assets/champions/Yone.png`、文案 `永恩 · 上路 · 翡翠+` | `Nnhun` → `tJYJG` / `Xdc6z` / `ksMMr` |
+| 40 | 出装顺序卡头右上换成**两个筛选下拉**（用户要求：段位 + 分路），包在 `Filters`（gap `$space-1`）里，**顺序：分路 ┃ 段位**，两枚 pill 同构（`$bg-elevated` + `$radius-md2` + 1.1 `$border` + padding `[space-1-5, space-2]` + gap `$space-1`）：`LaneSelect` = 分路图标 16（`assets/lanes/<top/jungle/mid/bot/support>.png`）+ `上路` + `chevron-down` 12；`TierSelect` = 段位徽章 18（`assets/rank/emblem-<tier>.png`）+ `翡翠+` + `chevron-down` 12。文字 `$fs-xs` `$text-primary` semibold、chevron `$text-muted`；状态行改 `数据 OP.GG · 16.20 · 按所选分路与段位统计（当前：上路 / 翡翠+）` | `Nnhun` → `v0cH0` 内 `CcHEx` `Filters` → `TF71q` `LaneSelect` / `Ql763` `TierSelect` |
+| 41 | 两个下拉的**展开态各一帧**（画布右侧同一列）：`段位筛选 · 展开态`（`Q0h5ic`，x3789/y11634）= `TierMenu` 186 宽、7 行（全部段位 · 大师+ · 钻石+ · **翡翠+✓** · 铂金+ · 黄金+ · 白银）；`分路筛选 · 展开态`（`FxTNi`，x3789/y11928）= `LaneMenu` 168 宽、5 行（**上路✓** · 打野 · 中路 · 下路 · 辅助）。面板统一 `$bg-elevated` + `$radius-2xl` + 1.1 `$border` + padding `$space-1`、行 gap `$space-0`；行 = 图标 16 + 标签 `$fs-xs` + 右侧 `check`；选中行 `$accent-blade-soft` 底 + `$accent-blade-strong` semibold + check | `Q0h5ic` → `UIqKE` `TierMenu`；`FxTNi` → `UFLUL` `LaneMenu` |
 
 ## 交互与产品约定
 
@@ -38,4 +40,5 @@
 - **descendants 覆盖路径不可重写**：同一条覆盖路径写过一次后，再用 `Update` 改它会报 `Node not found for override path`；只能把组件里的节点替换成新 id 拿一条新路径，或在另一次调用里先清空再写。
 - **编号不回收**：历史条目已清空（#17–#35 已实现并删除），新条从 **#36** 起，不复用旧号。
 - 道具图标用 `kata-helper-assets/items/<itemId>.png`（DDragon id），英雄头像用 `kata-helper-assets/champions/<Champion>.png`，**不要新画图标、也不要用 lucide 代替装备**。
+- 段位徽章 `assets/rank/emblem-*.png` 是 2560×1440 的大留白图（徽章本体只占中间约 23% × 30%），**必须裁切**：设计稿用 image `transform: [4.35, 0, 0, 3.28, -1.675, -0.935]`；实现侧直接用 LCU/SGP 的 rank 小图标即可，不要拿这张大图缩放。
 - 装备价格 / 名称：本轮不展示价格；以后如果要加，以 DDragon `16.20.1` `data/zh_CN/item.json` 的 `gold.total` 为准，不要手写估值。
