@@ -1,3 +1,12 @@
+# pnpm 用这个文件声明工作区（pnpm **不读** package.json 的 workspaces 字段）。
+#
+# 之前这里缺 `packages:`，导致 pnpm 把 `@10coding/*` 当成远程包去 registry 拉，
+# 必然失败；同时 `pnpm install` 还会把 npm 布局的 node_modules 重排成 .pnpm 布局。
+# 本项目仍以 npm 为主（见 scripts/build/check-package-manager.mjs），
+# 这里补上声明只是为了「真要切 pnpm 时不用再改结构」。
+packages:
+  - 'packages/*'
+
 allowBuilds:
   '@parcel/watcher': true
   electron: true

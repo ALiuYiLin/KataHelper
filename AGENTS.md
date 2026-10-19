@@ -22,6 +22,13 @@ node scripts/dev/probe.mjs overview --open-match   # 读真实渲染结果
 node scripts/dev/pw.mjs                       # Playwright 连接（默认）
 ```
 
+> **包管理器固定 npm。** `node_modules` 是 npm 布局，`pnpm install` 会把它重排成 `.pnpm`
+> 硬链布局——已经真实踩过：`pnpm dev` 触发自带 install、失败退出时把 `vite`/`electron`/`vue`
+> 顶层包删了，之后 `npm run dev` 也起不来。
+> `preinstall` 现在有守卫（`scripts/build/check-package-manager.mjs`），用 pnpm/yarn 会直接
+> 报错退出；真要切 pnpm，按那个脚本里写的四步来（先删 lock 与 node_modules，再
+> `KATA_ALLOW_PNPM=1`）。
+
 ## 目录地图
 
 | 路径 | 职责 |
