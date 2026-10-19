@@ -9,6 +9,7 @@ import { getItemIconUrl, getSpellIconUrl } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
 import { getQueue } from '@renderer/constant'
+import { gameModeLabel } from '@renderer/common/gameModes'
 import { buildMatchTags } from '@renderer/components/ui/matchTags'
 import {
   formatDuration,
@@ -34,7 +35,15 @@ const MAP_LABELS: Record<string, string> = {
   'Cosmic Ruins': '宇宙遗迹',
   'Valoran City Park': '瓦罗兰城市公园',
   Substructure: '地下实验室',
-  'Crash Site': '坠机现场'
+  'Crash Site': '坠机现场',
+  // 之前缺的几张（缺了会直接显示英文地图名）
+  'Rings of Wrath': '斗魂竞技场',
+  Swarm: '无尽狂潮',
+  'Nexus Blitz': '极限闪击',
+  Overcharge: '过载',
+  Convergence: '交汇之地',
+  'Temple of Lily and Lotus': '莲华神殿',
+  'The Great Steam Golem': '蒸汽巨兽'
 }
 
 export function mapLabel(map?: string): string {
@@ -299,7 +308,9 @@ export function useMatchRows(options: UseMatchRowsOptions): {
         position:
           sgpPosition.value[`${game.gameId}:${participant?.participantId}`] ??
           laneName(participant?.timeline?.lane, participant?.timeline?.role),
-        queue: queue?.tag ?? queue?.description ?? '未知模式',
+        // 队列表命中就用它；没收录的队列（符文大乱斗 2400、神木之门 2300、末日人机 42xx…）
+        // 退回 gameMode 的中文名，不再一律「未知模式」（见 docs/game-mode-reference.md）
+        queue: queue?.tag ?? queue?.description ?? gameModeLabel(game),
         kda: kdaText(kills, deaths, assists),
         kdaRatio: `KDA ${kdaRatio(kills, deaths, assists).toFixed(1)}`,
         cs,

@@ -353,6 +353,69 @@ export const queues: Queue[] = [
     notes: null,
     tag: '训练模式'
   },
+  {
+    queueId: 480,
+    map: "Summoner's Rift",
+    description: '快速模式',
+    notes: null,
+    tag: '快速模式'
+  },
+  {
+    queueId: 1750,
+    map: "Summoner's Rift",
+    description: '斗魂竞技场',
+    notes: null,
+    tag: '斗魂竞技场'
+  },
+  {
+    queueId: 2300,
+    map: "Summoner's Rift",
+    description: '神木之门',
+    notes: null,
+    tag: '神木之门'
+  },
+  {
+    queueId: 2400,
+    map: "Summoner's Rift",
+    description: '符文大乱斗',
+    notes: null,
+    tag: '符文大乱斗'
+  },
+  {
+    queueId: 4210,
+    map: "Summoner's Rift",
+    description: '末日人机',
+    notes: null,
+    tag: '末日人机'
+  },
+  {
+    queueId: 4220,
+    map: "Summoner's Rift",
+    description: '末日人机',
+    notes: null,
+    tag: '末日人机'
+  },
+  {
+    queueId: 4240,
+    map: "Summoner's Rift",
+    description: '末日人机试炼 1',
+    notes: null,
+    tag: '末日人机试炼 1'
+  },
+  {
+    queueId: 4250,
+    map: "Summoner's Rift",
+    description: '末日人机试炼 2',
+    notes: null,
+    tag: '末日人机试炼 2'
+  },
+  {
+    queueId: 4260,
+    map: "Summoner's Rift",
+    description: '末日人机试炼 3',
+    notes: null,
+    tag: '末日人机试炼 3'
+  },
 ]
 
 export const getQueue = (queueId: number): Queue | undefined => {

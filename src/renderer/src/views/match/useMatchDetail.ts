@@ -15,6 +15,7 @@
  */
 import { computed, type Ref } from 'vue'
 import { getQueue, platforms } from '@renderer/constant'
+import { gameModeLabel } from '@renderer/common/gameModes'
 import { useGameStore } from '@renderer/store'
 import { useChampionStore } from '@renderer/store/champion'
 import { useConfigStore } from '@renderer/store/config'
@@ -292,7 +293,8 @@ export function useMatchDetail(gameId: Ref<number>) {
     return {
       /** null = 判不出我方阵营（没有 puuid），这时不显示胜负胶囊 */
       win: myTeam === undefined ? null : teamWin(myTeam),
-      queueLabel: queue?.description ?? queue?.tag ?? '未知模式',
+      // 队列表没收录时退回 gameMode 中文名（符文大乱斗 / 神木之门 / 末日人机…）
+  queueLabel: queue?.description ?? queue?.tag ?? (detail ? gameModeLabel(detail) : '未知模式'),
       platformName: platform,
       durationText: durationCn(detail?.gameDuration ?? 0),
       timeAgoText: timeAgo(
