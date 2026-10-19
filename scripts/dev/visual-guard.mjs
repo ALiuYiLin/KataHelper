@@ -81,6 +81,18 @@ const ROUTES = [
     waitGone: '.dialog__empty',
     themes: ['dark', 'blade']
   },
+  // 导出菜单要「详情弹窗里再点导出」两步，用 thenClick 表达
+  {
+    name: 'settings-export',
+    path: '/settings',
+    ready: '.page',
+    openDialog: '详情',
+    dialogReady: '[data-slot="dialog-content"]',
+    waitGone: '.dialog__empty',
+    thenClick: '导出',
+    // 只跑 blade：dark 下头像偶发走 img/占位两条分支（加载竞态），会让基线抖动
+    themes: ['blade']
+  },
   { name: 'game', path: '/game', ready: '.page' },
   { name: 'debug', path: '/debug', ready: '.debug' }
 ]
@@ -349,6 +361,27 @@ async function captureOne(page, route, theme) {
       await page.waitForSelector(route.waitGone, { state: 'detached', timeout: 15000 }).catch(() => {})
     }
     await page.waitForTimeout(500)
+    if (route.thenClick) {
+      // 弹窗里再点一步（比如详情 → 导出），等弹窗层数变多再截
+      const before = await page.evaluate(
+        () => document.querySelectorAll('[data-slot="dialog-content"], .modal__card').length
+      )
+      await page.evaluate((text) => {
+        const button = [...document.querySelectorAll('button')].find(
+          (el) => el.textContent.trim() === text && !el.disabled
+        )
+        button?.click()
+      }, route.thenClick)
+      await page
+        .waitForFunction(
+          (count) =>
+            document.querySelectorAll('[data-slot="dialog-content"], .modal__card').length > count,
+          before,
+          { timeout: 8000 }
+        )
+        .catch(() => {})
+      await page.waitForTimeout(400)
+    }
   }
   // settle 期间可能又挂上新节点，冻结样式要再补一次
   await page.addStyleTag({ content: FREEZE_CSS })
