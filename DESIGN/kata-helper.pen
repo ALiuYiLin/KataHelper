@@ -465,7 +465,7 @@
                           "id": "vnpyM",
                           "name": "NameRow",
                           "width": "fill_container",
-                          "height": 25,
+                          "height": 26,
                           "gap": "$space-2",
                           "alignItems": "end",
                           "children": [
@@ -480,17 +480,14 @@
                               "fontWeight": "semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "cjZdw",
+                              "type": "text",
+                              "id": "K3LtJ7",
                               "name": "Position",
-                              "width": 14.7,
-                              "height": 14.7,
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/lanes/mid.png",
-                                "mode": "contain"
-                              }
+                              "fill": "$text-muted",
+                              "content": "中路",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-sm",
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -6340,6 +6337,9 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -6643,6 +6643,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "亚索"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
@@ -6948,6 +6951,9 @@
                                 "jiBwa": {
                                   "content": "金克丝"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
                                 },
@@ -7251,6 +7257,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "李青"
+                                },
+                                "K3LtJ7": {
+                                  "content": "打野"
                                 },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
@@ -7556,6 +7565,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -7859,6 +7871,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -23241,6 +23256,9 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -31096,6 +31114,9 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -31399,6 +31420,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
+                                },
+                                "K3LtJ7": {
+                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -31704,6 +31728,9 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
+                                "K3LtJ7": {
+                                  "content": "打野"
+                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -32008,6 +32035,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -32311,6 +32341,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -42634,6 +42667,9 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -45385,6 +45421,9 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -45688,6 +45727,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
+                                },
+                                "K3LtJ7": {
+                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -45993,6 +46035,9 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
+                                "K3LtJ7": {
+                                  "content": "打野"
+                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -46297,6 +46342,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -46600,6 +46648,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -49241,6 +49292,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "劫"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
@@ -54768,6 +54822,9 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -55071,6 +55128,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
+                                },
+                                "K3LtJ7": {
+                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -55376,6 +55436,9 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
+                                "K3LtJ7": {
+                                  "content": "打野"
+                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -55680,6 +55743,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -55983,6 +56049,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -59597,6 +59666,9 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
                                 },
@@ -61135,6 +61207,9 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -61438,6 +61513,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
+                                },
+                                "K3LtJ7": {
+                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -61743,6 +61821,9 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
+                                "K3LtJ7": {
+                                  "content": "打野"
+                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -62047,6 +62128,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -62350,6 +62434,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -64992,18 +65079,8 @@
                                 "jiBwa": {
                                   "content": "劫"
                                 },
-                                "cjZdw": {
-                                  "type": "frame",
-                                  "id": "ZTlHp",
-                                  "name": "Position",
-                                  "width": 14.7,
-                                  "height": 14.7,
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "kata-helper-assets/lanes/mid.png",
-                                    "mode": "contain"
-                                  }
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "8 / 2 / 12"
@@ -68351,6 +68428,9 @@
                                 "jiBwa": {
                                   "content": "亚索"
                                 },
+                                "K3LtJ7": {
+                                  "content": "中路"
+                                },
                                 "up1KY": {
                                   "content": "3 / 7 / 4"
                                 },
@@ -68654,6 +68734,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "金克丝"
+                                },
+                                "K3LtJ7": {
+                                  "content": "下路"
                                 },
                                 "up1KY": {
                                   "content": "12 / 4 / 9"
@@ -68959,6 +69042,9 @@
                                 "jiBwa": {
                                   "content": "李青"
                                 },
+                                "K3LtJ7": {
+                                  "content": "打野"
+                                },
                                 "up1KY": {
                                   "content": "6 / 3 / 14"
                                 },
@@ -69263,6 +69349,9 @@
                                 "jiBwa": {
                                   "content": "卢锡安"
                                 },
+                                "K3LtJ7": {
+                                  "content": "下路"
+                                },
                                 "up1KY": {
                                   "content": "5 / 6 / 3"
                                 },
@@ -69566,6 +69655,9 @@
                                 },
                                 "jiBwa": {
                                   "content": "阿狸"
+                                },
+                                "K3LtJ7": {
+                                  "content": "中路"
                                 },
                                 "up1KY": {
                                   "content": "9 / 0 / 16"
@@ -72207,6 +72299,9 @@
                             },
                             "jiBwa": {
                               "content": "劫"
+                            },
+                            "K3LtJ7": {
+                              "content": "中路"
                             },
                             "up1KY": {
                               "content": "8 / 2 / 12"
@@ -111680,6 +111775,9 @@
                             "jiBwa": {
                               "content": "亚索"
                             },
+                            "K3LtJ7": {
+                              "content": "中路"
+                            },
                             "up1KY": {
                               "content": "3 / 7 / 4"
                             },
@@ -111983,6 +112081,9 @@
                             },
                             "jiBwa": {
                               "content": "金克丝"
+                            },
+                            "K3LtJ7": {
+                              "content": "下路"
                             },
                             "up1KY": {
                               "content": "12 / 4 / 9"
@@ -112288,6 +112389,9 @@
                             "jiBwa": {
                               "content": "李青"
                             },
+                            "K3LtJ7": {
+                              "content": "打野"
+                            },
                             "up1KY": {
                               "content": "6 / 3 / 14"
                             },
@@ -112592,6 +112696,9 @@
                             "jiBwa": {
                               "content": "卢锡安"
                             },
+                            "K3LtJ7": {
+                              "content": "下路"
+                            },
                             "up1KY": {
                               "content": "5 / 6 / 3"
                             },
@@ -112895,6 +113002,9 @@
                             },
                             "jiBwa": {
                               "content": "阿狸"
+                            },
+                            "K3LtJ7": {
+                              "content": "中路"
                             },
                             "up1KY": {
                               "content": "9 / 0 / 16"
