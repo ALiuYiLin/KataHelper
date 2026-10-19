@@ -37503,29 +37503,22 @@
                   "name": "Av",
                   "width": 20,
                   "height": 20,
-                  "fill": "#4A3B63",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "kata-helper-assets/champions/Yone.png",
+                    "mode": "cover"
+                  },
                   "cornerRadius": "$radius-lg",
                   "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "O9Ys58",
-                      "name": "I",
-                      "fill": "#FFFFFF",
-                      "content": "劫",
-                      "fontFamily": "$font-cn",
-                      "fontSize": "$fs-xs",
-                      "fontWeight": "bold"
-                    }
-                  ]
+                  "alignItems": "center"
                 },
                 {
                   "type": "text",
                   "id": "ksMMr",
                   "name": "T",
                   "fill": "$text-secondary",
-                  "content": "中路 · 翡翠+",
+                  "content": "永恩 · 上路 · 翡翠+",
                   "fontFamily": "$font-cn",
                   "fontSize": "$fs-xs",
                   "fontWeight": "normal"
@@ -37607,7 +37600,7 @@
           "name": "Body",
           "width": "fill_container",
           "layout": "vertical",
-          "gap": "$space-5",
+          "gap": "$space-4",
           "padding": "$space-10",
           "children": [
             {
@@ -37627,7 +37620,7 @@
                   "name": "Tab",
                   "width": "fill_container",
                   "height": 31.1,
-                  "fill": "$accent-blade",
+                  "fill": "$bg-elevated",
                   "cornerRadius": "$radius-xl",
                   "gap": "$space-2",
                   "justifyContent": "center",
@@ -37701,180 +37694,43 @@
               "children": [
                 {
                   "type": "frame",
-                  "id": "H1QP4",
-                  "name": "Preview",
+                  "id": "ELJ4h",
+                  "name": "BuildOrder",
                   "width": "fill_container",
-                  "fill": "$bg-elevated",
-                  "cornerRadius": "$radius-3xl",
-                  "stroke": "$border",
-                  "strokeWidth": 1.1,
-                  "strokeAlignment": "inner",
                   "layout": "vertical",
                   "gap": "$space-4",
-                  "padding": "$space-5",
                   "children": [
                     {
-                      "id": "AO74d",
-                      "type": "ref",
-                      "ref": "U5Sw8E",
-                      "name": "SectionHead",
-                      "width": "fill_container",
-                      "descendants": {
-                        "tSpkl": {
-                          "content": "幽梦 · 暮刃 · 朔极",
-                          "fill": "$text-primary",
-                          "fontSize": "$fs-base"
-                        },
-                        "q2L7DZ": {
-                          "content": "总价 16,500",
-                          "fill": "$gold-blade",
-                          "fontSize": "$fs-xs"
-                        }
-                      }
-                    },
-                    {
                       "type": "frame",
-                      "id": "cDd4s",
-                      "name": "Items",
-                      "width": "fill_container",
-                      "gap": "$space-1",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "YGRKV",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/3142.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        },
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "e9AKWm",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/6693.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        },
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "XtyDe",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/6694.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        },
-                        {
-                          "type": "rectangle",
-                          "id": "Upwcc",
-                          "name": "Div",
-                          "fill": "$border",
-                          "width": 1.1,
-                          "height": 31.1
-                        },
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "IP2Xf",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/6333.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        },
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "N7gJVJ",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/3026.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        },
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-lg2",
-                          "id": "up1t5",
-                          "name": "Item",
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "kata-helper-assets/items/3139.png",
-                            "mode": "cover"
-                          },
-                          "width": 42.2,
-                          "height": 42.2
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "hbbr0",
-                      "name": "Rates",
+                      "id": "v0cH0",
+                      "name": "Head",
                       "width": "fill_container",
                       "gap": "$space-3",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
-                          "id": "NRZvY",
-                          "name": "A",
-                          "fill": "$accent-blade-strong",
-                          "content": "选取 15.19%",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Wo1iQ",
-                          "name": "B",
-                          "fill": "$win",
-                          "content": "胜率 53.98%",
-                          "fontFamily": "$font-body",
-                          "fontSize": "$fs-xs",
-                          "fontWeight": "semibold"
+                          "id": "RFH0e",
+                          "name": "Title",
+                          "fill": "$text-primary",
+                          "content": "出装顺序",
+                          "fontFamily": "$font-cn",
+                          "fontSize": "$fs-base",
+                          "fontWeight": "bold"
                         },
                         {
                           "type": "frame",
-                          "id": "n246r6",
-                          "name": "S",
+                          "id": "Z5ZmD",
+                          "name": "HSpacer",
                           "width": "fill_container",
                           "height": 1.1
                         },
                         {
                           "type": "text",
-                          "id": "Lk7sr",
-                          "name": "C",
+                          "id": "H90ORn",
+                          "name": "Source",
                           "fill": "$text-muted",
-                          "content": "合成平滑",
+                          "content": "OP.GG · 16.20 · 上路 翡翠+",
                           "fontFamily": "$font-cn",
                           "fontSize": "$fs-xs",
                           "fontWeight": "normal"
@@ -37882,200 +37738,1171 @@
                       ]
                     },
                     {
-                      "type": "text",
-                      "id": "nRd81",
-                      "name": "Start",
-                      "fill": "$text-secondary",
-                      "content": "出门：长剑 + 复用型药水 · 疾行之靴",
-                      "fontFamily": "$font-cn",
-                      "fontSize": "$fs-xs",
-                      "fontWeight": "normal"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ahcmh",
-                  "name": "BuildList",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-1",
-                  "children": [
-                    {
                       "type": "frame",
-                      "id": "g35WHr",
-                      "name": "BuildOption",
+                      "id": "o7Td5",
+                      "name": "RowPair",
                       "width": "fill_container",
-                      "height": 51.1,
-                      "fill": "$accent-blade-soft",
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$accent-blade",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
                       "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "Dz3iU",
-                          "name": "Radio",
-                          "innerRadius": 0.42,
-                          "fill": "$accent-blade",
-                          "width": 15.6,
-                          "height": 15.6
-                        },
-                        {
                           "type": "frame",
-                          "id": "gr2DM",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
+                          "id": "uGrcE",
+                          "name": "StageCard",
+                          "width": "fill_container",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-3xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "gap": "$space-2",
+                          "padding": "$space-4",
                           "children": [
                             {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "Dp0IO",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3142.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
+                              "type": "frame",
+                              "id": "ZpLx9",
+                              "name": "StageHead",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "y3vCca",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "出门装",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-sm",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CkYLr",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "vPhEx",
+                                  "name": "Hint",
+                                  "fill": "$text-muted",
+                                  "content": "选用率 · 胜率",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
                             },
                             {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "UeI1X",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6693.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
+                              "type": "frame",
+                              "id": "VRj2K",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "I8dzYw",
+                                  "name": "Items",
+                                  "gap": "$space-1",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "jIPKm",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/1086.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "zpIJS",
+                                      "name": "Sep",
+                                      "width": 9,
+                                      "height": 9,
+                                      "icon": "chevron-right",
+                                      "library": "lucide",
+                                      "fill": "$text-muted"
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "hoSKD",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/2003.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "fWGXO",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "N0SXI",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "gzZWs",
+                                      "name": "Pick",
+                                      "fill": "$accent-blade-strong",
+                                      "content": "82.69%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zHups",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "153,263 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nwUGQ",
+                                  "name": "Win",
+                                  "fill": "$win",
+                                  "content": "50.07%",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
                             },
                             {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "SOT7Q",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6694.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "nHTIt",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "nQQG8",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6333.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "OooE9",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "B3C0l",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3139.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
+                              "type": "frame",
+                              "id": "bQTRF",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Blqm8",
+                                  "name": "Items",
+                                  "gap": "$space-1",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "u0N1bR",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/1055.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "HN7Sw",
+                                      "name": "Sep",
+                                      "width": 9,
+                                      "height": 9,
+                                      "icon": "chevron-right",
+                                      "library": "lucide",
+                                      "fill": "$text-muted"
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "Lc8OO",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/2003.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TyuuE",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "caLCd",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QJNMM",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "6.95%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "oRru1",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "12,885 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "C96vsl",
+                                  "name": "Win",
+                                  "fill": "$win",
+                                  "content": "46.69%",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "Qhf8H",
-                          "name": "Info",
+                          "id": "sLPz2",
+                          "name": "StageCard",
                           "width": "fill_container",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-3xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "gap": "$space-1",
+                          "gap": "$space-2",
+                          "padding": "$space-4",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "NH0j1",
+                              "name": "StageHead",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cG9JG",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "鞋子",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-sm",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jTk7R",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "YyWKL",
+                                  "name": "Hint",
+                                  "fill": "$text-muted",
+                                  "content": "选用率 · 胜率",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "lPbes",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "NPaNz",
+                                  "name": "Items",
+                                  "gap": "$space-1",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "mgIs8",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3006.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d0lWLt",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Si5HY",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LsVAR",
+                                      "name": "Pick",
+                                      "fill": "$accent-blade-strong",
+                                      "content": "94.54%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "aCQza",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "171,329 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mimGJ",
+                                  "name": "Win",
+                                  "fill": "$win",
+                                  "content": "50.20%",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Hv6e9",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "q7odG",
+                                  "name": "Items",
+                                  "gap": "$space-1",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "MR7ZA",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3047.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WyYJe",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "a2ZCg",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "kxyqa",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "3.24%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jpc59",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "5,877 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "d9YXiY",
+                                  "name": "Win",
+                                  "fill": "$win",
+                                  "content": "47.49%",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": "$fs-xs",
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WqF9q",
+                      "name": "StageCard",
+                      "width": "fill_container",
+                      "fill": "$bg-elevated",
+                      "cornerRadius": "$radius-3xl",
+                      "stroke": "$border",
+                      "strokeWidth": 1.1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "padding": "$space-4",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Jc8yb",
+                          "name": "StageHead",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
                           "children": [
                             {
                               "type": "text",
-                              "id": "GIajr",
-                              "name": "Name",
+                              "id": "qrs2Q",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "核心装备",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-sm",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "o0euwE",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "K80Jp",
+                              "name": "Hint",
+                              "fill": "$text-muted",
+                              "content": "选用率 · 胜率 · 场次",
+                              "fontFamily": "$font-cn",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z3DrK",
+                          "name": "BuildRow",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Dr6nU",
+                              "name": "Items",
+                              "gap": "$space-1",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "ANRay",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3153.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "h2Ieux",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "W4vMwh",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6673.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "qkq3q",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "dhqnv",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3031.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "H4VDG9",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "M8vnX",
+                              "name": "Pick",
                               "fill": "$accent-blade-strong",
-                              "content": "幽梦 · 暮刃 · 朔极",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "30.76%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
                               "fontWeight": "semibold"
                             },
                             {
+                              "type": "text",
+                              "id": "Mumun",
+                              "name": "Win",
+                              "fill": "$win",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "58.65%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CI8fC",
+                              "name": "Games",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 66,
+                              "content": "32,345 场",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hfgwl",
+                          "name": "BuildRow",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
+                          "children": [
+                            {
                               "type": "frame",
-                              "id": "rywWa",
-                              "name": "Rates",
-                              "width": "fill_container",
-                              "gap": "$space-3",
+                              "id": "THhg0",
+                              "name": "Items",
+                              "gap": "$space-1",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "j43972",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 15.19%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "Z0Pshx",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6673.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "H03xw4",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 53.98%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "type": "icon",
+                                  "id": "mo7EC",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "YDF5R",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3031.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "lZwIi",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "uQLbG",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6333.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
                                 }
                               ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "zFpaf",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "vW9aa",
+                              "name": "Pick",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "10.30%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "r4cwyD",
+                              "name": "Win",
+                              "fill": "$win",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "59.75%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "PByvo",
+                              "name": "Games",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 66,
+                              "content": "10,830 场",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z6Jbv2",
+                          "name": "BuildRow",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hjxdt",
+                              "name": "Items",
+                              "gap": "$space-1",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "pjsBV",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3153.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "qS6XH",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "GOsWx",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6673.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "bxcOC",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "E9TRW",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3036.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "blDN4",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "siKnR",
+                              "name": "Pick",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "9.72%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "r29TRe",
+                              "name": "Win",
+                              "fill": "$win",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "56.91%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "C3dtO",
+                              "name": "Games",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 66,
+                              "content": "10,226 场",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DVMEv",
+                          "name": "BuildRow",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TI7gE",
+                              "name": "Items",
+                              "gap": "$space-1",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "gFAD4",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3153.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "M3cbQS",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "diorS",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6673.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "y80r5c",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "GAT4l",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3033.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "J2zcB7",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "OBXVn",
+                              "name": "Pick",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "7.91%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cKyE0",
+                              "name": "Win",
+                              "fill": "$win",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "54.59%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "M2d3Dq",
+                              "name": "Games",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 66,
+                              "content": "8,316 场",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qNHav",
+                          "name": "BuildRow",
+                          "width": "fill_container",
+                          "gap": "$space-2",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Dmagw",
+                              "name": "Items",
+                              "gap": "$space-1",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "afIxH",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3153.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "sgtcZ",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "v1dja",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/3033.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "b1gK2",
+                                  "name": "Sep",
+                                  "width": 9,
+                                  "height": 9,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius-lg",
+                                  "id": "x4gaX",
+                                  "name": "Item",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "kata-helper-assets/items/6673.png",
+                                    "mode": "cover"
+                                  },
+                                  "width": 24,
+                                  "height": 24
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "HDyqW",
+                              "name": "HSpacer",
+                              "width": "fill_container",
+                              "height": 1.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "K2fHRm",
+                              "name": "Pick",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "2.35%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D8l2e",
+                              "name": "Win",
+                              "fill": "$win",
+                              "textGrowth": "fixed-width",
+                              "width": 56,
+                              "content": "55.97%",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ROZcQ",
+                              "name": "Games",
+                              "fill": "$text-muted",
+                              "textGrowth": "fixed-width",
+                              "width": 66,
+                              "content": "2,471 场",
+                              "textAlign": "right",
+                              "fontFamily": "$font-body",
+                              "fontSize": "$fs-xs",
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -38083,892 +38910,1200 @@
                     },
                     {
                       "type": "frame",
-                      "id": "aou0B",
-                      "name": "BuildOption",
+                      "id": "c3pI7",
+                      "name": "RowPair",
                       "width": "fill_container",
-                      "height": 51.1,
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
                       "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "HDeut",
-                          "name": "Radio",
-                          "innerRadius": 0.6,
-                          "fill": "$border-strong",
-                          "width": 15.6,
-                          "height": 15.6
-                        },
-                        {
                           "type": "frame",
-                          "id": "UUx4g",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "YwHos",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3142.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "pB7z8",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3071.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "OZG0r",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3157.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "S43lo",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "f2uzt",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6694.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "g8RMP",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6333.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "Agdjk",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "ld3dh",
-                          "name": "Info",
+                          "id": "FK9zc",
+                          "name": "StageCard",
                           "width": "fill_container",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-3xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "gap": "$space-1",
+                          "gap": "$space-2",
+                          "padding": "$space-4",
                           "children": [
-                            {
-                              "type": "text",
-                              "id": "X5yPr",
-                              "name": "Name",
-                              "fill": "$text-primary",
-                              "content": "幽梦 · 黑切 · 中娅",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "semibold"
-                            },
                             {
                               "type": "frame",
-                              "id": "lGjnA",
-                              "name": "Rates",
+                              "id": "YywkY",
+                              "name": "StageHead",
                               "width": "fill_container",
-                              "gap": "$space-3",
+                              "gap": "$space-2",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "o7Q7Xu",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 10.22%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "id": "nhRKb",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "第四件装备",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-sm",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ckIGx",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
                                 },
                                 {
                                   "type": "text",
-                                  "id": "zzyo0",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 51.39%",
-                                  "fontFamily": "$font-body",
+                                  "id": "V2iXB",
+                                  "name": "Hint",
+                                  "fill": "$text-muted",
+                                  "content": "选用率",
+                                  "fontFamily": "$font-cn",
                                   "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LL3n3",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UDdCq",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "NRCJ4",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/6333.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vhnqf",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GfOJ1",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "V1mQ0",
+                                      "name": "Pick",
+                                      "fill": "$accent-blade-strong",
+                                      "content": "59.59%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "C5FHg",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "18,234 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ijjnv",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "XuGpz",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "OFMVT",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3026.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "iKBMh",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "u0WAQT",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eT94Z",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "63.04%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "xL4bL",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "6,802 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SagIs",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "DGKoU",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "zgXlM",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3031.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wteeY",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BbLVl",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ttcWO",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "57.22%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "S20wB",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "3,343 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gYlUH",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "mYOTx",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "qZk5h",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3091.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "g1b60t",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "D1a67",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "hN5QS",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "55.61%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "VUm0n",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "3,192 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jqmVx",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "x2qSAR",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "C9TYQ",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3072.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VKDOp",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bjDvE",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "E1nhUa",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "60.39%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "obmzK",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "2,691 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "HrPUB",
-                      "name": "BuildOption",
-                      "width": "fill_container",
-                      "height": 51.1,
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "ellipse",
-                          "id": "RevtH",
-                          "name": "Radio",
-                          "innerRadius": 0.6,
-                          "fill": "$border-strong",
-                          "width": 15.6,
-                          "height": 15.6
                         },
                         {
                           "type": "frame",
-                          "id": "qR2r1",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "BctjF",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6692.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "og1yv",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3071.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "ezdzH",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6694.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "ZX2tf",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "b9iSB7",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6333.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "wPdlw",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "s4p0KW",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3139.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "O1Bb1a",
-                          "name": "Info",
+                          "id": "arFAz",
+                          "name": "StageCard",
                           "width": "fill_container",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-3xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "gap": "$space-1",
+                          "gap": "$space-2",
+                          "padding": "$space-4",
                           "children": [
-                            {
-                              "type": "text",
-                              "id": "DHZYQ",
-                              "name": "Name",
-                              "fill": "$text-primary",
-                              "content": "星蚀 · 黑切 · 朔极",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "semibold"
-                            },
                             {
                               "type": "frame",
-                              "id": "y5Mx5q",
-                              "name": "Rates",
+                              "id": "mdEyz",
+                              "name": "StageHead",
                               "width": "fill_container",
-                              "gap": "$space-3",
+                              "gap": "$space-2",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "dHu4C",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 6.68%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "id": "oRavO",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "第五件装备",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-sm",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "t5Qc0P",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
                                 },
                                 {
                                   "type": "text",
-                                  "id": "OvJCT",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 54.87%",
-                                  "fontFamily": "$font-body",
+                                  "id": "DxXCm",
+                                  "name": "Hint",
+                                  "fill": "$text-muted",
+                                  "content": "选用率",
+                                  "fontFamily": "$font-cn",
                                   "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "zn2UT",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "WBi52",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "X1d6EQ",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3026.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "b3PbbW",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Phw8Z",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Eh5OV",
+                                      "name": "Pick",
+                                      "fill": "$accent-blade-strong",
+                                      "content": "61.50%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "AliJl",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "4,161 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XpdK9",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ECqhc",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "w0WfEQ",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/6333.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "mWkj1",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JSu9a",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "l7NHf",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "60.25%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "UrCw6",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "1,590 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "MvLCy",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "IGmlQ",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "m5BXp",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/6665.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vY8dL",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HhbYw",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TS72s",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "55.68%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IWonK",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "1,532 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "MXdfa",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "MkKFx",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "TPtip",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3072.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JUnvC",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "q3lIaV",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "W8vSy",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "56.84%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "u70gyN",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "790 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "nBQIx",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "EtvCs",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "VAz0K",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3091.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GWqPZ",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "J4sVY",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "L1yYQ",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "54.77%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "wLVLp",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "765 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "r0KQU2",
-                      "name": "BuildOption",
-                      "width": "fill_container",
-                      "height": 51.1,
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "ellipse",
-                          "id": "Umq6T",
-                          "name": "Radio",
-                          "innerRadius": 0.6,
-                          "fill": "$border-strong",
-                          "width": 15.6,
-                          "height": 15.6
                         },
                         {
                           "type": "frame",
-                          "id": "zhvkQ",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "LE8z8",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3142.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "x04aA",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3071.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "zBnK7",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6694.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "Z5PMtu",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "uicws",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3133.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "Ijyj9",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "ZKAb0",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3139.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "BZKhW",
-                          "name": "Info",
+                          "id": "UFn6P",
+                          "name": "StageCard",
                           "width": "fill_container",
+                          "fill": "$bg-elevated",
+                          "cornerRadius": "$radius-3xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1.1,
+                          "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "gap": "$space-1",
+                          "gap": "$space-2",
+                          "padding": "$space-4",
                           "children": [
-                            {
-                              "type": "text",
-                              "id": "B8QoiI",
-                              "name": "Name",
-                              "fill": "$text-primary",
-                              "content": "幽梦 · 黑切 · 朔极",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "semibold"
-                            },
                             {
                               "type": "frame",
-                              "id": "dOoP3",
-                              "name": "Rates",
+                              "id": "J7O8a5",
+                              "name": "StageHead",
                               "width": "fill_container",
-                              "gap": "$space-3",
+                              "gap": "$space-2",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "qRKKe",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 4.72%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "id": "P0sZZz",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "第六件装备",
+                                  "fontFamily": "$font-cn",
+                                  "fontSize": "$fs-sm",
+                                  "fontWeight": "semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "eNWDa",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
                                 },
                                 {
                                   "type": "text",
-                                  "id": "zddAt",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 51.79%",
-                                  "fontFamily": "$font-body",
+                                  "id": "CG954",
+                                  "name": "Hint",
+                                  "fill": "$text-muted",
+                                  "content": "选用率",
+                                  "fontFamily": "$font-cn",
                                   "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "fontWeight": "normal"
                                 }
                               ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "WFNfB",
-                      "name": "BuildOption",
-                      "width": "fill_container",
-                      "height": 51.1,
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "ellipse",
-                          "id": "c8m4t",
-                          "name": "Radio",
-                          "innerRadius": 0.6,
-                          "fill": "$border-strong",
-                          "width": 15.6,
-                          "height": 15.6
-                        },
-                        {
-                          "type": "frame",
-                          "id": "B3fWIH",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "T2vHL",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6692.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "Wsqb8",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6693.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "y4Udd",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3157.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "MCs5u",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "A5Ct7",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6333.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "VTZD4",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "yYH8X",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3139.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "RXwy4",
-                          "name": "Info",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": "$space-1",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "qm0AO",
-                              "name": "Name",
-                              "fill": "$text-primary",
-                              "content": "星蚀 · 暮刃 · 中娅",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "semibold"
                             },
                             {
                               "type": "frame",
-                              "id": "h7W3UP",
-                              "name": "Rates",
+                              "id": "jkgxB",
+                              "name": "BuildRow",
                               "width": "fill_container",
-                              "gap": "$space-3",
+                              "gap": "$space-2",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "y635P",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 3.69%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "type": "frame",
+                                  "id": "ZR49o",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "B9mGt",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3026.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "nkHx1",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 52.62%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "type": "frame",
+                                  "id": "QyWdF",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hENZ6",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "W4PlIs",
+                                      "name": "Pick",
+                                      "fill": "$accent-blade-strong",
+                                      "content": "53.73%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "semibold"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "MnSnA",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "134 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "L82LQ",
-                      "name": "BuildOption",
-                      "width": "fill_container",
-                      "height": 51.1,
-                      "cornerRadius": "$radius-md2",
-                      "stroke": "$border",
-                      "strokeWidth": 1.1,
-                      "strokeAlignment": "inner",
-                      "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "ellipse",
-                          "id": "JaC9W",
-                          "name": "Radio",
-                          "innerRadius": 0.6,
-                          "fill": "$border-strong",
-                          "width": 15.6,
-                          "height": 15.6
-                        },
-                        {
-                          "type": "frame",
-                          "id": "wfDUd",
-                          "name": "Items",
-                          "gap": "$space-1",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "FO07N",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3142.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "TH4es",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6694.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "gMRzB",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3071.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "BhNyv",
-                              "name": "Div",
-                              "opacity": 0.9,
-                              "fill": "$border",
-                              "width": 1.1,
-                              "height": 17.8
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "Z0AOD",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/6333.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "CeTdW",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3026.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": "$radius-lg",
-                              "id": "JxRmc",
-                              "name": "Item",
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "kata-helper-assets/items/3139.png",
-                                "mode": "cover"
-                              },
-                              "width": 22.2,
-                              "height": 22.2
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "sUVnh",
-                          "name": "Info",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": "$space-1",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "S1cSf",
-                              "name": "Name",
-                              "fill": "$text-primary",
-                              "content": "幽梦 · 朔极 · 死舞",
-                              "fontFamily": "$font-cn",
-                              "fontSize": "$fs-sm",
-                              "fontWeight": "semibold"
                             },
                             {
                               "type": "frame",
-                              "id": "Jz2Iy",
-                              "name": "Rates",
+                              "id": "VZIQ9",
+                              "name": "BuildRow",
                               "width": "fill_container",
-                              "gap": "$space-3",
+                              "gap": "$space-2",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "lTG4v",
-                                  "name": "Pick",
-                                  "fill": "$text-muted",
-                                  "content": "选取 2.88%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "normal"
+                                  "type": "frame",
+                                  "id": "BdhZt",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "oZPJk",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3046.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "jWw0h",
-                                  "name": "Win",
-                                  "fill": "$win",
-                                  "content": "胜率 50.41%",
-                                  "fontFamily": "$font-body",
-                                  "fontSize": "$fs-xs",
-                                  "fontWeight": "semibold"
+                                  "type": "frame",
+                                  "id": "Ats1q",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ixax8",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "dkOv0",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "58.46%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "XRzio",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "130 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gSTl3",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ApJUw",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "fv8BQ",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/6665.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DFWCI",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jy9UA",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "R3WJK",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "60.00%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JX8ln",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "45 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aBI2o",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "wGlQT",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "cMglB",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/3091.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "kCMjj",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "eWqmM",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LhgKH",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "55.81%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "lILeF",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "43 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ntSSi",
+                              "name": "BuildRow",
+                              "width": "fill_container",
+                              "gap": "$space-2",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "G1Pw2",
+                                  "name": "Items",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": "$radius-lg",
+                                      "id": "fP9TU",
+                                      "name": "Item",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "kata-helper-assets/items/6333.png",
+                                        "mode": "cover"
+                                      },
+                                      "width": 20,
+                                      "height": 20
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "akYEE",
+                                  "name": "HSpacer",
+                                  "width": "fill_container",
+                                  "height": 1.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YPhr7",
+                                  "name": "Numbers",
+                                  "layout": "vertical",
+                                  "gap": "$space-0",
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WCMry",
+                                      "name": "Pick",
+                                      "fill": "$text-secondary",
+                                      "content": "50.00%",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kGApv",
+                                      "name": "Games",
+                                      "fill": "$text-muted",
+                                      "content": "32 场",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": "$fs-xs",
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -38979,13 +40114,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "frame",
-              "id": "CxpNO",
-              "name": "Grow",
-              "width": "fill_container",
-              "height": 8.9
             },
             {
               "type": "frame",
@@ -39014,7 +40142,7 @@
                   "id": "yI89p",
                   "name": "L",
                   "fill": "#FFFFFF",
-                  "content": "应用符文与出装",
+                  "content": "应用配装方案",
                   "fontFamily": "$font-cn",
                   "fontSize": "$fs-base",
                   "fontWeight": "semibold"
@@ -39026,9 +40154,17 @@
               "id": "Oox1D",
               "name": "Status",
               "fill": "$text-muted",
-              "textGrowth": "fixed-width",
-              "width": "fill_container",
-              "content": "翡翠+ · 16.20 · 数据 10-13 · 自定义页 2/2 已满，将覆盖第 2 页",
+              "content": "数据 OP.GG · 16.20 · 上路 翡翠+ · 英雄胜率 49.83%",
+              "fontFamily": "$font-cn",
+              "fontSize": "$fs-xs",
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "yNUXv",
+              "name": "StatusWarn",
+              "fill": "$gold-blade",
+              "content": "第四/五/六件 OP.GG 不提供胜率；应用将写入整套配装，覆盖第 2 页",
               "fontFamily": "$font-cn",
               "fontSize": "$fs-xs",
               "fontWeight": "normal"
