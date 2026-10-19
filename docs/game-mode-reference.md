@@ -45,7 +45,7 @@ maps.name(id, context?: { gameModeMutators?: string[] }) {
 
 ### L1 类型层：`GameMode` 字面量 + 极简 `QueueEnum`
 
-`src/shared/types/league-client/game-data.ts:194`（我们仓库 `src/shared/lcu/types/game-data.ts:194` 是同一份拷贝）：
+`src/shared/types/league-client/game-data.ts:194`（我们仓库 `packages/lcu/src/types/types/game-data.ts:194` 是同一份拷贝）：
 
 ```ts
 export type GameMode =
@@ -208,7 +208,7 @@ const displayParts = computed(() => ({
 | 消费者 | `business/record/useMatchRows.ts:234,302,318`（`queue` = tag ∨ description，`map` = `mapLabel(queue.map)`）、`views/game/useChampSelect.ts:249`、`views/match/useMatchDetail.ts:285` |
 | 队列表 | `views/record/index.vue:118` 写死 4 项：全部 / 420 / 440 / 450 |
 | 训练模式过滤 | `utils/recordFilter.ts` 自造 `PRACTICETOOL`/`TUTORIAL` 判据 + 兜底 id |
-| 已有但没人用 | `src/shared/lcu/helper/game-data.ts:70` 的 `getQueues()`、`types/game-data.ts` 的 `QueueEnum` / `isBotQueue` / `isPveQueue`（60 id 集合） |
+| 已有但没人用 | `packages/lcu/src/types/helper/game-data.ts:70` 的 `getQueues()`、`types/game-data.ts` 的 `QueueEnum` / `isBotQueue` / `isPveQueue`（60 id 集合） |
 | SGP 适配 | `utils/sgpGameAdapter.ts:162` 把 `gameModeMutators` 硬置为 `[]` |
 
 ### 差口

@@ -1,3 +1,4 @@
+import { lcu } from '@10coding/kata-lcu/renderer'
 import { onBeforeUnmount, ref } from 'vue'
 import { useSettingsStore, type Settings } from '@renderer/store/settings'
 
@@ -50,7 +51,7 @@ export function useChampSelectOverlay(): void {
     busy = true
     try {
       // 走主进程的移植端点类（gameflow.getPhase），不再是渲染层拼 LCU 路径
-      const result = await window.api.lcuGameflow()
+      const result = await lcu.gameflow()
       const next = result?.phase ?? ''
       const action = decideOverlayAction(phase.value, next, settings.value, autoOpened)
       phase.value = next

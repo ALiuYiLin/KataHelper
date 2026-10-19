@@ -26,12 +26,14 @@ renderer ──(window.api / IPC)──▶ main ──▶ LCU(https://127.0.0.1:
 
 ## 3. 客户端约定
 
-### LCU（`main/utils/lcu/client.ts`）
+### LCU（`packages/lcu/src/main/client.ts`）
 
 - 自签证书 `https.Agent({ rejectUnauthorized: false })` + Basic `riot:<token>`
 - **凭据发现必须缓存**：`discoverLcuCredentials()` 10s TTL（失败不缓存）
   不加缓存每个请求 1.5~3s；加了之后 7~22ms
-- 端点优先用移植端点类（`shared/lcu/helper`），没有的用 `lcuGet`/`lcuWrite` 通用通道
+- 端点优先用移植端点类（`packages/lcu/src/types/helper`），没有的用 `lcu.get`/`lcu.write`
+- 渲染层只认 `window.lcu.*`（`import { lcu } from '@10coding/kata-lcu/renderer'`），
+  **拿不到 token / 端口**
 
 ### SGP（`main/utils/sgp/client.ts`）
 
@@ -42,9 +44,9 @@ renderer ──(window.api / IPC)──▶ main ──▶ LCU(https://127.0.0.1:
 
 ## 4. 类型来源
 
-- `src/shared/lcu/{types,helper}`、`src/shared/sgp/{types,helper}` 是**唯一类型来源**
+- `packages/lcu/src/types/{types,helper}`、`src/shared/sgp/{types,helper}` 是**唯一类型来源**
   （移植自 League Akari，MIT）
-- **不要再手写重复类型**；不存在就补到 shared，而不是在 renderer 里造
+- **不要再手写重复类型**；不存在就补到对应位置，而不是在 renderer 里造
 - 例外：业务视图的 VM 类型（`MatchRowData`、`ScoreboardPlayer`）放各自目录
 
 ## 5. 接口替换的正确姿势

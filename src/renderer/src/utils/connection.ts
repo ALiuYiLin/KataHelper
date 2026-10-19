@@ -4,6 +4,7 @@ import { useChampionStore, useGameStore } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
 import { lcuGet } from './request'
+import { lcu } from '@10coding/kata-lcu/renderer'
 
 /**
  * LCU 自动连接（不再有「手动连接」页面）。
@@ -169,7 +170,7 @@ export async function reconnect(): Promise<boolean> {
 
 /** 用户点「手动选择路径」：弹目录选择框 → 存起来 → 重新发现 */
 export async function pickInstallPath(): Promise<boolean> {
-  const picked = await window.api.pickLeaguePath()
+  const picked = await lcu.pickPath()
   if (!picked) return false
   return reconnect()
 }

@@ -6,7 +6,7 @@
 
 `<游戏安装目录>/Game/Config/PersistedSettings.json`（账号相关部分还涉及 `Config/` 下按账号分的文件）
 
-- 路径来自 LCU 的安装目录探测（`main/utils/lcu/installDir`）
+- 路径来自 LCU 的安装目录探测（`packages/lcu/src/main/installDir`）
 - **写入前必须备份**，客户端运行中写入可能被覆盖 → 建议「退出客户端后应用」
 
 ## 2. 结构要点

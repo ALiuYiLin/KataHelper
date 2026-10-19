@@ -1,3 +1,4 @@
+import { lcu } from '@10coding/kata-lcu/renderer'
 import { Game, TeamData } from '@renderer/types'
 import { RecentlyPlayedSummoner } from '@renderer/types/lcu'
 import { request } from '@renderer/utils'
@@ -38,7 +39,7 @@ export const getSummonerMatches = async <T>(
  */
 export const getGameDetails = async <T>(gameId: number): Promise<T> => {
   // 走主进程的移植端点类（match-history.getGame）
-  const result = await window.api.lcuGameDetail(gameId)
+  const result = await lcu.gameDetail(gameId)
   if (result.status !== 200 && !result.data) {
     throw new Error(result.error ?? `获取对局详情失败（status ${result.status}）`)
   }

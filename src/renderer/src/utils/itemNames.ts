@@ -1,3 +1,4 @@
+import { lcu } from '@10coding/kata-lcu/renderer'
 /**
  * 装备 id → 中文名 / 图标（用于「伤害明细」里装备来源的显示）。
  *
@@ -38,7 +39,7 @@ export function primeItemNames(): Promise<void> {
       // 版本拿不到：图标留空，名字照常
     }
     try {
-      const result = await window.api.lcuGet('/lol-game-data/assets/v1/items.json')
+      const result = await lcu.get('/lol-game-data/assets/v1/items.json')
       const list = (result.data ?? []) as { id?: number; name?: string }[]
       const next: Record<number, string> = {}
       for (const item of Array.isArray(list) ? list : []) {

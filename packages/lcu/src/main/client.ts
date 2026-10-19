@@ -1,6 +1,6 @@
 /**
  * 主进程的 LCU axios 客户端：把「移植自 League Akari 的端点类」接到我们自己的
- * 凭据发现上（`utils/lcu/credentials`）。
+ * 凭据发现上（`./credentials`）。
  *
  * 与 SGP 那套的区别：LCU 是本地 HTTPS + 自签证书 + Basic 认证（`riot:<token>`），
  * 所以这里只需要一个 `https.Agent({ rejectUnauthorized: false })` 加 `auth`，
@@ -8,7 +8,7 @@
  */
 import axios, { type AxiosInstance } from 'axios'
 import https from 'node:https'
-import { LeagueClientHttpApiAxiosHelper } from '../../../shared/lcu/helper'
+import { LeagueClientHttpApiAxiosHelper } from '../types/helper/index.js'
 
 export interface LcuClientOptions {
   /** LCU 端口（字符串也行） */

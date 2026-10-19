@@ -15,7 +15,7 @@ LCU（`https://127.0.0.1:{port}`，Basic `riot:<token>`，自签证书）是本�
 | 时间线 | `/lol-match-history/v1/game-timelines/{gameId}` | `window.api.lcuGameTimeline` |
 | 通用读/写 | 任意路径 | `window.api.lcuGet` / `lcuWrite` |
 
-渲染层**不要**手拼路径：统一走 `lcuGet`（内部 `main/utils/lcu/client.ts`）。
+渲染层**不要**手拼路径：统一走 `lcuGet`（内部 `packages/lcu/src/main/client.ts`）。
 
 ## 2. 数据形状（最容易踩的两点）
 

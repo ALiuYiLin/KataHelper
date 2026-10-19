@@ -1,5 +1,6 @@
 import { useConfigStore } from '@renderer/store/config'
 import { AxiosRequestConfig } from 'axios'
+import { lcu } from '@10coding/kata-lcu/renderer'
 
 const configStore = useConfigStore()
 
@@ -86,14 +87,14 @@ export const requestRaw = async <T = unknown>(
 /**
  * LCU GET。
  *
- * 走主进程的通用通道（`lcu:get` → 移植的 axios 客户端），让所有调用点统一到同一个
- * 客户端（自签证书 + Basic 认证 + 超时策略），不再是渲染层自己拼请求。
+ * 走 `packages/lcu`（`window.lcu.get`），所有调用点统一到同一个客户端
+ * （自签证书 + Basic 认证 + 超时策略），渲染层不碰 token。
  */
 export const lcuGet = async <T = unknown>(
   url: string,
   config: Omit<AxiosRequestConfig, 'auth' | 'baseURL' | 'url' | 'method'> = {}
 ): Promise<LcuResponse<T>> => {
-  const result = await window.api.lcuGet(
+  const result = await lcu.get(
     url,
     (config.params ?? undefined) as Record<string, unknown> | undefined
   )

@@ -22,7 +22,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import axios from 'axios'
 import https from 'node:https'
 import WebSocket from 'ws'
-import { discoverLcuCredentials } from '../utils/lcu/credentials'
+import { discoverLcuCredentials } from '@10coding/kata-lcu/main'
 
 export type DebugLogLevel = 'normal' | 'verbose'
 

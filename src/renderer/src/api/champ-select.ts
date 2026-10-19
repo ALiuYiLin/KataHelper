@@ -1,3 +1,4 @@
+import { lcu } from '@10coding/kata-lcu/renderer'
 import { ChampSelectSession, ChampSelectTimer, LcuChampionSummary } from '@renderer/types/lcu'
 import { LcuResponse } from '@renderer/utils'
 
@@ -7,31 +8,31 @@ import { LcuResponse } from '@renderer/utils'
  */
 export const getChampSelectSession = async (): Promise<LcuResponse<ChampSelectSession>> => {
   // 走主进程的移植端点类（champ-select.getSession）；不在选人时 status = 404
-  const result = await window.api.lcuChampSelect('session')
+  const result = await lcu.champSelect('session')
   return { status: result.status, data: result.data as ChampSelectSession } as LcuResponse<ChampSelectSession>
 }
 
 /** 选人计时器（剩余秒数比 session.timer 更即时） */
 export const getChampSelectTimer = async (): Promise<LcuResponse<ChampSelectTimer>> => {
-  const result = await window.api.lcuChampSelect('timer')
+  const result = await lcu.champSelect('timer')
   return { status: result.status, data: result.data as ChampSelectTimer } as LcuResponse<ChampSelectTimer>
 }
 
 /** 英雄网格：自带 masteryLevel / masteryPoints / freeToPlay / disabled（实测 251 条） */
 export const getChampSelectGridChampions = async (): Promise<LcuResponse<LcuChampionSummary[]>> => {
-  const result = await window.api.lcuChampSelect('grid')
+  const result = await lcu.champSelect('grid')
   return { status: result.status, data: result.data as LcuChampionSummary[] } as LcuResponse<LcuChampionSummary[]>
 }
 
 /** 当前可选的英雄 id */
 export const getPickableChampionIds = async (): Promise<LcuResponse<number[]>> => {
-  const result = await window.api.lcuChampSelect('pickable')
+  const result = await lcu.champSelect('pickable')
   return { status: result.status, data: result.data as number[] } as LcuResponse<number[]>
 }
 
 /** 当前可禁用的英雄 id */
 export const getBannableChampionIds = async (): Promise<LcuResponse<number[]>> => {
-  const result = await window.api.lcuChampSelect('bannable')
+  const result = await lcu.champSelect('bannable')
   return { status: result.status, data: result.data as number[] } as LcuResponse<number[]>
 }
 
@@ -41,11 +42,11 @@ export const patchChampSelectAction = async (
   data: { championId?: number; completed?: boolean }
 ): Promise<unknown> =>
   // 走主进程的 LCU 写通道（同一个 axios 客户端）
-  window.api.lcuWrite('PATCH', `/lol-champ-select/v1/session/actions/${actionId}`, data)
+  lcu.write('PATCH', `/lol-champ-select/v1/session/actions/${actionId}`, data)
 
 /** 锁定/完成选人动作 */
 export const completeChampSelectAction = async (actionId: number): Promise<unknown> =>
-  window.api.lcuWrite('POST', `/lol-champ-select/v1/session/actions/${actionId}/complete`, {})
+  lcu.write('POST', `/lol-champ-select/v1/session/actions/${actionId}/complete`, {})
 
 /** 预选自己的英雄（改召唤师技能同理） */
 export const setMyChampSelectSelection = async (selection: {
@@ -55,4 +56,4 @@ export const setMyChampSelectSelection = async (selection: {
   selectedSkinId?: number
   wardSkinId?: number
 }): Promise<unknown> =>
-  window.api.lcuWrite('PATCH', '/lol-champ-select/v1/session/my-selection', selection)
+  lcu.write('PATCH', '/lol-champ-select/v1/session/my-selection', selection)

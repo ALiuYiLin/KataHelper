@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 /** 顺序 = 依赖顺序；新增包往这里加一行 */
-const ORDER = ['core', 'app-info', 'game-setting', 'automation']
+const ORDER = ['core', 'lcu', 'app-info', 'game-setting', 'automation']
 
 const clean = process.argv.includes('--clean')
 const script = clean ? 'clean' : 'build'

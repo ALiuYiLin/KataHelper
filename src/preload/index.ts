@@ -2,10 +2,11 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
 import { createBridge } from '@10coding/kata-core/preload'
+import { preload as lcuPreload } from '@10coding/kata-lcu/preload'
 import { preload as appInfoPreload } from '@10coding/kata-app-info/preload'
 import { preload as gameSettingPreload } from '@10coding/kata-game-setting/preload'
 import { preload as automationPreload } from '@10coding/kata-automation/preload'
-import type { LcuDiscoveryResult } from '../main/utils/lcu'
+import type { LcuDiscoveryResult } from '@10coding/kata-lcu/main'
 import type {
   ChampionStatsResult,
   ChampionStrategyBundle,
@@ -80,40 +81,7 @@ const api = {
   /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
   sgpRequest: (options: SgpRequestOptions): Promise<SgpResponse> =>
     ipcRenderer.invoke('sgp:request', options),
-  /** 当前召唤师（主进程用移植的端点类取，字段见 SummonerInfo） */
-  lcuSummoner: (): Promise<{ summoner: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:summoner'),
-  /** 战绩读接口（主进程用移植的 match-history 端点类取） */
-  lcuMatchesCurrent: (): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:matches-current'),
-  lcuMatches: (
-    puuid: string,
-    begIndex: number,
-    endIndex: number
-  ): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:matches', puuid, begIndex, endIndex),
-  lcuGameDetail: (gameId: number): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:game-detail', gameId),
-  lcuGameTimeline: (gameId: number): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:game-timeline', gameId),
-  /** 选人读接口（主进程用移植的 champ-select 端点类取） */
-  lcuChampSelect: (
-    kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer'
-  ): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:champ-select', kind),
-  /** 对局阶段（主进程用移植的 gameflow 端点类取） */
-  lcuGameflow: (): Promise<{ phase: string; error?: string }> =>
-    ipcRenderer.invoke('lcu:gameflow'),
-  /** 通用 LCU GET（同一 axios 客户端；未建专门通道的端点用） */
-  lcuGet: (path: string, params?: Record<string, unknown>): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:get', path, params),
-  /** 通用 LCU 写操作（同一 axios 客户端） */
-  lcuWrite: (
-    method: 'PATCH' | 'POST' | 'PUT' | 'DELETE',
-    path: string,
-    body?: unknown
-  ): Promise<{ status: number; data: unknown; error?: string }> =>
-    ipcRenderer.invoke('lcu:write', method, path, body),
+  /* LCU 的 10 条通道已迁到 packages/lcu（window.lcu.*） */
   /** 整页对局列表（SGP 源；每局自带 10 人 stats） */
   sgpMatchList: (
     puuid: string,
@@ -138,8 +106,7 @@ const api = {
   appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
   cacheStats: (): Promise<{ bytes: number; path: string }> => ipcRenderer.invoke('app:cacheStats'),
   clearCache: (): Promise<boolean> => ipcRenderer.invoke('app:clearCache'),
-  /** 弹目录选择框，返回用户选的英雄联盟安装目录（取消则 null） */
-  pickLeaguePath: (): Promise<string | null> => ipcRenderer.invoke('lcu:pickPath'),
+  /** 弹目录选择框，返回用户选的英雄联盟安装目录（取消则 null）→ packages/lcu `pickPath` */
   /** 国服官方英雄统计（101.qq.com）；force=true 忽略缓存重新抓 */
   championStats: (options?: {
     lane?: StatsLane
@@ -161,6 +128,7 @@ const api = {
  * 注册顺序 = window 上命名空间的顺序，显式且可 grep。
  */
 const kataBridge = createBridge()
+  .use(lcuPreload)
   .use(appInfoPreload)
   .use(gameSettingPreload)
   .use(automationPreload)

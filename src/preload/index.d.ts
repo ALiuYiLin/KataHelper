@@ -1,6 +1,6 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 import { AxiosRequestConfig } from 'axios'
-import type { LcuDiscoveryResult } from '../main/utils/lcu'
+import type { LcuDiscoveryResult } from '@10coding/kata-lcu/main'
 import type {
   ChampionStatsResult,
   ChampionStrategyBundle,
@@ -44,15 +44,7 @@ declare global {
       ) => Promise<{ status: number; data: any; error?: string }>
       /** SGP（客户端→后端的私有 HTTP）；token 与主机选择都在主进程里 */
       sgpRequest: (options: SgpRequestOptions) => Promise<SgpResponse>
-  lcuSummoner: () => Promise<{ summoner: unknown; error?: string }>
-  lcuGameflow: () => Promise<{ phase: string; error?: string }>
-  lcuMatchesCurrent: () => Promise<{ status: number; data: unknown; error?: string }>
-  lcuMatches: (puuid: string, begIndex: number, endIndex: number) => Promise<{ status: number; data: unknown; error?: string }>
-  lcuGameDetail: (gameId: number) => Promise<{ status: number; data: unknown; error?: string }>
-  lcuGameTimeline: (gameId: number) => Promise<{ status: number; data: unknown; error?: string }>
-  lcuChampSelect: (kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer') => Promise<{ status: number; data: unknown; error?: string }>
-  lcuGet: (path: string, params?: Record<string, unknown>) => Promise<{ status: number; data: unknown; error?: string }>
-  lcuWrite: (method: 'PATCH' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown) => Promise<{ status: number; data: unknown; error?: string }>
+  /* LCU 的 10 条通道已迁到 packages/lcu（window.lcu.*） */
   sgpMatchList: (puuid: string, startIndex: number, count: number, context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }) => Promise<{ games: unknown[]; gameCount: number; error?: string }>
   sgpPositionsBatch: (puuid: string, count: number, context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }) => Promise<{ byGame: Record<string, Record<string, string>>; error?: string }>
   sgpPositions: (
@@ -65,8 +57,6 @@ declare global {
       cacheStats: () => Promise<{ bytes: number; path: string }>
       /** 清缓存，返回是否成功 */
       clearCache: () => Promise<boolean>
-      /** 弹目录选择框选英雄联盟安装目录；取消返回 null */
-      pickLeaguePath: () => Promise<string | null>
       /** 国服官方英雄统计（101.qq.com）：胜率/登场率/Ban 率/梯队 */
       championStats: (options?: {
         lane?: StatsLane

@@ -17,8 +17,7 @@ import { registerAppIpc } from './ipc/app'
 import { registerOverlayIpc } from './ipc/overlay'
 import { registerDebugIpc } from './ipc/debug'
 import { captureIpcHandlers, startDevBridge } from './devBridge'
-import { discoverLcuCredentials } from './utils/lcu/credentials'
-import { createLcuClient } from './utils/lcu/client'
+import { discoverLcuCredentials, createLcuClient, registerLcu } from '@10coding/kata-lcu/main'
 import { registerSystemIpc } from './ipc/system'
 import { installApiRecorder } from './utils/apiRecorder'
 import { getChampionStrategy } from './stats/tencent101'
@@ -336,6 +335,16 @@ app.whenReady().then(() => {
    * 包里不 import electron。
    */
   const packages = createMainContext()
+  registerLcu(packages, {
+    userDataPath: () => app.getPath('userData'),
+    pickInstallDir: async () => {
+      const result = await dialog.showOpenDialog({
+        title: '选择英雄联盟安装目录',
+        properties: ['openDirectory']
+      })
+      return result.canceled || !result.filePaths.length ? null : result.filePaths[0]
+    }
+  })
   registerAppInfo(packages, {
     version: () => app.getVersion(),
     userDataPath: () => app.getPath('userData'),

@@ -3,16 +3,17 @@
  *
  * 从 `main/utils/lcu.ts` 拆出来（原来 L152..193）。
  */
-import { app } from 'electron'
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+
+import { deps } from './runtime.js'
 
 const DRIVE_LETTERS = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
 async function manualInstallDirs(): Promise<string[]> {
   try {
-    const raw = await readFile(join(app.getPath('userData'), 'lcu-path.json'), 'utf8')
+    const raw = await readFile(join(deps().userDataPath(), 'lcu-path.json'), 'utf8')
     const parsed = JSON.parse(raw) as { path?: string }
     const chosen = typeof parsed?.path === 'string' ? parsed.path : ''
     if (!chosen) return []
