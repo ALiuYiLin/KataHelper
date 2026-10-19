@@ -18,7 +18,11 @@ import {
 } from '../stats/tencent101'
 import { discoverLcuCredentials } from '../utils/lcu'
 import { sgpRequest } from '../utils/sgp'
-import { fetchTeamPositions } from '../utils/sgp/positions'
+import {
+  fetchMatchListByPlayer,
+  fetchPositionsByPlayer,
+  fetchTeamPositions
+} from '../utils/sgp/positions'
 import { lcuGetRaw } from '../utils/lcu/raw'
 import { lcuWrite, type LcuWriteMethod } from '../utils/lcu/write'
 import { fetchCurrentSummoner } from '../utils/lcu/summoner'
@@ -111,6 +115,27 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
   ipcMain.handle('lcu:game-detail', (_event, gameId: number) => fetchGameDetail(gameId))
   ipcMain.handle('lcu:game-timeline', (_event, gameId: number) => fetchGameTimeline(gameId))
   // 只回「每局 10 人的分路」，用移植的端点类解析（不必把整份 SUMMARY 传回渲染层）
+  // 整页对局列表（SGP 源；每局自带 10 人 stats）
+  ipcMain.handle(
+    'sgp:match-list',
+    (
+      _event,
+      puuid: string,
+      startIndex: number,
+      count: number,
+      context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+    ) => fetchMatchListByPlayer(puuid, startIndex, count, context)
+  )
+  // 整页分路：1 个请求拿多局（替代「每局一个 SUMMARY」）
+  ipcMain.handle(
+    'sgp:positions-batch',
+    (
+      _event,
+      puuid: string,
+      count: number,
+      context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+    ) => fetchPositionsByPlayer(puuid, count, context)
+  )
   ipcMain.handle(
     'sgp:positions',
     (

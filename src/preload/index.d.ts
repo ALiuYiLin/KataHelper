@@ -131,6 +131,8 @@ declare global {
   lcuChampSelect: (kind: 'session' | 'grid' | 'pickable' | 'bannable' | 'timer') => Promise<{ status: number; data: unknown; error?: string }>
   lcuGet: (path: string, params?: Record<string, unknown>) => Promise<{ status: number; data: unknown; error?: string }>
   lcuWrite: (method: 'PATCH' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown) => Promise<{ status: number; data: unknown; error?: string }>
+  sgpMatchList: (puuid: string, startIndex: number, count: number, context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }) => Promise<{ games: unknown[]; gameCount: number; error?: string }>
+  sgpPositionsBatch: (puuid: string, count: number, context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }) => Promise<{ byGame: Record<string, Record<string, string>>; error?: string }>
   sgpPositions: (
     gameId: number,
     context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }

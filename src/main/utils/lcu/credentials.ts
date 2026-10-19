@@ -194,7 +194,26 @@ async function credentialsWork(credentials: LcuCredentials): Promise<boolean> {
   }
 }
 
+/**
+ * 凭据发现的短 TTL 缓存。
+ *
+ * 每次 LCU 请求都会调 `discoverLcuCredentials()`，而它要枚举进程命令行、
+ * 读 lockfile、解析日志 —— 实测单次要 1~3 秒，于是每个请求都被拖慢。
+ * 客户端重启时端口/token 会变，所以缓存只保留 10 秒，且失败时不缓存。
+ */
+const DISCOVERY_TTL_MS = 10_000
+let discoveryCache: { at: number; result: LcuDiscoveryResult } | null = null
+
 export async function discoverLcuCredentials(): Promise<LcuDiscoveryResult> {
+  if (discoveryCache && Date.now() - discoveryCache.at < DISCOVERY_TTL_MS) {
+    return discoveryCache.result
+  }
+  const result = await discoverLcuCredentialsUncached()
+  if (result.credentials) discoveryCache = { at: Date.now(), result }
+  return result
+}
+
+async function discoverLcuCredentialsUncached(): Promise<LcuDiscoveryResult> {
   const details: string[] = []
   const elevated = await isElevated()
   const candidates: LcuCredentials[] = []

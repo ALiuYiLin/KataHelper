@@ -11,7 +11,9 @@ import { useChampionStore } from '@renderer/store/champion'
 import type { Game, Participant } from '@renderer/types/match'
 
 /** 同时最多几个详情请求（20 局一次性并发会打爆 LCU） */
-const DETAIL_CONCURRENCY = 4
+// LCU 的对局详情单次实测 ~1.4s（118 字段 × 10 人），4 路并行时 13 局要 ~5s；
+// 提到 8 路能把首屏拉到 ~2s（本地接口，不需要担心限流）
+const DETAIL_CONCURRENCY = 8
 
 export interface UseMatchListOptions {
   /** 全部对局（自己或他人） */

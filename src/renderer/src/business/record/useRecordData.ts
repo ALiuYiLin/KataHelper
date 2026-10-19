@@ -249,7 +249,16 @@ export function useRecordData(options: UseRecordDataOptions) {
       .late()
       .filteredGames.map((game) => game.gameId)
       .filter((gameId): gameId is number => Boolean(gameId))
-    await options.late().ensureGameDetails(retryIds)
+    // 首屏只等前 8 局：LCU 单局详情实测 ~1.4s，等全部（13~20 局）会把首屏拖到 8 秒
+    await options.late().ensureGameDetails(retryIds.slice(0, 8))
+    // 其余在空闲时补拉，滚到下面时数据已经到了
+    const restIds = retryIds.slice(8)
+    if (restIds.length) {
+      const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void })
+        .requestIdleCallback
+      if (idle) idle(() => void options.late().ensureGameDetails(restIds))
+      else setTimeout(() => void options.late().ensureGameDetails(restIds), 300)
+    }
   }
 
   /** 错误态的「立即重试」 */

@@ -158,28 +158,29 @@ export function useMatchRows(options: UseMatchRowsOptions): {
   }
 
   async function loadSgpPositions(games: Game[]): Promise<void> {
-    const targets = games
-      .filter((game) => game?.gameId && !positionLoaded.has(game.gameId))
-      .slice(0, 20)
-    for (const game of targets) {
-      positionLoaded.add(game.gameId)
-      try {
-        // 走主进程的「移植端点类」通道：只回 participantId + teamPosition
-        const result = await window.api.sgpPositions(game.gameId, {
-          appPort: configStore.appPort.value ?? '',
-          remotingAuthToken: configStore.remotingAuthToken.value ?? '',
-          platformId: configStore.platformId.value || undefined
-        })
-        const parts = result?.positions ?? []
-        const next = { ...sgpPosition.value }
-        for (const part of parts) {
-          const cn = POSITION_CN[String(part.teamPosition ?? '').toUpperCase()]
-          if (cn) next[`${game.gameId}:${part.participantId}`] = cn
+    const targets = games.filter((game) => game?.gameId && !positionLoaded.has(game.gameId)).slice(0, 20)
+    if (!targets.length) return
+    const puuid = options.viewerPuuid.value
+    if (!puuid) return
+    for (const game of targets) positionLoaded.add(game.gameId)
+    try {
+      // **一次请求**拿整页分路（以前是每局一个 SUMMARY，20 局要 20 个请求，首屏要 8~9 秒）
+      const result = await window.api.sgpPositionsBatch(puuid, 20, {
+        appPort: configStore.appPort.value ?? '',
+        remotingAuthToken: configStore.remotingAuthToken.value ?? '',
+        platformId: configStore.platformId.value || undefined
+      })
+      const byGame = result?.byGame ?? {}
+      const next = { ...sgpPosition.value }
+      for (const [gameId, parts] of Object.entries(byGame)) {
+        for (const [pid, raw] of Object.entries(parts)) {
+          const cn = POSITION_CN[String(raw).toUpperCase()]
+          if (cn) next[`${gameId}:${pid}`] = cn
         }
-        sgpPosition.value = next
-      } catch {
-        // SGP 拿不到就退回 LCU 的 lane（可能为空或不准）
       }
+      sgpPosition.value = next
+    } catch {
+      // SGP 拿不到就退回 LCU 的 lane（可能为空或不准）
     }
   }
 
@@ -239,7 +240,9 @@ export function useMatchRows(options: UseMatchRowsOptions): {
         stats?.item4,
         stats?.item5
       ].map((id) => (id ? getItemIconUrl(id) : undefined))
-      const detail = game.gameId ? options.detailCache.value.get(game.gameId) : undefined
+      // 详情缓存优先；SGP 源的对局**列表本身就带 10 人 stats**，所以详情还没拉到时
+      // 直接用 game 自己 —— 伤害占比 / 标签 / 10 人名单可以立刻出现，不等详情
+      const detail = (game.gameId ? options.detailCache.value.get(game.gameId) : undefined) ?? game
       // 双招 + 符文（列表接口本身就带 spell1Id/spell2Id 与 perk0/perkPrimaryStyle/perkSubStyle）
       const spellIcons = [
         getSpellIconUrl(participant?.spell1Id ?? 0),

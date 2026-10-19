@@ -159,6 +159,21 @@ const api = {
     body?: unknown
   ): Promise<{ status: number; data: unknown; error?: string }> =>
     ipcRenderer.invoke('lcu:write', method, path, body),
+  /** 整页对局列表（SGP 源；每局自带 10 人 stats） */
+  sgpMatchList: (
+    puuid: string,
+    startIndex: number,
+    count: number,
+    context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+  ): Promise<{ games: unknown[]; gameCount: number; error?: string }> =>
+    ipcRenderer.invoke('sgp:match-list', puuid, startIndex, count, context),
+  /** 整页分路：一次拿多局的 teamPosition（key: gameId → participantId → 位置） */
+  sgpPositionsBatch: (
+    puuid: string,
+    count: number,
+    context: { appPort: string; remotingAuthToken: string; sgpServerId?: string; platformId?: string }
+  ): Promise<{ byGame: Record<string, Record<string, string>>; error?: string }> =>
+    ipcRenderer.invoke('sgp:positions-batch', puuid, count, context),
   /** 某局 10 人的分路（SGP SUMMARY.teamPosition，主进程解析） */
   sgpPositions: (
     gameId: number,
