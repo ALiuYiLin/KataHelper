@@ -206,6 +206,23 @@ probe('record') → rows 21, route /record
 页面文案：已连接客户端 LCU · 端口 58267 夏福涛 Lv. 645 … 近 21 场 7 胜 14 负
 ```
 
+## 7.6 Vue DevTools（组件树 / Pinia / 路由）
+
+`vite-plugin-vue-devtools` 挂在 renderer 插件里（`electron.vite.config.ts`），**仅 dev 生效**
+（插件自带 `apply: 'serve'`；已核对 `pnpm run build` 的 `out/renderer/index.html` 里没有它的脚本）。
+
+- `pnpm run dev` 后页面底部中间有 Vue 悬浮按钮，点一下展开面板；也可以按 `Alt+Shift+D`，
+  或直接开 `http://localhost:5173/__devtools__/`
+- 面板里是组件树 / 组件 props / Pinia state / 路由（`$route`），查「数据没到界面」比
+  `console.log` 快；组件检查器还支持 `Alt+点击` 在 VS Code 里打开对应组件
+- **主窗口和悬浮小窗共用 `index.html`，两边都会注入面板**；小窗里再点一次按钮（或热键）收起
+- 页面 CSP（`script-src 'self'`）挡不住它：overlay 脚本同源，DevTools 界面本身跑在
+  `/__devtools__/` 的 iframe（独立文档，不吃页面 CSP）
+
+> 配置层坑：插件返回的是**插件数组**（inspect + 组件检查器 + 主插件），但类型签名写的是单个
+> `PluginOption`。`electron.vite.config.ts` 里用 `asPluginArray()` 摊平后再展开 —— 直接塞进
+> `plugins` 会被 electron-vite 的 `mergeConfig` 当嵌套数组丢掉（和 tailwindcss 同一个坑）。
+
 ## 8. 典型工作流
 
 改一个界面：

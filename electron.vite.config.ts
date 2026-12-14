@@ -1,9 +1,10 @@
 import http from 'node:http'
 import path, { resolve } from 'path'
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
-import type { Plugin } from 'vite'
+import type { Plugin, PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import VueDevTools from 'vite-plugin-vue-devtools'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 /**
@@ -51,6 +52,18 @@ function kataBridgeProxy(): Plugin {
  */
 const WORKSPACE_COMMONJS_INCLUDE = [/node_modules/, /[\\/]packages[\\/]/]
 
+/**
+ * 把「运行时返回插件数组、类型却是单个 `PluginOption`」的插件摊平。
+ *
+ * `vite-plugin-vue-devtools` 的 `.d.ts` 写的是 `PluginOption`（一个 Thenable），
+ * 实际 `dist/vite.js` 返回 `[inspect, 组件检查器, 主插件]` 数组。类型上不能直接展开，
+ * 运行时也不能把数组塞进 `plugins` 当嵌套数组（electron-vite 的 mergeConfig 会丢，
+ * tailwindcss 那条注释就是同一个坑的实测记录）。
+ */
+function asPluginArray(option: PluginOption): PluginOption[] {
+  return Array.isArray(option) ? option : [option]
+}
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
@@ -88,6 +101,15 @@ export default defineConfig({
       // 会被 electron-vite 的 mergeConfig 当成一个嵌套数组丢掉（实测：CSS 里
       // `@source` / `@theme` 原样保留、`@layer utilities {}` 为空 —— 插件根本没跑）。
       ...tailwindcss(),
+      /*
+       * Vue DevTools：dev 下在页面里挂一个浮动面板（iframe 指向 `/__devtools__/`），
+       * 能看组件树 / Pinia / 路由 / 组件实际渲染的 props。`apply: 'serve'`，
+       * `electron-vite build` 不会把它带进产物。
+       *
+       * 同样必须展开：它返回的是**插件数组**（vite-plugin-inspect + 组件检查器 + 主插件），
+       * 直接塞进去会被 electron-vite 的 mergeConfig 当嵌套数组丢掉（和 tailwindcss 同一个坑）。
+       */
+      ...asPluginArray(VueDevTools()),
       createSvgIconsPlugin({
         iconDirs: [path.resolve(__dirname, 'src/renderer/src/assets/icons')],
         symbolId: 'icon-[dir]-[name]'
