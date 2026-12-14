@@ -1,0 +1,223 @@
+# 发布：changesets Version PR + Windows GitHub Release
+#
+# 流程：
+#   1. 带 .changeset/*.md 的 PR 合并到 master
+#      → version job 开 / 更新 Version Packages PR（只改版本号 + CHANGELOG）
+#   2. Version Packages PR 合并
+#      → release job 在没有 pending changeset、且 v<version> 还没有 Release 时：
+#        构建 NSIS 安装包 → 校验 Authenticode 签名 → gh release create
+#
+# 必需的仓库 Secrets：
+#   CSC_LINK          .pfx 的 base64（或可公开访问的 .pfx URL）
+#   CSC_KEY_PASSWORD  .pfx 密码
+#
+# 可选：
+#   CHANGESETS_TOKEN  fine-grained PAT（Contents + Pull requests: write）。
+#                     不配则用 github.token 开 Version PR，但该 PR 不会触发 CI。
+name: Release
+
+on:
+  push:
+    branches: [master]
+  # 手动触发：可先用 dry_run 验证 Windows 构建，不创建 Release
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只构建并上传 artifact，不创建 Release
+        type: boolean
+        default: false
+
+# 默认不给权限，各 job 按需声明
+permissions: {}
+
+# 同一分支串行，避免两次发布同时改版本 / 建同一个 Release
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # 1. 有 pending changeset：升版本 + 开 / 更新 Version Packages PR
+  version:
+    name: Version packages
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Count pending changesets
+        id: pending
+        shell: bash
+        run: |
+          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Create / update Version Packages PR
+        if: steps.pending.outputs.count != '0'
+        uses: changesets/action/version@v2
+        with:
+          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+
+  # 2. 无 pending changeset 且当前版本未发布：Windows 构建 + GitHub Release
+  release:
+    name: Build & GitHub Release
+    if: github.ref == 'refs/heads/master'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Electron 与 NSIS 走 npmmirror / GitHub，第一次会下载，缓存后快很多
+      - name: Cache Electron / NSIS
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Read version and release state
+        id: meta
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $pending = (Get-ChildItem .changeset -Filter *.md | Where-Object { $_.Name -ne 'README.md' }).Count
+          git fetch --tags --force
+          gh release view $tag *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $tagExists = [bool](git tag --list $tag)
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "pending=$pending" >> $env:GITHUB_OUTPUT
+          "tag_exists=$($tagExists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "release_exists=$($releaseExists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Require signing certificate
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CSC_LINK)) {
+            throw "缺少 secret CSC_LINK（.pfx 的 base64 或可访问 URL）"
+          }
+          if ([string]::IsNullOrWhiteSpace($env:CSC_KEY_PASSWORD)) {
+            throw "缺少 secret CSC_KEY_PASSWORD"
+          }
+
+      - name: Build Windows installer
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: pnpm run release:win
+
+      - name: Verify Authenticode signature
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        shell: pwsh
+        run: |
+          $file = "dist/kata-helper-${{ steps.meta.outputs.version }}-setup.exe"
+          $sig = Get-AuthenticodeSignature $file
+          "signer: $($sig.SignerCertificate.Subject)"
+          "status: $($sig.Status)"
+          if ($sig.Status -ne 'Valid') {
+            throw "安装包签名校验失败：$($sig.Status) $($sig.StatusMessage)"
+          }
+
+      # dry-run：只验证 Windows 构建，不需要证书，产物走 artifact
+      - name: Build (dry run, unsigned)
+        if: github.event.inputs.dry_run == 'true'
+        shell: pwsh
+        run: pnpm run release:win
+
+      - name: Upload dry-run artifact
+        if: github.event.inputs.dry_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kata-helper-windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          retention-days: 7
+
+      - name: Generate release notes
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        run: node scripts/release/notes.mjs
+
+      - name: Checksums
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        shell: pwsh
+        run: |
+          $file = "dist/kata-helper-${{ steps.meta.outputs.version }}-setup.exe"
+          Get-FileHash $file -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $tag = "v$version"
+          $files = @(
+            "dist/kata-helper-$version-setup.exe",
+            "dist/kata-helper-$version-setup.exe.blockmap",
+            "dist/latest.yml",
+            "dist/SHA256SUMS.txt"
+          )
+          $missing = $files | Where-Object { -not (Test-Path $_) }
+          if ($missing) { throw "缺少发布文件：$($missing -join ', ')" }
+          $args = @('release', 'create', $tag) + $files + @('--title', "卡特助手 v$version", '--notes-file', 'release-notes.md')
+          if ("${{ steps.meta.outputs.tag_exists }}" -eq 'true') {
+            $args += '--verify-tag'
+          } else {
+            $args += @('--target', $env:GITHUB_SHA)
+          }
+          gh @args

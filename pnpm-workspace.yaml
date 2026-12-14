@@ -6,6 +6,9 @@
 # 这里补上声明只是为了「真要切 pnpm 时不用再改结构」。
 packages:
   - 'packages/*'
+  # changesets 需要根 app 也在工作区里，否则 `changeset status` 会报
+  # “kata-helper which is not in the workspace”
+  - '.'
 
 allowBuilds:
   '@parcel/watcher': true

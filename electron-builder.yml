@@ -9,10 +9,17 @@ files:
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  # 仓库元数据不进安装包
+  - '!{.changeset,.github}/**'
+  - '!{CHANGELOG.md,kata-helper.md}'
 asarUnpack:
   - resources/**
 win:
   executableName: kata-helper
+  signtoolOptions:
+    signingHashAlgorithms:
+      - sha256
+    rfc3161TimeStampServer: http://timestamp.digicert.com
 nsis:
   # 交互式安装向导（非一键），允许用户选择安装目录
   oneClick: false
@@ -43,7 +50,8 @@ appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
+  provider: github
+  owner: ALiuYiLin
+  repo: KataHelper
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/
