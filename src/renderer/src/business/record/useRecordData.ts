@@ -227,9 +227,10 @@ export function useRecordData(options: UseRecordDataOptions) {
           ? summonerResult
           : null
     loadError.value = failure ? errorMessage(failure.reason) : ''
-    configStore.platformId.value = other
-      ? otherPlatformId.value
-      : (recordStore.recentMatches?.platformId ?? '')
+    // 列表接口不一定带 platformId（SGP 源就没有），此时**不要**用空串覆盖
+    // `summoner.load()` 从 `/lol-chat/v1/me` 拿到的大区，否则顶栏会变成「未知大区」
+    const nextPlatformId = other ? otherPlatformId.value : recordStore.recentMatches?.platformId
+    if (nextPlatformId) configStore.platformId.value = nextPlatformId
   }
 
   /** 手动刷新 / 重试：拉一次真实数据，失败的接口不阻塞其它接口 */

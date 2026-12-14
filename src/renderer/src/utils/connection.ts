@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue'
 import { getChampionInfo, getGameVersion, getPRunes, getSummonerSpell } from '@renderer/api/ddragon'
+import { getLcuChampionSummary } from '@renderer/api/game-data'
 import { useChampionStore, useGameStore } from '@renderer/store'
 import { useConfigStore } from '@renderer/store/config'
 import { useSummonerStore } from '@renderer/store/summoner'
@@ -34,10 +35,46 @@ let retryTimer: number | undefined
 let healthTimer: number | undefined
 
 /**
+ * DDragon 版本号不可用时的 LCU 兜底：客户端版本 `16.24.8470876+branch...` → `16.24.1`。
+ *
+ * DDragon 每个补丁的首个版本号就是 `主.次.1`，拼图片 URL 足够；LCU 的内网请求
+ * 不受「主进程外网被代理拦掉」影响，所以外网挂了大区/图标也能出来。
+ * 格式对不上就返回空串，交给页面首字占位。
+ */
+function ddragonVersionFromLcu(raw?: string): string {
+  const match = String(raw ?? '').match(/^(\d+)\.(\d+)/)
+  return match ? `${match[1]}.${match[2]}.1` : ''
+}
+
+/**
+ * DDragon 的 `champion.json` 拉不到时，用 LCU 本地英雄名单兜底。
+ *
+ * 转成和 DDragon 同形的 `{ [alias]: { key, name } }` —— `getChampionIconUrl`
+ * 只认这两个字段（`key` 是数字 id，图像文件名用别名），其余字段页面不用。
+ */
+async function loadLcuChampionMap(): Promise<Record<string, { key: string; name: string }> | null> {
+  try {
+    const summary = await getLcuChampionSummary()
+    const map: Record<string, { key: string; name: string }> = {}
+    for (const item of summary ?? []) {
+      if (!item || item.id <= 0 || !item.alias) continue
+      map[item.alias] = { key: String(item.id), name: item.name }
+    }
+    return Object.keys(map).length ? map : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * 拉 DDragon 的版本 / 英雄 / 技能 / 符文。
  *
  * 依赖的是**外网**而不是 LCU，所以「没连上客户端」时也应该能加载 ——
  * 否则页面会一直显示 "?" 占位（实测：走 IPC 桥的浏览器环境里全部图标都缺）。
+ *
+ * 外网整体不可用时（代理拦截 / 断网）会退回 LCU 本地数据：
+ * 版本号取 `/lol-patch/v1/game-version`，英雄名单取 `champion-summary.json`。
+ * 这样至少英雄名和头像能出来（图片 URL 仍走 DDragon，由 Chromium 网络栈加载）。
  */
 export async function loadGameData(force = false): Promise<void> {
   const gameStore = useGameStore()
@@ -47,8 +84,21 @@ export async function loadGameData(force = false): Promise<void> {
   if (loadingGameData.value) return
   loadingGameData.value = true
   try {
-    const versions = await getGameVersion<string[]>()
-    gameStore.version = versions?.[0] ?? gameStore.version
+    try {
+      const versions = await getGameVersion<string[]>()
+      if (versions?.[0]) gameStore.version = versions[0]
+    } catch {
+      // 版本接口失败不往外抛：下面还有 LCU 兜底，技能/符文失败也不该拖累英雄名单
+    }
+    if (!gameStore.version) {
+      try {
+        const versionResult = await lcuGet<string>('/lol-patch/v1/game-version')
+        const fallback = ddragonVersionFromLcu(versionResult.data ?? '')
+        if (fallback) gameStore.version = fallback
+      } catch {
+        // 没连客户端：版本保持空，技能/符文/英雄仍按 DDragon 原路径继续
+      }
+    }
     const [spells, runes, champions] = await Promise.allSettled([
       getSummonerSpell(),
       getPRunes(),
@@ -58,6 +108,11 @@ export async function loadGameData(force = false): Promise<void> {
     if (runes.status === 'fulfilled') gameStore.pRunes = runes.value
     if (champions.status === 'fulfilled' && champions.value?.data) {
       championStore.champions = champions.value.data
+    } else if (!Object.keys(championStore.champions ?? {}).length) {
+      // DDragon 的 champion.json 失败（外网被拦 / 超时）：本地名单兜底，
+      // 否则战绩行会显示「未知英雄」+ 空头像
+      const lcuChampions = await loadLcuChampionMap()
+      if (lcuChampions) championStore.champions = lcuChampions
     }
   } catch {
     // 外网拿不到就保持空数组/空对象，页面自己会降级
@@ -135,8 +190,10 @@ export async function connect(): Promise<boolean> {
       error.value = ''
       stopRetry()
       startHealth()
-      // 预热：游戏数据 + 召唤师资料（失败不影响已连接状态）
-      void loadGameData().then(() => useSummonerStore().load(true))
+      // 预热：游戏数据 + 召唤师资料。两者互不依赖 —— 串成 `.then()` 时，
+      // 只要 DDragon 请求卡住（没设超时），大区就永远显示「未知大区」。
+      void loadGameData()
+      void useSummonerStore().load(true)
       return true
     }
     connected.value = false

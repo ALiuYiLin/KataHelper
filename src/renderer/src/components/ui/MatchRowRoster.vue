@@ -14,7 +14,7 @@ defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
     <div class="mrow__roster-col">
       <div v-for="(player, index) in blue" :key="`b${index}`" class="mrow__roster-row">
         <span class="mrow__roster-av">
-          <img v-if="player.icon" :src="player.icon" alt="" />
+          <img v-if="!!player.icon" :src="player.icon" alt="" />
         </span>
         <span class="mrow__roster-name" :class="{ 'mrow__roster-name--me': player.isMe }" :title="player.name">{{ player.name }}</span>
       </div>
@@ -23,7 +23,7 @@ defineProps<{ blue: RosterPlayerVm[]; red: RosterPlayerVm[] }>()
     <div class="mrow__roster-col">
       <div v-for="(player, index) in red" :key="`r${index}`" class="mrow__roster-row">
         <span class="mrow__roster-av">
-          <img v-if="player.icon" :src="player.icon" alt="" />
+          <img v-if="!!player.icon" :src="player.icon" alt="" />
         </span>
         <span class="mrow__roster-name" :class="{ 'mrow__roster-name--me': player.isMe }" :title="player.name">{{ player.name }}</span>
       </div>
