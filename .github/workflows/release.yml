@@ -1,5 +1,8 @@
 # 发布：changesets Version PR + Windows GitHub Release
 #
+# 当前签名：自签名证书（见 build/codesign/README.md）。
+# Release 会附带 kata-helper-selfsigned.cer，使用者需先安装并信任该证书。
+#
 # 流程：
 #   1. 带 .changeset/*.md 的 PR 合并到 master
 #      → version job 开 / 更新 Version Packages PR（只改版本号 + CHANGELOG）
@@ -162,9 +165,21 @@ jobs:
         run: |
           $file = "dist/kata-helper-${{ steps.meta.outputs.version }}-setup.exe"
           $sig = Get-AuthenticodeSignature $file
+          if (-not $sig.SignerCertificate) {
+            throw "安装包没有 Authenticode 签名"
+          }
+          $expected = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            (Resolve-Path 'build/codesign/kata-helper-selfsigned.cer')
+          )
           "signer: $($sig.SignerCertificate.Subject)"
+          "thumbprint: $($sig.SignerCertificate.Thumbprint)"
           "status: $($sig.Status)"
-          if ($sig.Status -ne 'Valid') {
+          if ($sig.SignerCertificate.Thumbprint -ne $expected.Thumbprint) {
+            throw "签名证书与 build/codesign/kata-helper-selfsigned.cer 不匹配"
+          }
+          # 自签名证书在 runner 上未受信，状态通常是 UnknownError；
+          # 只接受「签名有效」或「证书未受信」两种，过期/篡改仍然失败。
+          if ($sig.Status -notin @('Valid', 'UnknownError', 'NotTrusted')) {
             throw "安装包签名校验失败：$($sig.Status) $($sig.StatusMessage)"
           }
 
@@ -210,7 +225,8 @@ jobs:
             "dist/kata-helper-$version-setup.exe",
             "dist/kata-helper-$version-setup.exe.blockmap",
             "dist/latest.yml",
-            "dist/SHA256SUMS.txt"
+            "dist/SHA256SUMS.txt",
+            "build/codesign/kata-helper-selfsigned.cer"
           )
           $missing = $files | Where-Object { -not (Test-Path $_) }
           if ($missing) { throw "缺少发布文件：$($missing -join ', ')" }
