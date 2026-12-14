@@ -123,7 +123,7 @@ function isHighlight(item: DetailItem): boolean {
       class="details__head flex h-[31px] items-center gap-1 border-b border-border bg-panel px-[6px]">
       <span class="details__caption min-w-0 flex-none w-[178px] truncate font-cjk text-xs text-subtle">统计项（共 {{ itemCount }} 项 · {{ groupCount }} 组）</span>
       <button
-        class="details__toggle-all mr-[6px] flex-none cursor-pointer rounded-[6px] border border-[#212a38] bg-[#1a2230] px-2 py-[2px] font-cjk text-xs text-muted-foreground hover:border-primary hover:text-foreground"
+        class="details__toggle-all mr-[6px] flex-none cursor-pointer rounded-[6px] border border-border bg-elevated px-2 py-[2px] font-cjk text-xs text-muted-foreground hover:border-primary hover:text-foreground"
         type="button"
         @click="toggleAll">
         {{ allCollapsed ? '全部展开' : '全部收起' }}

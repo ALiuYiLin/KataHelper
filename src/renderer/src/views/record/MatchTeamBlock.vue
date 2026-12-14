@@ -3,7 +3,8 @@
  * 记分板的一队（设计稿 MatchDetail · 概览）：表头（胜负/团队 KDA/总经济/禁用）+ 战略点 + 5 行。
  *
  * 样式全部工具类化（原来 175 行 scoped CSS）。三处容易踩的：
- * - 队伍底色是设计稿写死的 `#1A2230`，**不是** `--bg-panel`（那个是 #141A25），所以用任意值；
+ * - 队伍底色深色是设计稿的 `#1A2230`（正好等于 `--bg-elevated`），必须用 token：
+ *   写死 `#1A2230` 会让浅色主题整块变成黑底；
  * - 战略点/禁用的图标颜色跟队伍走（蓝队 `text-win`、红队 `text-loss`），按 `teamId === 100` 二选一；
  * - 「+N」那枚禁用角标与普通禁用块共用 `.ban`，但它没有底色，所以不能把 `bg-slot` 留在基础类里
  *   （同属性谁赢由 CSS 顺序决定），单独写一份不带底色的类串。
@@ -27,7 +28,7 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
 
 <template>
   <section
-    class="team flex flex-col gap-1 overflow-hidden rounded-md border bg-[#1a2230]"
+    class="team flex flex-col gap-1 overflow-hidden rounded-md border bg-elevated"
     :class="vm.team.win ? 'team--win border-win' : 'team--loss border-loss'">
     <header
       class="team__head flex h-[42px] items-center gap-2 rounded-t-md bg-elevated px-2"

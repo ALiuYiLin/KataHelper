@@ -360,7 +360,7 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
     </div>
 
     <!-- 伤害明细（设计稿 f8EI4S）：Head / Target / 构成条 / 每人一组（组内按技能拆行）/ 类型汇总 -->
-    <div v-if="row.damage && openDamage === index" class="dmgpop mt-[6px] mr-0 mb-[8px] ml-[116px] flex w-[400px] flex-col gap-[6.7px] rounded-[11.1px] border border-[#212a38] bg-[#141a25] p-[11.1px]">
+    <div v-if="row.damage && openDamage === index" class="dmgpop mt-[6px] mr-0 mb-[8px] ml-[116px] flex w-[400px] flex-col gap-[6.7px] rounded-[11.1px] border border-border bg-panel p-[11.1px]">
       <header class="dmgpop__head flex items-center gap-[6.7px]">
         <AppIcon name="swords" :size="13" class="dmgpop__icon text-[#ff3b2f]" />
         <span class="dmgpop__title font-cjk text-sm font-bold text-foreground">伤害明细</span>
@@ -378,7 +378,7 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
         <span class="dmgpop__total tnum font-sans text-sm font-bold text-foreground">{{ row.damage.total.toLocaleString('en-US') }}</span>
       </div>
 
-      <div class="dmgpop__bar flex h-2 overflow-hidden rounded-[3px] bg-[#222c3c]">
+      <div class="dmgpop__bar flex h-2 overflow-hidden rounded-[3px] bg-hover">
         <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).physical}%`, background: '#e05568' }" />
         <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).magic}%`, background: '#4c8dff' }" />
         <i class="dmgpop__seg h-full" :style="{ width: `${damageSegments(row).trueDamage}%`, background: '#f1f5f9' }" />
@@ -405,16 +405,16 @@ function damageSegments(row: EventRow): { physical: number; magic: number; trueD
         </div>
       </div>
 
-      <div class="dmgpop__divider h-[1.1px] bg-[#212a38]" />
+      <div class="dmgpop__divider h-[1.1px] bg-border" />
       <div class="dmgpop__types flex items-center gap-[4.4px]">
-        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #e05568" />物理 {{ percentOf(row.damage.physical, row.damage.total) }}</span>
-        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #4c8dff" />魔法 {{ percentOf(row.damage.magic, row.damage.total) }}</span>
-        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-[#1a2230] px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #f1f5f9" />真实 {{ percentOf(row.damage.trueDamage, row.damage.total) }}</span>
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-elevated px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #e05568" />物理 {{ percentOf(row.damage.physical, row.damage.total) }}</span>
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-elevated px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #4c8dff" />魔法 {{ percentOf(row.damage.magic, row.damage.total) }}</span>
+        <span class="dmgpop__chip inline-flex items-center gap-[3.3px] rounded-[6px] bg-elevated px-[6.7px] py-[3.3px] font-cjk text-xs text-subtle"><i class="dmgpop__tdot size-[5.3px] flex-none rounded-full" style="background: #f1f5f9" />真实 {{ percentOf(row.damage.trueDamage, row.damage.total) }}</span>
       </div>
     </div>
 
     <!-- 查看位置：地图 + 事件点 -->
-    <div v-if="row.position && openPosition === index" class="ev-detail ev-detail--map ml-[116px] flex items-center gap-[10px] rounded-sm border border-[#212a38] bg-panel px-[10px] py-2">
+    <div v-if="row.position && openPosition === index" class="ev-detail ev-detail--map ml-[116px] flex items-center gap-[10px] rounded-sm border border-border bg-panel px-[10px] py-2">
       <div class="ev-map relative size-[200px] flex-none overflow-hidden rounded-[6px]">
         <img :src="mapUrl" alt="召唤师峡谷" class="ev-map__img size-full object-cover opacity-90" />
         <i class="ev-map__dot absolute -mt-[5px] -ml-[5px] size-[10px] rounded-full bg-primary shadow-[0_0_0_2px_#12161f] [transform:scale(0.39)]" :style="mapPoint(row.position)" />

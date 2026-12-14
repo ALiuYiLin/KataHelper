@@ -245,7 +245,7 @@ const plotHeight = computed(() => `${props.height}px`)
 
 <template>
   <div
-    class="chart flex min-w-0 flex-[1_1_auto] flex-col gap-[8.9px] rounded-[11.1px] border border-[#212a38] bg-[#1a2230] px-[15.6px] py-[13.3px]">
+    class="chart flex min-w-0 flex-[1_1_auto] flex-col gap-[8.9px] rounded-[11.1px] border border-border bg-elevated px-[15.6px] py-[13.3px]">
     <header class="chart__head flex h-[22.2px] items-center gap-[8.9px]">
       <span v-if="title" class="chart__title font-cjk text-sm font-semibold text-foreground">{{ title }}</span>
       <!-- 团队线关掉后，图例与差值也一起隐藏（它们都只对团队合计有意义） -->

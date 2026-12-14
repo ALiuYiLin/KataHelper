@@ -101,10 +101,10 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
       <div
         class="dmg flex items-center gap-[6px]"
         :title="`对英雄造成的伤害 ${vm.player.damageText}（条长 = 相对全队最高伤害的占比）`">
-        <span class="dmg__num w-[34px] flex-none text-right font-sans text-xs text-[#ff8a7a]">
+        <span class="dmg__num w-[34px] flex-none text-right font-sans text-xs text-[var(--badge-red-fg)]">
           {{ vm.player.damageText }}
         </span>
-        <i class="dmg__bar flex h-1 flex-1 overflow-hidden rounded-[2px] bg-[#222c3c]">
+        <i class="dmg__bar flex h-1 flex-1 overflow-hidden rounded-[2px] bg-hover">
           <b
             class="dmg__seg dmg__seg--phys block h-full flex-none bg-[#e05568]"
             :style="{
@@ -126,10 +126,10 @@ const emit = defineEmits<{ open: [player: ScoreboardPlayer] }>()
         class="dmg dmg--taken flex items-center gap-[6px]"
         :title="`承受的伤害 ${vm.player.damageTakenText}（条长 = 相对全队最高承受的占比，与上面那条不可比）`">
         <span
-          class="dmg__num dmg__num--taken w-[34px] flex-none text-right font-sans text-xs text-[#93a0b5]">
+          class="dmg__num dmg__num--taken w-[34px] flex-none text-right font-sans text-xs text-muted-foreground">
           {{ vm.player.damageTakenText }}
         </span>
-        <i class="dmg__bar flex h-1 flex-1 overflow-hidden rounded-[2px] bg-[#222c3c]">
+        <i class="dmg__bar flex h-1 flex-1 overflow-hidden rounded-[2px] bg-hover">
           <b
             class="dmg__seg dmg__seg--phys block h-full flex-none bg-subtle"
             :style="{

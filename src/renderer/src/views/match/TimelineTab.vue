@@ -178,7 +178,7 @@ watch(
           :height="247" />
 
         <aside
-          class="side flex w-[222px] flex-none flex-col gap-[2px] rounded-[11.1px] border border-[#212a38] bg-[#1a2230] px-[15.6px] py-[11.1px]">
+          class="side flex w-[222px] flex-none flex-col gap-[2px] rounded-[11.1px] border border-border bg-elevated px-[15.6px] py-[11.1px]">
           <span class="side__label px-[6px] py-[2px] font-cjk text-xs text-subtle">数据类型</span>
           <button
             v-for="option in METRICS"
@@ -193,7 +193,7 @@ watch(
             @click="selectMetric(option)">
             <span
               class="side__radio size-[13.3px] flex-none rounded-full"
-              :class="option.key === metric ? 'side__radio--on bg-primary' : 'bg-[#2c3849]'" />
+              :class="option.key === metric ? 'side__radio--on bg-primary' : 'bg-border-strong'" />
             <span class="side__text flex-1 truncate font-cjk text-xs">{{ option.label }}</span>
           </button>
 
@@ -247,7 +247,7 @@ watch(
             <span class="side__text flex-1 truncate font-cjk text-xs">红队平均</span>
           </button>
 
-          <span class="side__divider my-1 h-[1.1px] bg-[#212a38]" />
+          <span class="side__divider my-1 h-[1.1px] bg-border" />
           <span class="side__label px-[6px] py-[2px] font-cjk text-xs text-subtle">玩家（可多选对比曲线）</span>
           <button
             class="side__row flex h-[17px] min-h-[19px] cursor-pointer items-center gap-[7.8px] rounded-sm px-[6px] text-left text-muted-foreground hover:bg-accent"
