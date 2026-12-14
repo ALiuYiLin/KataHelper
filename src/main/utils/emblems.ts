@@ -1,5 +1,5 @@
-import { app, net, protocol } from 'electron'
-import { mkdir, rm, stat, writeFile } from 'fs/promises'
+import { app, nativeImage, net, protocol } from 'electron'
+import { mkdir, readFile, rm, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { pathToFileURL } from 'url'
 
@@ -19,6 +19,11 @@ import { pathToFileURL } from 'url'
  * CDragon 是境外第三方、且有偶发 SSL/EOF 失败（实测同图连击 12 次失败 1 次），所以这里：
  * 下载带重试、落盘缓存、之后**完全离线**可用；缓存超过 TTL 在下次请求时静默更新，更新失败继续用旧图。
  * 渲染层只认 `kata-emblem://emblem/{tier}.png`，拿不到图就让 `<img>` 报错走占位。
+ *
+ * 另外：CDragon 的原始图是 1280×720 / 2560×1440 的**大画布**，图案只占中间 15%~28%，
+ * 直接塞进 51px 的卡片里只剩十几像素（用户看到的「段位图标太小」）。所以下载后先用
+ * `nativeImage` 量出 alpha 包围盒并裁掉四周透明留白，缓存到 `emblems/trimmed/`，
+ * 协议返回的是裁好的图。
  */
 
 /** 自定义协议名。渲染层拼 `kata-emblem://emblem/{tier}.png`，CSP 的 img-src 里也放行它 */
@@ -55,6 +60,11 @@ function cacheDir(): string {
 
 function cacheFile(tier: Tier): string {
   return join(cacheDir(), `${tier}.png`)
+}
+
+/** 裁掉透明留白后的缓存文件（协议真正返回的是这张） */
+function trimmedFile(tier: Tier): string {
+  return join(cacheDir(), 'trimmed', `${tier}.png`)
 }
 
 function isTier(value: string): value is Tier {
@@ -104,6 +114,57 @@ async function download(tier: Tier): Promise<Buffer> {
 const inFlight = new Map<Tier, Promise<string>>()
 
 /**
+ * 把 PNG 四周的透明留白裁掉。
+ *
+ * CDragon 的徽章原图是 1280×720 / 2560×1440 的大画布，图案只占中间 15%~28%，
+ * 渲染层 `object-contain` 到 51px 盒子里就只剩十几像素 —— 看起来「段位图标太小」。
+ * `nativeImage.toBitmap()` 是 BGRA，扫 alpha 通道求包围盒，再 `crop` 成紧凑图。
+ * 纯透明（没有图案）或本来就贴边时原样返回。
+ */
+function trimTransparent(buffer: Buffer): Buffer {
+  const image = nativeImage.createFromBuffer(buffer)
+  const { width, height } = image.getSize()
+  if (!width || !height) return buffer
+
+  const bitmap = image.toBitmap()
+  if (bitmap.length < width * height * 4) return buffer
+
+  let minX = width
+  let minY = height
+  let maxX = -1
+  let maxY = -1
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4
+    for (let x = 0; x < width; x++) {
+      if (bitmap[row + x * 4 + 3] === 0) continue
+      if (x < minX) minX = x
+      if (x > maxX) maxX = x
+      if (y < minY) minY = y
+      if (y > maxY) maxY = y
+    }
+  }
+
+  if (maxX < minX || maxY < minY) return buffer
+  if (minX === 0 && minY === 0 && maxX === width - 1 && maxY === height - 1) return buffer
+
+  return image
+    .crop({ x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 })
+    .toPNG()
+}
+
+/** 确保 `trimmed/{tier}.png` 存在（旧缓存只有原图，首次请求时补裁一次） */
+async function ensureTrimmed(tier: Tier, rawFile: string): Promise<string> {
+  const target = trimmedFile(tier)
+  const cached = await stat(target).catch(() => null)
+  if (cached) return target
+
+  const trimmed = trimTransparent(await readFile(rawFile))
+  await mkdir(join(cacheDir(), 'trimmed'), { recursive: true })
+  await writeFile(target, trimmed)
+  return target
+}
+
+/**
  * 确保缓存里有这张图并返回本地路径。
  * 有缓存且没过期 → 直接用；过期 → 先试更新，失败就继续用旧图；没有缓存且下载失败 → 抛错。
  */
@@ -114,17 +175,19 @@ export function ensureEmblem(tier: Tier, force = false): Promise<string> {
   const task = (async (): Promise<string> => {
     const file = cacheFile(tier)
     const info = await stat(file).catch(() => null)
-    if (info && !force && Date.now() - info.mtimeMs < TTL_MS) return file
+    if (info && !force && Date.now() - info.mtimeMs < TTL_MS) return ensureTrimmed(tier, file)
 
     try {
       const buffer = await download(tier)
       await mkdir(cacheDir(), { recursive: true })
       await writeFile(file, buffer)
-      return file
+      // 原图换了，旧的裁切缓存作废
+      await rm(trimmedFile(tier), { force: true })
+      return await ensureTrimmed(tier, file)
     } catch (error) {
       if (info) {
         console.warn(`[emblems] ${tier} 更新失败，继续用缓存：`, (error as Error).message)
-        return file
+        return ensureTrimmed(tier, file)
       }
       throw error
     }

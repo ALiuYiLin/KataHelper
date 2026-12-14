@@ -121,14 +121,14 @@ function markEmblemFailed(url?: string): void {
         :key="card.queue"
         class="rank-card flex min-w-0 flex-1 items-center gap-3 rounded-lg bg-elevated px-[14px] py-3">
         <div
-          class="rank-card__emblem flex size-[46px] flex-none items-center justify-center overflow-hidden rounded-[13px] bg-accent-soft text-accent-strong">
+          class="rank-card__emblem flex size-[51.1px] flex-none items-center justify-center overflow-hidden rounded-[14.4px] bg-accent-soft text-accent-strong">
           <img
             v-if="card.emblem && !failedEmblems[card.emblem]"
             class="size-full object-contain"
             :src="card.emblem"
             alt=""
             @error="markEmblemFailed(card.emblem)" />
-          <AppIcon v-else name="shield" :size="22" />
+          <AppIcon v-else name="shield" :size="24.4" />
         </div>
         <div class="rank-card__info flex min-w-0 flex-1 flex-col gap-[3px]">
           <span class="rank-card__queue font-cjk text-xs text-subtle">{{ card.queue }}</span>
