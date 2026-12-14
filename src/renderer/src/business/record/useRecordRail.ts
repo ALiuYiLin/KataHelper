@@ -6,6 +6,7 @@
  */
 import { computed, type ComputedRef, type Ref } from 'vue'
 import { countOnlineFriends } from '@renderer/api'
+import { getProfileIconUrl } from '@renderer/store'
 import { rankLabel } from '@renderer/utils/rank'
 import { timeAgo } from '@renderer/utils/format'
 import type { MiniBar } from '@renderer/components/ui/types'
@@ -41,6 +42,8 @@ export interface UseRecordRailOptions {
   viewingOther: ComputedRef<boolean>
   /** 最近一起玩过的人（`recently-played-summoners`） */
   recentSummoners: Ref<RecentlyPlayedSummoner[]>
+  /** puuid → 头像 id（接口不带头像，页面单独批量取的） */
+  recentSummonerIcons: Ref<Record<string, number>>
   /** 好友列表（算在线数用） */
   friends: Ref<LolChatFriend[]>
   /** LP 变化通知（204 时为 null） */
@@ -118,7 +121,7 @@ export function useRecordRail(options: UseRecordRailOptions) {
       entriesByGameId.set(entry.gameId, list)
     }
 
-    const bucket = new Map<string, { name: string; games: number; wins: number }>()
+    const bucket = new Map<string, { name: string; icon?: string; games: number; wins: number }>()
     for (const [gameId, entries] of entriesByGameId) {
       const detail = entries.find((entry) => entry.puuid === myPuuid)
       const teamId = detail?.teamId ?? myTeamByGameId.get(gameId)
@@ -127,7 +130,12 @@ export function useRecordRail(options: UseRecordRailOptions) {
       for (const entry of entries) {
         if (!entry.puuid || entry.puuid === myPuuid) continue
         if (entry.teamId !== teamId) continue
-        const mate = bucket.get(entry.puuid) ?? { name: entry.gameName ?? '', games: 0, wins: 0 }
+        const mate = bucket.get(entry.puuid) ?? {
+          name: entry.gameName ?? '',
+          icon: getProfileIconUrl(options.recentSummonerIcons.value[entry.puuid]),
+          games: 0,
+          wins: 0
+        }
         mate.games += 1
         if (win) mate.wins += 1
         bucket.set(entry.puuid, mate)
@@ -147,7 +155,7 @@ export function useRecordRail(options: UseRecordRailOptions) {
   const otherRecentMates = computed(() => {
     // 显式读版本号：详情缓存变化后这里要重算
     void options.detailVersion.value
-    const bucket = new Map<string, { name: string; games: number; wins: number }>()
+    const bucket = new Map<string, { name: string; icon?: string; games: number; wins: number }>()
     for (const game of options.filteredGames.value) {
       const gameId = game.gameId
       if (!gameId) continue
@@ -166,6 +174,7 @@ export function useRecordRail(options: UseRecordRailOptions) {
         if (!puuid) continue
         const entry = bucket.get(puuid) ?? {
           name: player.gameName || player.summonerName || '未知玩家',
+          icon: getProfileIconUrl(player.profileIcon),
           games: 0,
           wins: 0
         }

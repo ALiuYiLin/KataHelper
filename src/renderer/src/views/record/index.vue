@@ -78,6 +78,7 @@ const {
   friends,
   lpNotification,
   recentSummoners,
+  recentSummonerIcons,
   refresh,
   retryLoad,
   loadOtherMatches,
@@ -339,6 +340,7 @@ const { topChampions, recentMates, friendsOnline, lpBars, updatedText, lpDeltaTe
     myPuuid: computed(() => summoner.profile?.puuid ?? ''),
     viewingOther,
     recentSummoners,
+    recentSummonerIcons,
     friends,
     lpNotification,
     detailCache: gameDetailCache,
@@ -448,6 +450,7 @@ const railVm = computed<RailVm>(() => ({
   recentMates: recentMates.value.map((mate) => ({
     puuid: mate.puuid,
     name: mate.name,
+    icon: mate.icon,
     wins: mate.wins,
     losses: mate.losses
   })),

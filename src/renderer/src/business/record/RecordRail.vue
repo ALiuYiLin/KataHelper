@@ -8,7 +8,7 @@ import ProgressRow from '@renderer/components/ui/ProgressRow.vue'
 
 export interface RailVm {
   topChampions: Array<{ name: string; icon?: string; games: number; percent: number }>
-  recentMates: Array<{ puuid: string; name: string; wins: number; losses: number }>
+  recentMates: Array<{ puuid: string; name: string; icon?: string; wins: number; losses: number }>
   viewingOther: boolean
   lpDeltaText: string
   lpDeltaUnit: string
@@ -38,7 +38,7 @@ defineProps<{ vm: RailVm }>()
 
     <GlassCard title="最近队友" action="查看全部">
       <div v-for="mate in vm.recentMates" :key="mate.puuid" class="mate flex items-center gap-3">
-        <Avatar :size="30" :radius="9" :initial="mate.name.slice(0, 1) || '?'" />
+        <Avatar :size="30" :radius="9" :initial="mate.name.slice(0, 1) || '?'" :src="mate.icon" />
         <div class="mate__info flex min-w-0 flex-1 flex-col gap-0.5">
           <div class="mate__name-row flex min-w-0 items-center gap-[6px]">
             <span
