@@ -51,7 +51,7 @@ onMounted(async () => {
         <AppIcon name="swords" :size="18" />
       </div>
       <div class="sidebar__brand">
-        <span class="sidebar__brand-cn">峡谷战报</span>
+        <span class="sidebar__brand-cn">卡特助手</span>
         <span class="sidebar__brand-en">RIFT REPORT</span>
       </div>
     </div>
