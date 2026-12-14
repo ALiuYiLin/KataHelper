@@ -13,7 +13,7 @@
  * 下拉里给一句提示，不报错。
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { getFriends, getRecentlyPlayedSummoners, getSummonerByName } from '@renderer/api'
+import { getFriends, getRecentlyPlayedSummoners, getSummonerByName, getSummonerIconMap } from '@renderer/api'
 import { routerPush } from '@renderer/router'
 import { getProfileIconUrl } from '@renderer/store'
 import type { LolChatFriend, RecentlyPlayedSummoner, SummonerProfile } from '@renderer/types/lcu'
@@ -49,6 +49,8 @@ export function useTopBarSearch() {
   const committed = ref('')
   const friends = ref<LolChatFriend[]>([])
   const recentMates = ref<RecentlyPlayedSummoner[]>([])
+  /** puuid → 头像 id（recently-played-summoners 不带，单独批量取） */
+  const recentIcons = ref<Record<string, number>>({})
   const exactMatch = ref<SummonerProfile | null>(null)
   const exactLoading = ref(false)
   const focused = ref(false)
@@ -146,7 +148,8 @@ export function useTopBarSearch() {
         puuid: toText(mate.puuid),
         gameName,
         tagLine,
-        source: 'recent'
+        source: 'recent',
+        profileIconId: recentIcons.value[mate.puuid]
       })
     }
 
@@ -169,7 +172,17 @@ export function useTopBarSearch() {
       getRecentlyPlayedSummoners()
     ])
     if (friendResult.status === 'fulfilled') friends.value = friendResult.value ?? []
-    if (recentResult.status === 'fulfilled') recentMates.value = recentResult.value ?? []
+    if (recentResult.status === 'fulfilled') {
+      recentMates.value = recentResult.value ?? []
+      // 最近队友接口不带头像 id，补一次（内部按 20 个一片；拿不到就保持首字）
+      try {
+        recentIcons.value = await getSummonerIconMap(
+          recentMates.value.map((mate) => mate.puuid)
+        )
+      } catch {
+        // 头像失败不影响搜索
+      }
+    }
   }
 
   useConnectedEffect(loadSearchSources)

@@ -78,3 +78,22 @@ export const getSummonerIconsByPuuids = async (puuids: string[]): Promise<Summon
     method: 'get',
     params: { puuids: lcuVector(puuids) }
   })
+
+/**
+ * puuid → profileIconId 的批量映射（调用方自己拿 `getProfileIconUrl` 拼 URL）。
+ *
+ * 实测 `summoner-icons-by-puuids` 一次只能接受约 20 个 puuid，再多会
+ * `400 Invalid request line`（URL 太长），所以这里按 20 个一片分块取。
+ */
+export async function getSummonerIconMap(puuids: string[]): Promise<Record<string, number>> {
+  const unique = [...new Set(puuids.filter(Boolean))]
+  const map: Record<string, number> = {}
+  const CHUNK = 20
+  for (let i = 0; i < unique.length; i += CHUNK) {
+    const icons = await getSummonerIconsByPuuids(unique.slice(i, i + CHUNK))
+    for (const item of icons ?? []) {
+      if (item?.puuid && item.profileIconId) map[item.puuid] = item.profileIconId
+    }
+  }
+  return map
+}

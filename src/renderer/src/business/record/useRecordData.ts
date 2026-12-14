@@ -11,7 +11,7 @@ import {
   getLpChangeNotification,
   getRecentlyPlayedSummoners,
   getSummonerByPuuid,
-  getSummonerIconsByPuuids,
+  getSummonerIconMap,
   getSummonerMatches
 } from '@renderer/api'
 import { useConfigStore } from '@renderer/store/config'
@@ -179,21 +179,12 @@ export function useRecordData(options: UseRecordDataOptions) {
       recentSummoners.value = []
     }
     /*
-     * 头像：`recently-played-summoners` 只给名字、不带头像 id，单独批量取。
-     * 接口一次能接受约 20 个 puuid（再多 URL 会 400 Invalid request line），
-     * 而「最近队友」是按场次从**全部**记录里挑的，所以这里按 20 分块取全量。
+     * 头像：`recently-played-summoners` 只给名字、不带头像 id，单独批量补。
+     * `getSummonerIconMap` 内部按 20 个 puuid 一片（再多接口会 400），
      * 拿不到就保持首字占位，不影响列表。
      */
     try {
-      const puuids = [...new Set(recentSummoners.value.map((mate) => mate.puuid).filter(Boolean))]
-      const next: Record<string, number> = {}
-      const CHUNK = 20
-      for (let i = 0; i < puuids.length; i += CHUNK) {
-        const icons = await getSummonerIconsByPuuids(puuids.slice(i, i + CHUNK))
-        for (const item of icons ?? []) {
-          if (item?.puuid && item.profileIconId) next[item.puuid] = item.profileIconId
-        }
-      }
+      const next = await getSummonerIconMap(recentSummoners.value.map((mate) => mate.puuid))
       if (Object.keys(next).length) recentSummonerIcons.value = next
     } catch {
       // 头像拿不到不影响「最近队友」列表本身
