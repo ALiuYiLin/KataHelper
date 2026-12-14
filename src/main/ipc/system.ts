@@ -8,7 +8,7 @@
  * - `sgp:*`：SGP 私有 HTTP，token 全程留在主进程
  * - `championStats` / `championStrategy`：国服 101 数据站
  */
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow, ipcMain, net } from 'electron'
 import axios, { type AxiosRequestConfig } from 'axios'
 import {
   getChampionStats,
@@ -28,6 +28,37 @@ import {
 export interface SystemIpcOptions {
   /** 给 LCU 请求套上「忽略自签证书」的 agent */
   withLcuAgent: (config: AxiosRequestConfig) => AxiosRequestConfig
+}
+
+/** 是不是本机 LCU（和 `src/main/index.ts` 的判断保持一致） */
+function isLoopbackUrl(url?: string): boolean {
+  return Boolean(url && /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/)/i.test(url))
+}
+
+/**
+ * 外网请求走 Chromium 的 `net.fetch`，不用 axios。
+ *
+ * 为什么：Node 的 axios 会读 `HTTPS_PROXY/HTTP_PROXY`（`proxy-from-env`），
+ * 本机代理（mihomo 127.0.0.1:7897）对 Node TLS 的**大响应**会中途掐断 ——
+ * 实测 `champion.json`（195KB）/ `summoner.json`（26KB）稳定 ECONNRESET，
+ * `versions.json`（5KB）反而能过；同一 URL 用 `curl -x` 5/5 成功，渲染层图片也正常。
+ * Chromium 网络栈走系统代理，正好绕开这个坑。
+ *
+ * 只有 LCU（127.0.0.1 回环、自签证书）继续走 axios + `withLcuAgent`。
+ */
+async function requestExternal(config: AxiosRequestConfig): Promise<unknown> {
+  const url = new URL(config.url ?? '', config.baseURL)
+  const timeout = config.timeout && config.timeout > 0 ? config.timeout : 15_000
+  const response = await net.fetch(url.toString(), {
+    method: (config.method ?? 'get').toUpperCase(),
+    headers: config.headers as Record<string, string> | undefined,
+    signal: AbortSignal.timeout(timeout)
+  })
+  if (!response.ok) {
+    throw new Error(`Request failed with status code ${response.status}`)
+  }
+  const contentType = response.headers.get('content-type') ?? ''
+  return contentType.includes('json') ? response.json() : response.text()
 }
 
 export function registerSystemIpc(options: SystemIpcOptions): void {
@@ -52,6 +83,11 @@ export function registerSystemIpc(options: SystemIpcOptions): void {
   ipcMain.handle('relaunchAsAdmin', () => relaunchAsAdmin())
 
   ipcMain.handle('request', (_event, config: AxiosRequestConfig) => {
+    // 外网（DDragon 的 versions / champion / summoner / runes / item 等 JSON）
+    // 一律走 Chromium 网络栈；只有本机 LCU 走下面的 axios（自签证书 agent）
+    if (!isLoopbackUrl(config.url) && !isLoopbackUrl(config.baseURL)) {
+      return requestExternal(config)
+    }
     return new Promise((resolve, reject) => {
       axios
         .request(options.withLcuAgent(config))
