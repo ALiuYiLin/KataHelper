@@ -4,11 +4,14 @@
 # Release 会附带 kata-helper-selfsigned.cer，使用者需先安装并信任该证书。
 #
 # 流程：
-#   1. 带 .changeset/*.md 的 PR 合并到 master
-#      → version job 开 / 更新 Version Packages PR（只改版本号 + CHANGELOG）
-#   2. Version Packages PR 合并
-#      → release job 在没有 pending changeset、且 v<version> 还没有 Release 时：
-#        构建 NSIS 安装包 → 校验 Authenticode 签名 → gh release create
+#   0. preflight（ubuntu，不安装依赖）判断 mode=version / release / none
+#   1. mode=version：version job 开 / 更新 Version Packages PR（只改版本号 + CHANGELOG）
+#   2. Version PR 合并后 mode=release：release job 构建 NSIS 安装包、校验签名、创建 Release
+#   3. 当前版本已有 Release：mode=none，version / release 都跳过
+#
+# 所有“要不要跑”的判断都放在安装依赖之前：
+#   - preflight 只 checkout + 读 package.json / .changeset / gh release
+#   - release job 的版本 / Release 判断也在 setup pnpm、pnpm install 之前
 #
 # 必需的仓库 Secrets：
 #   CSC_LINK          .pfx 的 base64（或可公开访问的 .pfx URL）
@@ -39,10 +42,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 1. 有 pending changeset：升版本 + 开 / 更新 Version Packages PR
+  # 1. 先判断这次该做什么，不装依赖
+  preflight:
+    name: Preflight
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Decide mode
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            mode=release
+          elif [ "$pending" -gt 0 ]; then
+            mode=version
+          elif gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            mode=none
+          else
+            mode=release
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "version=$version pending=$pending mode=$mode"
+
+  # 2. 有 pending changeset：升版本 + 开 / 更新 Version Packages PR
   version:
     name: Version packages
-    if: github.event_name == 'push'
+    needs: preflight
+    if: needs.preflight.outputs.mode == 'version'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -67,23 +111,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Count pending changesets
-        id: pending
-        shell: bash
-        run: |
-          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-
       - name: Create / update Version Packages PR
-        if: steps.pending.outputs.count != '0'
         uses: changesets/action/version@v2
         with:
           github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
 
-  # 2. 无 pending changeset 且当前版本未发布：Windows 构建 + GitHub Release
+  # 3. 无 pending changeset 且当前版本未发布：Windows 构建 + GitHub Release
   release:
     name: Build & GitHub Release
-    if: github.ref == 'refs/heads/master'
+    needs: preflight
+    if: needs.preflight.outputs.mode == 'release'
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
@@ -95,30 +132,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      # Electron 与 NSIS 走 npmmirror / GitHub，第一次会下载，缓存后快很多
-      - name: Cache Electron / NSIS
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~\AppData\Local\electron\Cache
-            ~\AppData\Local\electron-builder\Cache
-          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm run lint
-
+      # 先判断：版本是否已发、是否还有 pending changeset。
+      # 这一步只需要 git + pwsh，不需要 pnpm / node_modules。
       - name: Read version and release state
         id: meta
         shell: pwsh
@@ -132,13 +147,18 @@ jobs:
           gh release view $tag *> $null
           $releaseExists = ($LASTEXITCODE -eq 0)
           $tagExists = [bool](git tag --list $tag)
+          $dryRun = "${{ github.event.inputs.dry_run }}" -eq 'true'
+          $shouldBuild = $dryRun -or ($pending -eq 0 -and -not $releaseExists)
           "version=$version" >> $env:GITHUB_OUTPUT
           "pending=$pending" >> $env:GITHUB_OUTPUT
           "tag_exists=$($tagExists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           "release_exists=$($releaseExists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "should_build=$($shouldBuild.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "version=$version pending=$pending release_exists=$releaseExists should_build=$shouldBuild"
 
+      # 证书缺失是配置错误，放在安装依赖之前，直接失败
       - name: Require signing certificate
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         shell: pwsh
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -151,8 +171,37 @@ jobs:
             throw "缺少 secret CSC_KEY_PASSWORD"
           }
 
+      - name: Setup pnpm
+        if: steps.meta.outputs.should_build == 'true'
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        if: steps.meta.outputs.should_build == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Electron 与 NSIS 走 npmmirror / GitHub，第一次会下载，缓存后快很多
+      - name: Cache Electron / NSIS
+        if: steps.meta.outputs.should_build == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install dependencies
+        if: steps.meta.outputs.should_build == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        if: steps.meta.outputs.should_build == 'true'
+        run: pnpm run lint
+
       - name: Build Windows installer
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         shell: pwsh
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -160,7 +209,7 @@ jobs:
         run: pnpm run release:win
 
       - name: Verify Authenticode signature
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         shell: pwsh
         run: |
           $file = "dist/kata-helper-${{ steps.meta.outputs.version }}-setup.exe"
@@ -185,7 +234,7 @@ jobs:
 
       # dry-run：只验证 Windows 构建，不需要证书，产物走 artifact
       - name: Build (dry run, unsigned)
-        if: github.event.inputs.dry_run == 'true'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run == 'true'
         shell: pwsh
         run: pnpm run release:win
 
@@ -201,11 +250,11 @@ jobs:
           retention-days: 7
 
       - name: Generate release notes
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         run: node scripts/release/notes.mjs
 
       - name: Checksums
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         shell: pwsh
         run: |
           $file = "dist/kata-helper-${{ steps.meta.outputs.version }}-setup.exe"
@@ -214,7 +263,7 @@ jobs:
             Set-Content dist/SHA256SUMS.txt
 
       - name: Create GitHub Release
-        if: github.event.inputs.dry_run != 'true' && steps.meta.outputs.pending == '0' && steps.meta.outputs.release_exists == 'false'
+        if: steps.meta.outputs.should_build == 'true' && github.event.inputs.dry_run != 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
