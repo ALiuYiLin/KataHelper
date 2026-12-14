@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "master",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "@10coding/kata-app-info",
+    "@10coding/kata-automation",
+    "@10coding/kata-core",
+    "@10coding/kata-game-setting",
+    "@10coding/kata-lcu"
+  ],
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  }
+}

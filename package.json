@@ -1,12 +1,21 @@
 {
   "name": "kata-helper",
   "version": "1.0.0",
+  "private": true,
   "description": "An Electron application with Vue and TypeScript",
   "main": "./out/main/index.js",
   "author": "example.com",
   "homepage": "https://electron-vite.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ALiuYiLin/KataHelper.git"
+  },
   "packageManager": "pnpm@11.22.0",
   "scripts": {
+    "changeset": "changeset",
+    "changeset:status": "changeset status --verbose",
+    "changeset:version": "changeset version",
+    "release:win": "pnpm run build && electron-builder --win --publish never",
     "format": "prettier --write .",
     "lint": "eslint --cache .",
     "preinstall": "node scripts/build/check-package-manager.mjs",
@@ -40,6 +49,7 @@
     "@10coding/kata-core": "workspace:*",
     "@10coding/kata-game-setting": "workspace:*",
     "@10coding/kata-lcu": "workspace:*",
+    "@changesets/cli": "^3.2.0",
     "@electron-toolkit/eslint-config-prettier": "3.0.0",
     "@electron-toolkit/eslint-config-ts": "^3.0.0",
     "@electron-toolkit/tsconfig": "^1.0.1",
@@ -62,6 +72,7 @@
     "playwright-core": "^1.64.1",
     "prettier": "^3.6.2",
     "reka-ui": "^2.11.0",
+    "rollup": "^4.64.5",
     "sass": "^1.90.0",
     "shadcn-vue": "^2.8.2",
     "tailwind-merge": "^3.7.0",
