@@ -9,7 +9,7 @@ featured: 1
 recommend: true
 accent: clay
 icon: https://static.10coding.com/works/assets/icon-kata-helper.png
-cover: https://static.10coding.com/works/assets/cover-kata-helper.jpg
+cover: https://static.10coding.com/works/assets/cover-kata-helper-v2.jpg
 platforms:
   - Windows
   - 桌面
@@ -22,7 +22,14 @@ tags:
   - 数据可视化
 date: 2026-12-14
 lang: 中文
-version: 1.0.0
+version: 1.0.1
+actions:
+  - label: GitHub
+    icon: github
+    href: https://github.com/ALiuYiLin/KataHelper
+  - label: 下载安装包
+    icon: link
+    href: https://github.com/ALiuYiLin/KataHelper/releases/latest
 tabs:
   - 概览
   - 功能
@@ -35,7 +42,7 @@ tabs:
 :::tab
 ## 概览
 
-![卡特助手 · 战绩查询](https://static.10coding.com/works/assets/cover-kata-helper.jpg)
+![卡特助手 · 战绩查询](https://static.10coding.com/works/assets/cover-kata-helper-v2.jpg)
 
 做这个项目的出发点很简单：客户端里明明有数据，但想看清楚「这局为什么赢 / 输」要翻好几个界面。卡特助手把 LCU（客户端本地 REST）和 SGP（官方私有接口）的数据收拢到同一个窗口里，用统一的口径展示。
 
@@ -52,37 +59,37 @@ tabs:
 
 点开任意一场真实对局，五个 tab 各有各的视角：
 
-![概览](https://static.10coding.com/works/assets/shot-kata-helper-overview.jpg)
+![概览](https://static.10coding.com/works/assets/shot-kata-helper-overview-v2.jpg)
 
 **概览**：双方队伍、禁用、战略点、10 人记分板、伤害条。
 
-![构建](https://static.10coding.com/works/assets/shot-kata-helper-build.jpg)
+![构建](https://static.10coding.com/works/assets/shot-kata-helper-build-v2.jpg)
 
 **构建**：技能加点、装备购买顺序、符文。
 
-![事件](https://static.10coding.com/works/assets/shot-kata-helper-events.jpg)
+![事件](https://static.10coding.com/works/assets/shot-kata-helper-events-v2.jpg)
 
 **事件**：击杀 / 团战时间轴，击杀者、受害者、助攻与「伤害明细」入口。
 
-![时间线](https://static.10coding.com/works/assets/shot-kata-helper-timeline.jpg)
+![时间线](https://static.10coding.com/works/assets/shot-kata-helper-timeline-v2.jpg)
 
 **时间线**：金币差、经验差、伤害曲线（ECharts），可切换数据类型与对比对象。
 
-![详尽](https://static.10coding.com/works/assets/shot-kata-helper-details.jpg)
+![详尽](https://static.10coding.com/works/assets/shot-kata-helper-details-v2.jpg)
 
 **详尽**：全部选手的完整数据表，按分组逐项展开。
 
 ### 其他页面
 
-![英雄数据](https://static.10coding.com/works/assets/shot-kata-helper-champions.jpg)
+![英雄数据](https://static.10coding.com/works/assets/shot-kata-helper-champions-v2.jpg)
 
 **英雄数据**：国服 101 数据站的胜率 / 登场率 / 禁用率 / 梯队，本地每日快照算涨跌与走势。
 
-![排行榜](https://static.10coding.com/works/assets/shot-kata-helper-rank.jpg)
+![排行榜](https://static.10coding.com/works/assets/shot-kata-helper-rank-v2.jpg)
 
 **排行榜**：巅峰榜单、好友排名、段位分布与我的排名。
 
-![自动化](https://static.10coding.com/works/assets/shot-kata-helper-automation.jpg)
+![自动化](https://static.10coding.com/works/assets/shot-kata-helper-automation-v2.jpg)
 
 **自动化**：自动接受对局、自动交换位置、自动禁用 / 选择英雄、对局结束点赞、自动导入符文、自动关闭客户端等规则。
 
@@ -106,7 +113,7 @@ tabs:
 
 这是项目里比较特有的一块：把「当前账号的游戏内设置」整个存下来，换号或重装后一键搬回去。
 
-![游戏设置快照](https://static.10coding.com/works/assets/shot-kata-helper-snapshot.jpg)
+![游戏设置快照](https://static.10coding.com/works/assets/shot-kata-helper-snapshot-v2.jpg)
 
 - 保存范围覆盖 **视频 / 按键映射 / HUD / 音频 / 聊天** 五组，按需勾选
 - 应用前会自动生成一条「应用前」还原点；写坏了随时回滚
